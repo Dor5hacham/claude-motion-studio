@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
  * SPDX-License-Identifier: MIT
  */
-// Magnetism and electric field toys: bar magnets, compass needles, iron filings and charged particles (Canvas 2D, CPU).
+// Magnetism and electric field toys: bar magnets, compass needles and charged particles (Canvas 2D, CPU).
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
@@ -138,62 +138,6 @@
   });
 
   // 2. Iron filings that only line up while they are shaken.
-  EX.add({
-    cat: 'play', id: 'field-filings', title: 'Iron filings shake table', aka: 'iron filings, magnetic field pattern, shaken filings, field visualization', tool: 'Canvas 2D', runs: 'CPU',
-    notice: 'Two thousand iron filings lie around a bar magnet. Like real filings they only turn toward the field while they are shaken, so a steady hum slowly draws the field pattern and a hard shake scatters them first. Drag the magnet and the old pattern stays until you shake again; click the table to shake one spot, or press Shake.',
-    use: 'science explainers, tactile toys, reveal transitions that draw a hidden pattern',
-    params: [
-      { key: 'count', label: 'Filings', min: 300, max: 3000, step: 100, value: 2000 },
-      { key: 'hum', label: 'Table hum', min: 0, max: 1, step: 0.05, value: 0.25 },
-      { key: 'len', label: 'Filing length', min: 3, max: 14, step: 0.5, value: 7, unit: ' px' },
-    ],
-    prompt: 'Top-down view of {count} short iron filings on a dark table around a draggable bar magnet; the filings only align to the magnetic field while the table shakes (background hum {hum}), so a shake scatters them and then the field-line pattern grows back, filings {len} long in cream, clean scientific style.',
-    controls: [{ label: 'Shake', fn: L => { L.shake = 1; } }],
-    setup(stage, L) {
-      const g = stage.getContext('2d');
-      const MAX = 3000, R = EX.rng(11);
-      const fx = new Float32Array(MAX), fy = new Float32Array(MAX), fa = new Float32Array(MAX), fe = new Float32Array(MAX);
-      for (let i = 0; i < MAX; i++) { fx[i] = R() * W; fy[i] = R() * H; fa[i] = R() * 6.283; fe[i] = 0; }
-      const mags = [mkMag(W / 2, H / 2, 0.3, 60)];
-      const kick = (x, y, rad, amt) => { for (let i = 0; i < MAX; i++) { const dd = Math.hypot(fx[i] - x, fy[i] - y); if (dd < rad) fe[i] = Math.min(1.5, fe[i] + amt * (1 - dd / rad)); } };
-      const st = magDrag(stage, mags, (x, y) => kick(x, y, 110, 1.2));
-      let idle = 0;
-      const b = [0, 0];
-      return (t, dt) => {
-        const d = Math.min(dt, 0.05);
-        if (L.shake) { L.shake = 0; for (let i = 0; i < MAX; i++) fe[i] = 1.4; }
-        const m = mags[0];
-        // with no input the magnet wanders slowly and the hum redraws the pattern
-        idle = st.held ? 0 : idle + d;
-        if (idle > 2.5) { m.a += 0.25 * d; m.x += (W / 2 + Math.sin(t * 0.3) * 120 - m.x) * 0.3 * d; m.y += (H / 2 + Math.sin(t * 0.21) * 50 - m.y) * 0.3 * d; }
-        const n = L.p.count | 0, hum = L.p.hum, len = L.p.len / 2;
-        g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        g.lineWidth = 1.4; g.lineCap = 'round';
-        g.strokeStyle = 'rgba(244,239,230,0.78)';
-        g.beginPath();
-        for (let i = 0; i < n; i++) {
-          const e = fe[i] + hum;
-          if (e > 0.01) {
-            field(mags, fx[i], fy[i], b);
-            const bm = Math.hypot(b[0], b[1]);
-            const tgt = Math.atan2(b[1], b[0]);
-            let diff = tgt - fa[i]; diff -= Math.round(diff / Math.PI) * Math.PI;
-            fa[i] += diff * Math.min(1, e * Math.min(1, bm * 25) * 14 * d) + (R() - 0.5) * fe[i] * 0.6;
-            fx[i] += (R() - 0.5) * fe[i] * 3;
-            fy[i] += (R() - 0.5) * fe[i] * 3;
-            if (fx[i] < 0) fx[i] += W; else if (fx[i] > W) fx[i] -= W;
-            if (fy[i] < 0) fy[i] += H; else if (fy[i] > H) fy[i] -= H;
-            fe[i] *= Math.exp(-1.2 * d);
-          }
-          const c = Math.cos(fa[i]) * len, s = Math.sin(fa[i]) * len;
-          g.moveTo(fx[i] - c, fy[i] - s); g.lineTo(fx[i] + c, fy[i] + s);
-        }
-        g.stroke();
-        drawMag(g, m, !!st.held);
-        hint(g, 'drag the magnet, click the table to shake it');
-      };
-    },
-  });
 
   // 3. Charged particles curling into spirals in a magnetic field.
   EX.add({
