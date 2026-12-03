@@ -6,11 +6,12 @@
 <kbd><a href="#quick-start">00 Quick start</a></kbd>
 <kbd><a href="#requirements">01 Requirements</a></kbd>
 <kbd><a href="#tutorial">02 Tutorial</a></kbd>
-<kbd><a href="#catalog">03 Catalog</a></kbd>
-<kbd><a href="#cheat-sheet">04 Cheat sheet</a></kbd>
-<kbd><a href="#tools-used-here">05 Tools</a></kbd>
-<kbd><a href="#reproduce">06 Reproduce</a></kbd>
-<kbd><a href="#license">07 License</a></kbd>
+<kbd><a href="#playground">03 Playground</a></kbd>
+<kbd><a href="#catalog">04 Catalog</a></kbd>
+<kbd><a href="#cheat-sheet">05 Cheat sheet</a></kbd>
+<kbd><a href="#tools-used-here">06 Tools</a></kbd>
+<kbd><a href="#reproduce">07 Reproduce</a></kbd>
+<kbd><a href="#license">08 License</a></kbd>
 </p>
 
 <div align="center">
@@ -25,7 +26,7 @@
 This repository is a complete, hands-on resource for motion design with Claude. It has three parts:
 
 1. **Two motion reels.** Made entirely with code: the 60-second original (WebGL shaders, a Blender physics shot, a synthesized soundtrack, assembled with FFmpeg) and a 42-second second reel that cuts 29 clips of the second set to a synthesized beat.
-2. **Motion Studio (`index.html`).** One offline page that teaches the vocabulary of motion with live side-by-side demos, and runs every technique in a searchable catalog you can filter by kind (live, with sliders, clips) and by what it runs on. Most cards have sliders, and their prompt text updates as you move them.
+2. **Motion Studio (`index.html`).** One offline page that teaches the vocabulary of motion with live side-by-side demos, and runs every technique in a searchable catalog you can filter by kind (live, with sliders, clips) and by what it runs on. Most cards have sliders, and their prompt text updates as you move them. Its newest section, the [Playground](#playground), holds 230 toys to poke, drag, pluck and break.
 3. **This README.** The tutorial and the cheat sheet in one place.
 
 Created by Dor Shacham (Dor5hacham) with Claude Code (Opus 5.5). No stock footage, no downloaded assets and no AI video model were used, and the only templates are the ones built into Blender and Unreal Engine. Every frame comes from code written in Claude Code, and all of that code is in this repository. The only outside parts are the third-party libraries and the map data listed under [Credits and licenses](#credits-and-licenses).
@@ -208,15 +209,20 @@ Post: light film grain, soft vignette.
 Show me 6 test frames before the full render.
 ```
 
-## Catalog
+## Playground
 
-<img src="media/readme/art/track-catalog.svg" width="100%" alt="Track 03, back">
+<img src="media/readme/art/track-playground.svg" width="100%" alt="Track 03, bounce">
 
-Every technique Claude made for this project. Click a name to open it live in `index.html` (open the file locally; links jump to the card). Highlights:
+230 toys to poke, drag, pluck and break. Every card reacts to your pointer or finger, has sliders to tinker with, and comes with the prompt that made it. They are section 08 of the page: open `index.html` and choose Playground in the catalog, or open `index.html#play`. The [full list](#playground-230), with every prompt, is in the catalog below.
 
-<p align="center"><img src="media/readme/art/catalog-overview.svg" width="100%" alt="The 13 catalog sections as bars, sized by technique count: 562 in total, 495 live, 67 clips"></p>
-
-**New: the Playground.** 230 toys to poke, drag, pluck and break, each with sliders to tinker with and a prompt you can copy. Open `index.html` and start at section 08 (or open `index.html#play`).
+<div align="center">
+<table>
+<tr>
+<td align="center"><img src="media/readme/page-playground.jpg" width="560" alt="The Playground section on a desktop: the sidebar, the section header and two running cards"><br><sub>On a desktop: the sidebar, the section header and two running cards</sub></td>
+<td align="center"><img src="media/readme/page-playground-phone.jpg" width="190" alt="The Playground section on a phone: the section header and the first card"><br><sub>On a phone: one card per row</sub></td>
+</tr>
+</table>
+</div>
 
 | Zoetrope with a true strobe | Sunlight through a stained glass window | Hand-cranked music box |
 |---|---|---|
@@ -234,7 +240,13 @@ Every technique Claude made for this project. Click a name to open it live in `i
 
 How the Playground was made: many Claude Code agents worked in parallel. Each card file was built by one agent and tested by a second agent in headless Chrome: no console errors, real motion, pointer input, every slider and button, at desktop and phone widths. Cards that looked like an empty stage or repeated another card's idea were cut, with the help of a panel of three reviewer agents.
 
-The earlier highlights:
+## Catalog
+
+<img src="media/readme/art/track-catalog.svg" width="100%" alt="Track 04, back">
+
+Every technique Claude made for this project. Click a name to open it live in `index.html` (open the file locally; links jump to the card). Highlights:
+
+<p align="center"><img src="media/readme/art/catalog-overview.svg" width="100%" alt="The 13 catalog sections as bars, sized by technique count: 562 in total, 495 live, 67 clips"></p>
 
 | Fluid simulation | Reaction-diffusion | Slime mold |
 |---|---|---|
@@ -995,7 +1007,7 @@ The full list below is generated from the same registry the page uses (`scripts/
 
 ## Cheat sheet
 
-<img src="media/readme/art/track-cheat-sheet.svg" width="100%" alt="Track 04, spring">
+<img src="media/readme/art/track-cheat-sheet.svg" width="100%" alt="Track 05, spring">
 
 **Prompt template**
 
@@ -1044,7 +1056,7 @@ Show me test frames as a contact sheet before the full render.
 
 ## Tools used here
 
-<img src="media/readme/art/track-tools.svg" width="100%" alt="Track 05, ease-out">
+<img src="media/readme/art/track-tools.svg" width="100%" alt="Track 06, ease-out">
 
 Every tool below made something in the catalog on the reference machine (Ryzen 9 9950X, Radeon RX 9070 XT), a Windows 11 PC with no NVIDIA GPU.
 
@@ -1074,7 +1086,7 @@ Every tool below made something in the catalog on the reference machine (Ryzen 9
 
 ## Reproduce
 
-<img src="media/readme/art/track-reproduce.svg" width="100%" alt="Track 06, steps(7)">
+<img src="media/readme/art/track-reproduce.svg" width="100%" alt="Track 07, steps(7)">
 
 | What | How |
 |---|---|
