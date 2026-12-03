@@ -13,15 +13,15 @@
 | `learn/live-compare.js` | The with-vs-without comparisons, easing race, frames and fps |
 | `learn/live-scenes.js` | Camera rig, transition player, post-effects stack, moods, "your words, live", logo reveal |
 | `catalog/core.js` | The card runtime: `EX.add`, `EX.tweak`, playback bar, tweak sliders, shared WebGL context `EX.G` |
-| `catalog/*.js` | The live demos, grouped by file |
+| `catalog/*.js` | The live demos, grouped by file. The Playground toys are in `set4-*.js` to `set8-*.js` |
 | `catalog/clips-meta.json` | Descriptions of every rendered clip in `media/` |
 | `catalog/clips.js` | Generated from `clips-meta.json` by `scripts/build_catalog.py` |
 | `catalog/engine.js` | Turns every entry of `clips.js` into a video card |
-| `catalog/libs.js` + `vendor/` | Demos built on third-party libraries (each library keeps its license file in `vendor/`; a new library also needs an entry in `THIRD_PARTY_NOTICES.md`) |
+| `catalog/libs.js`, `catalog/set2-libs.js` + `vendor/` | Demos built on third-party libraries (each library keeps its license file in `vendor/`; a new library also needs an entry in `THIRD_PARTY_NOTICES.md`) |
 
 ## Add a live demo
 
-Add an `EX.add({...})` call to a file in `catalog/` (or a new file, plus a `<script>` tag in `index.html`):
+Add an `EX.add({...})` call to a file in `catalog/`, or to a new file with its own `<script>` tag in `index.html` (after `core.js` and before `site.js`, which builds the cards). A new file starts with the project's license header.
 
 ```js
 EX.add({
@@ -39,9 +39,16 @@ EX.add({
 });
 ```
 
-Options: `kind: 'dom'` gives a 640x360 `<div>` instead of a canvas. Under 1100 px `core.js` sets `--k` on it and the stage is scaled down to the card width, so pointer input must be turned into stage pixels: map positions with `(e.clientX - r.left) * 640 / r.width`, and scale drag deltas the same way, `(e.clientX - lastX) * 640 / r.width`, with `r` from the stage's `getBoundingClientRect()`. Raw deltas make the content move slower than the pointer on phones. `controls: [{ label, fn: L => ... }]` adds buttons; `stepped: true` marks simulations that advance one step per call. GPU demos share one WebGL2 context through `EX.G` (see `catalog/gpu.js`): browsers allow only a few contexts per page.
+Options: `kind: 'dom'` gives a 640x360 `<div>` instead of a canvas. Under 1100 px `core.js` sets `--k` on it and the stage is scaled down to the card width, so pointer input must be turned into stage pixels: map positions with `(e.clientX - r.left) * 640 / r.width`, and scale drag deltas the same way, `(e.clientX - lastX) * 640 / r.width`, with `r` from the stage's `getBoundingClientRect()`. Raw deltas make the content move slower than the pointer on phones. `w` and `h` change the canvas size from 640x360. A slider in `params` can also take `unit` (text after the value), `dec` (decimal places) and `restart: true` (run `setup` again when it moves). `controls: [{ label, fn: L => ... }]` adds buttons; `stepped: true` marks simulations that advance one step per call. GPU demos share one WebGL2 context through `EX.G` (see `catalog/gpu.js`): browsers allow only a few contexts per page.
 
 Each catalog section shows its first 6 cards and a "Show all" button (`FOLD` in `site.js`); a search or a filter shows every match. Put the strongest cards of a section first. A link to a card (`#ex-...`) opens its folded section, and clears a search or filter that hides it.
+
+### Playground toys
+
+A toy (`cat: 'play'`) has two more rules, because the third reel and the README GIFs are captured from it:
+
+- Put it in a file named `set4-*.js` to `set9-*.js` and use only what `core.js` provides. `source/reel3/capture.mjs` loads just `core.js` and those files.
+- Add a gesture entry for it in `source/reel3/gestures/`, which tells the scripted cursor what to do. The format is in `source/reel3/README.md`.
 
 ## Add a learning demo
 
@@ -60,7 +67,7 @@ Captions under split demos say WITHOUT and WITH, not left and right, because the
 ## Add a rendered clip
 
 1. Put the MP4 in `media/engine/`, `media/tools/`, `media/edit/` or `media/clips/` (1280x720, H.264).
-2. Add an entry to `catalog/clips-meta.json` (id, cat, file, title, aka, tool, runs, notice, use, prompt). Add `"audio": true` when the clip has a soundtrack: its card then gets a Sound button (every clip starts muted).
+2. Add an entry to `catalog/clips-meta.json` (id, cat, file, title, aka, tool, runs, notice, use, prompt, all required; `file` is relative to `media/`, for example `engine/cloth.mp4`). Add `"audio": true` when the clip has a soundtrack: its card then gets a Sound button (every clip starts muted).
 3. Run `python scripts/build_catalog.py`. It fails if any clip has no entry, so nothing can be hidden.
 
 ## Check before committing
@@ -70,12 +77,27 @@ python scripts/build_catalog.py
 cd scripts && npm i && node check_site.mjs
 ```
 
+The site check needs Chrome; set `CHROME_PATH` if it is not in its default folder.
+
 Optional type check (TypeScript as a linter; `globals.d.ts` declares the shared `window` globals and is never loaded by the page):
 
 ```
-npx -y -p typescript tsc --noEmit --allowJs --checkJs --noImplicitAny false --strict false --noUnusedLocals --target es2022 --lib dom,es2022 site/globals.d.ts site/learn/*.js site/catalog/*.js site/site.js
+npx -y -p typescript@7 tsc --noEmit --allowJs --checkJs --noImplicitAny false --strict false --noUnusedLocals --target es2022 --lib dom,es2022 site/globals.d.ts site/learn/*.js site/catalog/*.js site/site.js
 ```
 
-It reports zero errors. DOM lookups carry JSDoc casts such as `/** @type {HTMLCanvasElement} */ (document.getElementById('x'))`, and arrays of mixed tuples carry JSDoc types such as `/** @type {[number, string][]} */`. Keep it at zero: treat any new report as a bug or a missing cast.
+With TypeScript 7 it reports zero errors (TypeScript 5.9 reports errors on the same code, so keep the version in the command). DOM lookups carry JSDoc casts such as `/** @type {HTMLCanvasElement} */ (document.getElementById('x'))`, and arrays of mixed tuples carry JSDoc types such as `/** @type {[number, string][]} */`. Keep it at zero: treat any new report as a bug or a missing cast.
 
-`check_site.mjs` fails on any unloaded script, unused vendor file, missing file, duplicate id, broken `#link`, prompt `{placeholder}` with no slider, slider unit written twice in a prompt, video that does not play, card without a section, or console error. It renders every card and learning demo at 1700 px, then checks the narrow layouts at 820 and 390 px (DOM stage scaling, stacked split demos, phone designs, the tweak panel, the mobile menu), search, filters, folding, card links, scroll restore, and the WebGPU CPU fallback with no adapter and with no `navigator.gpu`. Add `--shots <dir>` to save a screenshot of every card and learning demo, at every width.
+`check_site.mjs` fails on any unloaded script, unused vendor file, missing file, duplicate id, broken `#link`, prompt `{placeholder}` with no slider, slider unit written twice in a prompt, video that does not play, card without a section, or console error. It renders every card and learning demo at 1700 px, then checks the narrow layouts at 820 and 390 px (DOM stage scaling, stacked split demos, phone designs, the tweak panel, the mobile menu), search, filters, folding, card links, scroll restore, and the WebGPU CPU fallback with no adapter and with no `navigator.gpu`. Add `--shots <dir>` to save a screenshot of every card and learning demo, at every width. `--filter <text>` renders only the cards whose id contains the text; every other check still runs.
+
+## Update the README images and tables
+
+After you add or change a card or a clip, run these from the repository root. They need FFmpeg on PATH, Chrome, and `npm i` in both `scripts/` and `source/reel3/`:
+
+```
+node scripts/export_catalog.mjs
+node scripts/make_readme_media.mjs
+node scripts/make_readme_art.mjs
+python scripts/build_readme.py
+```
+
+`make_readme_media.mjs` writes one GIF per card to `media/readme/cards/<id>.gif` (the `id` given to `EX.add`, without `ex-`; clip ids start with `clip-`). `--only <id>,<id>` rebuilds just the named outputs. It reuses a Playground capture it finds in `_work/reel3/sd/`, so delete `<card id>.mp4` there after you change a toy.

@@ -24,7 +24,7 @@
 <div id="count"></div>
 <script type="module">
 // One million particles. A compute shader moves them through a curl-noise flow field,
-// then pulls them into a spinning torus. Points are drawn additively into a 2x-size
+// then pulls them into a spinning Thomas attractor. Points are drawn additively into a 2x-size
 // half-float buffer with fading trails, then downsampled, glowed and tone mapped.
 // window.renderFrame(f) advances the simulation to frame f (call frames in order).
 const N = 1_000_000, W = 1280, H = 720, SS = 2, FPS = 30, SUBSTEPS = 2;

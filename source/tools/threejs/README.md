@@ -1,7 +1,10 @@
 # Three.js example: glass knot over an instanced wave field
 
 Three.js is a JavaScript library for real-time 3D in the browser (WebGL).
-This scene uses:
+
+Clip: [`media/tools/threejs.mp4`](../../../media/tools/threejs.mp4) (7 s, 210 frames, 1280x720, 30 fps).
+
+The whole scene is in `index.html`. It uses:
 
 - `MeshPhysicalMaterial` glass (transmission, thickness, IOR, clearcoat,
   iridescence) on a torus knot with a glowing core inside
@@ -14,15 +17,15 @@ This scene uses:
 
 Time is not real time: the page exposes `window.renderFrame(f)`, which sets
 the scene to frame `f` (30 fps) and renders once. `render.mjs` serves this
-folder over HTTP (ES modules and import maps do not load from file://),
-drives headless Chrome on the GPU with playwright-core, and saves one PNG per
-frame.
+folder over HTTP on port 8124 (ES modules and import maps do not load from
+file://), drives headless Chrome on the GPU with playwright-core, and saves one
+PNG per frame.
 
 ## Install
 
     npm install
 
-render.mjs needs Google Chrome. It uses `CHROME_PATH` if that is set, else the
+`render.mjs` needs Google Chrome. It uses `CHROME_PATH` if that is set, else the
 standard install path for the OS (on Windows,
 `C:/Program Files/Google/Chrome/Application/chrome.exe`). For another path, set
 `CHROME_PATH` to your Chrome executable before you render.
@@ -33,7 +36,9 @@ standard install path for the OS (on Windows,
     ffmpeg -framerate 30 -i frames/f_%05d.png -an -c:v libx264 -crf 22 -preset slow -pix_fmt yuv420p -movflags +faststart threejs.mp4
 
 Arguments: page, output folder, frame count, parallel browser tabs. Add frame
-numbers at the end to render only those (for example `... 210 2 0 105 209`).
+numbers at the end to render only those (for example
+`node render.mjs index.html test 210 2 0 105 209`).
 
-To view it live, serve the folder (for example `npx serve .`) and call
-`renderFrame(n)` from the console, or add a requestAnimationFrame loop.
+To view it in your own browser, serve the folder (for example `npx serve .`)
+and call `renderFrame(n)` from the console, or add a `requestAnimationFrame`
+loop. The page draws nothing until `renderFrame` is called.

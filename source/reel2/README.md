@@ -8,15 +8,15 @@ Source for `media/reel/claude-motion-reel-2.mp4`: a 42.5 s beat-synced showreel 
 
 ## Rebuild
 
-Run from the repo root (needs `ffmpeg` on PATH and the clips in `media/`):
+Run from the repo root. It needs uv, `ffmpeg` on PATH, the clips in `media/` and the Bahnschrift font at `C:/Windows/Fonts/bahnschrift.ttf`, so as written it runs on Windows:
 
 ```
 uv run --with numpy --with scipy source/reel2/make_reel2.py
 ```
 
-It takes about 30 s on the CPU and runs one FFmpeg at a time with `-threads 8`. Temp files go in `_work/reel2/build/` and are deleted at the end; pass `--keep` to keep them (the soundtrack is `soundtrack.wav` there).
+It overwrites `media/reel/claude-motion-reel-2.mp4`, takes about 30 s on the CPU and runs one FFmpeg at a time with `-threads 8`. Temp files go in `_work/reel2/build/`; pass `--keep` to keep them (the soundtrack is `soundtrack.wav` there). You can name another work folder as an argument. Without `--keep` the whole work folder is deleted at the end, so do not name a folder that holds other files.
 
-To change the edit, edit the `SHOTS` list: each row is the clip, the in-point in seconds, the length in beats, an optional lower-left label and whether the shot gets a flash and zoom punch. The soundtrack follows the same list, so cuts stay on the beat.
+To change the edit, edit the `SHOTS` list: each row is the clip, the in-point in seconds, the length in beats, an optional lower-left label and whether the shot gets a flash and zoom punch. Lengths are whole beats, so cuts stay on the beat, and the total length and ending hit of the soundtrack follow the list. The music's section changes do not: `soundtrack()` puts the drop 32 beats after the first shot, the end of the fast section 16 beats after the drop and the half-time section 16 beats after that. If you change the number of beats in a section, change those values too.
 
 ## How it works
 
@@ -29,8 +29,8 @@ To change the edit, edit the `SHOTS` list: each row is the clip, the in-point in
 | Time (s) | Cut rate | Shots | Music |
 |---|---|---|---|
 | 0.0 to 3.0 | | Title card, fades in from black | Pad swell, soft riser |
-| 3.0 to 19.0 | One per bar (2 s) | Spectrogram word, floating island, neon installation, CNC engraving, prism, Lumen time-lapse, liquid hourglass, VFX composite | Kick and bass, then hats, claps and arpeggio; riser and snare roll in the last bar |
-| 19.0 to 27.0 | One per beat (0.5 s) | Light ribbons, path tracer, speaker, diffraction, slit-scan, MPM, dominoes, video wall, optical flow, rack focus, pixel sort, motion tracking, VHS, photomosaic, optimizers, FFmpeg graph | The drop: crash on every bar, 16th hats, 16th bass, fast arpeggio; flash and punch on each downbeat |
+| 3.0 to 19.0 | One per bar (2 s) | Spectrogram word, floating island, neon installation, CNC engraving, prism, Lumen time-lapse, liquid hourglass, VFX composite | Kick and bass, then hats, then claps and arpeggio; riser and snare roll in the last bar |
+| 19.0 to 27.0 | One per beat (0.5 s) | Light ribbons, path tracer, speaker, diffraction, slit-scan, MPM, dominoes, video wall, optical flow, rack focus, pixel sort, motion tracking, VHS, photomosaic, optimizers, FFmpeg graph | The drop: crash on every bar, busier hats, eighth-note bass, 16th-note arpeggio; flash and punch on each downbeat |
 | 27.0 to 35.0 | One per bar | PyVista flow, exploded view, font rasterizer, Super 8 | Groove with open hats |
-| 35.0 to 39.0 | One shot for two bars | Skipping stone at dusk | Half-time drums, reverse riser |
+| 35.0 to 39.0 | One shot for two bars | Skipping stone at dusk | Half-time drums, then a short riser into the end card |
 | 39.0 to 42.5 | | End card, fades out to black | Ending hit and bells |

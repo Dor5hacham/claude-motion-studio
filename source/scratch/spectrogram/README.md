@@ -9,10 +9,11 @@ One Rust file with no crates that makes a sound whose spectrogram spells MOTION,
 - Picture: the spectrogram scrolls left up to a coral playhead, so the letters appear exactly when you hear them. Decibels map through navy, violet, coral, amber and cream; a waveform strip shows the samples, and faint lines mark every 1 kHz.
 
 ## Render
-Set `CARGO_TARGET_DIR` to a folder outside the repo first. The font comes from `C:/Windows/Fonts`; pass `--font` to use another TrueType file.
+Run these from this folder (`source/scratch/spectrogram`) in Git Bash. The font comes from `C:/Windows/Fonts`; pass `--font` to use another TrueType file. The program writes `audio.wav` (mono, 44.1 kHz) next to the frames.
 ```
+export CARGO_TARGET_DIR="$HOME/cargo-target"   # any folder outside the repo
 RUSTFLAGS="-C target-cpu=native" cargo build --release
-spectrogram frames
+"$CARGO_TARGET_DIR/release/spectrogram" frames
 ffmpeg -framerate 30 -i frames/f_%04d.ppm -i frames/audio.wav -c:v libx264 -crf 20 -preset slow -pix_fmt yuv420p -c:a aac -b:a 160k -shortest -movflags +faststart -threads 8 rust-spectrogram-word.mp4
 ```
 The full run, sound and frames, takes about 5 s.

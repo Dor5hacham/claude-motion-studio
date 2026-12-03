@@ -513,7 +513,7 @@
   "aka": "FuncAnimation, data animation, ML explainer, gradient descent",
   "tool": "Matplotlib (FuncAnimation, mplot3d, FFMpegWriter)",
   "runs": "CPU",
-  "notice": "SGD, momentum and Adam start at the same point on the Rosenbrock function. SGD zigzags and crawls, momentum picks up speed, Adam reaches the minimum first; you see it on a slowly orbiting 3D surface, on a contour map and as loss curves. Matplotlib redraws the figure each frame and FFmpeg records it.",
+  "notice": "SGD, momentum and Adam start at the same point on the Rosenbrock function. SGD zigzags and crawls, momentum picks up speed, Adam ends closest to the minimum; you see it on a slowly orbiting 3D surface, on a contour map and as loss curves. Matplotlib redraws the figure each frame and FFmpeg records it.",
   "use": "machine learning and science explainers, papers and lectures, animated data figures",
   "prompt": "Matplotlib animation, 8 s 1280x720 at 30 fps, saved with FFMpegWriter: SGD (lr 0.0012), momentum (0.9, lr 0.0004) and Adam (lr 0.06) from (-1.7, 2.6) on the Rosenbrock function, 3 steps per frame. Left: 3D surface of log10(1 + loss) with a custom navy-violet-coral colormap, trails and glowing heads, camera orbiting with view_init. Right: contour map with the paths and a star at (1, 1), and loss per step on a log axis. Dark background, Bahnschrift, amber/cyan/coral, live step and loss readout."
  },
