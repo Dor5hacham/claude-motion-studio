@@ -1,0 +1,8 @@
+{
+  "name": "motion-studio-reel3",
+  "private": true,
+  "license": "MIT",
+  "author": "Dor5hacham",
+  "type": "module",
+  "devDependencies": { "playwright-core": "^1.56.0" }
+}
