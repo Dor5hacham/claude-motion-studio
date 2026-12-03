@@ -33,6 +33,9 @@ Created by Dor Shacham (Dor5hacham) with Claude Code (Opus 5.5). No stock footag
 > [!NOTE]
 > **Open source, MIT License.** You can use, copy, change and share this code, also in commercial work. Keep the copyright notice. See [License](#license).
 
+> [!IMPORTANT]
+> **Maintenance.** I maintain this repository from time to time, but not always. Issues and pull requests can wait a long time for an answer, and some may get no answer. If you need a fix fast, fork the repository: the license lets you keep your own copy going.
+
 ## Quick start
 
 <img src="media/readme/art/track-quick-start.svg" width="100%" alt="Track 00, expo-out">
@@ -881,5 +884,9 @@ Copyright (c) 2026 Dor5hacham.
 Motion Studio is open source under the [MIT License](LICENSE). The code and content are mine, and I release them for everyone to use. You can use, copy, change, merge, publish, share and sell the code, the page, the docs and the rendered clips, in personal or commercial work. The one condition: keep the copyright notice and the license text in every copy or substantial part. There is no warranty.
 
 Third-party parts keep their own licenses, which the MIT License does not change. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Note that GSAP and its plugins in `site/vendor/` use GreenSock's own no-charge license, which is not an open source license.
+
+### Maintenance
+
+I maintain this repository from time to time, but not always. Issues and pull requests are welcome, but they can wait a long time for an answer, and some may get no answer. Fork it if you need changes on your own schedule.
 
 <p align="center"><img src="media/readme/art/footer.svg" width="100%" alt="Out point: every frame from code. Motion Studio, (c) 2026 Dor5hacham, MIT License."></p>
