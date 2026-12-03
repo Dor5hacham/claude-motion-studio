@@ -15,10 +15,11 @@ A 2D flow solver and renderer in one Rust file with no crates (std threads only)
 - The wing is filled from its signed distance for clean edges; the gauge in the corner shows the angle of attack.
 
 ## Render
-Set `CARGO_TARGET_DIR` to a folder outside the repo first.
+Run these from this folder (`source/scratch/windtunnel`) in Git Bash. `THREADS` sets the thread count (default 12).
 ```
+export CARGO_TARGET_DIR="$HOME/cargo-target"   # any folder outside the repo
 RUSTFLAGS="-C target-cpu=native" cargo build --release
-THREADS=12 windtunnel frames --frames 240
+THREADS=12 "$CARGO_TARGET_DIR/release/windtunnel" frames --frames 240
 ffmpeg -framerate 30 -i frames/f_%04d.ppm -c:v libx264 -crf 20 -preset slow -pix_fmt yuv420p -movflags +faststart -threads 8 rust-lbm-windtunnel.mp4
 ```
-Options: `--frames`, `--steps` (lattice steps per frame), `--warm`, `--from`, `--every` (write every n-th frame for a quick look). The whole run takes about one minute on a Ryzen 9 9950X with 12 threads.
+Options: `--frames`, `--steps` (lattice steps per frame), `--warm`, `--from`, `--every` (write only every n-th frame; the simulation still runs in full, and the numbering has gaps). The whole run takes about one minute on a Ryzen 9 9950X with 12 threads.

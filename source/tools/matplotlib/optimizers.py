@@ -10,7 +10,7 @@
 #   right, bottom: loss per step on a log axis
 # All three start at (-1.7, 2.6). Plain gradient descent crawls along the
 # curved valley floor, momentum builds speed and overshoots the walls, Adam
-# rescales each direction and gets to the minimum first.
+# rescales each direction and ends closest to the minimum.
 #
 # Run from this folder (source/tools/matplotlib) in Git Bash:
 #   uv run --with numpy --with matplotlib python optimizers.py

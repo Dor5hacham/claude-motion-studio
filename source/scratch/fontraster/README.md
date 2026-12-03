@@ -9,10 +9,11 @@ A font parser and rasterizer in one Rust file with no crates. It reads the Georg
 - Coverage: the fill uses a signed-area accumulation rasterizer. Each edge adds the exact area it sweeps through each pixel of a row, and a running sum along the row turns that into coverage between 0 and 1. That gives the soft gray edge pixels in the magnified 34x34 grid, which is the same glyph at about 30 px.
 
 ## Render
-Set `CARGO_TARGET_DIR` to a folder outside the repo first. The fonts come from `C:/Windows/Fonts`; pass `--font` and `--labels` to use other TrueType files.
+Run these from this folder (`source/scratch/fontraster`) in Git Bash. The fonts come from `C:/Windows/Fonts`; pass `--font` and `--labels` to use other TrueType files (with TrueType outlines, not CFF). The on-screen caption names Georgia whatever font you pass.
 ```
+export CARGO_TARGET_DIR="$HOME/cargo-target"   # any folder outside the repo
 RUSTFLAGS="-C target-cpu=native" cargo build --release
-fontraster frames --frames 240
+"$CARGO_TARGET_DIR/release/fontraster" frames --frames 240
 ffmpeg -framerate 30 -i frames/f_%04d.ppm -c:v libx264 -crf 20 -preset slow -pix_fmt yuv420p -movflags +faststart -threads 8 rust-font-rasterizer.mp4
 ```
 The full render takes about 4 s.
