@@ -25,7 +25,7 @@ Add an `EX.add({...})` call to a file in `catalog/` (or a new file, plus a `<scr
 
 ```js
 EX.add({
-  cat: 'sim',                       // section: reel, type, mg, ui, sim, gpu, audio, libs, engine, tools, edit, scratch
+  cat: 'sim',                       // section: reel, play, type, mg, ui, sim, gpu, audio, libs, engine, tools, edit, scratch
   id: 'mydemo',                     // card id becomes ex-mydemo (linkable as index.html#ex-mydemo)
   title: 'My demo', aka: 'other names', tool: 'Canvas 2D', runs: 'CPU',   // runs: CPU, GPU, WEB, ENGINE
   notice: 'What you see and how it works, in 2 or 3 plain sentences.',

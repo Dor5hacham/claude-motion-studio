@@ -2,7 +2,7 @@
 <!-- Copyright (c) 2026 Dor5hacham d5shacham@gmail.com SPDX-License-Identifier: MIT -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 64" width="1280" height="64" role="img" aria-labelledby="t d">
 <title id="t">Track 03, back</title>
-<desc id="d">Chapter strip: a playhead sweeps the track with back motion and lights keyframes for reel, type, 2D, UI, sim, GPU, sound, libs, 3D, tools, edit, scratch.</desc>
+<desc id="d">Chapter strip: a playhead sweeps the track with back motion and lights keyframes for reel, play, type, 2D, UI, sim, GPU, sound, libs, 3D, tools, edit, scratch.</desc>
 <style>
 text{font-family:'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace}.d{font-family:Bahnschrift, 'Segoe UI', Helvetica, Arial, sans-serif}
 .nar{display:none}
@@ -13,17 +13,18 @@ text{font-family:'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace}.d{font-
 .ph2{animation:ph2 8s linear infinite both}
 @keyframes ph2{0%{transform:translate(300px,0);animation-timing-function:cubic-bezier(0.34,1.56,0.64,1)}20%,100%{transform:translate(1160px,0)}}
 .k0{animation:k0 8s ease-out infinite both}@keyframes k0{0%,0.14%{opacity:0;transform:scale(1.9)}2.64%,100%{opacity:1;transform:scale(1)}}
-.k1{animation:k1 8s ease-out infinite both}@keyframes k1{0%,0.52%{opacity:0;transform:scale(1.9)}3.02%,100%{opacity:1;transform:scale(1)}}
-.k2{animation:k2 8s ease-out infinite both}@keyframes k2{0%,0.92%{opacity:0;transform:scale(1.9)}3.42%,100%{opacity:1;transform:scale(1)}}
-.k3{animation:k3 8s ease-out infinite both}@keyframes k3{0%,1.23%{opacity:0;transform:scale(1.9)}3.73%,100%{opacity:1;transform:scale(1)}}
-.k4{animation:k4 8s ease-out infinite both}@keyframes k4{0%,1.55%{opacity:0;transform:scale(1.9)}4.05%,100%{opacity:1;transform:scale(1)}}
-.k5{animation:k5 8s ease-out infinite both}@keyframes k5{0%,1.96%{opacity:0;transform:scale(1.9)}4.46%,100%{opacity:1;transform:scale(1)}}
-.k6{animation:k6 8s ease-out infinite both}@keyframes k6{0%,2.38%{opacity:0;transform:scale(1.9)}4.88%,100%{opacity:1;transform:scale(1)}}
-.k7{animation:k7 8s ease-out infinite both}@keyframes k7{0%,3%{opacity:0;transform:scale(1.9)}5.5%,100%{opacity:1;transform:scale(1)}}
-.k8{animation:k8 8s ease-out infinite both}@keyframes k8{0%,3.59%{opacity:0;transform:scale(1.9)}6.09%,100%{opacity:1;transform:scale(1)}}
-.k9{animation:k9 8s ease-out infinite both}@keyframes k9{0%,4.07%{opacity:0;transform:scale(1.9)}6.57%,100%{opacity:1;transform:scale(1)}}
-.k10{animation:k10 8s ease-out infinite both}@keyframes k10{0%,4.92%{opacity:0;transform:scale(1.9)}7.42%,100%{opacity:1;transform:scale(1)}}
-.k11{animation:k11 8s ease-out infinite both}@keyframes k11{0%,5.82%{opacity:0;transform:scale(1.9)}8.32%,100%{opacity:1;transform:scale(1)}}
+.k1{animation:k1 8s ease-out infinite both}@keyframes k1{0%,0.49%{opacity:0;transform:scale(1.9)}2.99%,100%{opacity:1;transform:scale(1)}}
+.k2{animation:k2 8s ease-out infinite both}@keyframes k2{0%,0.86%{opacity:0;transform:scale(1.9)}3.36%,100%{opacity:1;transform:scale(1)}}
+.k3{animation:k3 8s ease-out infinite both}@keyframes k3{0%,1.24%{opacity:0;transform:scale(1.9)}3.74%,100%{opacity:1;transform:scale(1)}}
+.k4{animation:k4 8s ease-out infinite both}@keyframes k4{0%,1.53%{opacity:0;transform:scale(1.9)}4.03%,100%{opacity:1;transform:scale(1)}}
+.k5{animation:k5 8s ease-out infinite both}@keyframes k5{0%,1.82%{opacity:0;transform:scale(1.9)}4.32%,100%{opacity:1;transform:scale(1)}}
+.k6{animation:k6 8s ease-out infinite both}@keyframes k6{0%,2.2%{opacity:0;transform:scale(1.9)}4.7%,100%{opacity:1;transform:scale(1)}}
+.k7{animation:k7 8s ease-out infinite both}@keyframes k7{0%,2.6%{opacity:0;transform:scale(1.9)}5.1%,100%{opacity:1;transform:scale(1)}}
+.k8{animation:k8 8s ease-out infinite both}@keyframes k8{0%,3.19%{opacity:0;transform:scale(1.9)}5.69%,100%{opacity:1;transform:scale(1)}}
+.k9{animation:k9 8s ease-out infinite both}@keyframes k9{0%,3.75%{opacity:0;transform:scale(1.9)}6.25%,100%{opacity:1;transform:scale(1)}}
+.k10{animation:k10 8s ease-out infinite both}@keyframes k10{0%,4.18%{opacity:0;transform:scale(1.9)}6.68%,100%{opacity:1;transform:scale(1)}}
+.k11{animation:k11 8s ease-out infinite both}@keyframes k11{0%,4.98%{opacity:0;transform:scale(1.9)}7.48%,100%{opacity:1;transform:scale(1)}}
+.k12{animation:k12 8s ease-out infinite both}@keyframes k12{0%,5.82%{opacity:0;transform:scale(1.9)}8.32%,100%{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 <rect x=".5" y=".5" width="1279" height="63" rx="14" fill="#0b0b10" stroke="#2a2a38"/>
@@ -38,27 +39,29 @@ text{font-family:'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace}.d{font-
 <rect x="228" y="22" width="912" height="36" rx="6" fill="#7a5cff" fill-opacity=".12" stroke="#7a5cff" stroke-opacity=".45"/><rect x="228" y="22" width="3" height="36" rx="1.5" fill="#7a5cff"/>
 <path d="M255.4,35l5,5-5,5-5,-5z" fill="#0b0b10" stroke="#ece7de" stroke-opacity=".6"/><path class="k k0" d="M255.4,35l5,5-5,5-5,-5z" fill="#ece7de" stroke="#0b0b10"/>
 <text x="266.4" y="46" font-size="17" fill="#ece7de" fill-opacity=".9">reel</text>
-<path d="M332.6,35l5,5-5,5-5,-5z" fill="#0b0b10" stroke="#ff5a36" stroke-opacity=".6"/><path class="k k1" d="M332.6,35l5,5-5,5-5,-5z" fill="#ff5a36" stroke="#0b0b10"/>
-<text x="343.6" y="46" font-size="17" fill="#ece7de" fill-opacity=".9">type</text>
-<path d="M409.7,35l5,5-5,5-5,-5z" fill="#0b0b10" stroke="#ff5a36" stroke-opacity=".6"/><path class="k k2" d="M409.7,35l5,5-5,5-5,-5z" fill="#ff5a36" stroke="#0b0b10"/>
-<text x="420.7" y="46" font-size="17" fill="#ece7de" fill-opacity=".9">2D</text>
-<path d="M465.9,35l5,5-5,5-5,-5z" fill="#0b0b10" stroke="#ff5a36" stroke-opacity=".6"/><path class="k k3" d="M465.9,35l5,5-5,5-5,-5z" fill="#ff5a36" stroke="#0b0b10"/>
-<text x="476.9" y="46" font-size="17" fill="#ece7de" fill-opacity=".9">UI</text>
-<path d="M522,35l5,5-5,5-5,-5z" fill="#0b0b10" stroke="#2bc4e6" stroke-opacity=".6"/><path class="k k4" d="M522,35l5,5-5,5-5,-5z" fill="#2bc4e6" stroke="#0b0b10"/>
-<text x="533" y="46" font-size="17" fill="#ece7de" fill-opacity=".9">sim</text>
-<path d="M588.6,35l5,5-5,5-5,-5z" fill="#0b0b10" stroke="#7a5cff" stroke-opacity=".6"/><path class="k k5" d="M588.6,35l5,5-5,5-5,-5z" fill="#7a5cff" stroke="#0b0b10"/>
-<text x="599.6" y="46" font-size="17" fill="#ece7de" fill-opacity=".9">GPU</text>
-<path d="M655.3,35l5,5-5,5-5,-5z" fill="#0b0b10" stroke="#ffb020" stroke-opacity=".6"/><path class="k k6" d="M655.3,35l5,5-5,5-5,-5z" fill="#ffb020" stroke="#0b0b10"/>
-<text x="666.3" y="46" font-size="17" fill="#ece7de" fill-opacity=".9">sound</text>
-<path d="M743,35l5,5-5,5-5,-5z" fill="#0b0b10" stroke="#2bc4e6" stroke-opacity=".6"/><path class="k k7" d="M743,35l5,5-5,5-5,-5z" fill="#2bc4e6" stroke="#0b0b10"/>
-<text x="754" y="46" font-size="17" fill="#ece7de" fill-opacity=".9">libs</text>
-<path d="M820.2,35l5,5-5,5-5,-5z" fill="#0b0b10" stroke="#5fd38d" stroke-opacity=".6"/><path class="k k8" d="M820.2,35l5,5-5,5-5,-5z" fill="#5fd38d" stroke="#0b0b10"/>
-<text x="831.2" y="46" font-size="17" fill="#ece7de" fill-opacity=".9">3D</text>
-<path d="M876.3,35l5,5-5,5-5,-5z" fill="#0b0b10" stroke="#7a5cff" stroke-opacity=".6"/><path class="k k9" d="M876.3,35l5,5-5,5-5,-5z" fill="#7a5cff" stroke="#0b0b10"/>
-<text x="887.3" y="46" font-size="17" fill="#ece7de" fill-opacity=".9">tools</text>
-<path d="M964,35l5,5-5,5-5,-5z" fill="#0b0b10" stroke="#ffb020" stroke-opacity=".6"/><path class="k k10" d="M964,35l5,5-5,5-5,-5z" fill="#ffb020" stroke="#0b0b10"/>
-<text x="975" y="46" font-size="17" fill="#ece7de" fill-opacity=".9">edit</text>
-<path d="M1041.2,35l5,5-5,5-5,-5z" fill="#0b0b10" stroke="#5fd38d" stroke-opacity=".6"/><path class="k k11" d="M1041.2,35l5,5-5,5-5,-5z" fill="#5fd38d" stroke="#0b0b10"/>
+<path d="M326.1,35l5,5-5,5-5,-5z" fill="#0b0b10" stroke="#ffb020" stroke-opacity=".6"/><path class="k k1" d="M326.1,35l5,5-5,5-5,-5z" fill="#ffb020" stroke="#0b0b10"/>
+<text x="337.1" y="46" font-size="17" fill="#ece7de" fill-opacity=".9">play</text>
+<path d="M396.9,35l5,5-5,5-5,-5z" fill="#0b0b10" stroke="#ff5a36" stroke-opacity=".6"/><path class="k k2" d="M396.9,35l5,5-5,5-5,-5z" fill="#ff5a36" stroke="#0b0b10"/>
+<text x="407.9" y="46" font-size="17" fill="#ece7de" fill-opacity=".9">type</text>
+<path d="M467.6,35l5,5-5,5-5,-5z" fill="#0b0b10" stroke="#ff5a36" stroke-opacity=".6"/><path class="k k3" d="M467.6,35l5,5-5,5-5,-5z" fill="#ff5a36" stroke="#0b0b10"/>
+<text x="478.6" y="46" font-size="17" fill="#ece7de" fill-opacity=".9">2D</text>
+<path d="M517.3,35l5,5-5,5-5,-5z" fill="#0b0b10" stroke="#ff5a36" stroke-opacity=".6"/><path class="k k4" d="M517.3,35l5,5-5,5-5,-5z" fill="#ff5a36" stroke="#0b0b10"/>
+<text x="528.3" y="46" font-size="17" fill="#ece7de" fill-opacity=".9">UI</text>
+<path d="M567,35l5,5-5,5-5,-5z" fill="#0b0b10" stroke="#2bc4e6" stroke-opacity=".6"/><path class="k k5" d="M567,35l5,5-5,5-5,-5z" fill="#2bc4e6" stroke="#0b0b10"/>
+<text x="578" y="46" font-size="17" fill="#ece7de" fill-opacity=".9">sim</text>
+<path d="M627.2,35l5,5-5,5-5,-5z" fill="#0b0b10" stroke="#7a5cff" stroke-opacity=".6"/><path class="k k6" d="M627.2,35l5,5-5,5-5,-5z" fill="#7a5cff" stroke="#0b0b10"/>
+<text x="638.2" y="46" font-size="17" fill="#ece7de" fill-opacity=".9">GPU</text>
+<path d="M687.4,35l5,5-5,5-5,-5z" fill="#0b0b10" stroke="#ffb020" stroke-opacity=".6"/><path class="k k7" d="M687.4,35l5,5-5,5-5,-5z" fill="#ffb020" stroke="#0b0b10"/>
+<text x="698.4" y="46" font-size="17" fill="#ece7de" fill-opacity=".9">sound</text>
+<path d="M768.7,35l5,5-5,5-5,-5z" fill="#0b0b10" stroke="#2bc4e6" stroke-opacity=".6"/><path class="k k8" d="M768.7,35l5,5-5,5-5,-5z" fill="#2bc4e6" stroke="#0b0b10"/>
+<text x="779.7" y="46" font-size="17" fill="#ece7de" fill-opacity=".9">libs</text>
+<path d="M839.5,35l5,5-5,5-5,-5z" fill="#0b0b10" stroke="#5fd38d" stroke-opacity=".6"/><path class="k k9" d="M839.5,35l5,5-5,5-5,-5z" fill="#5fd38d" stroke="#0b0b10"/>
+<text x="850.5" y="46" font-size="17" fill="#ece7de" fill-opacity=".9">3D</text>
+<path d="M889.2,35l5,5-5,5-5,-5z" fill="#0b0b10" stroke="#7a5cff" stroke-opacity=".6"/><path class="k k10" d="M889.2,35l5,5-5,5-5,-5z" fill="#7a5cff" stroke="#0b0b10"/>
+<text x="900.2" y="46" font-size="17" fill="#ece7de" fill-opacity=".9">tools</text>
+<path d="M970.5,35l5,5-5,5-5,-5z" fill="#0b0b10" stroke="#ffb020" stroke-opacity=".6"/><path class="k k11" d="M970.5,35l5,5-5,5-5,-5z" fill="#ffb020" stroke="#0b0b10"/>
+<text x="981.5" y="46" font-size="17" fill="#ece7de" fill-opacity=".9">edit</text>
+<path d="M1041.2,35l5,5-5,5-5,-5z" fill="#0b0b10" stroke="#5fd38d" stroke-opacity=".6"/><path class="k k12" d="M1041.2,35l5,5-5,5-5,-5z" fill="#5fd38d" stroke="#0b0b10"/>
 <text x="1052.2" y="46" font-size="17" fill="#ece7de" fill-opacity=".9">scratch</text>
 <g class="ph" transform="translate(1140,0)"><line x1="0" y1="11" x2="0" y2="61" stroke="#ff5a36" stroke-width="5" stroke-opacity=".22"/><line x1="0" y1="11" x2="0" y2="61" stroke="#ff5a36" stroke-width="1.6"/><path d="M-6,3h12v7l-6,6-6,-6z" fill="#ff5a36"/></g>
 </g>

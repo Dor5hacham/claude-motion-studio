@@ -35,6 +35,7 @@ const LIVE = [
   ['ex-ui2-glass', 'live-liquid-glass'], ['ex-g2-planet', 'live-planet'], ['ex-mg2-walk', 'live-walk-cycle'], ['ex-t2-neon', 'live-neon-sign'],
   ['ex-x-raster', 'live-software-rasterizer'], ['ex-au2-polyrhythm', 'live-polyrhythm'], ['ex-l2-d3-globe', 'live-dotted-globe'],
   ['ex-s2-attractors', 'live-strange-attractors'], ['ex-h2-lenia', 'live-lenia'],
+  ['ex-poke-jelly-critters', 'live-play-poke-jelly-critters'], ['ex-crit-gecko', 'live-play-crit-gecko'], ['ex-fire-shells', 'live-play-fire-shells'], ['ex-spin-island', 'live-play-spin-island'], ['ex-shade-ferro', 'live-play-shade-ferro'], ['ex-juice-breakout', 'live-play-juice-breakout'],
 ];
 // Rendered clips: file under media/ -> gif name, start fraction.
 const CLIPS = [
