@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Copyright (c) 2026 Dor5hacham d5shacham@gmail.com SPDX-License-Identifier: MIT -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 64" width="1280" height="64" role="img" aria-labelledby="t d">
-<title id="t">Track 05, ease-out</title>
+<title id="t">Track 06, ease-out</title>
 <desc id="d">Chapter strip: a playhead sweeps the track with ease-out motion and lights keyframes for browser, GPU, Blender, Unreal, FFmpeg, Python, Rust and Go.</desc>
 <style>
 text{font-family:'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace}.d{font-family:Bahnschrift, 'Segoe UI', Helvetica, Arial, sans-serif}
@@ -24,7 +24,7 @@ text{font-family:'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace}.d{font-
 <rect x=".5" y=".5" width="1279" height="63" rx="14" fill="#0b0b10" stroke="#2a2a38"/>
 <g class="wide">
 <rect x="18" y="14" width="4" height="38" rx="2" fill="#5fd38d"/>
-<text x="32" y="30" font-size="18" font-weight="700" letter-spacing=".12em" fill="#ece7de">TRACK 05</text>
+<text x="32" y="30" font-size="18" font-weight="700" letter-spacing=".12em" fill="#ece7de">TRACK 06</text>
 <text x="32" y="52" font-size="16" fill="#a39e96">ease-out</text>
 <path d="M200.5,10V54" stroke="#2a2a38"/>
 <path d="M228,15v-7M250.8,15v-3M273.6,15v-3M296.4,15v-3M319.2,15v-3M342,15v-3M364.8,15v-3M387.6,15v-3M410.4,15v-3M433.2,15v-3M456,15v-7M478.8,15v-3M501.6,15v-3M524.4,15v-3M547.2,15v-3M570,15v-3M592.8,15v-3M615.6,15v-3M638.4,15v-3M661.2,15v-3M684,15v-7M706.8,15v-3M729.6,15v-3M752.4,15v-3M775.2,15v-3M798,15v-3M820.8,15v-3M843.6,15v-3M866.4,15v-3M889.2,15v-3M912,15v-7M934.8,15v-3M957.6,15v-3M980.4,15v-3M1003.2,15v-3M1026,15v-3M1048.8,15v-3M1071.6,15v-3M1094.4,15v-3M1117.2,15v-3M1140,15v-7" stroke="#a39e96" stroke-opacity="0.55"/>
@@ -49,7 +49,7 @@ text{font-family:'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace}.d{font-
 </g>
 <g class="nar">
 <rect x="20" y="10" width="8" height="44" rx="4" fill="#5fd38d"/>
-<text x="44" y="47" font-size="40" font-weight="700" letter-spacing=".1em" fill="#ece7de">TRACK 05</text>
+<text x="44" y="47" font-size="40" font-weight="700" letter-spacing=".1em" fill="#ece7de">TRACK 06</text>
 <rect x="300" y="8" width="860" height="48" rx="8" fill="#5fd38d" fill-opacity=".12" stroke="#5fd38d" stroke-opacity=".5" stroke-width="2"/>
 <text x="324" y="46" font-size="36" fill="#a39e96">ease-out</text>
 <g class="ph2" transform="translate(1160,0)"><path d="M0,14V62" stroke="#ff5a36" stroke-width="5"/><path d="M-13,2h26v12l-13,11-13,-11z" fill="#ff5a36"/></g>

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-// Writes the README art, 20 animated SVGs, into media/readme/art/:
+// Writes the README art, 21 animated SVGs, into media/readme/art/:
 //  - banner.svg: the project drawn as a motion editor timeline
 //  - track-*.svg: one 1280x64 strip per README chapter, each moving with one named easing
 //  - pipeline.svg, prompt-anatomy.svg, catalog-overview.svg, footer.svg
@@ -130,15 +130,25 @@ const spring = makeSpring(0.62, 5);
 const elastic = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : 2 ** (-10 * t) * Math.sin((t * 10 - 0.75) * (2 * Math.PI / 3)) + 1);
 const linear = (t) => Math.min(1, Math.max(0, t));
 linear.css = 'linear';
+// Ease-out bounce: lands three times and never passes 1, so the playhead stays inside its panel.
+const bounce = (t) => {
+  if (t <= 0) return 0;
+  if (t >= 1) return 1;
+  const n = 7.5625, d = 2.75;
+  if (t < 1 / d) return n * t * t;
+  if (t < 2 / d) return n * (t - 1.5 / d) ** 2 + 0.75;
+  if (t < 2.5 / d) return n * (t - 2.25 / d) ** 2 + 0.9375;
+  return n * (t - 2.625 / d) ** 2 + 0.984375;
+};
 const steps7 = (t) => (t >= 1 ? 1 : Math.floor(t * 7 + 1e-9) / 7);
 steps7.css = 'steps(7)';
 const E = {
   linear, in: cubic(0.42, 0, 1, 1), out: cubic(0, 0, 0.58, 1), inOut: cubic(0.42, 0, 0.58, 1),
-  expoOut: cubic(0.16, 1, 0.3, 1), back: cubic(0.34, 1.56, 0.64, 1), elastic, spring, steps7,
+  expoOut: cubic(0.16, 1, 0.3, 1), back: cubic(0.34, 1.56, 0.64, 1), elastic, spring, bounce, steps7,
 };
 
 // Keyframes that move along one axis from a to b with an easing, arriving at endPct and holding to 100%.
-// Easings without a CSS form (spring, elastic) get one keyframe per step of the generating function.
+// Easings without a CSS form (spring, elastic, bounce) get one keyframe per step of the generating function.
 function moveKF(name, axis, a, b, endPct, ease, step = 1) {
   const tr = (v) => (axis === 'x' ? `translate(${f(v)}px,0)` : `translate(0,${f(v)}px)`);
   if (ease.css) return `@keyframes ${name}{0%{transform:${tr(a)};animation-timing-function:${ease.css}}${endPct}%,100%{transform:${tr(b)}}}`;
@@ -370,6 +380,7 @@ const put = (name, text, budget = 12 * 1024) => { files[name] = [text, budget]; 
     ['quick-start', C.coral, 'expo-out', E.expoOut, ['open index.html', 'watch', 'learn', 'copy', 'rebuild']],
     ['requirements', C.dim, 'linear', E.linear, ['Chrome or Edge 113+', 'Node 24', 'FFmpeg', 'Blender 5.2', 'Unreal 5.8', 'Rust and Go']],
     ['tutorial', C.amber, 'ease-in-out', E.inOut, ['1 how a video gets made', '2 motion vocabulary', '3 how to prompt']],
+    ['playground', C.amber, 'bounce', E.bounce, ['poke', 'drag', 'pluck', 'break', 'tinker', 'copy the prompt']],
     ['catalog', C.violet, 'back', E.back, SECTIONS.map((s) => [s[2], s[3]])],
     ['cheat-sheet', C.cyan, 'spring', E.spring, ['template', 'which tool', 'habits']],
     ['tools', C.green, 'ease-out', E.out, ['browser', 'GPU', 'Blender', 'Unreal', 'FFmpeg', 'Python', 'Rust and Go']],

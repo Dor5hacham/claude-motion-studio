@@ -7,6 +7,7 @@
 //  - GIFs of selected live demos, recorded from index.html in headless Chrome
 //  - GIFs cut from selected rendered clips
 //  - one poster per catalog section: a labeled grid of every card
+//  - page shots of the Playground section as a visitor sees it, on a desktop and on a phone
 // Usage: node scripts/make_readme_media.mjs [--only name1,name2]   (needs ffmpeg on PATH)
 // --only rebuilds just the named outputs, e.g. --only poster-ui,live-planet,hero-reel
 import { chromium } from 'playwright-core';
@@ -68,6 +69,23 @@ for (const [id, name] of LIVE.filter(([, n]) => want(n))) {
   for (let i = 0; i < 40; i++) { await target.screenshot({ path: path.join(dir, `f_${String(i).padStart(3, '0')}.png`) }); await page.waitForTimeout(60); }
   ff('-framerate', '10', '-i', path.join(dir, 'f_%03d.png'), '-vf', GIF_VF, path.join(OUT, name + '.gif'));
   console.log('gif', name);
+}
+
+// Page shots: the Playground section as a visitor sees it, with its cards already running.
+const SHOTS = [
+  ['page-playground', { viewport: { width: 1700, height: 1000 } }],
+  ['page-playground-phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }],
+];
+for (const [name, opts] of SHOTS.filter(([n]) => want(n))) {
+  const ctx = await browser.newContext(opts);
+  const sp = await ctx.newPage();
+  await sp.goto(pathToFileURL(path.join(ROOT, 'index.html')).href);
+  await sp.waitForTimeout(600);
+  await sp.evaluate(() => document.getElementById('play').scrollIntoView({ block: 'start', behavior: 'instant' }));
+  await sp.waitForTimeout(3000);
+  await sp.screenshot({ path: path.join(OUT, name + '.jpg'), type: 'jpeg', quality: 82 });
+  await ctx.close();
+  console.log('page shot', name);
 }
 
 // Posters: one labeled grid per catalog section.
