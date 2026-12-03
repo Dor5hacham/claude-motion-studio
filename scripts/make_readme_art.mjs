@@ -38,7 +38,8 @@ const RM = '@media (prefers-reduced-motion:reduce){*{animation:none!important}}'
 
 // Catalog sections in README order: key, full name, short label, color.
 const SECTIONS = [
-  ['reel', 'The reel, scene by scene', 'reel', C.text], ['type', 'Text in motion', 'type', C.coral],
+  ['reel', 'The reel, scene by scene', 'reel', C.text], ['play', 'Playground', 'play', C.amber],
+  ['type', 'Text in motion', 'type', C.coral],
   ['mg', '2D motion graphics', '2D', C.coral], ['ui', 'App and web UI motion', 'UI', C.coral],
   ['sim', 'Simulation and generative art', 'sim', C.cyan], ['gpu', 'GPU shaders', 'GPU', C.violet],
   ['audio', 'Sound and motion', 'sound', C.amber], ['libs', 'Animation libraries', 'libs', C.cyan],

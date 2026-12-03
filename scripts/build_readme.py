@@ -16,6 +16,7 @@ CATALOG = ROOT / "scripts" / "catalog.json"
 # (category id, section name, one-line blurb), in page order. The index gives the section number.
 SECTIONS = [
     ("reel", "The reel, scene by scene", "The nine scenes and cuts of the first reel."),
+    ("play", "Playground", "Toys to poke, drag, pluck and break, each with sliders to tinker with."),
     ("type", "Text in motion", "Kinetic type, reveals, scrambles and letters that melt, fill or fly."),
     ("mg", "2D motion graphics", "Shape layers, paths, morphs, parallax and other 2D animation."),
     ("ui", "App and web UI motion", "Buttons, loaders, toggles, cards and transitions for apps and sites."),
