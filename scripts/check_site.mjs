@@ -295,6 +295,8 @@ for (const W of [820, 390]) {
   const follow = async (id, label) => {
     await p.evaluate(id => { const a = document.createElement('a'); a.href = '#' + id; a.textContent = 'x'; document.querySelector('main').prepend(a); a.click(); a.remove(); }, id);
     await p.waitForTimeout(2500);
+    // html has scroll-behavior: smooth, and a long smooth scroll can outlast 2.5 s on a busy machine: wait until it stops (max 10 s).
+    for (let i = 0, last = NaN, still = 0; i < 100 && still < 4; i++) { const y = await p.evaluate(() => scrollY); still = y === last ? still + 1 : 0; last = y; await p.waitForTimeout(100); }
     const r = await p.evaluate(id => { const el = document.getElementById(id); return { vis: el.getClientRects().length > 0, top: el.getBoundingClientRect().top }; }, id);
     const gap = Math.round(r.top - await hb());
     if (!r.vis || gap < -2 || gap > NEAR) ui(`${label}: #${id} visible=${r.vis}, ${gap} px below the header`);
