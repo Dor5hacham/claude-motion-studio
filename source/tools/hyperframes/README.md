@@ -7,7 +7,8 @@ HTML page into a video. You write a normal HTML/CSS/JS "video page". Timed eleme
 frame, takes a screenshot of each frame and encodes the frames with FFmpeg. It is built for
 AI agents: there is a linter, a runtime/layout/contrast checker and inline docs in the CLI.
 
-Clip: `media/tools/hyperframes.mp4` (1280x720, 30 fps, 8 s).
+Clip: [`media/tools/hyperframes.mp4`](../../../media/tools/hyperframes.mp4) (1280x720, 30 fps, 8 s).
+The whole composition is in `index.html`.
 
 ## What the composition shows
 
@@ -29,29 +30,26 @@ Clip: `media/tools/hyperframes.mp4` (1280x720, 30 fps, 8 s).
 ## Requirements
 
 - Node.js 22 or newer and FFmpeg on PATH.
+- A network connection: the page loads GSAP 3.14.2 from the jsDelivr CDN. GSAP has its own
+  license (see [`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md)).
 - On the first check or render, the CLI downloads its own `chrome-headless-shell`
   (about 270 MB) to `~/.cache/hyperframes/chrome`. It also writes `~/.hyperframes/`
-  (config and install state). `npx hyperframes browser` manages that browser.
+  (config and install state). `npx hyperframes@0.8.140 browser` manages that browser.
 
-## Install and render
+## Check, preview and render
+
+There is nothing to install first: `npx` fetches the CLI. Run these in this folder, with the
+version the example was made with (`0.8.140`):
 
 ```bash
-# New project from scratch (what this example started from)
-npx hyperframes init launch --example blank --non-interactive
-cd launch
-# replace index.html with the one in this folder, then:
-
-npx hyperframes lint            # static checks
-npx hyperframes check           # lint + runtime + layout + contrast in headless Chrome
-npx hyperframes preview         # live preview studio in the browser
-npx hyperframes render . -o renders/launch.mp4 -f 30 -q high -w 8
+npx hyperframes@0.8.140 lint       # static checks
+npx hyperframes@0.8.140 check      # lint + runtime + layout + contrast in headless Chrome
+npx hyperframes@0.8.140 preview    # live preview studio in the browser
+npx hyperframes@0.8.140 render . -o renders/launch.mp4 -f 30 -q high -w 8
 ```
 
-In this folder, `package.json` pins the CLI version used (`hyperframes@0.8.140`), so
-`npm run check` and `npm run render` also work.
-
-Optional: set `HYPERFRAMES_NO_TELEMETRY=1` (or `DO_NOT_TRACK=1`) to switch off the CLI's
-anonymous usage telemetry.
+`package.json` has the short forms `npm run dev` (preview), `npm run check` and
+`npm run render`. The last one uses the CLI's default settings and output name.
 
 The gallery clip was re-encoded after the render:
 
@@ -59,13 +57,23 @@ The gallery clip was re-encoded after the render:
 ffmpeg -i renders/launch.mp4 -c:v libx264 -crf 22 -preset slow -pix_fmt yuv420p -movflags +faststart -an hyperframes.mp4
 ```
 
+To start your own video, create an empty project and write your own `index.html`:
+
+```bash
+npx hyperframes@0.8.140 init launch --example blank --non-interactive
+```
+
+Optional: set `HYPERFRAMES_NO_TELEMETRY=1` (or `DO_NOT_TRACK=1`) to switch off the CLI's
+anonymous usage telemetry.
+
 ## Rules that matter (from the CLI docs and linter)
 
 - Create the timeline with `gsap.timeline({ paused: true })` and register it under the
   composition id: `window.__timelines["main"] = tl`.
 - Only deterministic code: no `Date.now()`, no `Math.random()`, no CSS transitions, no
-  `repeat`/`yoyo`. The renderer seeks to each frame, so everything must be a function of time.
+  endless `repeat: -1`, and be careful with `yoyo`. The renderer seeks to each frame, so
+  everything must be a function of time.
 - Do not put a CSS `transform` on an element whose transform GSAP animates; use `fromTo`.
 - Animate transforms and opacity, not layout properties such as `letter-spacing`.
-- `npx hyperframes docs <topic>` prints the reference (data-attributes, gsap, compositions,
-  rendering, troubleshooting).
+- `npx hyperframes@0.8.140 docs <topic>` prints the reference. Topics include
+  `data-attributes`, `gsap`, `compositions`, `rendering` and `troubleshooting`.

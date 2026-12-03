@@ -1,6 +1,6 @@
 # Built from scratch: native renderers
 
-Native programs that render a clip with no engine, no graphics API and no crates or modules beyond the language's standard library. Build folders stay outside the repo (`CARGO_TARGET_DIR` for Rust, Go's own build cache through `go run` for Go).
+Native programs that render a clip with no engine, no graphics API and no crates or modules beyond the language's standard library. Each is a single source file you can read from top to bottom. All clips are 1280x720 at 30 fps and 8 s long, except the path tracer's, which is 7 s.
 
 | Folder | Language | What it is | Clip |
 |---|---|---|---|
@@ -12,4 +12,8 @@ Native programs that render a clip with no engine, no graphics API and no crates
 | `fontraster/` | Rust (std only) | TrueType parser and coverage rasterizer: a glyph's points, curves, scanline fill and pixels | `media/tools/rust-font-rasterizer.mp4` |
 | `spectrogram/` | Rust (std only) | A word hidden in sound: additive synthesis, WAV writer and FFT spectrogram, clip with audio | `media/tools/rust-spectrogram-word.mp4` |
 
-Each folder has a README with the exact build and render commands. Each program writes PPM frames; FFmpeg encodes them.
+## Build and render
+
+Each folder has a README with the exact commands. Each program writes PPM frames, and FFmpeg encodes them. You need FFmpeg, plus Rust (Cargo) for the six Rust programs or Go 1.25 or later for `flip/`. The commands are written for Git Bash.
+
+Build folders stay outside the repo: set `CARGO_TARGET_DIR` for Rust, and `go run` uses Go's own build cache. Rendered frames and clips are git-ignored. A full set of PPM frames takes about 0.7 GB, so delete it after encoding. To update the page, copy the new MP4 over the one in `media/tools/`.

@@ -1,6 +1,6 @@
 # Newton's prism: a 2D spectral light tracer in Rust, from scratch
 
-A light renderer for a flat world, in one Rust file with no crates (std threads only). A white beam travels in, a prism splits it into a rainbow on a screen, then a lens rises into the fan and focuses the colors back into white. Clip: `media/tools/rust-light2d-prism.mp4` (8 s, 1280x720, 30 fps).
+A light renderer for a flat world, in one Rust file with no crates (std threads only). A white beam travels in, a prism that rocks gently splits it into a rainbow on a screen, then a lens rises into the fan and focuses the colors back into white. Clip: `media/tools/rust-light2d-prism.mp4` (8 s, 1280x720, 30 fps).
 
 ## How it works
 - Each frame traces 600,000 rays. Every ray gets one wavelength (400 to 700 nm), a start point across the 14 px wide beam and a tiny angle spread.
@@ -11,10 +11,11 @@ A light renderer for a flat world, in one Rust file with no crates (std threads 
 - Each thread draws into its own buffer; the buffers are summed, given a glow from two Gaussian blurs and tone mapped with 1 - exp(-x). Every frame uses the same random numbers, so the noise does not flicker.
 
 ## Render
-Set `CARGO_TARGET_DIR` to a folder outside the repo first.
+Run these from this folder (`source/scratch/light2d`) in Git Bash. `THREADS` sets the thread count (default 12).
 ```
+export CARGO_TARGET_DIR="$HOME/cargo-target"   # any folder outside the repo
 RUSTFLAGS="-C target-cpu=native" cargo build --release
-THREADS=12 light2d frames --frames 240
+THREADS=12 "$CARGO_TARGET_DIR/release/light2d" frames --frames 240
 ffmpeg -framerate 30 -i frames/f_%04d.ppm -c:v libx264 -crf 20 -preset slow -pix_fmt yuv420p -movflags +faststart -threads 8 rust-light2d-prism.mp4
 ```
 Options: `--frames`, `--rays`, `--from`, `--every`. The full render takes about 1.6 minutes on a Ryzen 9 9950X with 12 threads.

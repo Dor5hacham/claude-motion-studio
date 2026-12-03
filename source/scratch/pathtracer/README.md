@@ -13,12 +13,19 @@ A physically based renderer in one Rust file with no crates: only the standard l
 - Output: bloom from two Gaussian blurs, ACES filmic tone curve, sRGB, dithering, binary PPM.
 
 ## Render
-Set `CARGO_TARGET_DIR` to a folder outside the repo first.
+Run these from this folder (`source/scratch/pathtracer`) in Git Bash. `THREADS` sets the thread count (default 12).
 ```
+export CARGO_TARGET_DIR="$HOME/cargo-target"   # any folder outside the repo
 RUSTFLAGS="-C target-cpu=native" cargo build --release
-THREADS=12 pathtracer frames --spp 64
+THREADS=12 "$CARGO_TARGET_DIR/release/pathtracer" frames --spp 64
 ffmpeg -framerate 30 -i frames/f_%04d.ppm -c:v libx264 -crf 20 -preset slow -pix_fmt yuv420p -movflags +faststart -threads 8 rust-pathtracer.mp4
 ```
-Options: `--w`, `--h`, `--spp`, `--from`, `--to`, `--step`, `--total`, `--fps`. Existing frames are skipped, so a stopped render resumes. `NODENOISE=1` writes the raw path-traced frames. A quick look: `--w 640 --h 360 --spp 16 --step 50`.
+Options: `--w`, `--h`, `--spp` (default 32; the command above uses 64), `--from`, `--to` (exclusive), `--step`, `--total` (frames in the shot), `--fps`. `NODENOISE=1` writes the raw path-traced frames.
+
+Existing frames are skipped, so a stopped render resumes. For the same reason, send a quick look to its own folder, or the final render keeps the small frames:
+
+```
+"$CARGO_TARGET_DIR/release/pathtracer" frames/quick --w 640 --h 360 --spp 16 --step 50
+```
 
 Timing on a Ryzen 9 9950X with 12 threads at 64 samples per pixel: 3.5 s per frame on average (2.9 to 4.6 s), 12.3 minutes for all 210 frames, denoiser included.

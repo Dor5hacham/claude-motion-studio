@@ -9,7 +9,7 @@ Source for the third reel: a 90 s showreel of all 230 Playground toys at 120 BPM
 
 | File | What it does |
 |---|---|
-| `runtime.js` | Runs inside the page: virtual clock, seeded random numbers, scripted pointer with a drawn cursor, 3x sharp redraw of 2D canvases |
+| `runtime.js` | Runs inside the page: virtual clock, seeded random numbers, scripted pointer with a drawn cursor, sharp redraw of 2D canvases at three times the resolution |
 | `capture.mjs` | Renders each toy frame by frame in headless Chrome, many toys in parallel |
 | `gestures/*.json` | What the pointer does with each of the 230 toys |
 | `edit.json` | The toys that get a full-screen shot, in order |
@@ -34,7 +34,7 @@ uv run --with numpy --with scipy --with pillow source/reel3/make_reel3.py
 
 - The toys are the same code the page runs. `runtime.js` replaces `performance.now`, `Date`, timers and `Math.random`, so a render repeats exactly and does not depend on the speed of the machine.
 - Walls show nine toys at their own 640x360 pixels, with no scaling.
-- Full-screen shots redraw the toy with three times the pixels. `node capture.mjs fidelity` compares that redraw with the normal render. Toys that edit pixels directly do not pass and are not used full screen.
+- Full-screen shots redraw the toy at three times the width and height. `node capture.mjs fidelity` compares that redraw with the normal render. Toys that edit pixels directly do not pass and are not used full screen.
 - Soundtrack: new music in D dorian with the drum kit of reel 2 and a synthesized wooden mallet. Every cut has a mallet hit on the beat.
 
 ## Gesture format

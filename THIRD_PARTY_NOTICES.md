@@ -2,7 +2,7 @@
 
 The owner's code and content are open source under the MIT License in the root `LICENSE` file. The third-party components below are shipped in this repository under their own licenses. Those licenses apply only to the listed files, not to the rest of the repository.
 
-Every file in `site/vendor/` was checked against the published npm package of the stated version. All of them are unmodified copies, except `three-demo.js`, which is an esbuild bundle (see below). Versions come from the file headers or, where a file has no header, from a byte-for-byte match with the npm package.
+Every library file and copied license text in `site/vendor/` was checked against the published npm package of the stated version. They are unmodified copies, except `three-demo.js`, which is an esbuild bundle (see below). `gsap.LICENSE.txt` and `p5.SOURCE.txt` are notes written for this repository. Versions come from the file headers or, where a file has no header, from a byte-for-byte match with the npm package.
 
 ## Libraries in `site/vendor/`
 
@@ -124,7 +124,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 - Copyright: Copyright 2010-2023 Mike Bostock
 - Files: `site/vendor/d3.min.js`, `site/vendor/d3.LICENSE.txt`
 - Source: https://github.com/d3/d3
-- The bundle also contains delaunator (ISC, Mapbox), https://github.com/mapbox/delaunator, and robust-predicates (Unlicense, Vladimir Agafonkin), https://github.com/mourner/robust-predicates, through d3-delaunay.
+- The bundle also contains delaunator (ISC, Mapbox), https://github.com/mapbox/delaunator, and robust-predicates (Unlicense, Vladimir Agafonkin), https://github.com/mourner/robust-predicates, through d3-delaunay, and internmap (ISC, Mike Bostock), https://github.com/mbostock/internmap, through d3-array.
 
 ### Matter.js
 
@@ -141,6 +141,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 - Copyright: Copyright (c) 2019 Preet Shihn
 - Files: `site/vendor/rough.js`, `site/vendor/rough.LICENSE.txt`
 - Source: https://github.com/rough-stuff/rough
+- The bundle also contains the runtime dependencies of Rough.js, all MIT, by Preet Shihn: hachure-fill, https://github.com/pshihn/hachure-fill, path-data-parser, https://github.com/pshihn/path-data-parser, points-on-curve, https://github.com/pshihn/bezier-points, and points-on-path, https://github.com/pshihn/points-on-path.
 
 ### Tone.js
 
@@ -161,7 +162,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ## Fonts
 
-Some clips and the reel render Microsoft system fonts, such as Segoe UI, Bahnschrift, Georgia, Consolas and Cascadia Mono. The font files are not included in this repository. The scripts and pages that use them take them from the machine that runs them (on Windows, `C:/Windows/Fonts`).
+Some clips and the reels render Microsoft system fonts, such as Segoe UI, Bahnschrift, Georgia, Consolas and Cascadia Mono. The font files are not included in this repository. The scripts and pages that use them take them from the machine that runs them (on Windows, `C:/Windows/Fonts`).
 
 ## Tools used to make the content
 
@@ -172,7 +173,7 @@ These tools are not shipped in this repository. Their licenses matter only to so
 - Unreal Engine 5.8 (`source/unreal/`): Unreal Engine EULA, https://www.unrealengine.com/eula/unreal. The clips in `media/engine/unreal-*.mp4` are rendered output. This repository ships only the project config and Python scripts, not engine code or Epic content.
 - FFmpeg: LGPL-2.1-or-later, or GPL for builds with GPL parts enabled. It is run as a separate command-line program, and no FFmpeg code is shipped. See https://ffmpeg.org/legal.html.
 - HyperFrames 0.8.140 (`source/tools/hyperframes/`): Apache-2.0. Its page loads GSAP 3.14.2 from the jsDelivr CDN at render time, under the GSAP Standard License; that copy is not shipped here.
-- Other tools (Motion Canvas, Manim Community, Taichi, PyVista, Matplotlib, Playwright, esbuild) are installed by their package managers under their own open source licenses.
+- Other tools and libraries (such as Motion Canvas, Manim Community, Taichi, PyVista, Matplotlib, NumPy, SciPy, Pillow, OpenCV, Three.js, React, Vite, Playwright, Puppeteer, esbuild) are installed by their package managers under their own open source licenses.
 
 ## Trademarks
 

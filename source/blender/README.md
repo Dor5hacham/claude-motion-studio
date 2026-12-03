@@ -1,6 +1,6 @@
 # Blender scripts
 
-Each script builds one scene from nothing, bakes its simulation if it has one, and renders PNG frames with Blender 5.2 (headless). The finished clips are in `media/engine/`; the reel's wall smash is in `source/reel/blender_scene.py`.
+Each script builds one scene from nothing, bakes its simulation if it has one, and renders PNG frames with Blender 5.2 (headless). The finished clips are in `media/engine/`, all 1280x720 at 30 fps and 5 to 10 s long. The first reel's wall smash has its own script, `source/reel/blender_scene.py`.
 
 | Script | Clip | What it shows | Blender features |
 |---|---|---|---|
@@ -8,7 +8,7 @@ Each script builds one scene from nothing, bakes its simulation if it has one, a
 | `softbody.py` | `softbody.mp4` | Gummy cubes squash on landing, a fifth drops late | Cloth with pressure, late cache start, subsurface scattering |
 | `liquid.py` | `liquid.mp4` | Paint pours over a sphere | Mantaflow FLIP liquid, mesh with speed vectors, pre-roll, Cycles on AMD HIP with motion blur on the liquid, light linking |
 | `smoke-fire.py` | `smoke-fire.mp4` | Ring of fire and smoke | Mantaflow gas, Principled Volume, Blackbody, volume-only lights |
-| `shatter.py` | `shatter.mp4` | Slab breaks into 85 pieces | Voronoi fracture with bmesh, rigid bodies, reflection-only world |
+| `shatter.py` | `shatter.mp4` | A chrome ball breaks an obsidian slab into 85 pieces | Voronoi fracture with bmesh, rigid bodies, reflection-only world |
 | `geometry-nodes.py` | `geometry-nodes.mp4` | 8,100 columns ripple | Geometry Nodes built in Python |
 | `cycles-photoreal.py` | `cycles-photoreal.mp4` | Glass and metal turntable | Cycles on AMD HIP, MNEE caustics, anisotropic metal, light linking (pedestal-only side lights) |
 | `3d-logo.py` | `3d-logo.mp4` | Letters rise with overshoot | Text to mesh, Bevel, BACK easing, curved cyc |
@@ -16,7 +16,7 @@ Each script builds one scene from nothing, bakes its simulation if it has one, a
 | `ocean.py` | `ocean.mp4` | Buoy bobs at sunset in its own foam ring, mirrored in the water | Ocean modifier, scripted floating, shader foam, Cycles on AMD HIP (path-traced reflections) |
 | `particles-fur.py` | `particles-fur.mp4` | Fur ball bounces and shakes | Particle hair, hair dynamics with floor collision |
 | `toon-line-art.py` | `toon-line-art.mp4` | Anime floating island with a windmill and a waterfall | Shader to RGB with constant color ramps (toon bands), Grease Pencil Line Art modifier, camera-only sky gradient |
-| `beat-speaker.py` | `beat-speaker.mp4` (with sound) | Woofer pumps and beads hop to a drum-and-bass loop, LED ring shows the spectrum | Music synthesized in NumPy and written as `beat.wav`, per-frame FFT, keyframes baked with `foreach_set`, motion blur; mux the WAV with `-i beat.wav -c:a aac -shortest` |
+| `beat-speaker.py` | `beat-speaker.mp4` (with sound) | Woofer pumps and beads hop to a drum-and-bass loop, LED ring shows the spectrum | Music synthesized in NumPy and written as `beat.wav`, per-frame FFT, keyframes baked with `foreach_set`, motion blur |
 | `god-rays.py` | `god-rays.mp4` | Sun shafts widen through tilting blinds into a dusty room | Eevee volumetrics with sun shadows (tile 1:2, 128 steps), Principled Volume with drifting 4D noise density, Geometry Nodes dust motes, the sun as the only light |
 | `vine-growth.py` | `vine-growth.mp4` | Ivy spirals up a glossy vase, leaves and berries pop in | Geometry Nodes simulation zone built in Python, Sample Nearest Surface and Geometry Proximity, Points to Curves, Curve to Mesh; the script steps every frame before rendering it so the simulation cache is complete |
 | `exploded-view.py` | `exploded-view.mp4` | Keyboard switch comes apart into seven labeled parts, then clicks back together | Parts from primitives (bmesh, Solidify, Bevel), staggered QUINT keyframes, billboard call-outs faded per object, raytraced refraction |
@@ -28,12 +28,30 @@ Blender is licensed under the GNU GPL. These scripts only drive Blender through 
 
 ## Run one
 
-From this folder, with Blender 5.2. Set `BLENDER` to the path of your Blender 5.2 executable first, for example `export BLENDER="/c/Program Files/Blender Foundation/Blender 5.2/blender.exe"` for the default Windows install:
+You need Blender 5.2 and FFmpeg. Run these from this folder (`source/blender`) in Git Bash. Set `BLENDER` to the path of your Blender 5.2 executable first; the example is the default Windows install:
 
 ```
+export BLENDER="/c/Program Files/Blender Foundation/Blender 5.2/blender.exe"
 "$BLENDER" -b -P cloth.py -- "C:/temp/cloth"          # all frames
-"$BLENDER" -b -P cloth.py -- "C:/temp/cloth" 60       # one test frame
+"$BLENDER" -b -P cloth.py -- "C:/temp/cloth" 60       # one test frame, written as test_0060.png
 ffmpeg -framerate 30 -i "C:/temp/cloth/f_%04d.png" -c:v libx264 -crf 22 -preset slow -pix_fmt yuv420p -movflags +faststart ../../media/engine/cloth.mp4
 ```
 
-Each script's header comment describes the scene and its arguments (some accept a list of test frames or a preview range). `liquid.py` and `smoke-fire.py` pre-roll their simulation, so their frames start at `f_0013.png` and `f_0021.png`: add `-start_number 13` or `-start_number 21` (and `-frames:v 150`) to the ffmpeg command. Simulations rebake on every run. On a Radeon RX 9070 XT the liquid bake takes about 17 minutes and its Cycles render with motion blur about 12; the fire bake takes about 5 minutes plus 2 to 3 of rendering; the Cycles ocean takes about 11 to 14 minutes and the Cycles turntable about 7.5; the other shots take 1 to 7 minutes in total. `liquid.py` caches its data as UNI, not OpenVDB: with OpenVDB, Mantaflow silently skips the mesh speed vectors and Cycles draws no motion blur on the liquid.
+The last command overwrites the committed clip. The newer clips (`beat-speaker`, `domino`, `engrave`, `exploded-view`, `god-rays`, `skipping-stone`, `toon-line-art`, `vine-growth`) were encoded with `-crf 20`, the others with `-crf 22`.
+
+Each script's header comment describes the scene and its arguments:
+
+- Some take one test frame, others a comma-separated list such as `30,90,150`. `softbody.py` also takes `start:end:step` for a half-size preview, and `domino.py` takes `bake` to simulate without rendering.
+- `liquid.py` and `smoke-fire.py` pre-roll their simulation, so their frames start at `f_0013.png` and `f_0021.png`. Put `-start_number 13` or `-start_number 21` before `-i` in the FFmpeg command.
+- `beat-speaker.py` writes `beat.wav` next to its frames. Add it as a second input: `-i "<out_dir>/beat.wav" -c:a aac -shortest`.
+
+What to change on another machine:
+
+- `3d-logo.py` and `engrave.py` load Segoe UI Bold, and `exploded-view.py` loads Bahnschrift, from `C:\Windows\Fonts`.
+- The three Cycles scripts (`liquid.py`, `ocean.py`, `cycles-photoreal.py`) set up the GPU through AMD HIP only. Without a HIP device they render on the CPU (and the turntable drops from 160 to 48 samples). For an NVIDIA or Apple GPU, change `compute_device_type` in the script.
+
+## Render times
+
+Simulations rebake on every run. On a Radeon RX 9070 XT the liquid bake takes about 17 minutes and its Cycles render with motion blur about 12; the fire bake takes about 5 minutes plus 2 to 3 of rendering; the Cycles ocean takes about 11 to 14 minutes and the Cycles turntable about 7.5; the other shots take 1 to 7 minutes in total.
+
+`liquid.py` caches its data as UNI, not OpenVDB: with OpenVDB, Mantaflow silently skips the mesh speed vectors and Cycles draws no motion blur on the liquid.

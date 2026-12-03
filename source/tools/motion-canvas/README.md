@@ -9,14 +9,15 @@ everything outside a selection, and morph one version of the code into another w
 automatic diff. The editor runs in the browser on a Vite dev server, and the
 `@motion-canvas/ffmpeg` exporter writes an MP4.
 
-Clip: `media/tools/motion-canvas.mp4` (1280x720, 30 fps, 7.7 s).
+Clip: [`media/tools/motion-canvas.mp4`](../../../media/tools/motion-canvas.mp4) (1280x720, 30 fps, 7.7 s).
+The scene is in `src/scenes/explainer.tsx`.
 
 ## What the scene shows
 
 - A `Code` node with a custom Lezer highlighter (`@lezer/javascript` plus a
   `HighlightStyle` in the reel palette).
 - `code().selection(lines(2, 4), 0.5)`: focus on the `for ... await` loop.
-- `code().code(AFTER, 1.0)`: the loop morphs into `Promise.all(ids.map(fetchUser))`.
+- `code().code(AFTER, 1.0, easeInOutCubic)`: the loop morphs into `Promise.all(ids.map(fetchUser))`.
 - `code().selection(word(2, 9, 31), 0.5)`: focus on the `Promise.all` call.
 - A "network timeline" panel next to the code: three request bars grow one after another
   (`sequence`), then all at once (`all`), with a playhead and a `ms` counter bound to
@@ -34,21 +35,23 @@ Vite 5, plus the Lezer/CodeMirror packages for syntax colors.)
 
 ## Render
 
-Official path: run `npm start`, open http://localhost:9000, choose
-"Video (FFmpeg)" as the exporter in the Video Settings tab and click RENDER. The MP4 lands
-in `output/project.mp4`.
+In the editor: run `npm start`, open http://localhost:9000 and click RENDER. The
+exporter ("Video (FFmpeg)"), frame rate (30) and size (1280x720) are already set in
+`src/project.meta`. The MP4 lands in `output/project.mp4`.
 
-Motion Canvas has no official headless CLI. This folder includes `render.mjs`, which
-automates the official path: it starts Vite, opens the editor in headless Chrome with
-`puppeteer-core`, clicks RENDER and waits until the FFmpeg exporter has finished. The
-exporter, frame rate (30) and size (1280x720) come from `src/project.meta`, so no UI
-settings have to be changed.
+Without clicking: Motion Canvas has no official headless CLI, so this folder includes
+`render.mjs`, which automates the same path. It starts Vite on port 9123, opens the editor
+in headless Chrome with `puppeteer-core`, clicks RENDER and waits until the FFmpeg exporter
+has finished. It deletes an old `output/project.mp4` first.
 
 ```bash
 npm run render
 # or, with a different Chrome path:
 node render.mjs "C:/Program Files/Google/Chrome/Application/chrome.exe"
 ```
+
+`render.mjs` needs Google Chrome. It takes the path from the argument, else from
+`CHROME_PATH`, else from the standard install path for your system.
 
 The gallery clip was re-encoded after the render:
 
@@ -62,5 +65,6 @@ ffmpeg -i output/project.mp4 -c:v libx264 -crf 22 -preset slow -pix_fmt yuv420p 
   default import in `vite.config.ts` then fails with "motionCanvas is not a function".
 - JSX fragments (`<>...</>`) inside `.map()` did not render in this version; wrap each
   item in a `<Node>` instead.
-- `findFirstRange()` turns a string into a regular expression, so a string with `(` `)` or
-  `.` does not match literally. Escape it, or use `word(line, column, length)` as here.
+- `findFirstRange()` turns a string into a regular expression, so characters such as
+  `(`, `)` and `.` are not matched literally. Escape them, or use
+  `word(line, column, length)` as here.
