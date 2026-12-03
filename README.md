@@ -216,13 +216,23 @@ Every technique Claude made for this project. Click a name to open it live in `i
 
 <p align="center"><img src="media/readme/art/catalog-overview.svg" width="100%" alt="The 13 catalog sections as bars, sized by technique count: 562 in total, 495 live, 67 clips"></p>
 
-**New: the Playground.** 230 toys to poke, drag, pluck and break, each with sliders to tinker with. Open `index.html` and start at section 08. A swarm of Claude Code agents built them, and a second agent tested each one in Chrome.
+**New: the Playground.** 230 toys to poke, drag, pluck and break, each with sliders to tinker with and a prompt you can copy. Open `index.html` and start at section 08 (or open `index.html#play`).
 
-| Jelly critters | Stepping gecko | Shaped firework shells |
+| Zoetrope with a true strobe | Sunlight through a stained glass window | Hand-cranked music box |
 |---|---|---|
+| ![Zoetrope with a true strobe](media/readme/live-play-w4zoe-zoetrope.gif) | ![Sunlight through a stained glass window](media/readme/live-play-w4glass-chapel.gif) | ![Hand-cranked music box](media/readme/live-play-w4musicbox-crank.gif) |
+| **Sealed terrarium** | **Ferris wheel with swinging gondolas** | **Claw crane toy** |
+| ![Sealed terrarium](media/readme/live-play-w4terra-jar.gif) | ![Ferris wheel with swinging gondolas](media/readme/live-play-w4ferris-dusk-wheel.gif) | ![Claw crane toy](media/readme/live-play-w4claw-crane-toy.gif) |
+| **Sandcastle against the tide** | **Dusk wind sculpture with moire rings** | **Cat that hunts the laser dot** |
+| ![Sandcastle against the tide](media/readme/live-play-w4castle-tide.gif) | ![Dusk wind sculpture with moire rings](media/readme/live-play-w4kinetic-dusk-moire.gif) | ![Cat that hunts the laser dot](media/readme/live-play-w4cat-laser-pounce.gif) |
+| **Umbrella in a downpour** | **Brass clockwork sky you crank** | **Flip-disc wall you sweep with a magnet** |
+| ![Umbrella in a downpour](media/readme/live-play-w4umbrella-downpour.gif) | ![Brass clockwork sky you crank](media/readme/live-play-w4gearsky-brass-sky.gif) | ![Flip-disc wall you sweep with a magnet](media/readme/live-play-w4flip-magnet-wall.gif) |
+| **Jelly critters** | **Stepping gecko** | **Shaped firework shells** |
 | ![Jelly critters](media/readme/live-play-poke-jelly-critters.gif) | ![Stepping gecko](media/readme/live-play-crit-gecko.gif) | ![Shaped firework shells](media/readme/live-play-fire-shells.gif) |
 | **Pocket voxel island** | **Ferrofluid magnet** | **Juicy breakout** |
 | ![Pocket voxel island](media/readme/live-play-spin-island.gif) | ![Ferrofluid magnet](media/readme/live-play-shade-ferro.gif) | ![Juicy breakout](media/readme/live-play-juice-breakout.gif) |
+
+How the Playground was made: many Claude Code agents worked in parallel. Each card file was built by one agent and tested by a second agent in headless Chrome: no console errors, real motion, pointer input, every slider and button, at desktop and phone widths. Cards that looked like an empty stage or repeated another card's idea were cut, with the help of a panel of three reviewer agents.
 
 The earlier highlights:
 
