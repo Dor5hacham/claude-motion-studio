@@ -36,6 +36,9 @@ const LIVE = [
   ['ex-x-raster', 'live-software-rasterizer'], ['ex-au2-polyrhythm', 'live-polyrhythm'], ['ex-l2-d3-globe', 'live-dotted-globe'],
   ['ex-s2-attractors', 'live-strange-attractors'], ['ex-h2-lenia', 'live-lenia'],
   ['ex-poke-jelly-critters', 'live-play-poke-jelly-critters'], ['ex-crit-gecko', 'live-play-crit-gecko'], ['ex-fire-shells', 'live-play-fire-shells'], ['ex-spin-island', 'live-play-spin-island'], ['ex-shade-ferro', 'live-play-shade-ferro'], ['ex-juice-breakout', 'live-play-juice-breakout'],
+  ['ex-w4zoe-zoetrope', 'live-play-w4zoe-zoetrope'], ['ex-w4glass-chapel', 'live-play-w4glass-chapel'], ['ex-w4musicbox-crank', 'live-play-w4musicbox-crank'], ['ex-w4terra-jar', 'live-play-w4terra-jar'],
+  ['ex-w4kinetic-dusk-moire', 'live-play-w4kinetic-dusk-moire'], ['ex-w4ferris-dusk-wheel', 'live-play-w4ferris-dusk-wheel'], ['ex-w4castle-tide', 'live-play-w4castle-tide'], ['ex-w4claw-crane-toy', 'live-play-w4claw-crane-toy'],
+  ['ex-w4cat-laser-pounce', 'live-play-w4cat-laser-pounce'], ['ex-w4umbrella-downpour', 'live-play-w4umbrella-downpour'], ['ex-w4gearsky-brass-sky', 'live-play-w4gearsky-brass-sky'], ['ex-w4flip-magnet-wall', 'live-play-w4flip-magnet-wall'],
 ];
 // Rendered clips: file under media/ -> gif name, start fraction.
 const CLIPS = [
