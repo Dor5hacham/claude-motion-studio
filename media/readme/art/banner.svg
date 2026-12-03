@@ -9,8 +9,8 @@ text{font-family:'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace}.d{font-
 .clip{font-size:12px;font-weight:600}
 .ph{animation:ph 8s linear infinite both}@keyframes ph{from{transform:translate(150px,0)}to{transform:translate(1248px,0)}}
 .kf{transform-box:fill-box;transform-origin:center;animation:kf 8s ease-out infinite both}@keyframes kf{0%{transform:scale(1.8)}9%,100%{transform:scale(1)}}
-.word{animation:word 8s cubic-bezier(0.16,1,0.3,1) infinite both}@keyframes word{0%{transform:translate(0,96px)}12%,100%{transform:translate(0,0)}}
-.pop{transform-box:fill-box;transform-origin:50% 100%;animation:pop 8s cubic-bezier(0.34,1.56,0.64,1) infinite both}@keyframes pop{0%,6%{transform:scale(0)}15%,100%{transform:scale(1)}}
+.word{animation:word 8s cubic-bezier(0.16,1,0.3,1) infinite both}@keyframes word{0%{transform:translate(0,16px)}12%,100%{transform:translate(0,0)}}
+.pop{transform-box:fill-box;transform-origin:50% 100%;animation:pop 8s cubic-bezier(0.34,1.56,0.64,1) infinite both}@keyframes pop{0%,6%{transform:scale(.9)}15%,100%{transform:scale(1)}}
 .bx{animation:bx 4s linear infinite both}@keyframes bx{0%,100%{transform:translate(0,0)}50%{transform:translate(380px,0)}}
 .by{animation:by 1s cubic-bezier(.3,0,.7,.4) infinite both}@keyframes by{0%,100%{transform:translate(0,-96px);animation-timing-function:cubic-bezier(.4,0,1,1)}50%{transform:translate(0,0);animation-timing-function:cubic-bezier(0,0,.6,1)}}
 .sq{transform-box:fill-box;transform-origin:50% 100%;animation:sq 1s linear infinite both}@keyframes sq{0%,36%{transform:scale(1,1)}46%{transform:scale(.9,1.14)}50%{transform:scale(1.35,.66)}56%{transform:scale(.92,1.1)}70%,100%{transform:scale(1,1)}}

@@ -3,15 +3,15 @@
 # Motion Studio: what Claude can animate, what it is called, and how to ask for it
 
 <p align="center">
-<a href="#reels"><img src="media/readme/art/nav-reels.svg" height="29" alt="Reels"></a>
-<a href="#quick-start"><img src="media/readme/art/nav-quick-start.svg" height="29" alt="Quick start"></a>
-<a href="#playground"><img src="media/readme/art/nav-playground.svg" height="29" alt="Playground"></a>
-<a href="#tutorial"><img src="media/readme/art/nav-tutorial.svg" height="29" alt="Tutorial"></a>
-<a href="#cheat-sheet"><img src="media/readme/art/nav-cheat-sheet.svg" height="29" alt="Cheat sheet"></a>
-<a href="#catalog"><img src="media/readme/art/nav-catalog.svg" height="29" alt="Catalog"></a>
-<a href="#tools-used-here"><img src="media/readme/art/nav-tools.svg" height="29" alt="Tools"></a>
-<a href="#reproduce"><img src="media/readme/art/nav-reproduce.svg" height="29" alt="Reproduce"></a>
-<a href="#license"><img src="media/readme/art/nav-license.svg" height="29" alt="License"></a>
+<a href="#reels"><img src="media/readme/art/nav-reels.svg" height="26" alt="Reels"></a>
+<a href="#quick-start"><img src="media/readme/art/nav-quick-start.svg" height="26" alt="Quick start"></a>
+<a href="#playground"><img src="media/readme/art/nav-playground.svg" height="26" alt="Playground"></a>
+<a href="#tutorial"><img src="media/readme/art/nav-tutorial.svg" height="26" alt="Tutorial"></a>
+<a href="#cheat-sheet"><img src="media/readme/art/nav-cheat-sheet.svg" height="26" alt="Cheat sheet"></a>
+<a href="#catalog"><img src="media/readme/art/nav-catalog.svg" height="26" alt="Catalog"></a>
+<a href="#tools-used-here"><img src="media/readme/art/nav-tools.svg" height="26" alt="Tools"></a>
+<a href="#reproduce"><img src="media/readme/art/nav-reproduce.svg" height="26" alt="Reproduce"></a>
+<a href="#license"><img src="media/readme/art/nav-license.svg" height="26" alt="License"></a>
 </p>
 
 <p align="center"><a href="media/reel/claude-motion-reel-3.mp4"><img src="media/readme/hero-reel-3.gif" width="100%" alt="Parts of reel 3: Playground toys played by a scripted cursor, full screen and in walls"></a><br><sub><b>Reel 3</b>, 90 s: all 230 Playground toys, played by code. <a href="media/reel/claude-motion-reel-3.mp4">Watch with sound</a></sub></p>
