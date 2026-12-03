@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright (c) 2026 Dor5hacham d5shacham@gmail.com SPDX-License-Identifier: MIT -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 96" width="1280" height="96" role="img" aria-labelledby="t d">
+<title id="t">Track 00: Three videos where every frame comes from code</title>
+<desc id="d">Chapter header 00: Three videos where every frame comes from code. A playhead crosses it with expo-out motion.</desc>
+<style>
+text{font-family:'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace}.d{font-family:Bahnschrift, 'Segoe UI', Helvetica, Arial, sans-serif}
+.nar{display:none}
+@media (max-width:600px){.wide{display:none}.nar{display:inline}}
+.ph{animation:ph 8s linear infinite both}
+@keyframes ph{0%{transform:translate(150px,0);animation-timing-function:cubic-bezier(0.16,1,0.3,1)}22%,100%{transform:translate(1010px,0)}}
+.gx{animation:gx 8s linear infinite both}
+@keyframes gx{0%{transform:translate(0px,0);animation-timing-function:linear}22%,100%{transform:translate(150px,0)}}
+.gy{animation:gy 8s linear infinite both}
+@keyframes gy{0%{transform:translate(0,0px);animation-timing-function:cubic-bezier(0.16,1,0.3,1)}22%,100%{transform:translate(0,-44px)}}
+.ln{animation:ln 8s cubic-bezier(0.16,1,0.3,1) infinite both}@keyframes ln{0%{opacity:0;transform:translate(-26px,0)}12%,100%{opacity:1;transform:translate(0,0)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect x=".5" y=".5" width="1279" height="95" rx="14" fill="#0b0b10" stroke="#2a2a38"/>
+<g class="wide">
+<rect x="14" y="14" width="6" height="68" rx="3" fill="#ff5a36"/>
+<text class="d" x="36" y="70" font-size="62" font-weight="700" textLength="67" lengthAdjust="spacingAndGlyphs" fill="#ff5a36">00</text>
+<path d="M126.5,16V80" stroke="#2a2a38"/>
+<g class="ln"><text class="d" x="150" y="50" font-size="30" font-weight="600" textLength="678.9" lengthAdjust="spacingAndGlyphs" fill="#ece7de">Three videos where every frame comes from code</text></g>
+<path d="M150,80v-8M170,80v-3M190,80v-3M210,80v-3M230,80v-3M250,80v-8M270,80v-3M290,80v-3M310,80v-3M330,80v-3M350,80v-8M370,80v-3M390,80v-3M410,80v-3M430,80v-3M450,80v-8M470,80v-3M490,80v-3M510,80v-3M530,80v-3M550,80v-8M570,80v-3M590,80v-3M610,80v-3M630,80v-3M650,80v-8M670,80v-3M690,80v-3M710,80v-3M730,80v-3M750,80v-8M770,80v-3M790,80v-3M810,80v-3M830,80v-3M850,80v-8M870,80v-3M890,80v-3M910,80v-3M930,80v-3M950,80v-8M970,80v-3M990,80v-3M1010,80v-3" stroke="#ff5a36" stroke-opacity="0.6"/>
+<g class="ph" transform="translate(1010,0)"><line x1="0" y1="68" x2="0" y2="84" stroke="#ff5a36" stroke-width="5" stroke-opacity=".22"/><line x1="0" y1="68" x2="0" y2="84" stroke="#ff5a36" stroke-width="1.6"/><path d="M-6,60h12v7l-6,6-6,-6z" fill="#ff5a36"/></g>
+<rect x="1066" y="10" width="190" height="76" rx="8" fill="#14141c" stroke="#2a2a38"/>
+<text x="1076" y="24" font-size="12" fill="#a39e96">expo-out</text>
+<path d="M1080,72L1082.5,67.6L1085,63.4L1087.5,59.6L1090,56.2L1092.5,53L1095,50.2L1097.5,47.7L1100,45.5L1102.5,43.6L1105,41.8L1107.5,40.3L1110,38.9L1112.5,37.7L1115,36.6L1117.5,35.7L1120,34.8L1122.5,34.1L1125,33.4L1127.5,32.8L1130,32.3L1132.5,31.8L1135,31.4L1137.5,31L1140,30.7L1142.5,30.3L1145,30.1L1147.5,29.8L1150,29.6L1152.5,29.4L1155,29.2L1157.5,29.1L1160,28.9L1162.5,28.8L1165,28.7L1167.5,28.6L1170,28.5L1172.5,28.5L1175,28.4L1177.5,28.3L1180,28.3L1182.5,28.2L1185,28.2L1187.5,28.2L1190,28.1L1192.5,28.1L1195,28.1L1197.5,28.1L1200,28L1202.5,28L1205,28L1207.5,28L1210,28L1212.5,28L1215,28L1217.5,28L1220,28L1222.5,28L1225,28L1227.5,28L1230,28" fill="none" stroke="#ff5a36" stroke-width="2.4" stroke-linejoin="round"/>
+<g transform="translate(1080,72)"><g class="gx" transform="translate(150,0)"><g class="gy" transform="translate(0,-44)"><circle r="9" fill="#ff5a36" fill-opacity=".28"/><circle r="4.5" fill="#ff5a36"/></g></g></g>
+</g><g class="nar">
+<rect x="20" y="16" width="10" height="64" rx="5" fill="#ff5a36"/>
+<text class="d" x="52" y="74" font-size="72" font-weight="700" textLength="77.8" lengthAdjust="spacingAndGlyphs" fill="#ff5a36">00</text>
+<text x="200" y="63" font-size="48" fill="#a39e96">expo-out</text>
+</g>
+</svg>

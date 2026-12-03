@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright (c) 2026 Dor5hacham d5shacham@gmail.com SPDX-License-Identifier: MIT -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148 40" width="148" height="40" role="img" aria-labelledby="t d">
+<title id="t">Playground</title>
+<desc id="d">Jump to Playground.</desc>
+<style>
+text{font-family:'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace}.d{font-family:Bahnschrift, 'Segoe UI', Helvetica, Arial, sans-serif}
+.run{animation:run 4s ease-in-out 0.4s infinite both}@keyframes run{0%,100%{transform:translate(0,0)}50%{transform:translate(110px,0)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect x=".5" y=".5" width="147" height="39" rx="9" fill="#14141c" stroke="#2a2a38"/>
+<text x="12" y="25" font-size="13" font-weight="700" fill="#ffb020">02</text>
+<text class="d" x="38" y="26" font-size="17" font-weight="600" textLength="86.4" lengthAdjust="spacingAndGlyphs" fill="#ece7de">Playground</text>
+<rect x="8" y="34" width="132" height="3" rx="1.5" fill="#ffb020" fill-opacity=".22"/>
+<g transform="translate(8,34)"><rect class="run" width="22" height="3" rx="1.5" fill="#ffb020"/></g>
+</svg>
