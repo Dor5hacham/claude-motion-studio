@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com. All rights reserved.
-# SPDX-License-Identifier: Proprietary
+# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
+# SPDX-License-Identifier: MIT
 
 # Fills the generated parts of README.md from scripts/catalog.json (made by export_catalog.mjs):
 # the section counts and, per catalog section, an H3 heading and a collapsed <details> block with

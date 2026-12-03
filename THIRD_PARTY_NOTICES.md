@@ -1,6 +1,6 @@
 # Third-party notices
 
-This repository is open source. The owner's code and content are covered by the MIT License in the `LICENSE` file at the root. The third-party components below are shipped in this repository under their own licenses. Those licenses apply only to the listed files, not to the rest of the repository.
+The owner's code and content are open source under the MIT License in the root `LICENSE` file. The third-party components below are shipped in this repository under their own licenses. Those licenses apply only to the listed files, not to the rest of the repository.
 
 Every file in `site/vendor/` was checked against the published npm package of the stated version. All of them are unmodified copies, except `three-demo.js`, which is an esbuild bundle (see below). Versions come from the file headers or, where a file has no header, from a byte-for-byte match with the npm package.
 
@@ -13,7 +13,7 @@ Every file in `site/vendor/` was checked against the published npm package of th
 - Copyright: Copyright 2010-2026 Three.js Authors
 - Files: `site/vendor/three-demo.js` (bundle), `site/vendor/three.LICENSE.txt` (license text)
 - Source: https://github.com/mrdoob/three.js/tree/r186
-- Note: `three-demo.js` is an esbuild bundle of three.js and the owner's `source/libs/three-demo/three-entry.js`. The three.js parts are MIT. The `three-entry.js` parts are covered by this repository's `LICENSE`, not by MIT. The build script is in `source/libs/three-demo/`.
+- Note: `three-demo.js` is an esbuild bundle of three.js and the owner's `source/libs/three-demo/three-entry.js`. The three.js parts are MIT. The `three-entry.js` parts are covered by this repository's MIT License (`LICENSE`). The build script is in `source/libs/three-demo/`.
 
 ### PixiJS
 
