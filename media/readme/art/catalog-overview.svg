@@ -2,7 +2,7 @@
 <!-- Copyright (c) 2026 Dor5hacham d5shacham@gmail.com SPDX-License-Identifier: MIT -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 340" width="1280" height="340" role="img" aria-labelledby="t d">
 <title id="t">The catalog at a glance</title>
-<desc id="d">The 13 catalog sections as bars, sized by technique count: 417 in total, 350 live, 67 clips. The reel, scene by scene: 9; Playground: 85; Text in motion: 36; 2D motion graphics: 33; App and web UI motion: 32; Simulation and generative art: 57; GPU shaders: 48; Sound and motion: 19; Animation libraries: 25; 3D engines (Blender, Unreal): 24; Code-to-video tools: 10; Editing and post-production: 17; Built from scratch: 22.</desc>
+<desc id="d">The 13 catalog sections as bars, sized by technique count: 510 in total, 443 live, 67 clips. The reel, scene by scene: 9; Playground: 178; Text in motion: 36; 2D motion graphics: 33; App and web UI motion: 32; Simulation and generative art: 57; GPU shaders: 48; Sound and motion: 19; Animation libraries: 25; 3D engines (Blender, Unreal): 24; Code-to-video tools: 10; Editing and post-production: 17; Built from scratch: 22.</desc>
 <style>
 text{font-family:'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace}.d{font-family:Bahnschrift, 'Segoe UI', Helvetica, Arial, sans-serif}
 .bar{transform-box:fill-box;transform-origin:0 50%}
@@ -15,58 +15,58 @@ text{font-family:'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace}.d{font-
 <text x="24" y="32" font-size="12" font-weight="700" letter-spacing=".14em" fill="#a39e96">CATALOG</text>
 <rect x="280" y="22" width="18" height="12" rx="2" fill="#a39e96"/><text x="306" y="32" font-size="12" fill="#a39e96">live in the page</text>
 <rect x="450" y="22" width="18" height="12" rx="2" fill="url(#hdim)"/><text x="476" y="32" font-size="12" fill="#a39e96">rendered clip</text>
-<text x="1256" y="32" font-size="12" font-weight="700" letter-spacing=".12em" text-anchor="end" fill="#a39e96"><tspan fill="#ece7de">417</tspan> TECHNIQUES / <tspan fill="#ece7de">350</tspan> LIVE / <tspan fill="#ece7de">67</tspan> CLIPS</text>
-<path d="M378.8,48V338M477.6,48V338M576.5,48V338M675.3,48V338M774.1,48V338M872.9,48V338M971.8,48V338M1070.6,48V338" stroke="#2a2a38" stroke-dasharray="2 4"/>
+<text x="1256" y="32" font-size="12" font-weight="700" letter-spacing=".12em" text-anchor="end" fill="#a39e96"><tspan fill="#ece7de">510</tspan> TECHNIQUES / <tspan fill="#ece7de">443</tspan> LIVE / <tspan fill="#ece7de">67</tspan> CLIPS</text>
+<path d="M327.2,48V338M374.4,48V338M421.6,48V338M468.8,48V338M516,48V338M563.1,48V338M610.3,48V338M657.5,48V338M704.7,48V338M751.9,48V338M799.1,48V338M846.3,48V338M893.5,48V338M940.7,48V338M987.9,48V338M1035.1,48V338M1082.2,48V338" stroke="#2a2a38" stroke-dasharray="2 4"/>
 <text x="24" y="67" font-size="12" fill="#a39e96">01</text>
 <text class="d" x="52" y="67.5" font-size="14" font-weight="500" textLength="155.3" lengthAdjust="spacingAndGlyphs" fill="#ece7de">The reel, scene by scene</text>
-<g class="bar" style="animation:grow 8s linear infinite both"><rect x="280" y="57" width="88.9" height="12" rx="2" fill="url(#hece7de)"/></g>
-<g style="animation:fade 8s linear infinite both"><text class="d" x="378.9" y="68" font-size="14" font-weight="700" textLength="7.1" lengthAdjust="spacingAndGlyphs" fill="#ece7de">9</text><text x="394.1" y="67.5" font-size="12" fill="#a39e96">all clips</text></g>
+<g class="bar" style="animation:grow 8s linear infinite both"><rect x="280" y="57" width="42.5" height="12" rx="2" fill="url(#hece7de)"/></g>
+<g style="animation:fade 8s linear infinite both"><text class="d" x="332.5" y="68" font-size="14" font-weight="700" textLength="7.1" lengthAdjust="spacingAndGlyphs" fill="#ece7de">9</text><text x="347.6" y="67.5" font-size="12" fill="#a39e96">all clips</text></g>
 <text x="24" y="89" font-size="12" fill="#a39e96">02</text>
 <text class="d" x="52" y="89.5" font-size="14" font-weight="500" textLength="71.1" lengthAdjust="spacingAndGlyphs" fill="#ece7de">Playground</text>
 <g class="bar" style="animation:grow 8s linear 0.06s infinite both"><rect x="280" y="79" width="840" height="12" rx="2" fill="#ffb020"/></g>
-<g style="animation:fade 8s linear 0.06s infinite both"><text class="d" x="1130" y="90" font-size="14" font-weight="700" textLength="15.4" lengthAdjust="spacingAndGlyphs" fill="#ece7de">85</text><text x="1153.4" y="89.5" font-size="12" fill="#a39e96">all live</text></g>
+<g style="animation:fade 8s linear 0.06s infinite both"><text class="d" x="1130" y="90" font-size="14" font-weight="700" textLength="19.5" lengthAdjust="spacingAndGlyphs" fill="#ece7de">178</text><text x="1157.5" y="89.5" font-size="12" fill="#a39e96">all live</text></g>
 <text x="24" y="111" font-size="12" fill="#a39e96">03</text>
 <text class="d" x="52" y="111.5" font-size="14" font-weight="500" textLength="89" lengthAdjust="spacingAndGlyphs" fill="#ece7de">Text in motion</text>
-<g class="bar" style="animation:grow 8s linear 0.12s infinite both"><rect x="280" y="101" width="355.8" height="12" rx="2" fill="#ff5a36"/></g>
-<g style="animation:fade 8s linear 0.12s infinite both"><text class="d" x="645.8" y="112" font-size="14" font-weight="700" textLength="14.6" lengthAdjust="spacingAndGlyphs" fill="#ece7de">36</text><text x="668.3" y="111.5" font-size="12" fill="#a39e96">all live</text></g>
+<g class="bar" style="animation:grow 8s linear 0.12s infinite both"><rect x="280" y="101" width="169.9" height="12" rx="2" fill="#ff5a36"/></g>
+<g style="animation:fade 8s linear 0.12s infinite both"><text class="d" x="459.9" y="112" font-size="14" font-weight="700" textLength="14.6" lengthAdjust="spacingAndGlyphs" fill="#ece7de">36</text><text x="482.4" y="111.5" font-size="12" fill="#a39e96">all live</text></g>
 <text x="24" y="133" font-size="12" fill="#a39e96">04</text>
 <text class="d" x="52" y="133.5" font-size="14" font-weight="500" textLength="121.2" lengthAdjust="spacingAndGlyphs" fill="#ece7de">2D motion graphics</text>
-<g class="bar" style="animation:grow 8s linear 0.18s infinite both"><rect x="280" y="123" width="326.1" height="12" rx="2" fill="#ff5a36"/></g>
-<g style="animation:fade 8s linear 0.18s infinite both"><text class="d" x="616.1" y="134" font-size="14" font-weight="700" textLength="14.8" lengthAdjust="spacingAndGlyphs" fill="#ece7de">33</text><text x="639" y="133.5" font-size="12" fill="#a39e96">all live</text></g>
+<g class="bar" style="animation:grow 8s linear 0.18s infinite both"><rect x="280" y="123" width="155.7" height="12" rx="2" fill="#ff5a36"/></g>
+<g style="animation:fade 8s linear 0.18s infinite both"><text class="d" x="445.7" y="134" font-size="14" font-weight="700" textLength="14.8" lengthAdjust="spacingAndGlyphs" fill="#ece7de">33</text><text x="468.6" y="133.5" font-size="12" fill="#a39e96">all live</text></g>
 <text x="24" y="155" font-size="12" fill="#a39e96">05</text>
 <text class="d" x="52" y="155.5" font-size="14" font-weight="500" textLength="144.1" lengthAdjust="spacingAndGlyphs" fill="#ece7de">App and web UI motion</text>
-<g class="bar" style="animation:grow 8s linear 0.24s infinite both"><rect x="280" y="145" width="316.2" height="12" rx="2" fill="#ff5a36"/></g>
-<g style="animation:fade 8s linear 0.24s infinite both"><text class="d" x="606.2" y="156" font-size="14" font-weight="700" textLength="14.7" lengthAdjust="spacingAndGlyphs" fill="#ece7de">32</text><text x="628.9" y="155.5" font-size="12" fill="#a39e96">all live</text></g>
+<g class="bar" style="animation:grow 8s linear 0.24s infinite both"><rect x="280" y="145" width="151" height="12" rx="2" fill="#ff5a36"/></g>
+<g style="animation:fade 8s linear 0.24s infinite both"><text class="d" x="441" y="156" font-size="14" font-weight="700" textLength="14.7" lengthAdjust="spacingAndGlyphs" fill="#ece7de">32</text><text x="463.7" y="155.5" font-size="12" fill="#a39e96">all live</text></g>
 <text x="24" y="177" font-size="12" fill="#a39e96">06</text>
 <text class="d" x="52" y="177.5" font-size="14" font-weight="500" textLength="185.8" lengthAdjust="spacingAndGlyphs" fill="#ece7de">Simulation and generative art</text>
-<g class="bar" style="animation:grow 8s linear 0.3s infinite both"><rect x="280" y="167" width="563.3" height="12" rx="2" fill="#2bc4e6"/></g>
-<g style="animation:fade 8s linear 0.3s infinite both"><text class="d" x="853.3" y="178" font-size="14" font-weight="700" textLength="14.6" lengthAdjust="spacingAndGlyphs" fill="#ece7de">57</text><text x="875.9" y="177.5" font-size="12" fill="#a39e96">all live</text></g>
+<g class="bar" style="animation:grow 8s linear 0.3s infinite both"><rect x="280" y="167" width="269" height="12" rx="2" fill="#2bc4e6"/></g>
+<g style="animation:fade 8s linear 0.3s infinite both"><text class="d" x="559" y="178" font-size="14" font-weight="700" textLength="14.6" lengthAdjust="spacingAndGlyphs" fill="#ece7de">57</text><text x="581.5" y="177.5" font-size="12" fill="#a39e96">all live</text></g>
 <text x="24" y="199" font-size="12" fill="#a39e96">07</text>
 <text class="d" x="52" y="199.5" font-size="14" font-weight="500" textLength="81.3" lengthAdjust="spacingAndGlyphs" fill="#ece7de">GPU shaders</text>
-<g class="bar" style="animation:grow 8s linear 0.36s infinite both"><rect x="280" y="189" width="474.4" height="12" rx="2" fill="#7a5cff"/></g>
-<g style="animation:fade 8s linear 0.36s infinite both"><text class="d" x="764.4" y="200" font-size="14" font-weight="700" textLength="15.8" lengthAdjust="spacingAndGlyphs" fill="#ece7de">48</text><text x="788.2" y="199.5" font-size="12" fill="#a39e96">all live</text></g>
+<g class="bar" style="animation:grow 8s linear 0.36s infinite both"><rect x="280" y="189" width="226.5" height="12" rx="2" fill="#7a5cff"/></g>
+<g style="animation:fade 8s linear 0.36s infinite both"><text class="d" x="516.5" y="200" font-size="14" font-weight="700" textLength="15.8" lengthAdjust="spacingAndGlyphs" fill="#ece7de">48</text><text x="540.3" y="199.5" font-size="12" fill="#a39e96">all live</text></g>
 <text x="24" y="221" font-size="12" fill="#a39e96">08</text>
 <text class="d" x="52" y="221.5" font-size="14" font-weight="500" textLength="112.8" lengthAdjust="spacingAndGlyphs" fill="#ece7de">Sound and motion</text>
-<g class="bar" style="animation:grow 8s linear 0.42s infinite both"><rect x="280" y="211" width="187.8" height="12" rx="2" fill="#ffb020"/></g>
-<g style="animation:fade 8s linear 0.42s infinite both"><text class="d" x="477.8" y="222" font-size="14" font-weight="700" textLength="11.8" lengthAdjust="spacingAndGlyphs" fill="#ece7de">19</text><text x="497.5" y="221.5" font-size="12" fill="#a39e96">all live</text></g>
+<g class="bar" style="animation:grow 8s linear 0.42s infinite both"><rect x="280" y="211" width="89.7" height="12" rx="2" fill="#ffb020"/></g>
+<g style="animation:fade 8s linear 0.42s infinite both"><text class="d" x="379.7" y="222" font-size="14" font-weight="700" textLength="11.8" lengthAdjust="spacingAndGlyphs" fill="#ece7de">19</text><text x="399.4" y="221.5" font-size="12" fill="#a39e96">all live</text></g>
 <text x="24" y="243" font-size="12" fill="#a39e96">09</text>
 <text class="d" x="52" y="243.5" font-size="14" font-weight="500" textLength="120" lengthAdjust="spacingAndGlyphs" fill="#ece7de">Animation libraries</text>
-<g class="bar" style="animation:grow 8s linear 0.48s infinite both"><rect x="280" y="233" width="247.1" height="12" rx="2" fill="#2bc4e6"/></g>
-<g style="animation:fade 8s linear 0.48s infinite both"><text class="d" x="537.1" y="244" font-size="14" font-weight="700" textLength="14.8" lengthAdjust="spacingAndGlyphs" fill="#ece7de">25</text><text x="559.9" y="243.5" font-size="12" fill="#a39e96">all live</text></g>
+<g class="bar" style="animation:grow 8s linear 0.48s infinite both"><rect x="280" y="233" width="118" height="12" rx="2" fill="#2bc4e6"/></g>
+<g style="animation:fade 8s linear 0.48s infinite both"><text class="d" x="408" y="244" font-size="14" font-weight="700" textLength="14.8" lengthAdjust="spacingAndGlyphs" fill="#ece7de">25</text><text x="430.8" y="243.5" font-size="12" fill="#a39e96">all live</text></g>
 <text x="24" y="265" font-size="12" fill="#a39e96">10</text>
 <text class="d" x="52" y="265.5" font-size="14" font-weight="500" textLength="181.4" lengthAdjust="spacingAndGlyphs" fill="#ece7de">3D engines (Blender, Unreal)</text>
-<g class="bar" style="animation:grow 8s linear 0.54s infinite both"><rect x="280" y="255" width="237.2" height="12" rx="2" fill="url(#h5fd38d)"/></g>
-<g style="animation:fade 8s linear 0.54s infinite both"><text class="d" x="527.2" y="266" font-size="14" font-weight="700" textLength="15.3" lengthAdjust="spacingAndGlyphs" fill="#ece7de">24</text><text x="550.4" y="265.5" font-size="12" fill="#a39e96">all clips</text></g>
+<g class="bar" style="animation:grow 8s linear 0.54s infinite both"><rect x="280" y="255" width="113.3" height="12" rx="2" fill="url(#h5fd38d)"/></g>
+<g style="animation:fade 8s linear 0.54s infinite both"><text class="d" x="403.3" y="266" font-size="14" font-weight="700" textLength="15.3" lengthAdjust="spacingAndGlyphs" fill="#ece7de">24</text><text x="426.5" y="265.5" font-size="12" fill="#a39e96">all clips</text></g>
 <text x="24" y="287" font-size="12" fill="#a39e96">11</text>
 <text class="d" x="52" y="287.5" font-size="14" font-weight="500" textLength="124.9" lengthAdjust="spacingAndGlyphs" fill="#ece7de">Code-to-video tools</text>
-<g class="bar" style="animation:grow 8s linear 0.6s infinite both"><rect x="280" y="277" width="98.8" height="12" rx="2" fill="url(#h7a5cff)"/></g>
-<g style="animation:fade 8s linear 0.6s infinite both"><text class="d" x="388.8" y="288" font-size="14" font-weight="700" textLength="12.2" lengthAdjust="spacingAndGlyphs" fill="#ece7de">10</text><text x="409" y="287.5" font-size="12" fill="#a39e96">all clips</text></g>
+<g class="bar" style="animation:grow 8s linear 0.6s infinite both"><rect x="280" y="277" width="47.2" height="12" rx="2" fill="url(#h7a5cff)"/></g>
+<g style="animation:fade 8s linear 0.6s infinite both"><text class="d" x="337.2" y="288" font-size="14" font-weight="700" textLength="12.2" lengthAdjust="spacingAndGlyphs" fill="#ece7de">10</text><text x="357.4" y="287.5" font-size="12" fill="#a39e96">all clips</text></g>
 <text x="24" y="309" font-size="12" fill="#a39e96">12</text>
 <text class="d" x="52" y="309.5" font-size="14" font-weight="500" textLength="174.2" lengthAdjust="spacingAndGlyphs" fill="#ece7de">Editing and post-production</text>
-<g class="bar" style="animation:grow 8s linear 0.66s infinite both"><rect x="280" y="299" width="168" height="12" rx="2" fill="url(#hffb020)"/></g>
-<g style="animation:fade 8s linear 0.66s infinite both"><text class="d" x="458" y="310" font-size="14" font-weight="700" textLength="11.6" lengthAdjust="spacingAndGlyphs" fill="#ece7de">17</text><text x="477.6" y="309.5" font-size="12" fill="#a39e96">all clips</text></g>
+<g class="bar" style="animation:grow 8s linear 0.66s infinite both"><rect x="280" y="299" width="80.2" height="12" rx="2" fill="url(#hffb020)"/></g>
+<g style="animation:fade 8s linear 0.66s infinite both"><text class="d" x="370.2" y="310" font-size="14" font-weight="700" textLength="11.6" lengthAdjust="spacingAndGlyphs" fill="#ece7de">17</text><text x="389.8" y="309.5" font-size="12" fill="#a39e96">all clips</text></g>
 <text x="24" y="331" font-size="12" fill="#a39e96">13</text>
 <text class="d" x="52" y="331.5" font-size="14" font-weight="500" textLength="114" lengthAdjust="spacingAndGlyphs" fill="#ece7de">Built from scratch</text>
-<g class="bar" style="animation:grow 8s linear 0.72s infinite both"><rect x="280" y="321" width="148.2" height="12" rx="2" fill="#5fd38d"/><rect x="428.2" y="321" width="69.2" height="12" rx="2" fill="url(#h5fd38d)"/></g>
-<g style="animation:fade 8s linear 0.72s infinite both"><text class="d" x="507.4" y="332" font-size="14" font-weight="700" textLength="14.6" lengthAdjust="spacingAndGlyphs" fill="#ece7de">22</text><text x="530" y="331.5" font-size="12" fill="#a39e96">15 live / 7 clips</text></g>
+<g class="bar" style="animation:grow 8s linear 0.72s infinite both"><rect x="280" y="321" width="70.8" height="12" rx="2" fill="#5fd38d"/><rect x="350.8" y="321" width="33" height="12" rx="2" fill="url(#h5fd38d)"/></g>
+<g style="animation:fade 8s linear 0.72s infinite both"><text class="d" x="393.8" y="332" font-size="14" font-weight="700" textLength="14.6" lengthAdjust="spacingAndGlyphs" fill="#ece7de">22</text><text x="416.4" y="331.5" font-size="12" fill="#a39e96">15 live / 7 clips</text></g>
 </svg>
