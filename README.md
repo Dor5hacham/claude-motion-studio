@@ -64,7 +64,7 @@ Created by Dor Shacham (Dor5hacham) with Claude Code (Opus 5.5). No stock footag
 git clone --depth 1 https://github.com/Dor5hacham/claude-motion-studio.git
 ```
 
-No Git? Release [v2.0](https://github.com/Dor5hacham/claude-motion-studio/releases/tag/v2.0) has a ZIP with only the page and its files. `--depth 1` skips the history; the files themselves are still large, mostly previews and video.
+`--depth 1` skips the history, and still downloads about 760 MB (1.6 GB on disk), mostly previews and video. To get only the page, take the 283 MB ZIP from release [v2.0](https://github.com/Dor5hacham/claude-motion-studio/releases/tag/v2.0).
 
 | I want to | Do this |
 |---|---|
