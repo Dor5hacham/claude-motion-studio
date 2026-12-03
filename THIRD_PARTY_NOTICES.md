@@ -1,6 +1,6 @@
 # Third-party notices
 
-This repository is public, but it is not open source. The owner's code and content are covered by the `LICENSE` file at the root (all rights reserved). The third-party components below are shipped in this repository under their own licenses. Those licenses apply only to the listed files, not to the rest of the repository.
+This repository is open source. The owner's code and content are covered by the MIT License in the `LICENSE` file at the root. The third-party components below are shipped in this repository under their own licenses. Those licenses apply only to the listed files, not to the rest of the repository.
 
 Every file in `site/vendor/` was checked against the published npm package of the stated version. All of them are unmodified copies, except `three-demo.js`, which is an esbuild bundle (see below). Versions come from the file headers or, where a file has no header, from a byte-for-byte match with the npm package.
 

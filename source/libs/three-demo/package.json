@@ -1,7 +1,7 @@
 {
   "name": "three-demo",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "author": "Dor5hacham",
   "description": "Source of site/vendor/three-demo.js (the three-configurator card).",
   "scripts": {

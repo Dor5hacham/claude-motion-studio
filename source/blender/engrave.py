@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com. All rights reserved.
-# SPDX-License-Identifier: Proprietary
+# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
+# SPDX-License-Identifier: MIT
 
 # Builds a CNC engraving shot in Eevee: a spinning V-bit traces the outlines of the word MOTION
 # into a coral anodized aluminium block, and the cut shows bright bare metal. The carving is

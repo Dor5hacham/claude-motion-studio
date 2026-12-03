@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com. All rights reserved.
-# SPDX-License-Identifier: Proprietary
+# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
+# SPDX-License-Identifier: MIT
 
 # Builds a Mantaflow gas shot: a ring of fire burns on a dark torus and rolls up into smoke,
 # rendered as volumetrics in Eevee. Light grey smoke is lit from behind by a volume-only back

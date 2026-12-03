@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com. All rights reserved.
-# SPDX-License-Identifier: Proprietary
+# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
+# SPDX-License-Identifier: MIT
 
 # Builds a Mantaflow FLIP liquid shot: a glossy coral stream pours onto a cream sphere,
 # coats it and spills across a dark studio floor. Bakes the fluid, then path traces it in Cycles

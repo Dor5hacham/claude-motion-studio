@@ -1,7 +1,7 @@
 {
   "name": "launch",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "author": "Dor5hacham",
   "type": "module",
   "scripts": {

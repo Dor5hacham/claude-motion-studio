@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com. All rights reserved.
-# SPDX-License-Identifier: Proprietary
+# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
+# SPDX-License-Identifier: MIT
 
 # Builds a domino chain reaction in Eevee: a few hundred lacquered dominoes stand on an inward
 # spiral, coloured coral to amber to cream to cyan to violet along the chain. The first one is

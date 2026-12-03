@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com. All rights reserved.
-# SPDX-License-Identifier: Proprietary
+# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
+# SPDX-License-Identifier: MIT
 
 # Synthesizes the 60 s soundtrack for the motion reel, synced to the visual timeline.
 # Usage: uv run --with numpy --with scipy audio.py <out.wav>

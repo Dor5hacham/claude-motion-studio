@@ -1,6 +1,6 @@
 /**
- * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com. All rights reserved.
- * SPDX-License-Identifier: Proprietary
+ * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
+ * SPDX-License-Identifier: MIT
  */
 
 // Loads index.html and writes every catalog card (live demos and clips) to scripts/catalog.json,

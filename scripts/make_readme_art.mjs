@@ -1,6 +1,6 @@
 /**
- * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com. All rights reserved.
- * SPDX-License-Identifier: Proprietary
+ * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
+ * SPDX-License-Identifier: MIT
  */
 
 // Writes the README art, 20 animated SVGs, into media/readme/art/:
@@ -33,7 +33,7 @@ const C = { bg: '#0b0b10', panel: '#14141c', line: '#2a2a38', text: '#ece7de', d
   coral: '#ff5a36', amber: '#ffb020', cyan: '#2bc4e6', violet: '#7a5cff', green: '#5fd38d' };
 const DISPLAY = "Bahnschrift, 'Segoe UI', Helvetica, Arial, sans-serif";
 const MONO = "'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace";
-const COPYRIGHT = '<!-- Copyright (c) 2026 Dor5hacham d5shacham@gmail.com. All rights reserved. SPDX-License-Identifier: Proprietary -->';
+const COPYRIGHT = '<!-- Copyright (c) 2026 Dor5hacham d5shacham@gmail.com SPDX-License-Identifier: MIT -->';
 const RM = '@media (prefers-reduced-motion:reduce){*{animation:none!important}}';
 
 // Catalog sections in README order: key, full name, short label, color.
@@ -618,7 +618,7 @@ const put = (name, text, budget = 12 * 1024) => { files[name] = [text, budget]; 
   const o = [`<defs><linearGradient id="fade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".92"/></linearGradient></defs>`, panel(W, H)];
   const css = `.ph{${anim('ph', LOOP)}}@keyframes ph{0%{transform:translate(${RX0}px,0);animation-timing-function:${E.out.css}}24%,100%{transform:translate(${OUTX}px,0)}}`;
   o.push(dtext(40, 72, 'Every frame from code.', 36, { weight: 600 }));
-  o.push(mtext(42, 102, 'Motion Studio / (c) 2026 Dor5hacham / All rights reserved.', 12, { fill: C.dim }));
+  o.push(mtext(42, 102, 'Motion Studio / (c) 2026 Dor5hacham / MIT License', 12, { fill: C.dim }));
   // ruler from 00:57 to the out point at 01:00
   const sec = (OUTX - RX0) / 3;
   o.push(ruler(RX0, OUTX, 40, 30, 10, 3, 9));
@@ -636,7 +636,7 @@ const put = (name, text, budget = 12 * 1024) => { files[name] = [text, budget]; 
   o.push(mtext(rampX, cy + chh + 18, 'opacity 100% to 0%: fade to black', 12, { fill: C.dim }));
   o.push(`<g class="ph" transform="translate(${OUTX},0)">${playhead(44, 126)}</g>`);
   put('footer.svg', doc(W, H, 'Out point',
-    'The out point of the timeline: the playhead stops on OUT after a fade to black. Every frame from code. Motion Studio, (c) 2026 Dor5hacham, all rights reserved.',
+    'The out point of the timeline: the playhead stops on OUT after a fade to black. Every frame from code. Motion Studio, (c) 2026 Dor5hacham, MIT License.',
     css, o.join('\n')));
 }
 

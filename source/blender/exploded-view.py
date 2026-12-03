@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com. All rights reserved.
-# SPDX-License-Identifier: Proprietary
+# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
+# SPDX-License-Identifier: MIT
 
 # Builds an exploded product view of a mechanical keyboard switch in Eevee. Seven parts made from
 # primitives (bmesh, curves, Solidify and Bevel modifiers) fly apart along clean axes with a

@@ -1,7 +1,7 @@
 {
   "name": "threejs-glass-field",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "author": "Dor5hacham",
   "type": "module",
   "dependencies": {

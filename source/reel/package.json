@@ -1,7 +1,7 @@
 {
   "name": "motion-reel",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "author": "Dor5hacham",
   "description": "Renders the reel frames from reel.html with headless Chrome (render.mjs).",
   "dependencies": {

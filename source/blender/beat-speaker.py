@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com. All rights reserved.
-# SPDX-License-Identifier: Proprietary
+# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
+# SPDX-License-Identifier: MIT
 
 # Synthesizes an 8-second drum-and-bass loop in numpy (180 BPM, kick, snare, hats, a crash and
 # a detuned sub bass), writes it to <out_dir>/beat.wav, then drives a speaker scene from it:

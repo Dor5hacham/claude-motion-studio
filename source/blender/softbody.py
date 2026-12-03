@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com. All rights reserved.
-# SPDX-License-Identifier: Proprietary
+# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
+# SPDX-License-Identifier: MIT
 
 # Builds a soft-body jelly shot: four translucent gummy cubes in the reel palette drop one after
 # another onto a dark studio floor and squash and wobble; a fifth, cream cube drops late (its cloth
