@@ -182,8 +182,8 @@ const put = (name, text, budget = 12 * 1024) => { files[name] = [text, budget]; 
 .clip{font-size:12px;font-weight:600}
 .ph{${anim('ph', DUR)}}@keyframes ph{from{transform:translate(${T0}px,0)}to{transform:translate(${T1}px,0)}}
 .kf{transform-box:fill-box;transform-origin:center;${anim('kf', DUR, 'ease-out')}}@keyframes kf{0%{transform:scale(1.8)}9%,100%{transform:scale(1)}}
-.word{${anim('word', DUR, E.expoOut.css)}}@keyframes word{0%{transform:translate(0,96px)}12%,100%{transform:translate(0,0)}}
-.pop{transform-box:fill-box;transform-origin:50% 100%;${anim('pop', DUR, E.back.css)}}@keyframes pop{0%,6%{transform:scale(0)}15%,100%{transform:scale(1)}}
+.word{${anim('word', DUR, E.expoOut.css)}}@keyframes word{0%{transform:translate(0,16px)}12%,100%{transform:translate(0,0)}}
+.pop{transform-box:fill-box;transform-origin:50% 100%;${anim('pop', DUR, E.back.css)}}@keyframes pop{0%,6%{transform:scale(.9)}15%,100%{transform:scale(1)}}
 .bx{${anim('bx', 4)}}@keyframes bx{0%,100%{transform:translate(0,0)}50%{transform:translate(380px,0)}}
 .by{${anim('by', 1, 'cubic-bezier(.3,0,.7,.4)')}}@keyframes by{0%,100%{transform:translate(0,-96px);animation-timing-function:cubic-bezier(.4,0,1,1)}50%{transform:translate(0,0);animation-timing-function:cubic-bezier(0,0,.6,1)}}
 .sq{transform-box:fill-box;transform-origin:50% 100%;${anim('sq', 1)}}@keyframes sq{0%,36%{transform:scale(1,1)}46%{transform:scale(.9,1.14)}50%{transform:scale(1.35,.66)}56%{transform:scale(.92,1.1)}70%,100%{transform:scale(1,1)}}
