@@ -3,9 +3,10 @@
  * SPDX-License-Identifier: MIT
  */
 
-// Writes the README art, 21 animated SVGs, into media/readme/art/:
-//  - banner.svg: the project drawn as a motion editor timeline
-//  - track-*.svg: one 1280x64 strip per README chapter, each moving with one named easing
+// Writes the README art, animated SVGs, into media/readme/art/:
+//  - banner.svg: the project drawn as a motion editor: title, counts, a live viewer and a timeline
+//  - track-*.svg: one 1280x96 header per README chapter, each moving with one named easing
+//  - nav-*.svg: the navigation buttons under the banner
 //  - pipeline.svg, prompt-anatomy.svg, catalog-overview.svg, footer.svg
 //  - ease-*.svg: eight 120x96 easing glyphs for the vocabulary table
 // The counts come from scripts/catalog.json, so export the catalog first.
@@ -167,66 +168,39 @@ const put = (name, text, budget = 12 * 1024) => { files[name] = [text, budget]; 
 
 // ---------- 1. banner ----------
 {
-  const W = 1280, H = 400, DUR = 8, STILL = 4.7;
-  const T0 = 186, T1 = 1250, PPS = (T1 - T0) / DUR;
+  const W = 1280, H = 460, DUR = 8, STILL = 5.2;
+  const T0 = 150, T1 = 1248, PPS = (T1 - T0) / DUR;
   const tx = (s) => +(T0 + s * PPS).toFixed(1);
-  const RULER_Y = 52, RULER_H = 28, TITLE_Y = 90, TITLE_H = 142, LANE_Y = 242, LANE_H = 22, LANE_GAP = 6;
-  const BOTTOM = LANE_Y + 5 * (LANE_H + LANE_GAP) - LANE_GAP;
+  const RULER_Y = 292, LANE_Y = 318, LANE_H = 22, LANE_GAP = 5;
   const L = (i) => LANE_Y + i * (LANE_H + LANE_GAP);
+  const BOTTOM = L(5) - LANE_GAP;
   const o = [];
   const p = (s) => o.push(s);
-  // keyframe that pops and rings when the playhead crosses time s (negative delay keeps it in phase from the start)
-  const diamond = (s, cy, color, r = 6) => {
-    const d = dpath(tx(s), cy, r), dl = `animation-delay:${f3(s - DUR)}s`;
-    return `<path class="ring" d="${d}" fill="none" stroke="${color}" stroke-width="1.5" opacity="0" style="${dl}"/>` +
-      `<path class="kf" d="${d}" fill="${color}" stroke="${C.bg}" stroke-width="1.5" style="${dl}"/>`;
-  };
-  const clip = (a, b, y, color, label, keys) => {
-    const x = tx(a), w = tx(b) - x;
-    let s = `<rect x="${x}" y="${y + 2}" width="${f(w)}" height="${LANE_H - 4}" rx="4" fill="${color}" fill-opacity=".16" stroke="${color}" stroke-opacity=".55"/>`;
-    s += `<rect x="${x}" y="${y + 2}" width="3" height="${LANE_H - 4}" rx="1.5" fill="${color}"/>`;
-    s += `<text x="${f(x + 10)}" y="${y + LANE_H / 2 + 4.2}" class="clip" fill="${color}">${label}</text>`;
-    for (const k of keys) s += diamond(k, y + LANE_H / 2, color);
-    return s;
-  };
+  const toys = perCat('play').n;
 
-  // graph editor geometry (ease-out-back) and the still pose of its sample dot at the overshoot peak
-  const back = E.back, [b1, b2, b3, b4] = back.bez;
-  const bxs = (s) => 3 * (1 - s) ** 2 * s * b1 + 3 * (1 - s) * s * s * b3 + s ** 3;
-  const bys = (s) => 3 * (1 - s) ** 2 * s * b2 + 3 * (1 - s) * s * s * b4 + s ** 3;
-  let peakS = 0;
-  for (let s = 0; s <= 1; s += 0.0005) if (bys(s) > bys(peakS)) peakS = s;
-  const peakT = bxs(peakS), peakV = bys(peakS);
-
-  const css = `.clip{font-size:12px;font-weight:600;letter-spacing:.02em}
-.lab{font-size:12.5px;font-weight:700;letter-spacing:.14em}
-.ph{${anim('ph', DUR)}}
-@keyframes ph{from{transform:translate(${T0}px,0)}to{transform:translate(${T1}px,0)}}
-.kf{transform-box:fill-box;transform-origin:center;${anim('kf', DUR, 'ease-out')}}
-@keyframes kf{0%{transform:scale(1.7)}9%,100%{transform:scale(1)}}
-.ring{transform-box:fill-box;transform-origin:center;${anim('ring', DUR, 'ease-out')}}
-@keyframes ring{0%{opacity:1;transform:scale(1)}12%,100%{opacity:0;transform:scale(2.8)}}
-.ex{${anim('ex', 2)}}
-@keyframes ex{0%{transform:translate(0,0)}75%,100%{transform:translate(280px,0)}}
-.ey{${anim('ey', 2)}}
-@keyframes ey{0%{transform:translate(0,0);animation-timing-function:${back.css}}75%,100%{transform:translate(0,-64px)}}
-.sec{${anim('sec', DUR, `steps(${DUR})`)}}
-@keyframes sec{from{transform:translate(0,0)}to{transform:translate(0,-${DUR * 16}px)}}
-.fr1{${anim('fr1', 1, 'steps(6)')}}
-@keyframes fr1{from{transform:translate(0,0)}to{transform:translate(0,-96px)}}
-.fr2{${anim('fr2', 1 / 6, 'steps(10)')}}
-@keyframes fr2{from{transform:translate(0,0)}to{transform:translate(0,-160px)}}
-.beat{${anim('beat', 0.5, 'ease-out')}}
-@keyframes beat{0%{opacity:.9}60%,100%{opacity:.25}}`;
+  let css = `.lab{font-size:12.5px;font-weight:700;letter-spacing:.14em}
+.clip{font-size:12px;font-weight:600}
+.ph{${anim('ph', DUR)}}@keyframes ph{from{transform:translate(${T0}px,0)}to{transform:translate(${T1}px,0)}}
+.kf{transform-box:fill-box;transform-origin:center;${anim('kf', DUR, 'ease-out')}}@keyframes kf{0%{transform:scale(1.8)}9%,100%{transform:scale(1)}}
+.word{${anim('word', DUR, E.expoOut.css)}}@keyframes word{0%{transform:translate(0,96px)}12%,100%{transform:translate(0,0)}}
+.pop{transform-box:fill-box;transform-origin:50% 100%;${anim('pop', DUR, E.back.css)}}@keyframes pop{0%,6%{transform:scale(0)}15%,100%{transform:scale(1)}}
+.bx{${anim('bx', 4)}}@keyframes bx{0%,100%{transform:translate(0,0)}50%{transform:translate(380px,0)}}
+.by{${anim('by', 1, 'cubic-bezier(.3,0,.7,.4)')}}@keyframes by{0%,100%{transform:translate(0,-96px);animation-timing-function:cubic-bezier(.4,0,1,1)}50%{transform:translate(0,0);animation-timing-function:cubic-bezier(0,0,.6,1)}}
+.sq{transform-box:fill-box;transform-origin:50% 100%;${anim('sq', 1)}}@keyframes sq{0%,36%{transform:scale(1,1)}46%{transform:scale(.9,1.14)}50%{transform:scale(1.35,.66)}56%{transform:scale(.92,1.1)}70%,100%{transform:scale(1,1)}}
+.sh{transform-box:fill-box;transform-origin:center;${anim('sh', 1, 'ease-in-out')}}@keyframes sh{0%,100%{transform:scale(.45);opacity:.2}50%{transform:scale(1);opacity:.7}}
+.orb{${anim('orb', DUR)}}@keyframes orb{to{transform:rotate(360deg)}}
+.orb2{${anim('orb2', 4)}}@keyframes orb2{to{transform:rotate(-360deg)}}
+.eq{transform-box:fill-box;transform-origin:50% 100%;${anim('eq', 0.5, 'ease-out')}}@keyframes eq{0%{transform:scaleY(1)}70%,100%{transform:scaleY(.28)}}
+`;
 
   p(`<defs>
-<radialGradient id="glowA" cx=".12" cy=".1" r=".6"><stop offset="0" stop-color="${C.coral}" stop-opacity=".16"/><stop offset="1" stop-color="${C.coral}" stop-opacity="0"/></radialGradient>
-<radialGradient id="glowB" cx=".86" cy=".45" r=".5"><stop offset="0" stop-color="${C.violet}" stop-opacity=".16"/><stop offset="1" stop-color="${C.violet}" stop-opacity="0"/></radialGradient>
-<linearGradient id="trail" x1="0" x2="1"><stop offset="0" stop-color="${C.coral}" stop-opacity="0"/><stop offset="1" stop-color="${C.coral}" stop-opacity=".13"/></linearGradient>
-<linearGradient id="gpu" x1="0" x2="1"><stop offset="0" stop-color="${C.violet}" stop-opacity=".35"/><stop offset="1" stop-color="${C.coral}" stop-opacity=".22"/></linearGradient>
-<linearGradient id="titleFill" x1="0" x2="1"><stop offset="0" stop-color="${C.text}"/><stop offset=".72" stop-color="${C.text}"/><stop offset="1" stop-color="${C.amber}"/></linearGradient>
-<clipPath id="panel"><rect width="${W}" height="${H}" rx="14"/></clipPath>
-<clipPath id="tl"><rect x="${T0 - 2}" y="${RULER_Y}" width="${T1 - T0 + 14}" height="${BOTTOM - RULER_Y + 8}"/></clipPath>
+<radialGradient id="glowA" cx=".14" cy=".16" r=".55"><stop offset="0" stop-color="${C.coral}" stop-opacity=".24"/><stop offset="1" stop-color="${C.coral}" stop-opacity="0"/></radialGradient>
+<radialGradient id="glowB" cx=".8" cy=".3" r=".5"><stop offset="0" stop-color="${C.violet}" stop-opacity=".24"/><stop offset="1" stop-color="${C.violet}" stop-opacity="0"/></radialGradient>
+<linearGradient id="trail" x1="0" x2="1"><stop offset="0" stop-color="${C.coral}" stop-opacity="0"/><stop offset="1" stop-color="${C.coral}" stop-opacity=".16"/></linearGradient>
+<linearGradient id="titleFill" x1="0" x2="1"><stop offset="0" stop-color="${C.text}"/><stop offset=".6" stop-color="${C.text}"/><stop offset="1" stop-color="${C.amber}"/></linearGradient>
+<clipPath id="panel"><rect width="${W}" height="${H}" rx="16"/></clipPath>
+<clipPath id="wm"><rect x="32" y="62" width="660" height="108"/></clipPath>
+<clipPath id="vw"><rect x="720" y="58" width="528" height="216" rx="10"/></clipPath>
 <clipPath id="tc"><rect x="-6" y="-12" width="12" height="16"/></clipPath>
 </defs>`);
   p(`<g clip-path="url(#panel)">`);
@@ -237,109 +211,84 @@ const put = (name, text, budget = 12 * 1024) => { files[name] = [text, budget]; 
   p(`<path d="M30,13l7,7-7,7-7,-7z" fill="${C.coral}"/>`);
   p(`<text x="48" y="25" class="lab" fill="${C.text}">MOTION STUDIO</text>`);
   p(mtext(184, 25, '/ claude-motion.comp', 12, { fill: C.dim }));
-  p(`<g fill="${C.dim}" transform="translate(930,20)"><path d="M-30,-6v12M-28,0l9,-6v12z" stroke="${C.dim}" stroke-width="1.6"/><path d="M-6,-6l11,6-11,6z" fill="${C.coral}"/><path d="M28,-6v12M26,0l-9,-6v12z" stroke="${C.dim}" stroke-width="1.6"/></g>`);
-  // timecode 00:0S:FF, one fixed slot per character
+  p(mtext(1100, 25, '60 fps  1920x1080', 12, { fill: C.dim }));
   {
-    const x0 = 1012, slot = 8.6, xs = [...Array(8)].map((_, i) => f(x0 + slot * i + slot / 2));
+    // timecode 00:0S:FF, one fixed slot per character
+    const x0 = 1000, slot = 8.6, xs = [...Array(8)].map((_, i) => f(x0 + slot * i + slot / 2));
     const col = (n) => [...Array(n)].map(() => '0').join(' ');
     const ys = (n) => [...Array(n)].map((_, i) => i * 16).join(' ');
     const digits = (n) => [...Array(n)].map((_, i) => i).join('');
     const sIdx = Math.floor(STILL), fr = Math.round((STILL % 1) * 60);
+    css += `.sec{${anim('sec', DUR, `steps(${DUR})`)}}@keyframes sec{from{transform:translate(0,0)}to{transform:translate(0,-${DUR * 16}px)}}
+.fr1{${anim('fr1', 1, 'steps(6)')}}@keyframes fr1{from{transform:translate(0,0)}to{transform:translate(0,-96px)}}
+.fr2{${anim('fr2', 1 / 6, 'steps(10)')}}@keyframes fr2{from{transform:translate(0,0)}to{transform:translate(0,-160px)}}
+`;
     p(`<g font-size="12.5" font-weight="700" fill="${C.amber}" text-anchor="middle">`);
     p(`<text x="${xs.slice(0, 4).join(' ')}" y="25">00:0</text><text x="${xs[5]}" y="25">:</text>`);
     p(`<g transform="translate(${xs[4]},25)" clip-path="url(#tc)"><g class="sec" transform="translate(0,${-sIdx * 16})"><text x="${col(8)}" y="${ys(8)}">${digits(8)}</text></g></g>`);
     p(`<g transform="translate(${xs[6]},25)" clip-path="url(#tc)"><g class="fr1" transform="translate(0,${-Math.floor(fr / 10) * 16})"><text x="${col(6)}" y="${ys(6)}">${digits(6)}</text></g></g>`);
     p(`<g transform="translate(${xs[7]},25)" clip-path="url(#tc)"><g class="fr2" transform="translate(0,${-(fr % 10) * 16})"><text x="${col(10)}" y="${ys(10)}">${digits(10)}</text></g></g>`);
     p(`</g>`);
-    p(mtext(1100, 25, '60 fps  1920x1080', 12, { fill: C.dim }));
   }
 
-  // track header column and ruler
-  p(`<rect x="0" y="41" width="${T0 - 12}" height="${H - 41}" fill="${C.panel}" fill-opacity=".55"/><path d="M${T0 - 11.5},41V${H}" stroke="${C.line}"/>`);
-  p(mtext(24, RULER_Y + 19, 'TRACKS', 12, { fill: C.dim, ls: '.14em' }));
-  p(`<rect x="${T0 - 10}" y="${RULER_Y}" width="${W - T0 + 10}" height="${RULER_H}" fill="${C.panel}" fill-opacity=".7"/>`);
-  p(ruler(tx(0), tx(DUR), RULER_Y + RULER_H, DUR * 10, 10, 3.5, 12));
-  for (let i = 0; i < DUR; i++) p(mtext(tx(i) + 4, RULER_Y + 13, `${String(i).padStart(2, '0')}:00`, 11, { fill: C.dim }));
-  p(`<rect x="${tx(0)}" y="${RULER_Y}" width="${tx(DUR) - tx(0)}" height="2" fill="${C.coral}" fill-opacity=".6"/>`);
+  // title
+  p(`<g clip-path="url(#wm)"><g class="word">${dtext(36, 152, 'Motion Studio', 104, { weight: 700, ls: -2, fill: 'url(#titleFill)' })}</g></g>`);
+  p(mtext(40, 182, 'what Claude can animate, what it is called, how to ask for it', 15, { fill: C.dim }));
 
-  // lanes
-  const lanes = [['TYPE', C.coral, 'type'], ['GPU', C.violet, 'gpu'], ['SIM', C.cyan, 'sim'], ['3D', C.green, 'engine'], ['AUDIO', C.amber, 'audio']];
-  let grid = '';
-  for (let i = 0; i <= DUR * 2; i++) grid += `M${tx(i / 2)},${TITLE_Y}V${BOTTOM}`;
-  p(`<path d="${grid}" stroke="${C.line}" stroke-opacity=".45" stroke-dasharray="2 4"/>`);
-  lanes.forEach(([name, color, cat], i) => {
-    const y = L(i);
-    p(`<rect x="${T0 - 10}" y="${y}" width="${W - T0 + 10}" height="${LANE_H}" fill="${C.panel}" fill-opacity=".45"/>`);
-    p(`<rect x="24" y="${y + 5}" width="4" height="${LANE_H - 10}" rx="2" fill="${color}"/>`);
-    p(`<text x="38" y="${y + LANE_H / 2 + 4.5}" class="lab" fill="${C.text}" fill-opacity=".85">${name}</text>`);
-    p(mtext(T0 - 26, y + LANE_H / 2 + 4, String(perCat(cat).n), 11.5, { fill: C.dim, anchor: 'end' }));
+  // counts
+  const stats = [[TOTAL, 'techniques', C.coral], [toys, 'toys to play', C.amber], [LIVE, 'run live', C.cyan], [3, 'code-made reels', C.violet]];
+  stats.forEach(([n, label, color], i) => {
+    const x = 40 + i * 164;
+    p(`<g class="pop" style="animation-delay:${f3(i * 0.12)}s"><rect x="${x}" y="204" width="150" height="70" rx="10" fill="${C.panel}" stroke="${color}" stroke-opacity=".55"/>` +
+      `<rect x="${x}" y="216" width="4" height="46" rx="2" fill="${color}"/>` +
+      dtext(x + 16, 244, String(n), 34, { weight: 700, fill: color }) + mtext(x + 16, 263, label, 11.5, { fill: C.dim }) + `</g>`);
   });
 
-  // title track header
-  p(`<rect x="24" y="${TITLE_Y + 10}" width="4" height="${TITLE_H - 20}" rx="2" fill="${C.coral}"/>`);
-  p(`<text x="38" y="${TITLE_Y + 24}" class="lab" fill="${C.coral}">TITLE</text>`);
-  p(mtext(38, TITLE_Y + 44, `${TOTAL} techniques`, 11.5, { fill: C.dim }));
-  p(mtext(38, TITLE_Y + 61, `${LIVE} live`, 11.5, { fill: C.dim }));
-  p(mtext(38, TITLE_Y + 78, `${CLIPS} clips`, 11.5, { fill: C.dim }));
-
-  p(`<g clip-path="url(#tl)">`);
-  // selected title layer
-  const cx0 = tx(0.05), cx1 = tx(5.1);
-  p(`<rect x="${cx0}" y="${TITLE_Y}" width="${f(cx1 - cx0)}" height="${TITLE_H}" rx="8" fill="${C.panel}" fill-opacity=".9" stroke="${C.coral}" stroke-opacity=".9" stroke-width="1.5"/>`);
-  p(`<rect x="${cx0 + 1}" y="${TITLE_Y + 1}" width="${f(cx1 - cx0 - 2)}" height="22" rx="7" fill="${C.coral}" fill-opacity=".14"/>`);
-  p(mtext(cx0 + 12, TITLE_Y + 16, 'TITLE.LAYER  ease-out-expo  45 ms stagger', 12, { fill: C.coral, weight: 700, ls: '.06em' }));
-  p(`<rect x="${f(cx0 - 3)}" y="${TITLE_Y + TITLE_H / 2 - 14}" width="6" height="28" rx="3" fill="${C.coral}"/><rect x="${f(cx1 - 3)}" y="${TITLE_Y + TITLE_H / 2 - 14}" width="6" height="28" rx="3" fill="${C.coral}"/>`);
-  p(dtext(cx0 + 22, TITLE_Y + 90, 'Motion Studio', 78, { weight: 700, ls: -1.5, fill: 'url(#titleFill)' }));
-  p(mtext(cx0 + 25, TITLE_Y + 121, 'what Claude can animate, what it is called, and how to ask for it', 13.5, { fill: C.dim }));
-  for (const k of [0.05, 0.6, 1.4, 5.1]) p(diamond(k, TITLE_Y + TITLE_H, C.coral, 6.5));
-
-  // graph editor
-  const gx = tx(5.3), gy = TITLE_Y, gw = T1 + 6 - gx, gh = TITLE_H;
-  p(`<rect x="${gx}" y="${gy}" width="${f(gw)}" height="${gh}" rx="8" fill="${C.panel}" fill-opacity=".75" stroke="${C.line}"/>`);
-  const cw = 280, ch = 64, ox = +(gx + (gw - cw) / 2).toFixed(1), oy = gy + gh - 28;
-  let gg = '';
-  for (let i = 0; i <= 4; i++) gg += `M${ox},${f(oy - i * ch / 4)}h${cw}M${f(ox + i * cw / 4)},${oy}v${-ch}`;
-  p(`<path d="${gg}" stroke="${C.line}"/>`);
-  p(mtext(gx + gw - 12, gy + 19, 'GRAPH  ease-out-back', 12, { fill: C.amber, weight: 700, ls: '.06em', anchor: 'end' }));
-  p(mtext(gx + gw - 12, gy + gh - 8, 'cubic-bezier(.34, 1.56, .64, 1)', 12, { fill: C.dim, anchor: 'end' }));
-  p(`<path d="M${ox},${oy}L${ox + cw},${oy - ch}" stroke="${C.dim}" stroke-opacity=".45" stroke-dasharray="3 4"/>`);
-  const h1 = [f(ox + b1 * cw), f(oy - b2 * ch)], h2 = [f(ox + b3 * cw), f(oy - b4 * ch)];
-  p(`<path d="M${ox},${oy}L${h1}M${ox + cw},${oy - ch}L${h2}" stroke="${C.violet}" stroke-width="1.2"/>`);
-  p(`<circle cx="${h1[0]}" cy="${h1[1]}" r="3.5" fill="${C.bg}" stroke="${C.violet}" stroke-width="1.5"/><circle cx="${h2[0]}" cy="${h2[1]}" r="3.5" fill="${C.bg}" stroke="${C.violet}" stroke-width="1.5"/>`);
-  const curve = `M${ox},${oy}C${h1} ${h2} ${ox + cw},${oy - ch}`;
-  p(`<path d="${curve}" fill="none" stroke="${C.amber}" stroke-width="5" stroke-opacity=".18"/><path d="${curve}" fill="none" stroke="${C.amber}" stroke-width="2.2" stroke-linecap="round"/>`);
-  p(ghosts([...Array(9)].map((_, i) => [ox + (i / 8) * cw, oy - back(i / 8) * ch]), 2.8, C.text));
-  p(`<path d="${dpath(ox, oy, 5)}${dpath(ox + cw, oy - ch, 5)}" fill="${C.amber}"/>`);
-  // overshoot dimension mark at the peak
-  {
-    const px = ox + peakT * cw, y1 = oy - ch, yp = oy - peakV * ch, ex = ox + cw, mx = ex + 22;
-    p(`<path d="M${f(px)},${f(yp)}H${f(mx + 5)}" stroke="${C.text}" stroke-opacity=".55" stroke-dasharray="2 2"/>`);
-    p(`<path d="M${f(ex + 9)},${f(y1)}H${f(mx + 5)}M${f(mx)},${f(yp)}V${f(y1)}" stroke="${C.text}" stroke-opacity=".8"/>`);
-    p(mtext(gx + gw - 12, yp - 9, `+${Math.round((peakV - 1) * 100)}% overshoot`, 12, { fill: C.text, anchor: 'end', attrs: ' fill-opacity=".85"' }));
+  // viewer: squash and stretch, orbit, beat bars
+  p(`<rect x="720" y="58" width="528" height="216" rx="10" fill="#08080c" stroke="${C.line}"/>`);
+  p(`<g clip-path="url(#vw)">`);
+  let grid = '';
+  for (let i = 0; i <= 14; i++) grid += `M${984 + (i - 7) * 40},196L${984 + (i - 7) * 150},276`;
+  for (const y of [196, 206, 220, 240, 266]) grid += `M720,${y}H1248`;
+  p(`<path d="${grid}" stroke="${C.violet}" stroke-opacity=".28" fill="none"/>`);
+  p(`<g transform="translate(1130,128)"><circle r="46" fill="none" stroke="${C.line}"/><circle r="28" fill="none" stroke="${C.line}"/>` +
+    `<g class="orb"><circle cx="46" cy="0" r="8" fill="${C.cyan}"/><circle cx="-46" cy="0" r="4" fill="${C.cyan}" fill-opacity=".5"/></g>` +
+    `<g class="orb2"><circle cx="0" cy="-28" r="6" fill="${C.amber}"/></g><path d="${dpath(0, 0, 12)}" fill="${C.violet}"/></g>`);
+  for (let i = 0; i < 9; i++) {
+    const h = 20 + Math.round(26 * Math.abs(Math.sin(i * 1.7 + 0.6)));
+    p(`<rect class="eq" style="animation-delay:${f3(-0.5 * ((i * 3) % 9) / 9)}s" x="${1096 + i * 15}" y="${262 - h}" width="9" height="${h}" rx="2" fill="${[C.coral, C.amber, C.green][i % 3]}" fill-opacity=".85"/>`);
   }
-  // sample dot: x linear, y eased with the same curve; the still pose sits at the overshoot peak
-  const sx = peakT * cw, sy = -peakV * ch;
-  p(`<g class="ex" transform="translate(${f(sx)},0)"><g class="ey" transform="translate(0,${f(sy)})"><circle cx="${ox}" cy="${oy}" r="9" fill="${C.coral}" fill-opacity=".25"/><circle cx="${ox}" cy="${oy}" r="5" fill="${C.coral}"/></g></g>`);
-  p(`<g class="ey" transform="translate(0,${f(sy)})"><path d="M${ox - 16},${oy - 4}l6,4-6,4z" fill="${C.coral}"/></g>`);
+  p(`<g transform="translate(772,230)"><g class="bx" transform="translate(150,0)"><ellipse class="sh" cx="0" cy="4" rx="24" ry="5" fill="#000"/><g class="by" transform="translate(0,-50)"><g class="sq"><circle cx="0" cy="-18" r="18" fill="${C.coral}"/><circle cx="-6" cy="-25" r="5" fill="${C.text}" fill-opacity=".55"/></g></g></g></g>`);
+  p(`</g>`);
+  p(mtext(734, 78, 'VIEWER  squash and stretch, orbit, beat', 11, { fill: C.dim, ls: '.06em' }));
 
-  // lanes content
-  p(clip(0.1, 2.2, L(0), C.coral, 'scramble decode', [0.1, 1.2, 2.2]));
-  p(clip(2.4, 4.6, L(0), C.coral, 'split-flap board', [2.4, 3.6]));
-  p(clip(4.8, 7.9, L(0), C.coral, 'particle text', [4.8, 6.1, 7.9]));
-  {
-    const y = L(1), x = tx(0), w = tx(5.2) - x;
-    p(`<rect x="${x}" y="${y + 2}" width="${f(w)}" height="${LANE_H - 4}" rx="4" fill="url(#gpu)" stroke="${C.violet}" stroke-opacity=".6"/><rect x="${x}" y="${y + 2}" width="3" height="${LANE_H - 4}" rx="1.5" fill="${C.violet}"/>`);
-    p(`<text x="${f(x + 10)}" y="${y + LANE_H / 2 + 4.2}" class="clip" fill="${C.text}">400,000 GPU particles</text>`);
-    for (const k of [1.8, 3.2, 5.2]) p(diamond(k, y + LANE_H / 2, C.violet));
-    p(clip(5.4, 8, y, C.violet, 'ray-marched blobs', [6.7]));
-  }
-  p(clip(0.9, 4.0, L(2), C.cyan, 'fluid simulation', [0.9, 2.5, 4.0]));
-  p(clip(4.2, 7.2, L(2), C.cyan, 'reaction-diffusion', [5.7, 7.2]));
-  p(clip(0.3, 2.8, L(3), C.green, 'rigid-body smash', [2.1]));
-  p(clip(3.0, 5.6, L(3), C.green, 'Blender cloth', [4.4]));
-  p(clip(5.8, 7.95, L(3), C.green, 'Unreal Niagara', [7.0]));
+  // ruler
+  p(`<rect x="0" y="${RULER_Y - 6}" width="${W}" height="${H - RULER_Y + 6}" fill="${C.panel}" fill-opacity=".5"/><path d="M0,${RULER_Y - 5.5}H${W}M${T0 - 11.5},${RULER_Y - 5}V${H}" stroke="${C.line}"/>`);
+  p(mtext(24, RULER_Y + 12, 'TRACKS', 12, { fill: C.dim, ls: '.14em' }));
+  p(ruler(tx(0), tx(DUR), RULER_Y + 18, DUR * 10, 10, 3.5, 11));
+  for (let i = 0; i < DUR; i++) p(mtext(tx(i) + 4, RULER_Y + 10, `00:0${i}`, 11, { fill: C.dim }));
+
+  const diamond = (s, cy, color) => `<path class="kf" style="animation-delay:${f3(s - DUR)}s" d="${dpath(tx(s), cy, 5.5)}" fill="${color}" stroke="${C.bg}" stroke-width="1.5"/>`;
+  const clip = (a, b, y, color, label) => {
+    const x = tx(a), w = tx(b) - x;
+    return `<rect x="${x}" y="${y + 1}" width="${f(w)}" height="${LANE_H - 2}" rx="5" fill="${color}" fill-opacity=".18" stroke="${color}" stroke-opacity=".6"/>` +
+      `<rect x="${x}" y="${y + 1}" width="3" height="${LANE_H - 2}" rx="1.5" fill="${color}"/>` +
+      `<text x="${f(x + 11)}" y="${y + LANE_H / 2 + 4.2}" class="clip" fill="${color}">${label}</text>` + diamond(a, y + LANE_H / 2, color) + diamond(b, y + LANE_H / 2, color);
+  };
+  const lanes = [
+    ['PLAY', C.amber, [[0.1, 2.6, 'poke a jelly critter'], [2.8, 5.4, 'crank the music box'], [5.6, 7.9, 'break the ice']]],
+    ['TYPE', C.coral, [[0.4, 2.2, 'scramble decode'], [2.5, 4.4, 'split-flap board'], [4.8, 7.6, 'particle text']]],
+    ['GPU', C.violet, [[0.1, 3.9, '400,000 particles'], [4.1, 6.4, 'ray-marched blobs'], [6.6, 7.9, 'black hole']]],
+    ['3D', C.green, [[0.3, 2.8, 'rigid-body smash'], [3.2, 5.8, 'Blender cloth'], [6.0, 7.8, 'Unreal Niagara']]],
+  ];
+  lanes.forEach(([name, color, clips], i) => {
+    const y = L(i);
+    p(`<rect x="24" y="${y + 5}" width="4" height="${LANE_H - 10}" rx="2" fill="${color}"/><text x="38" y="${y + LANE_H / 2 + 4.5}" class="lab" fill="${C.text}" fill-opacity=".85">${name}</text>`);
+    for (const [a, b, label] of clips) p(clip(a, b, y, color, label));
+  });
   {
     const y = L(4), mid = y + LANE_H / 2;
+    p(`<rect x="24" y="${y + 5}" width="4" height="${LANE_H - 10}" rx="2" fill="${C.cyan}"/><text x="38" y="${y + LANE_H / 2 + 4.5}" class="lab" fill="${C.text}" fill-opacity=".85">AUDIO</text>`);
     let wf = '';
     for (let x = tx(0) + 1; x < tx(DUR); x += 4) {
       const s = (x - T0) / PPS, beat = Math.exp(-((s % 0.5) * 9));
@@ -347,93 +296,75 @@ const put = (name, text, budget = 12 * 1024) => { files[name] = [text, budget]; 
       const a = Math.round(Math.min(LANE_H / 2 - 2, (LANE_H / 2 - 2) * n));
       wf += `M${Math.round(x)},${mid - a}v${2 * a}`;
     }
-    p(`<path d="${wf}" stroke="${C.amber}" stroke-opacity=".75" stroke-width="2" stroke-linecap="round"/>`);
-    let beats = '';
-    for (let i = 0; i < DUR * 2; i++) beats += `<rect class="beat" x="${f(tx(i * 0.5) - 1)}" y="${y}" width="2" height="${LANE_H}" fill="${C.amber}" opacity=".25"/>`;
-    p(beats);
+    p(`<path d="${wf}" stroke="${C.cyan}" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>`);
   }
 
   // playhead
-  p(`<g class="ph" transform="translate(${tx(STILL)},0)">`);
-  p(`<rect x="-150" y="${TITLE_Y - 4}" width="150" height="${BOTTOM - TITLE_Y + 8}" fill="url(#trail)"/>`);
-  p(`<path d="M0,${RULER_Y + 18}V${BOTTOM + 8}" stroke="${C.coral}" stroke-width="5" stroke-opacity=".3"/><path d="M0,${RULER_Y + 18}V${BOTTOM + 8}" stroke="${C.coral}" stroke-width="1.6"/>`);
-  p(`<path d="M-8,${RULER_Y + 2}h16v12l-8,8-8,-8z" fill="${C.coral}"/>`);
-  p(`</g></g>`);
-  p(`<path d="M0,${H - 12.5}H${W}" stroke="${C.line}" stroke-opacity=".6"/>`);
+  p(`<g class="ph" transform="translate(${tx(STILL)},0)"><rect x="-130" y="${L(0)}" width="130" height="${BOTTOM - L(0)}" fill="url(#trail)"/>` +
+    `<path d="M0,${RULER_Y + 8}V${BOTTOM + 6}" stroke="${C.coral}" stroke-width="5" stroke-opacity=".3"/><path d="M0,${RULER_Y + 8}V${BOTTOM + 6}" stroke="${C.coral}" stroke-width="1.6"/>` +
+    `<path d="M-8,${RULER_Y - 3}h16v9l-8,8-8,-8z" fill="${C.coral}"/></g>`);
   p(`</g>`);
-  p(`<rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="14" fill="none" stroke="${C.line}"/>`);
+  p(`<rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="16" fill="none" stroke="${C.line}"/>`);
 
   put('banner.svg', doc(W, H, 'Motion Studio',
-    `Motion Studio drawn as a motion editor: a title layer, five tracks of catalog clips (${TOTAL} techniques, ${LIVE} live, ${CLIPS} clips), an ease-out-back curve in a graph editor and a playhead that sweeps across.`,
-    css, o.join('\n')), 35 * 1024);
+    `Motion Studio drawn as a motion editor: ${TOTAL} techniques, ${toys} toys to play, ${LIVE} that run live and 3 code-made reels, a viewer with a bouncing ball, an orbit and beat bars, and five tracks under a moving playhead.`,
+    css.trim(), o.join('\n')), 40 * 1024);
 }
 
-// ---------- 2. chapter strips ----------
-// Each strip has two layouts in one file. The SVG picks one with a media query on its own rendered width:
-// wide (the README column on a desktop) shows the ruler, clip bar and labelled keyframes at 17 px;
-// narrow (a phone, under 600 px) shows only the track number and easing in 40 px type, so it stays readable.
-{
-  const W = 1280, H = 64, X0 = 228, X1 = 1140, SPAN = X1 - X0, DUR = 8, RUN = 20; // sweep is 1.6 s = 20 percent of 8 s
-  const LS = 17, CW = LS * 0.62; // label size and a safe mono advance (Cascadia, Consolas, Menlo, Courier New)
-  const NX0 = 300, NX1 = 1160; // narrow-layout bar; a 10 percent overshoot still ends inside the panel
-  const chapters = [
-    ['quick-start', C.coral, 'expo-out', E.expoOut, ['open index.html', 'watch', 'learn', 'copy', 'rebuild']],
-    ['requirements', C.dim, 'linear', E.linear, ['Chrome or Edge 113+', 'Node 24', 'FFmpeg', 'Blender 5.2', 'Unreal 5.8', 'Rust and Go']],
-    ['tutorial', C.amber, 'ease-in-out', E.inOut, ['1 how a video gets made', '2 motion vocabulary', '3 how to prompt']],
-    ['playground', C.amber, 'bounce', E.bounce, ['poke', 'drag', 'pluck', 'break', 'tinker', 'copy the prompt']],
-    ['catalog', C.violet, 'back', E.back, SECTIONS.map((s) => [s[2], s[3]])],
-    ['cheat-sheet', C.cyan, 'spring', E.spring, ['template', 'which tool', 'habits']],
-    ['tools', C.green, 'ease-out', E.out, ['browser', 'GPU', 'Blender', 'Unreal', 'FFmpeg', 'Python', 'Rust and Go']],
-    ['reproduce', C.coral, 'steps(7)', E.steps7, ['reels', 'Blender', 'Unreal', 'tools', 'edits', 'scratch', 'checks']],
-  ];
-  chapters.forEach(([slug, color, easeName, ease, keys], idx) => {
-    const n = keys.length, small = n > 8, r = small ? 5 : 6.5, num = String(idx).padStart(2, '0');
-    // keyframes sit after their labels with equal free space between them; the last label ends inside
-    // the clip bar, clear of the parked playhead. steps(7) keyframes sit on the seven step positions.
-    const need = keys.map((k) => r + 6 + (Array.isArray(k) ? k[0] : k).length * CW);
-    const free = (SPAN - 0.03 * SPAN - 14 - need.reduce((a, b) => a + b, 0)) / (n - 1);
-    if (free < 8) throw new Error(`track-${slug}.svg: the labels do not fit at ${LS} px`);
-    const fracs = keys.map((_, i) => (ease === E.steps7 ? i / 7
-      : 0.03 + need.slice(0, i).reduce((a, b) => a + b + free, 0) / SPAN));
-    const o = [panel(W, H), '<g class="wide">'];
-    let css = `.nar{display:none}\n@media (max-width:600px){.wide{display:none}.nar{display:inline}}\n` +
-      `.k{transform-box:fill-box;transform-origin:center}\n.ph{${anim('ph', DUR)}}\n${moveKF('ph', 'x', X0, X1, RUN, ease, 0.5)}\n` +
-      `.ph2{${anim('ph2', DUR)}}\n${moveKF('ph2', 'x', NX0, NX1, RUN, ease, 0.5)}\n`;
-    // track header
-    o.push(`<rect x="18" y="14" width="4" height="38" rx="2" fill="${color}"/>`);
-    o.push(mtext(32, 30, `TRACK ${num}`, 18, { weight: 700, ls: '.12em' }));
-    o.push(mtext(32, 52, easeName, 16, { fill: C.dim }));
-    o.push(`<path d="M200.5,10V54" stroke="${C.line}"/>`);
-    // ruler and equal-time ghost dots of the playhead
-    o.push(ruler(X0, X1, 15, 40, 10, 3, 7));
-    o.push(ghosts([...Array(9)].map((_, i) => [X0 + ease(i / 8) * SPAN, 7]), 2.4, color, C.bg));
-    o.push(mtext(1256, 46, '1.6 s', 15, { fill: C.dim, anchor: 'end' }));
-    // clip bar
-    o.push(`<rect x="${X0}" y="22" width="${SPAN}" height="36" rx="6" fill="${color}" fill-opacity=".12" stroke="${color}" stroke-opacity=".45"/><rect x="${X0}" y="22" width="3" height="36" rx="1.5" fill="${color}"/>`);
-    // keyframes: a hollow marker that lights up when the playhead crosses it
-    keys.forEach((k, i) => {
-      const [label, kc] = Array.isArray(k) ? k : [k, color];
-      const x = X0 + fracs[i] * SPAN, pct = cross(ease, fracs[i]) * RUN;
-      const d = dpath(x, 40, r);
-      o.push(`<path d="${d}" fill="${C.bg}" stroke="${kc}" stroke-opacity=".6"/><path class="k k${i}" d="${d}" fill="${kc}" stroke="${C.bg}"/>`);
-      o.push(mtext(x + r + 6, 46, label, LS, { attrs: ' fill-opacity=".9"' }));
-      css += `.k${i}{${anim('k' + i, DUR, 'ease-out')}}@keyframes k${i}{0%,${f3(pct)}%{opacity:0;transform:scale(1.9)}${f3(pct + 2.5)}%,100%{opacity:1;transform:scale(1)}}\n`;
-    });
-    o.push(`<g class="ph" transform="translate(${X1},0)">${playhead(3, 61)}</g>`);
-    o.push('</g>');
-    // narrow layout: about 0.3 scale on a phone, so 40 px type shows at about 12 px
-    o.push('<g class="nar">');
-    o.push(`<rect x="20" y="10" width="8" height="44" rx="4" fill="${color}"/>`);
-    o.push(mtext(44, 47, `TRACK ${num}`, 40, { weight: 700, ls: '.1em' }));
-    o.push(`<rect x="${NX0}" y="8" width="${NX1 - NX0}" height="48" rx="8" fill="${color}" fill-opacity=".12" stroke="${color}" stroke-opacity=".5" stroke-width="2"/>`);
-    o.push(mtext(NX0 + 24, 46, easeName, 36, { fill: C.dim }));
-    o.push(`<g class="ph2" transform="translate(${NX1},0)"><path d="M0,14V62" stroke="${C.coral}" stroke-width="5"/><path d="M-13,2h26v12l-13,11-13,-11z" fill="${C.coral}"/></g>`);
-    o.push('</g>');
-    put(`track-${slug}.svg`, doc(W, H, `Track ${num}, ${easeName}`,
-      `Chapter strip: a playhead sweeps the track with ${easeName} motion and lights keyframes for ${keys.map((k) => (Array.isArray(k) ? k[0] : k)).join(', ')}.`,
-      css.trim(), o.join('\n')));
-  });
-}
+// ---------- 2. chapter headers and navigation buttons ----------
+// One header per chapter: a big track number, what the chapter holds, its easing as a graph and a
+// playhead that crosses the header with that easing. Under 600 px only the number and easing show.
+const CHAPTERS = [
+  ['reels', 'Reels', C.coral, 'expo-out', E.expoOut, 'Three videos where every frame comes from code'],
+  ['quick-start', 'Quick start', C.cyan, 'ease-out', E.out, 'Open one file. No install, no server'],
+  ['playground', 'Playground', C.amber, 'bounce', E.bounce, `${perCat('play').n} toys to poke, drag, pluck and break`],
+  ['tutorial', 'Tutorial', C.green, 'ease-in-out', E.inOut, 'How a video is made, the words, and how to ask'],
+  ['cheat-sheet', 'Cheat sheet', C.violet, 'spring', E.spring, 'A prompt template and which tool to ask for'],
+  ['catalog', 'Catalog', C.coral, 'back', E.back, `${TOTAL} techniques, each with a preview and its prompt`],
+  ['tools', 'Tools', C.cyan, 'elastic', E.elastic, 'What made each part'],
+  ['reproduce', 'Reproduce', C.green, 'steps(7)', E.steps7, 'Rebuild any clip, reel, image or check'],
+  ['license', 'License', C.dim, 'linear', E.linear, 'MIT, credits and maintenance'],
+];
+CHAPTERS.forEach(([slug, , color, easeName, ease, line], idx) => {
+  const W = 1280, H = 96, DUR = 8, RUN = 22, num = String(idx).padStart(2, '0');
+  const GX = 1080, GW = 150, GY = 72, GH = 44;
+  const curve = ease === E.linear ? `M${GX},${GY}L${GX + GW},${GY - GH}`
+    : ease === E.steps7 ? 'M' + [...Array(8)].map((_, i) => `${f(GX + i / 8 * GW)},${f(GY - i / 7 * GH)}H${f(GX + (i + 1) / 8 * GW)}`).join('L')
+      : 'M' + [...Array(61)].map((_, i) => `${f(GX + i / 60 * GW)},${f(GY - ease(i / 60) * GH)}`).join('L');
+  const o = [panel(W, H, 14)];
+  let css = `.nar{display:none}\n@media (max-width:600px){.wide{display:none}.nar{display:inline}}\n` +
+    `.ph{${anim('ph', DUR)}}\n${moveKF('ph', 'x', 150, 1010, RUN, ease, 0.5)}\n` +
+    `.gx{${anim('gx', DUR)}}\n${moveKF('gx', 'x', 0, GW, RUN, E.linear)}\n.gy{${anim('gy', DUR)}}\n${moveKF('gy', 'y', 0, -GH, RUN, ease, 0.5)}\n` +
+    `.ln{${anim('ln', DUR, E.expoOut.css)}}@keyframes ln{0%{opacity:0;transform:translate(-26px,0)}12%,100%{opacity:1;transform:translate(0,0)}}\n`;
+  o.push(`<g class="wide">`);
+  o.push(`<rect x="14" y="14" width="6" height="68" rx="3" fill="${color}"/>`);
+  o.push(dtext(36, 70, num, 62, { weight: 700, fill: color }));
+  o.push(`<path d="M126.5,16V80" stroke="${C.line}"/>`);
+  o.push(`<g class="ln">${dtext(150, 50, line, 30, { weight: 600 })}</g>`);
+  o.push(ruler(150, 1010, 80, 43, 5, 3, 8, color, 0.6));
+  o.push(`<g class="ph" transform="translate(1010,0)">${playhead(60, 84)}</g>`);
+  o.push(`<rect x="${GX - 14}" y="10" width="${GW + 40}" height="76" rx="8" fill="${C.panel}" stroke="${C.line}"/>`);
+  o.push(mtext(GX - 4, 24, easeName, 12, { fill: C.dim }));
+  o.push(`<path d="${curve}" fill="none" stroke="${color}" stroke-width="2.4" stroke-linejoin="round"/>`);
+  o.push(`<g transform="translate(${GX},${GY})"><g class="gx" transform="translate(${GW},0)"><g class="gy" transform="translate(0,${-GH})"><circle r="9" fill="${C.coral}" fill-opacity=".28"/><circle r="4.5" fill="${C.coral}"/></g></g></g>`);
+  o.push(`</g><g class="nar">`);
+  o.push(`<rect x="20" y="16" width="10" height="64" rx="5" fill="${color}"/>`);
+  o.push(dtext(52, 74, num, 72, { weight: 700, fill: color }));
+  o.push(mtext(200, 63, easeName, 48, { fill: C.dim }));
+  o.push(`</g>`);
+  put(`track-${slug}.svg`, doc(W, H, `Track ${num}: ${line}`,
+    `Chapter header ${num}: ${line}. A playhead crosses it with ${easeName} motion.`, css.trim(), o.join('\n')));
+
+  // navigation button
+  const label = CHAPTERS[idx][1], NW = Math.round(textWidth(label, 17) + 62), NH = 40;
+  const n = [panel(NW, NH, 9, C.panel)];
+  n.push(mtext(12, 25, num, 13, { fill: color, weight: 700 }));
+  n.push(dtext(38, 26, label, 17, { weight: 600 }));
+  n.push(`<rect x="8" y="${NH - 6}" width="${NW - 16}" height="3" rx="1.5" fill="${color}" fill-opacity=".22"/>`);
+  n.push(`<g transform="translate(8,${NH - 6})"><rect class="run" width="22" height="3" rx="1.5" fill="${color}"/></g>`);
+  put(`nav-${slug}.svg`, doc(NW, NH, label, `Jump to ${label}.`,
+    `.run{${anim('run', 4, 'ease-in-out', idx * 0.2)}}@keyframes run{0%,100%{transform:translate(0,0)}50%{transform:translate(${NW - 38}px,0)}}`, n.join('\n')));
+});
 
 // ---------- 3. pipeline ----------
 {

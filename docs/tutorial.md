@@ -1,0 +1,134 @@
+<!-- Source of the Tutorial section of README.md: scripts/build_readme.py copies it there. Edit this file, not the README copy. -->
+# Tutorial
+
+## 1. How a video gets made
+
+Claude does not paint pixels and does not generate video with an AI model. It writes a program or a scene file, a renderer runs that program once per frame, and FFmpeg joins the frames and the sound into a video file.
+
+<p align="center"><img src="../media/readme/art/pipeline.svg" width="100%" alt="You describe it, Claude writes code, a renderer draws every frame, and FFmpeg makes the MP4"></p>
+
+<details>
+<summary>Text version of the diagram</summary>
+
+```
+You describe it  ->  Claude writes code  ->  a renderer draws every frame  ->  FFmpeg makes the MP4
+(length, look,       (shaders, Canvas,      (Chrome on the GPU,             (H.264, WebM,
+ timing)              React, Python,         Blender, Remotion)               GIF, ProRes)
+                      Blender scripts)
+```
+
+</details>
+
+| Word | Meaning |
+|---|---|
+| Frame | One still picture. 60 seconds at 60 fps is 3,600 frames. |
+| fps | Frames per second: 24 film, 30 web, 60 smooth UI and games. |
+| Render | The computer drawing the frames. |
+| Real-time vs offline | Real-time draws fast enough to watch live; offline takes as long as each frame needs and saves a file. |
+| GPU vs CPU | The GPU draws millions of pixels or particles at once; the CPU does step-by-step work like physics and sound. |
+
+## 2. Motion vocabulary
+
+These are the words motion designers use. In `index.html` each one runs live, and most are shown twice: without the idea, and with it.
+
+**Easing** is how speed changes during a move. All nine easings below start and end together:
+
+![Easing race](../media/readme/learn-easing-race.gif)
+
+| Curve | Word | What it does | Say in a prompt |
+|---|---|---|---|
+| <img src="../media/readme/art/ease-linear.svg" width="96" alt="Linear curve"> | Linear | Constant speed, robotic | "linear scroll for the ticker" |
+| <img src="../media/readme/art/ease-in.svg" width="96" alt="Ease-in curve"> | Ease-in | Slow start, fast end (exits) | "ease-in exit" |
+| <img src="../media/readme/art/ease-out.svg" width="96" alt="Ease-out curve"> | Ease-out | Fast start, slow end (entrances) | "ease-out entrance, 400 ms" |
+| <img src="../media/readme/art/ease-in-out.svg" width="96" alt="Ease-in-out curve"> | Ease-in-out | Slow at both ends, calm | "smooth ease-in-out move" |
+| <img src="../media/readme/art/ease-expo-out.svg" width="96" alt="Expo-out curve"> | Expo-out | Very fast start, long glide, snappy tech feel | "ease-out-expo" |
+| <img src="../media/readme/art/ease-back.svg" width="96" alt="Back / overshoot curve"> | Back / overshoot | Goes past the target and settles | "ease-out-back pop" |
+| <img src="../media/readme/art/ease-elastic.svg" width="96" alt="Elastic curve"> | Elastic, bounce | Wobbles or bounces at the end | "small elastic settle" |
+| <img src="../media/readme/art/ease-spring.svg" width="96" alt="Spring curve"> | Spring | Physics easing: stiffness and damping instead of duration | "spring, stiffness 300, damping 25" |
+
+**The other principles**, most of them with a with-vs-without demo on the page:
+
+| Word | Meaning | Say in a prompt |
+|---|---|---|
+| Timing | How long a move takes | "snappy timing, 250 ms moves" |
+| Stagger | The same move on many items, offset in time | "stagger 40 ms from the center out" |
+| Hold | A pause so people can read | "hold the title 1.5 s" |
+| Squash and stretch | Flatten on impact, stretch at speed | "squash 40% on contact" |
+| Anticipation and overshoot | Pull back before the move, pass the target after | "pull back, then shoot right and overshoot" |
+| Follow-through and overlap | Loose parts keep moving after the body stops | "ribbons follow through when it stops" |
+| Secondary motion | Small supporting moves: dust, wobble | "dust puff and a wobble on landing" |
+| Arcs | Natural paths are curved | "move along an arc, not a straight line" |
+| Beat sync | Changes land on the music beat (120 BPM = 0.5 s per beat) | "every cut lands on the beat at 120 BPM" |
+| Seamless loop | The last frame flows into the first | "seamless 8 s loop" |
+| Parallax | Near layers move faster than far ones | "three-layer parallax as the camera slides" |
+| Staging | One clear action at a time; everything else calmer | "stage the hero: dim and still the background while it moves" |
+| Exaggeration | Push a move past reality so it reads | "exaggerate the jump, a big stretch and a hard landing squash" |
+| Pose to pose | Key poses first, then the frames between them | "block the key poses first, then ease the in-betweens" |
+| Solid drawing | Shapes with volume, weight and perspective | "give it volume: three visible faces and a contact shadow" |
+
+| Follow-through | Secondary motion | Arcs |
+|---|---|---|
+| ![Follow-through](../media/readme/learn-follow-through.gif) | ![Secondary motion](../media/readme/learn-secondary-motion.gif) | ![Arcs](../media/readme/learn-arcs.gif) |
+
+**Camera moves** (all 11 run in the page on the same scene):<br>
+<kbd>static</kbd> <kbd>push-in</kbd> <kbd>pull-out</kbd> <kbd>orbit</kbd> <kbd>pan</kbd> <kbd>tilt</kbd> <kbd>crane</kbd> <kbd>whip pan</kbd> <kbd>rack focus</kbd> <kbd>camera shake</kbd> <kbd>dolly zoom</kbd>
+
+**Transitions** (11 in the page):<br>
+<kbd>hard cut</kbd> <kbd>crossfade</kbd> <kbd>dip to black</kbd> <kbd>wipe</kbd> <kbd>iris</kbd> <kbd>push</kbd> <kbd>zoom through</kbd> <kbd>whip pan</kbd> <kbd>glitch</kbd> <kbd>blinds</kbd> <kbd>match cut</kbd>
+
+**Post effects** (toggle them on a reel frame in the page):<br>
+<kbd>bloom</kbd> <kbd>film grain</kbd> <kbd>vignette</kbd> <kbd>chromatic aberration</kbd> <kbd>color grade</kbd> <kbd>depth of field</kbd> <kbd>letterbox</kbd> <kbd>scanlines</kbd>
+
+| Camera orbit | Iris transition |
+|---|---|
+| ![Camera](../media/readme/learn-camera-orbit.gif) | ![Transition](../media/readme/learn-transition-iris.gif) |
+
+## 3. How to prompt for motion
+
+A good motion prompt reads like a director's brief. These ten parts cover almost everything; the first five do most of the work.
+
+<p align="center"><img src="../media/readme/art/prompt-anatomy.svg" width="100%" alt="The ten parts of a motion brief as keyframes on one track. Deliverable, purpose, look, technique and timeline do most of the work. Motion feel, camera, text on screen, sound and checks follow."></p>
+
+1. **Deliverable**: length, resolution, fps, format, where to save.
+2. **Purpose**: who watches and why.
+3. **Look**: mood, palette (hex codes), fonts, references.
+4. **Technique**: names from the catalog.
+5. **Timeline**: what happens at which second.
+6. **Motion feel**: easing, stagger, timing.
+7. **Camera**: static, orbit, push-in, depth of field.
+8. **Text on screen**: exact words and when.
+9. **Sound**: none, synthesized, or your track with beat-synced cuts.
+10. **Checks**: "show me test frames before the full render".
+
+The "Your words, live" part of `index.html` lets you click prompt words and see the same title change:
+
+![Your words, live](../media/readme/learn-your-words.gif)
+
+**Mood to motion:**
+
+| Mood | Ask for |
+|---|---|
+| Premium, calm | Long ease-in-out (1 to 1.5 s), blur-in, slow push-in, few colors, long holds |
+| Energetic | Ease-out-expo, 200 to 300 ms moves, hard cuts on the beat, camera shake, glitch hits |
+| Playful | Overshoot, elastic, squash and stretch, flat bright shapes |
+| Technical | Mask reveals, monospace type, grids, typewriter text, cyan accents |
+| Dreamy | Slow fades, domain-warped noise, glow, grain, pastel palette |
+| Cinematic | Push-in or crane, depth of field, motion blur, letterbox, 24 fps |
+
+**A full example**, played live in the page (the page version leaves out the grain and the vignette):
+
+![Logo reveal](../media/readme/learn-logo-reveal.gif)
+
+```
+Make an 8-second 1080p60 logo reveal and save it to my desktop.
+Look: dark background #0b0b10, coral #ff5a36 accent, Bahnschrift bold type.
+Technique: shape layers and kinetic typography in Canvas 2D.
+Timeline:
+0.0-1.0 s  a coral dot pops in with ease-out-back
+1.0-2.0 s  the dot stretches into a line, the line splits in two
+2.0-4.0 s  "NOVA" rises through a mask, 45 ms stagger, ease-out-expo
+4.0-6.5 s  hold, slow letter tracking, subtitle types on: "Launching March 3"
+6.5-8.0 s  letters exit upward with stagger, fade to black
+Post: light film grain, soft vignette.
+Show me 6 test frames before the full render.
+```
