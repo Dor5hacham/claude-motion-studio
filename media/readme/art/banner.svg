@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Copyright (c) 2026 Dor5hacham d5shacham@gmail.com. All rights reserved. SPDX-License-Identifier: Proprietary -->
+<!-- Copyright (c) 2026 Dor5hacham d5shacham@gmail.com SPDX-License-Identifier: MIT -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" width="1280" height="400" role="img" aria-labelledby="t d">
 <title id="t">Motion Studio</title>
 <desc id="d">Motion Studio drawn as a motion editor: a title layer, five tracks of catalog clips (332 techniques, 265 live, 67 clips), an ease-out-back curve in a graph editor and a playhead that sweeps across.</desc>

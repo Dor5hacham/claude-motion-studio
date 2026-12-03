@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com. All rights reserved.
-# SPDX-License-Identifier: Proprietary
+# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
+# SPDX-License-Identifier: MIT
 
 # Grows ivy over a glazed navy vase with a Geometry Nodes simulation zone built in Python.
 # 30 growing tips start around the foot of the vase. Every frame the zone moves each tip along

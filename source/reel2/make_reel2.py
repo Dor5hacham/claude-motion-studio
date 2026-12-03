@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com. All rights reserved.
-# SPDX-License-Identifier: Proprietary
+# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
+# SPDX-License-Identifier: MIT
 
 # Builds "Reel 2": a 120 BPM beat-synced showreel of the second set of clips.
 # Usage (from the repo root): uv run --with numpy --with scipy source/reel2/make_reel2.py [work_dir]

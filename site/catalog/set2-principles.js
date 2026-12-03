@@ -1,6 +1,6 @@
 /**
- * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com. All rights reserved.
- * SPDX-License-Identifier: Proprietary
+ * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
+ * SPDX-License-Identifier: MIT
  */
 
 // Disney principles the Learn section does not cover yet: staging, exaggeration, straight ahead versus pose to pose.

@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com. All rights reserved.
-# SPDX-License-Identifier: Proprietary
+# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
+# SPDX-License-Identifier: MIT
 
 # Builds a skipping-stone shot at dusk in Eevee. A flat stone skims across a still pond, touching
 # the water seven times with shorter and shorter hops before it sinks. The ripples come from a

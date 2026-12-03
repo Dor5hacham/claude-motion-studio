@@ -1,6 +1,6 @@
 /**
- * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com. All rights reserved.
- * SPDX-License-Identifier: Proprietary
+ * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
+ * SPDX-License-Identifier: MIT
  */
 
 // Audio-reactive demo for Motion Examples.html: a Web Audio synth beat drives the visuals.

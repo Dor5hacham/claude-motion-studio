@@ -1,6 +1,6 @@
 /**
- * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com. All rights reserved.
- * SPDX-License-Identifier: Proprietary
+ * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
+ * SPDX-License-Identifier: MIT
  */
 
 // Live WebGPU compute demos. Each card owns a 'webgpu' canvas context (separate from the shared WebGL2 EX.G),

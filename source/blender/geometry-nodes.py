@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com. All rights reserved.
-# SPDX-License-Identifier: Proprietary
+# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
+# SPDX-License-Identifier: MIT
 
 # Builds a procedural Geometry Nodes field: a 90x90 grid of beveled columns (8,100) whose
 # height and color ripple with a radial wave plus animated 4D noise (scene time),

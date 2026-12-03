@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com. All rights reserved.
-# SPDX-License-Identifier: Proprietary
+# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
+# SPDX-License-Identifier: MIT
 
 # Builds a fluffy fur-ball character with a particle hair system: guide hairs plus interpolated
 # children, clumping and roughness, a root-to-tip color gradient (Hair Info node) and hair

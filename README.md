@@ -30,8 +30,8 @@ This repository is a complete, hands-on resource for motion design with Claude. 
 
 Created by Dor Shacham (Dor5hacham) with Claude Code (Opus 5.5). No stock footage, no downloaded assets and no AI video model were used, and the only templates are the ones built into Blender and Unreal Engine. Every frame comes from code written in Claude Code, and all of that code is in this repository. The only outside parts are the third-party libraries and the map data listed under [Credits and licenses](#credits-and-licenses).
 
-> [!IMPORTANT]
-> This repository is public so you can read it, but it is not open source: all rights are reserved. See [License](#license).
+> [!NOTE]
+> **Open source, MIT License.** You can use, copy, change and share this code, also in commercial work. Keep the copyright notice. See [License](#license).
 
 ## Quick start
 
@@ -833,7 +833,7 @@ Every tool below made something in the catalog on the reference machine (Ryzen 9
 ```
 index.html            Motion Studio: the whole resource in one offline page
 README.md             this tutorial and cheat sheet
-LICENSE               proprietary license: all rights reserved
+LICENSE               MIT License
 THIRD_PARTY_NOTICES.md  third-party libraries and data, with their licenses
 media/
   reel/               the two reels (web versions; the full-quality master is a Release asset)
@@ -876,12 +876,10 @@ Motion Studio is an independent project. It is not affiliated with or endorsed b
 
 ## License
 
-Copyright (c) 2026 Dor5hacham. All rights reserved.
+Copyright (c) 2026 Dor5hacham.
 
-This repository is proprietary. It is public so you can read it, but no license is granted: you may not use, copy, modify or distribute any part of it without written permission from the copyright holder. The full terms are in [LICENSE](LICENSE).
+Motion Studio is open source under the [MIT License](LICENSE). The code and content are mine, and I release them for everyone to use. You can use, copy, change, merge, publish, share and sell the code, the page, the docs and the rendered clips, in personal or commercial work. The one condition: keep the copyright notice and the license text in every copy or substantial part. There is no warranty.
 
-Third-party parts keep their own licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Third-party parts keep their own licenses, which the MIT License does not change. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Note that GSAP and its plugins in `site/vendor/` use GreenSock's own no-charge license, which is not an open source license.
 
-To ask for permission, contact d5shacham@gmail.com.
-
-<p align="center"><img src="media/readme/art/footer.svg" width="100%" alt="Out point: every frame from code. Motion Studio, (c) 2026 Dor5hacham, all rights reserved."></p>
+<p align="center"><img src="media/readme/art/footer.svg" width="100%" alt="Out point: every frame from code. Motion Studio, (c) 2026 Dor5hacham, MIT License."></p>

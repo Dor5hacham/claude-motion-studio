@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com. All rights reserved.
-# SPDX-License-Identifier: Proprietary
+# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
+# SPDX-License-Identifier: MIT
 
 # Builds a slow-motion destruction shot: a chrome ball smashes an obsidian monolith that was
 # pre-fractured into Voronoi cells (bmesh bisect planes, no add-on). The cells are rigid bodies

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Copyright (c) 2026 Dor5hacham d5shacham@gmail.com. All rights reserved. SPDX-License-Identifier: Proprietary -->
+<!-- Copyright (c) 2026 Dor5hacham d5shacham@gmail.com SPDX-License-Identifier: MIT -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 340" width="1280" height="340" role="img" aria-labelledby="t d">
 <title id="t">The catalog at a glance</title>
 <desc id="d">The 12 catalog sections as bars, sized by technique count: 332 in total, 265 live, 67 clips. The reel, scene by scene: 9; Text in motion: 36; 2D motion graphics: 33; App and web UI motion: 32; Simulation and generative art: 57; GPU shaders: 48; Sound and motion: 19; Animation libraries: 25; 3D engines (Blender, Unreal): 24; Code-to-video tools: 10; Editing and post-production: 17; Built from scratch: 22.</desc>

@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com. All rights reserved.
-# SPDX-License-Identifier: Proprietary
+# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
+# SPDX-License-Identifier: MIT
 
 # Builds a 3D text logo reveal in Eevee: the word "MOTION" in Segoe UI Bold, extruded, converted
 # to mesh and beveled with a Bevel modifier (no spikes on sharp corners), one object per letter.

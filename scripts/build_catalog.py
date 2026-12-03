@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com. All rights reserved.
-# SPDX-License-Identifier: Proprietary
+# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
+# SPDX-License-Identifier: MIT
 
 # Builds site/catalog/clips.js from site/catalog/clips-meta.json.
 # Fails if a video file exists without a metadata entry, or an entry points at a missing file,
@@ -18,8 +18,8 @@ OUT = ROOT / "site" / "catalog" / "clips.js"
 # Same header the license hook puts on hand-written sources, so a rebuild keeps it.
 LICENSE_HEADER = (
     "/**\n"
-    " * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com. All rights reserved.\n"
-    " * SPDX-License-Identifier: Proprietary\n"
+    " * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com\n"
+    " * SPDX-License-Identifier: MIT\n"
     " */\n"
 )
 CLIP_DIRS = ["clips", "engine", "tools", "edit"]

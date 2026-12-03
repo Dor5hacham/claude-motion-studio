@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com. All rights reserved.
-# SPDX-License-Identifier: Proprietary
+# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
+# SPDX-License-Identifier: MIT
 
 # Renders the Motion Studio sequence through the Unreal MCP: calls the project's own toolset
 # (MotionStudio/Content/Python/motion_studio/tools.py, Movie Render Queue with 8 temporal samples

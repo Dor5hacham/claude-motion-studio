@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com. All rights reserved.
-# SPDX-License-Identifier: Proprietary
+# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
+# SPDX-License-Identifier: MIT
 
 # Builds and renders the neon light installation in a running Unreal Editor, only through the Unreal MCP.
 # A white gallery corner with no light actors at all: six emissive tubes draw themselves along the

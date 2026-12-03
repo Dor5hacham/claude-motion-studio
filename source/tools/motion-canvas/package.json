@@ -1,7 +1,7 @@
 {
   "name": "mc-code-explainer",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "author": "Dor5hacham",
   "scripts": {
     "start": "vite",

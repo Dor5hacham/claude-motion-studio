@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com. All rights reserved.
-# SPDX-License-Identifier: Proprietary
+# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
+# SPDX-License-Identifier: MIT
 
 # Builds a dim room where low sun pours through venetian blinds: the slats tilt open over the
 # shot, so thin light blades widen into broad shafts that cut through dusty air and paint
