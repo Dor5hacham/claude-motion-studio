@@ -31,7 +31,7 @@ This repository is a complete, hands-on resource for motion design with Claude. 
 Created by Dor Shacham (Dor5hacham) with Claude Code (Opus 5.5). No stock footage, no downloaded assets and no AI video model were used, and the only templates are the ones built into Blender and Unreal Engine. Every frame comes from code written in Claude Code, and all of that code is in this repository. The only outside parts are the third-party libraries and the map data listed under [Credits and licenses](#credits-and-licenses).
 
 > [!NOTE]
-> **Open source, MIT License.** You can use, copy, change and share this code, also in commercial work. Keep the copyright notice. See [License](#license).
+> **Open source, MIT License.** You can use, copy, change and share this code, also in commercial work. Keep the copyright notice and the license text. See [License](#license).
 
 > [!IMPORTANT]
 > **Maintenance.** I maintain this repository from time to time, but not always. Issues and pull requests can wait a long time for an answer, and some may get no answer. If you need a fix fast, fork the repository: the license lets you keep your own copy going.
@@ -883,7 +883,7 @@ Copyright (c) 2026 Dor5hacham.
 
 Motion Studio is open source under the [MIT License](LICENSE). The code and content are mine, and I release them for everyone to use. You can use, copy, change, merge, publish, share and sell the code, the page, the docs and the rendered clips, in personal or commercial work. The one condition: keep the copyright notice and the license text in every copy or substantial part. There is no warranty.
 
-Third-party parts keep their own licenses, which the MIT License does not change. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Note that GSAP and its plugins in `site/vendor/` use GreenSock's own no-charge license, which is not an open source license.
+Third-party parts keep their own licenses, which the MIT License does not change. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). GSAP, SplitText and MorphSVGPlugin in `site/vendor/` are not covered by the MIT License. They use Webflow's GSAP Standard "No Charge" License (https://gsap.com/standard-license), which is not an open source license.
 
 ### Maintenance
 
