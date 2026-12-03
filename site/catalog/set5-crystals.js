@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
  * SPDX-License-Identifier: MIT
  */
-// Playground crystal toys: six-armed snowflakes you plant with a tap, window frost that creeps in and melts under the pointer, and a geode whose crystals shatter and regrow (Canvas 2D, CPU).
+// Playground crystal toys: six-armed snowflakes you plant with a tap, and a geode whose crystals shatter and regrow (Canvas 2D, CPU).
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
@@ -114,95 +114,6 @@
     },
   });
 
-  EX.add({
-    cat: 'play', id: 'w4crystal-frost-window', title: 'Frost on the window', aka: 'window frost, ice ferns, creeping frost, breath on cold glass, melt with your finger, fern frost pattern', tool: 'Canvas 2D (cell growth rule on a 160 by 90 grid + ImageData)', runs: 'CPU',
-    notice: 'Feathery frost creeps in from the edges of a cold window and slowly hides the city lights behind it. A free cell freezes only when it touches a few frozen neighbors, which makes thin fern branches instead of a solid sheet. Move the pointer over the glass to warm it: the frost melts under your hand and grows back when you leave.',
-    use: 'winter landing pages, reveal masks, cozy ambient backgrounds',
-    params: [
-      { key: 'speed', label: 'Freeze speed', min: 0.2, max: 4, step: 0.1, value: 1.2 },
-      { key: 'feather', label: 'Feather density', min: 1, max: 3, step: 1, value: 2 },
-      { key: 'warmth', label: 'Warm spot', min: 16, max: 100, step: 2, value: 46, unit: 'px' },
-    ],
-    prompt: 'A cold window at night with blurred city lights behind it, feathery fern frost creeping in from the edges at speed {speed} with feather density {feather}, a warm spot of radius {warmth} melting a clear hole in the frost that slowly freezes over again, cream and pale cyan ice on a near-black navy background.',
-    controls: [{ label: 'Wipe the glass', fn: L => { if (L.wipe) L.wipe(); } }],
-    setup(stage, L) {
-      const g = stage.getContext('2d');
-      stage.style.touchAction = 'none';
-      const GW = 160, GH = 90, GN = GW * GH, CELL = W / GW, NB = 11;
-      const ice = new Uint8Array(GN), f = new Float32Array(GN), heat = new Float32Array(GN), grain = new Float32Array(GN);
-      const vein = new Float32Array(GN);
-      for (let i = 0; i < GN; i++) { const x = i % GW, y = i / GW | 0, a = EX.noise(x * 0.085, y * 0.085, 3.7), b = EX.noise(x * 0.2 + 9, y * 0.2, 1.3), r = Math.max(0, 1 - Math.abs(a - 0.5 + 0.35 * (b - 0.5)) * 7); vein[i] = 0.03 + r * r * r; grain[i] = Math.min(1, 0.34 + 0.6 * r * r + 0.12 * Math.random()); }
-      const off = document.createElement('canvas'); off.width = GW; off.height = GH;
-      const og = off.getContext('2d'), img = og.createImageData(GW, GH), px = img.data;
-      for (let i = 0; i < GN; i++) { const c = grain[i]; px[i * 4] = 205 + 39 * c; px[i * 4 + 1] = 228 + 11 * c; px[i * 4 + 2] = 240 - 10 * c; }
-      const cols = [C.amber, C.coral, C.cyan, C.violet, C.amber, C.green];
-      const bx = new Float32Array(NB), by = new Float32Array(NB), br = new Float32Array(NB);
-      for (let i = 0; i < NB; i++) { bx[i] = 40 + Math.random() * 560; by[i] = 70 + Math.random() * 230; br[i] = 14 + Math.random() * 26; }
-      let mx = W / 2, my = H / 2, idle = 9, time = 0, hot = 0, lastFe = L.p.feather | 0;
-      const grow = picks => {
-        const fe = L.p.feather | 0;
-        for (let k = 0; k < picks; k++) {
-          const x = Math.random() * GW | 0, y = Math.random() * GH | 0, i = y * GW + x;
-          if (ice[i] || heat[i] > 0.12 || Math.random() > vein[i]) continue;
-          if (x === 0 || y === 0 || x === GW - 1 || y === GH - 1) { if (Math.random() < 0.05) ice[i] = 1; continue; }
-          const n = ice[i - 1] + ice[i + 1] + ice[i - GW] + ice[i + GW] + ice[i - GW - 1] + ice[i - GW + 1] + ice[i + GW - 1] + ice[i + GW + 1];
-          if (n >= 1 && n <= fe) ice[i] = 1; else if (n >= 4 && Math.random() < 0.02) ice[i] = 1;
-        }
-      };
-      const soft = i => { const x = i % GW; return i < GW || i >= GN - GW || x === 0 || x === GW - 1 ? ice[i] : (ice[i] * 3 + ice[i - 1] + ice[i + 1] + ice[i - GW] + ice[i + GW] + 0.5 * (ice[i - GW - 1] + ice[i - GW + 1] + ice[i + GW - 1] + ice[i + GW + 1])) / 9; };
-      const warm = (cx, cy, rad, amt) => {
-        const gx = cx / CELL, gy = cy / CELL, r = rad / CELL;
-        const x0 = Math.max(0, Math.floor(gx - r)), x1 = Math.min(GW - 1, Math.ceil(gx + r)), y0 = Math.max(0, Math.floor(gy - r)), y1 = Math.min(GH - 1, Math.ceil(gy + r));
-        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-          const q = 1 - Math.hypot(x - gx, y - gy) / r; if (q <= 0) continue;
-          const i = y * GW + x, v = Math.min(1, q * 2.2) * amt; if (v > heat[i]) heat[i] = v;
-        }
-      };
-      L.wipe = () => { ice.fill(0); heat.fill(0.6); };
-      for (let k = 0; k < 110; k++) grow(2600);
-      for (let i = 0; i < GN; i++) f[i] = soft(i) * grain[i];
-      const move = e => { const [x, y] = at(stage, e); mx = x; my = y; idle = 0; };
-      stage.addEventListener('pointerdown', move);
-      stage.addEventListener('pointermove', move);
-      return (t, dt) => {
-        const d = Math.min(dt, 0.05); time += d; idle += d;
-        if ((L.p.feather | 0) !== lastFe) { lastFe = L.p.feather | 0; L.wipe(); }
-        let hx = mx, hy = my, hr = L.p.warmth;
-        if (idle > 2.5) { hx = W / 2 + 235 * Math.sin(time * 0.33); hy = H / 2 + 115 * Math.sin(time * 0.52 + 1); hr = L.p.warmth * 0.75; }
-        hot += ((idle < 0.4 || idle > 2.5 ? 1 : 0) - hot) * Math.min(1, d * 6);
-        if (hot > 0.05) warm(hx, hy, hr, hot);
-        grow(L.p.speed * 60000 * d | 0);
-        const cool = Math.exp(-d * 1.1), up = Math.min(1, d * 3.5), down = Math.min(1, d * 7);
-        for (let i = 0; i < GN; i++) {
-          const h = heat[i] * cool; heat[i] = h;
-          if (h > 0.12) ice[i] = 0;
-          const tg = soft(i) * grain[i], v = f[i];
-          f[i] = v + (tg - v) * (tg > v ? up : down);
-          px[i * 4 + 3] = f[i] * 238;
-        }
-        og.putImageData(img, 0, 0);
-        const sky = g.createLinearGradient(0, 0, 0, H);
-        sky.addColorStop(0, C.bg); sky.addColorStop(1, C.navy);
-        g.fillStyle = sky; g.fillRect(0, 0, W, H);
-        for (let i = 0; i < NB; i++) {
-          const x = bx[i] + 12 * Math.sin(time * 0.3 + i * 1.7), y = by[i] + 7 * Math.sin(time * 0.23 + i);
-          g.globalAlpha = 0.2 + 0.1 * Math.sin(time * 0.9 + i * 2.1); g.fillStyle = cols[i % cols.length];
-          g.beginPath(); g.arc(x, y, br[i], 0, 6.2832); g.fill();
-        }
-        g.globalAlpha = 1;
-        g.imageSmoothingEnabled = true;
-        g.drawImage(off, 0, 0, W, H);
-        if (hot > 0.05) {
-          const gl = g.createRadialGradient(hx, hy, 0, hx, hy, hr * 1.3);
-          gl.addColorStop(0, C.amber); gl.addColorStop(1, 'rgba(255,176,32,0)');
-          g.globalAlpha = 0.16 * hot; g.fillStyle = gl; g.fillRect(hx - hr * 1.3, hy - hr * 1.3, hr * 2.6, hr * 2.6); g.globalAlpha = 1;
-        }
-        g.strokeStyle = C.navy; g.lineWidth = 10; g.strokeRect(5, 5, W - 10, H - 10);
-        g.fillStyle = C.bg; g.globalAlpha = 0.55; g.fillRect(8, H - 38, 318, 30); g.globalAlpha = 1;
-        hint(g, 'move over the glass to melt the frost');
-      };
-    },
-  });
 
   EX.add({
     cat: 'play', id: 'w4crystal-geode-shatter', title: 'Geode that regrows', aka: 'geode cross-section, amethyst cave, crystals growing inward, shatter and regrow, crystal cluster, agate rim', tool: 'Canvas 2D (faceted prisms anchored on a noise outline)', runs: 'CPU',

@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
  * SPDX-License-Identifier: MIT
  */
-// Playground microscope toys: cells that divide when you tap them, bacteria that run and tumble toward food you drop and an amoeba that engulfs crumbs (Canvas 2D, CPU).
+// Playground microscope toys: cells that divide when you tap them and bacteria that run and tumble toward food you drop (Canvas 2D, CPU).
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
@@ -212,88 +212,4 @@
     },
   });
 
-  EX.add({
-    cat: 'play', id: 'w4microbe-amoeba', title: 'Amoeba that engulfs crumbs', aka: 'Amoeba, pseudopods, phagocytosis, crawling blob cell, engulfing food',
-    tool: 'Canvas 2D', runs: 'CPU',
-    notice: 'A soft amoeba crawls across the slide by pushing out fingers of jelly toward the nearest crumb, then flows around it and digests it inside. Its outline is a ring of radii around a centre: radii that face the target stretch out as a pseudopod, neighbours smooth each other, and the body follows the longest arm. Click to drop crumbs and move the pointer close to it to make it reach for you.',
-    use: 'science explainers, organic loaders, playful mascots',
-    params: [
-      { key: 'size', label: 'Body size', unit: 'px', min: 30, max: 80, step: 1, value: 52 },
-      { key: 'reach', label: 'Pseudopod reach', min: 0, max: 1.5, step: 0.05, value: 0.9 },
-      { key: 'flow', label: 'Crawl speed', min: 0.2, max: 2, step: 0.05, value: 1 },
-    ],
-    prompt: 'A translucent violet amoeba with a dark nucleus and drifting granules crawling across a microscope slide, pushing out pseudopods toward crumbs and engulfing them, body size {size}, pseudopod reach {reach}, crawl speed {flow}, soft organic outline, flat vector style in violet, amber and cream on a near-black background.',
-    controls: [{ label: 'Scatter crumbs', fn: L => { if (L.scatter) L.scatter(); } }],
-    setup(stage, L) {
-      const g = stage.getContext('2d');
-      stage.style.touchAction = 'none';
-      const K = 48, P = 24, GR = 26;
-      const R = new Float32Array(K), T = new Float32Array(K), ex = new Float32Array(K), ey = new Float32Array(K);
-      const px = new Float32Array(P), py = new Float32Array(P), pin = new Float32Array(P), pon = new Uint8Array(P);
-      const ga = new Float32Array(GR), gr = new Float32Array(GR), gs = new Float32Array(GR);
-      for (let i = 0; i < GR; i++) { ga[i] = Math.random() * 6.28; gr[i] = Math.sqrt(Math.random()) * 0.75; gs[i] = (Math.random() - 0.5) * 0.8; }
-      let cx = 320, cy = 180, vx = 0, vy = 0, mx = -999, my = -999, hoverT = 0, time = 0, fed = 0, idle = 0;
-      for (let k = 0; k < K; k++) R[k] = L.p.size;
-      const crumb = (x, y) => { let k = 0; for (let i = 0; i < P; i++) if (!pon[i]) { k = i; break; } px[k] = x; py[k] = y; pin[k] = 0; pon[k] = 1; };
-      const scatter = () => { for (let i = 0; i < 5; i++) crumb(40 + Math.random() * 560, 40 + Math.random() * 260); };
-      L.scatter = scatter; scatter();
-      stage.addEventListener('pointerdown', e => { const [x, y] = at(stage, e); crumb(x, y); mx = x; my = y; hoverT = 2; });
-      stage.addEventListener('pointermove', e => { const [x, y] = at(stage, e); mx = x; my = y; hoverT = 2; });
-      stage.addEventListener('pointerleave', () => { hoverT = 0; });
-      return (t, dt) => {
-        const d = Math.min(dt, 0.05); time += d; hoverT -= d;
-        const base = L.p.size, fl = L.p.flow, sm = Math.min(0.5, d * 12);
-        let tx = 320 + Math.cos(time * 0.3) * 200, ty = 180 + Math.sin(time * 0.43) * 100, best = 1e12;
-        idle += d; for (let i = 0; i < P; i++) if (pon[i]) idle = 0;
-        if (idle > 2.5) { idle = 0; for (let i = 0; i < 3; i++) crumb(40 + Math.random() * 560, 40 + Math.random() * 260); }
-        for (let i = 0; i < P; i++) if (pon[i] && pin[i] === 0) { const dd = (px[i] - cx) ** 2 + (py[i] - cy) ** 2; if (dd < best) { best = dd; tx = px[i]; ty = py[i]; } }
-        if (hoverT > 0 && (mx - cx) ** 2 + (my - cy) ** 2 < 220 * 220) { tx = mx; ty = my; }
-        const ta = Math.atan2(ty - cy, tx - cx), dist = Math.hypot(tx - cx, ty - cy);
-        const reach = L.p.reach * Math.min(1, dist / (base * 1.5));
-        for (let k = 0; k < K; k++) {
-          const a = k / K * 6.2832, c = Math.cos(a - ta);
-          const arm = c > 0 ? Math.pow(c, 8) * reach * 1.5 : 0;
-          const lump = 0.12 * Math.sin(a * 3 + time * 1.3) + 0.08 * Math.sin(a * 5 - time * 0.9);
-          T[k] = base * (1 + lump + arm - 0.15 * Math.max(0, -c) * reach);
-        }
-        for (let k = 0; k < K; k++) R[k] += (T[k] - R[k]) * Math.min(1, d * 3 * fl);
-        for (let k = 0; k < K; k++) { const a0 = R[(k + K - 1) % K], a2 = R[(k + 1) % K]; R[k] += ((a0 + a2) * 0.5 - R[k]) * sm; }
-        const sp = 40 * fl * Math.min(1, dist / 30);
-        vx += (Math.cos(ta) * sp - vx) * Math.min(1, d * 2); vy += (Math.sin(ta) * sp - vy) * Math.min(1, d * 2);
-        cx = Math.max(base, Math.min(W - base, cx + vx * d)); cy = Math.max(base, Math.min(H - base, cy + vy * d));
-        for (let k = 0; k < K; k++) { const a = k / K * 6.2832; ex[k] = cx + Math.cos(a) * R[k]; ey[k] = cy + Math.sin(a) * R[k]; }
-        for (let i = 0; i < P; i++) {
-          if (!pon[i]) continue;
-          const dx = px[i] - cx, dy = py[i] - cy, dd = Math.hypot(dx, dy);
-          let k = Math.round(Math.atan2(dy, dx) / 6.2832 * K); k = ((k % K) + K) % K;
-          if (pin[i] === 0 && dd < R[k] * 0.85) pin[i] = 0.001;
-          if (pin[i] > 0) {
-            pin[i] += d * 0.35; px[i] += (cx - px[i]) * Math.min(1, d * 1.5); py[i] += (cy - py[i]) * Math.min(1, d * 1.5);
-            if (pin[i] >= 1) { pon[i] = 0; fed++; }
-          }
-        }
-        dish(g);
-        for (let i = 0; i < P; i++) if (pon[i] && pin[i] === 0) { g.globalAlpha = 0.9; g.fillStyle = C.amber; g.beginPath(); g.arc(px[i], py[i], 5, 0, 6.29); g.fill(); }
-        g.beginPath();
-        g.moveTo((ex[K - 1] + ex[0]) / 2, (ey[K - 1] + ey[0]) / 2);
-        for (let k = 0; k < K; k++) { const k2 = (k + 1) % K; g.quadraticCurveTo(ex[k], ey[k], (ex[k] + ex[k2]) / 2, (ey[k] + ey[k2]) / 2); }
-        g.closePath();
-        g.globalAlpha = 0.28; g.fillStyle = C.violet; g.fill();
-        g.globalAlpha = 0.95; g.strokeStyle = C.violet; g.lineWidth = 3; g.stroke();
-        g.globalAlpha = 0.35; g.strokeStyle = C.cream; g.lineWidth = 1; g.stroke();
-        for (let i = 0; i < GR; i++) {
-          ga[i] += gs[i] * d;
-          let k = Math.round(ga[i] / 6.2832 * K); k = ((k % K) + K) % K;
-          const rr = R[k] * gr[i];
-          g.globalAlpha = 0.5; g.fillStyle = C.cream; g.beginPath(); g.arc(cx + Math.cos(ga[i]) * rr, cy + Math.sin(ga[i]) * rr, 1.8, 0, 6.29); g.fill();
-        }
-        for (let i = 0; i < P; i++) if (pon[i] && pin[i] > 0) { g.globalAlpha = 0.9 * (1 - pin[i]); g.fillStyle = C.amber; g.beginPath(); g.arc(px[i], py[i], 5 * (1 - pin[i] * 0.6), 0, 6.29); g.fill(); }
-        g.globalAlpha = 0.6; g.fillStyle = C.navy; g.beginPath(); g.arc(cx - vx * 0.15, cy - vy * 0.15, base * 0.3, 0, 6.29); g.fill();
-        g.globalAlpha = 0.8; g.strokeStyle = C.violet; g.lineWidth = 1.5; g.stroke();
-        g.globalAlpha = 0.6; g.fillStyle = C.cream; g.font = '17px system-ui, sans-serif'; g.textAlign = 'right'; g.textBaseline = 'top';
-        g.fillText(fed + ' eaten', W - 14, 12); g.globalAlpha = 1;
-        hint(g, 'click to drop crumbs, hover to tempt it');
-      };
-    },
-  });
 })();

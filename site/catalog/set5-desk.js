@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
  * SPDX-License-Identifier: MIT
  */
-// Desk toys with real physics you play with: a yo-yo you jerk on its string and a spinning top you flick that precesses and wobbles down (Canvas 2D, CPU).
+// Desk toy with real physics: a spinning top you flick that precesses and wobbles down (Canvas 2D, CPU).
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
@@ -10,101 +10,6 @@
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '19px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 14); g.globalAlpha = 1; };
 
-  EX.add({
-    cat: 'play', id: 'w4desk-yoyo', title: 'Yo-yo on a string', aka: 'yo-yo physics, string tension, rolling unwind, sleeper trick, jerk to return',
-    tool: 'Canvas 2D + rolling string dynamics', runs: 'CPU',
-    notice: 'A yo-yo drops from a hand, spins up as the string unwinds, sleeps at the bottom and climbs back when the hand tugs. The drop speed comes from string tension and the yo-yo inertia, and a sharp upward pull on a sleeping yo-yo sends its spin back into the string. Drag to move the hand and flick it up to bring the yo-yo home.',
-    use: 'physics explainers, playful loaders, game feel prototypes',
-    params: [
-      { key: 'len', label: 'String length', min: 120, max: 290, step: 5, value: 230, unit: 'px' },
-      { key: 'axle', label: 'Drop speed', min: 0.1, max: 0.6, step: 0.01, value: 0.28 },
-      { key: 'grip', label: 'Return grip', min: 0.5, max: 1, step: 0.01, value: 0.9 },
-    ],
-    prompt: 'A yo-yo on a {len} string dropping from a hand, drop speed {axle} of gravity, return grip {grip}, the yo-yo spins up, sleeps at the bottom and climbs back on a tug, motion streaks on the spinning body, flat vector style in coral and cream on a near-black background.',
-    setup(stage, L) {
-      const g = stage.getContext('2d');
-      stage.style.touchAction = 'none';
-      const G = 900, R = 24;
-      let hx = 320, hy = 40, hvy = 0, pvy = 0, ah = 0;
-      let s = 0, sv = 0, ang = 0, yx = 320, yvx = 0, sleep = 0, sleepW = 0, down = false, tx = 320, ty = 40, time = 0, wait = 0.4;
-      stage.addEventListener('pointerdown', e => { const [x, y] = at(stage, e); tx = x; ty = y; down = true; stage.setPointerCapture(e.pointerId); });
-      stage.addEventListener('pointermove', e => { if (!down) return; const [x, y] = at(stage, e); tx = x; ty = y; });
-      const up = () => { down = false; };
-      stage.addEventListener('pointerup', up);
-      stage.addEventListener('pointercancel', up);
-      return (t, dt) => {
-        const d = Math.min(dt, 0.05);
-        if (d <= 0) return;
-        time += d;
-        const Lmax = L.p.len, f = L.p.axle;
-        if (!down) {
-          // Auto player: hold still, give a little tug while the yo-yo sleeps, then drift back.
-          tx = 320 + Math.sin(time * 0.6) * 90;
-          ty = 40;
-          if (sleep > 0.7) ty = 10;
-        }
-        ty = Math.max(8, Math.min(H - 40, ty));
-        const nx = hx + (tx - hx) * Math.min(1, d * 25), ny = hy + (ty - hy) * Math.min(1, d * 25);
-        hvy = (ny - hy) / d;
-        ah = Math.max(-6000, Math.min(6000, (hvy - pvy) / d));
-        pvy = hvy; hx = nx; hy = ny;
-        if (s <= 0 && sv <= 0 && !sleep) {
-          s = 0; sv = 0; wait -= d;
-          if (wait <= 0 || (down && hvy > 250)) { sv = 140 + Math.max(0, hvy) * 0.4; wait = 0.5; }
-        }
-        if (sleep) {
-          sleep += d;
-          sleepW *= Math.exp(-d * 0.35);
-          ang += sleepW * d;
-          s = Lmax;
-          if (hvy < -220 && sleep > 0.12) {
-            // A tug feeds the stored spin back into the string; a dead yo-yo gets rewound by the tug.
-            const boost = Math.min(1.4, 0.8 + Math.max(0, -hvy) / 900);
-            sv = -Math.max(sleepW * 6, Math.sqrt(2 * f * G * Lmax)) * L.p.grip * boost;
-            sleep = 0;
-          }
-        } else if (s > 0 || sv > 0) {
-          const a = G - ah;
-          const acc = a > 0 ? f * a : a;
-          sv += acc * d;
-          s += sv * d;
-          ang += sv / 6 * d;
-          if (s >= Lmax) { s = Lmax; if (sv > 0) { sleep = 1e-3; sleepW = sv / 6; sv = 0; } }
-          if (s < 0) { s = 0; sv = 0; wait = 0.6; }
-        }
-        // Sideways the yo-yo hangs like a pendulum under the hand.
-        yvx += (-(yx - hx) * G / (s + 40) - yvx * 1.2) * d;
-        yx += yvx * d;
-        const yy = hy + s + R + 6;
-        g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // String.
-        g.strokeStyle = C.cream; g.globalAlpha = 0.8; g.lineWidth = 1.5;
-        g.beginPath(); g.moveTo(hx, hy); g.lineTo(yx + 4, yy); g.stroke(); g.globalAlpha = 1;
-        // Hand ring.
-        g.strokeStyle = C.amber; g.lineWidth = 4; g.beginPath(); g.arc(hx, hy - 4, 9, 0, Math.PI * 2); g.stroke();
-        g.fillStyle = C.amber; g.beginPath(); g.ellipse(hx, hy - 20, 16, 12, 0, 0, Math.PI * 2); g.fill();
-        // Yo-yo body with spin marks.
-        const spin = Math.abs(sleep ? sleepW : sv / 6);
-        g.save(); g.translate(yx, yy);
-        g.fillStyle = C.coral; g.beginPath(); g.arc(0, 0, R, 0, Math.PI * 2); g.fill();
-        g.strokeStyle = C.cream; g.lineWidth = 3;
-        for (let i = 0; i < 3; i++) {
-          const a0 = ang + i * Math.PI * 2 / 3;
-          g.globalAlpha = Math.max(0.25, 1 - spin / 60);
-          g.beginPath(); g.arc(0, 0, R - 7, a0, a0 + 0.5 + Math.min(1.4, spin / 30)); g.stroke();
-        }
-        g.globalAlpha = 1;
-        g.fillStyle = C.bg; g.beginPath(); g.arc(0, 0, 6, 0, Math.PI * 2); g.fill();
-        g.fillStyle = C.cream; g.beginPath(); g.arc(0, 0, 3, 0, Math.PI * 2); g.fill();
-        g.restore();
-        // Readout.
-        g.fillStyle = C.cyan; g.globalAlpha = 0.7; g.font = '16px system-ui, sans-serif'; g.textAlign = 'right'; g.textBaseline = 'top';
-        g.fillText(sleep ? 'sleeping, ' + (sleepW * 9.55).toFixed(0) + ' rpm' : Math.abs(sv * 9.55 / 6).toFixed(0) + ' rpm', W - 14, 14);
-        g.globalAlpha = 1;
-        hint(g, 'drag the hand, flick up to recall');
-      };
-    },
-  });
 
   EX.add({
     cat: 'play', id: 'w4desk-top', title: 'Spinning top you flick', aka: 'gyroscope top, precession, nutation wobble, spin decay, toppling top',
