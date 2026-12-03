@@ -1,0 +1,8 @@
+{
+ "heroes": [
+  "fire-shells", "w4bead-curtain", "spin-letters", "w4musicbox-crank", "w4tank-fish-tank", "shade-thermal", "w4mosaic-fly-in", "w4fur-comb-critter",
+  "w4glass-chapel", "chain-blast", "w4aurora-curtain", "paper-popup", "w4pit-ball-pit", "w4ice-crack", "w4cloud-sunset", "w4pins-pin-art",
+  "w4zen-lantern-release", "tile-hex-ripple", "w4ferris-dusk-wheel", "w4crystal-snowflake-seeds", "w4volcano-tap-eruption", "w4string-winding-table", "w4confetti-cannon", "w4galaxy-ellipse-spiral", "w4city-night-block"
+ ],
+ "labels": {"w4bead-curtain": "br2", "w4pit-ball-pit": "tr", "w4confetti-cannon": "tr"}
+}
