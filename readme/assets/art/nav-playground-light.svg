@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright (c) 2026 Dor5hacham d5shacham@gmail.com SPDX-License-Identifier: MIT -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148 40" width="148" height="40" role="img" aria-labelledby="t d">
+<title id="t">Playground</title>
+<desc id="d">Jump to Playground.</desc>
+<style>
+text{font-family:"Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", Menlo, "DejaVu Sans Mono", "Liberation Mono", monospace}.d{font-family:"Sitka Display", "Sitka Heading", "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "P052", "URW Palladio L", "Noto Serif", "DejaVu Serif", Georgia, serif;font-variant-numeric:lining-nums}
+.run{animation:run 4s cubic-bezier(0.6, 0, 0.2, 1) 0.4s infinite both}@keyframes run{0%,100%{transform:translate(0,0)}50%{transform:translate(106px,0)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect x="3.5" y="3.5" width="144" height="36" fill="#1b1a19" fill-opacity=".14"/>
+<rect x=".5" y=".5" width="144" height="36" rx="2" fill="#f6f1e5" stroke="#89867f"/>
+<text x="11" y="23" font-size="12.5" font-weight="700" fill="#7d5200">02</text>
+<text class="d" x="37" y="24" font-size="17" font-weight="700" textLength="82.5" lengthAdjust="spacingAndGlyphs" fill="#1b1a19">Playground</text>
+<path d="M8,30.5H136" stroke="#89867f"/>
+<g transform="translate(8,29)"><rect class="run" width="22" height="3" fill="#7d5200"/></g>
+</svg>
