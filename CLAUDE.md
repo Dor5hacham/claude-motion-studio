@@ -3,7 +3,7 @@
 A motion-design showcase and tutorial: a code-made reel, one offline page (`index.html`) that teaches motion and runs every technique, and a README that is the tutorial and cheat sheet.
 
 ## Layout
-- `index.html`: the whole site. Learn sections + catalog + make + reference. Opens from `file://`.
+- `index.html`: the whole site. Learn sections + catalog + make (with the Motion workbench) + reference. Opens from `file://`.
 - `site/`: page code. Developer guide: `site/README.md` (card API, sliders, adding clips). Cards live in `site/catalog/techniques/` and `site/catalog/play/` (Playground toys); the card runtime and the clip catalog stay in `site/catalog/`.
 - `media/`: clips (`clips/`, `engine/`, `tools/`, `edit/`), README images (`readme/`), the three reels (`reel/`; the masters in `reel/master/` are git-ignored and published as release assets).
 - `source/`: how every clip was made (`reel/`, `reel2/`, `reel3/`, `blender/`, `unreal/`, `tools/`, `edit/`, `scratch/`, `libs/`). Each folder has a README.

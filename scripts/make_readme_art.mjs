@@ -318,6 +318,7 @@ const CHAPTERS = [
   ['reels', 'Reels', C.coral, 'expo-out', E.expoOut, 'Three videos where every frame comes from code'],
   ['quick-start', 'Quick start', C.cyan, 'ease-out', E.out, 'Open one file. No install, no server'],
   ['playground', 'Playground', C.amber, 'bounce', E.bounce, `${perCat('play').n} toys to poke, drag, pluck and break`],
+  ['workbench', 'Workbench', C.cyan, 'spring', E.spring, 'Seven instruments that write motion code'],
   ['tutorial', 'Tutorial', C.green, 'ease-in-out', E.inOut, 'How a video is made, the words, and how to ask'],
   ['cheat-sheet', 'Cheat sheet', C.violet, 'spring', E.spring, 'A prompt template and which tool to ask for'],
   ['catalog', 'Catalog', C.coral, 'back', E.back, `${TOTAL} techniques, each with a preview and its prompt`],

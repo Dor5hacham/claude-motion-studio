@@ -132,3 +132,19 @@ Timeline:
 Post: light film grain, soft vignette.
 Show me 6 test frames before the full render.
 ```
+
+## 4. Write motion code with the workbench
+
+Prompts describe motion in words. When you want the exact values in your own code, use the Motion workbench in the Make part of `index.html`. Each instrument shows the motion live and writes code you can copy:
+
+| Instrument | You tune | You copy |
+|---|---|---|
+| Easing curve editor | The two handles of a cubic-bezier curve, including overshoot and anticipation | CSS `cubic-bezier()`, a Web Animations snippet, the After Effects influence values and a prompt sentence |
+| Spring designer | Stiffness, damping, mass and velocity, or duration and bounce | A CSS `linear()` easing sampled from the spring, a Motion (Framer Motion) spring config and a prompt sentence |
+| Stagger choreographer | The start tile, the axis, the delay spread and the move of each tile | GSAP stagger code, CSS with a delay per tile, a Web Animations loop and a prompt sentence |
+| Motion path maker | The points of a smooth path | The SVG path, CSS `offset-path` keyframes, a Web Animations snippet and a prompt sentence |
+| Beat and cut planner | The tempo, the meter and the length of each shot in beats | The cut list in seconds and frames, an FFmpeg trim and concat command and a prompt sentence |
+| Shutter and motion blur lab | The frame rate, the shutter angle and the speed of a ball, a wheel or a pan | Blender and After Effects motion blur settings, a canvas accumulation recipe and a prompt sentence |
+| Recipe mixer | A form, a motion, a surface and a timing | A prompt for the mix and links to the cards that show each part alone |
+
+The prompt sentence is the same motion in words, with the numbers, so you can paste it into a request to Claude: "ease with cubic-bezier(0.34, 1.56, 0.64, 1) over 600 ms: a fast start with 10% overshoot".

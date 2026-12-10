@@ -12,6 +12,7 @@
 | `learn/guide-core.js` | Shared helpers (`addLoop`, `addDemo`, `redraw`, `EASES`), easing/stagger/squash/anticipation demos, prompt builder |
 | `learn/live-compare.js` | The with-vs-without comparisons, easing race, frames and fps |
 | `learn/live-scenes.js` | Camera rig, transition player, post-effects stack, moods, "your words, live", logo reveal |
+| `learn/wb-*.js` | The Motion workbench instruments: easing curve editor, spring designer, stagger choreographer, motion path maker |
 | `catalog/core.js` | The card runtime: `EX.add`, `EX.tweak`, playback bar, tweak sliders, shared WebGL context `EX.G` |
 | `catalog/fx-source.js` | The post-effects source frame as a data URI |
 | `catalog/techniques/*.js` | The live technique demos, grouped by file (type, UI, simulation, GPU, sound, libraries, built from scratch) |
@@ -51,6 +52,10 @@ A toy (`cat: 'play'`) has two more rules, because the third reel and the README 
 
 - Put it in a file in `catalog/play/` and use only what `core.js` provides. `source/reel3/capture.mjs` loads just `core.js` and those files.
 - Add a gesture entry for it in `source/reel3/gestures/`, which tells the scripted cursor what to do. The format is in `source/reel3/README.md`.
+
+## Add a workbench instrument
+
+The Motion workbench (section `#workbench`) has one file per instrument, `learn/wb-<name>.js`, that fills an empty `<div class="demo" id="wb-<name>">` in `index.html`. Each instrument builds its DOM from JS, draws its canvases with `addDemo`, writes its CSS under the `.wb-<name>` prefix at the end of `site.css`, and gives every output a Copy button. Add its row to `WORKBENCH` in `site.js` (technique index) and its canvases to `LEARN` in `scripts/check_site.mjs`.
 
 ## Add a learning demo
 

@@ -6,6 +6,7 @@
 <a href="#reels"><img src="media/readme/art/nav-reels.svg" height="26" alt="Reels"></a>
 <a href="#quick-start"><img src="media/readme/art/nav-quick-start.svg" height="26" alt="Quick start"></a>
 <a href="#playground"><img src="media/readme/art/nav-playground.svg" height="26" alt="Playground"></a>
+<a href="#workbench"><img src="media/readme/art/nav-workbench.svg" height="26" alt="Workbench"></a>
 <a href="#tutorial"><img src="media/readme/art/nav-tutorial.svg" height="26" alt="Tutorial"></a>
 <a href="#cheat-sheet"><img src="media/readme/art/nav-cheat-sheet.svg" height="26" alt="Cheat sheet"></a>
 <a href="#catalog"><img src="media/readme/art/nav-catalog.svg" height="26" alt="Catalog"></a>
@@ -27,7 +28,7 @@ Motion Studio is a hands-on resource for motion design with Claude Code. It show
 <tr>
 <td valign="top">Watch the <a href="#reels">three reels</a>.<br>Open <code>index.html</code> and play the <a href="#playground">toys</a>.<br>Browse the <a href="#catalog">catalog</a> and copy a prompt.</td>
 <td valign="top">Read the <a href="#tutorial">tutorial</a>: frames, easing, camera, prompting.<br>Keep the <a href="#cheat-sheet">cheat sheet</a> open when you ask for a video.</td>
-<td valign="top">See the <a href="#tools-used-here">tools</a> and <a href="#reproduce">how to rebuild</a> each clip and reel.<br>Add a card: <a href="site/README.md">developer guide</a>.</td>
+<td valign="top">Copy exact code from the <a href="#workbench">workbench</a>.<br>See the <a href="#tools-used-here">tools</a> and <a href="#reproduce">how to rebuild</a> each clip and reel.<br>Add a card: <a href="site/README.md">developer guide</a>.</td>
 </tr>
 </table>
 
@@ -132,9 +133,40 @@ Every card reacts to your pointer or finger, has sliders to tinker with, and com
 
 How the Playground was made: many Claude Code agents worked in parallel. Each card file was built by one agent and tested by a second agent in headless Chrome: no console errors, real motion, pointer input, every slider and button, at desktop and phone widths. Cards that looked like an empty stage or repeated another card's idea were cut, with the help of a panel of three reviewer agents.
 
+## Workbench
+
+<img src="media/readme/art/track-workbench.svg" width="100%" alt="Track 03: seven instruments that write motion code">
+
+Seven instruments in the Make part of `index.html` (`index.html#workbench`). Each one shows the motion live while you drag and tune it, and writes code you can copy: CSS, Web Animations, GSAP, Motion (Framer Motion), an FFmpeg command, Blender and After Effects settings, and a prompt sentence with the exact numbers.
+
+<table>
+<tr>
+<td align="center" width="33%"><a href="index.html#wb-curve"><img src="media/readme/learn-wb-curve.gif" width="100%" alt="Easing curve editor" loading="lazy"></a><br><sub>Easing curve editor</sub></td>
+<td align="center" width="33%"><a href="index.html#wb-spring"><img src="media/readme/learn-wb-spring.gif" width="100%" alt="Spring designer" loading="lazy"></a><br><sub>Spring designer</sub></td>
+<td align="center" width="33%"><a href="index.html#wb-stagger"><img src="media/readme/learn-wb-stagger.gif" width="100%" alt="Stagger choreographer" loading="lazy"></a><br><sub>Stagger choreographer</sub></td>
+</tr>
+<tr>
+<td align="center" width="33%"><a href="index.html#wb-path"><img src="media/readme/learn-wb-path.gif" width="100%" alt="Motion path maker" loading="lazy"></a><br><sub>Motion path maker</sub></td>
+<td align="center" width="33%"><a href="index.html#wb-beat"><img src="media/readme/learn-wb-beat.gif" width="100%" alt="Beat and cut planner" loading="lazy"></a><br><sub>Beat and cut planner</sub></td>
+<td align="center" width="33%"><a href="index.html#wb-shutter"><img src="media/readme/learn-wb-shutter.gif" width="100%" alt="Shutter and motion blur lab" loading="lazy"></a><br><sub>Shutter and motion blur lab</sub></td>
+</tr>
+</table>
+
+<p align="center"><a href="index.html#wb-mixer"><img src="media/readme/learn-wb-mixer.gif" width="66%" alt="Recipe mixer: a form, a motion, a surface and a timing rendered live as one shot" loading="lazy"></a><br><sub>Recipe mixer</sub></p>
+
+| Instrument | You copy |
+|---|---|
+| Easing curve editor | CSS `cubic-bezier()`, a Web Animations snippet, After Effects influence values, a prompt sentence with the exact overshoot |
+| Spring designer | A CSS `linear()` easing sampled from the spring (max error 0.002), a Motion spring config, the settle time |
+| Stagger choreographer | GSAP stagger code, CSS with a delay per tile, a Web Animations loop with the same delays |
+| Motion path maker | The SVG path, CSS `offset-path` keyframes, a Web Animations snippet |
+| Beat and cut planner | The cut list in seconds and frames at 24, 30 and 60 fps, an FFmpeg trim and concat command |
+| Shutter and motion blur lab | Blender and After Effects motion blur settings, a canvas accumulation recipe, the 180 degree rule |
+| Recipe mixer | Pick a form, a motion, a surface and a timing, see the mix rendered live, and copy its prompt with links to the cards that show each part |
+
 ## Tutorial
 
-<img src="media/readme/art/track-tutorial.svg" width="100%" alt="Track 03: how a video is made, the words, and how to ask">
+<img src="media/readme/art/track-tutorial.svg" width="100%" alt="Track 04: how a video is made, the words, and how to ask">
 
 Also as one page: [docs/tutorial.md](docs/tutorial.md).
 
@@ -270,11 +302,27 @@ Timeline:
 Post: light film grain, soft vignette.
 Show me 6 test frames before the full render.
 ```
+
+### 4. Write motion code with the workbench
+
+Prompts describe motion in words. When you want the exact values in your own code, use the Motion workbench in the Make part of `index.html`. Each instrument shows the motion live and writes code you can copy:
+
+| Instrument | You tune | You copy |
+|---|---|---|
+| Easing curve editor | The two handles of a cubic-bezier curve, including overshoot and anticipation | CSS `cubic-bezier()`, a Web Animations snippet, the After Effects influence values and a prompt sentence |
+| Spring designer | Stiffness, damping, mass and velocity, or duration and bounce | A CSS `linear()` easing sampled from the spring, a Motion (Framer Motion) spring config and a prompt sentence |
+| Stagger choreographer | The start tile, the axis, the delay spread and the move of each tile | GSAP stagger code, CSS with a delay per tile, a Web Animations loop and a prompt sentence |
+| Motion path maker | The points of a smooth path | The SVG path, CSS `offset-path` keyframes, a Web Animations snippet and a prompt sentence |
+| Beat and cut planner | The tempo, the meter and the length of each shot in beats | The cut list in seconds and frames, an FFmpeg trim and concat command and a prompt sentence |
+| Shutter and motion blur lab | The frame rate, the shutter angle and the speed of a ball, a wheel or a pan | Blender and After Effects motion blur settings, a canvas accumulation recipe and a prompt sentence |
+| Recipe mixer | A form, a motion, a surface and a timing | A prompt for the mix and links to the cards that show each part alone |
+
+The prompt sentence is the same motion in words, with the numbers, so you can paste it into a request to Claude: "ease with cubic-bezier(0.34, 1.56, 0.64, 1) over 600 ms: a fast start with 10% overshoot".
 <!-- TUTORIAL:END -->
 
 ## Cheat sheet
 
-<img src="media/readme/art/track-cheat-sheet.svg" width="100%" alt="Track 04: a prompt template and which tool to ask for">
+<img src="media/readme/art/track-cheat-sheet.svg" width="100%" alt="Track 05: a prompt template and which tool to ask for">
 
 Also as one page: [docs/cheat-sheet.md](docs/cheat-sheet.md).
 
@@ -327,7 +375,7 @@ Show me test frames as a contact sheet before the full render.
 
 ## Catalog
 
-<img src="media/readme/art/track-catalog.svg" width="100%" alt="Track 05: 568 techniques, each with a preview and its prompt">
+<img src="media/readme/art/track-catalog.svg" width="100%" alt="Track 06: 568 techniques, each with a preview and its prompt">
 
 Every technique Claude made for this project. Click a preview below or a name in the tables to open the card in `index.html` (open the file locally; the link jumps to the card).
 
@@ -1131,7 +1179,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 
 ## Tools used here
 
-<img src="media/readme/art/track-tools.svg" width="100%" alt="Track 06: what made each part">
+<img src="media/readme/art/track-tools.svg" width="100%" alt="Track 07: what made each part">
 
 Every tool below made something in the catalog on the reference machine (Ryzen 9 9950X, Radeon RX 9070 XT), a Windows 11 PC with no NVIDIA GPU.
 
@@ -1161,7 +1209,7 @@ Every tool below made something in the catalog on the reference machine (Ryzen 9
 
 ## Reproduce
 
-<img src="media/readme/art/track-reproduce.svg" width="100%" alt="Track 07: rebuild any clip, reel, image or check">
+<img src="media/readme/art/track-reproduce.svg" width="100%" alt="Track 08: rebuild any clip, reel, image or check">
 
 Install only the tools for the part you rebuild.
 
@@ -1212,7 +1260,7 @@ media/
   readme/               previews (cards/), GIFs, posters and SVG art (art/) for the docs
 site/
   site.css, site.js     page styles and wiring
-  learn/                the Learn section demos
+  learn/                the Learn section demos and the Motion workbench (wb-*.js)
   catalog/              the card runtime (core.js) and the clip catalog
     techniques/         the live technique demos
     play/               the Playground toys
@@ -1232,7 +1280,7 @@ scripts/                catalog build, site check, README generation and art
 
 ## License
 
-<img src="media/readme/art/track-license.svg" width="100%" alt="Track 08: MIT, credits and maintenance">
+<img src="media/readme/art/track-license.svg" width="100%" alt="Track 09: MIT, credits and maintenance">
 
 Copyright (c) 2026 Dor5hacham.
 
