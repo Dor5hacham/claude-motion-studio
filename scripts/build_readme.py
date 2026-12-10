@@ -2,10 +2,10 @@
 # SPDX-License-Identifier: MIT
 
 # Writes the generated parts of the docs from scripts/catalog.json (made by export_catalog.mjs):
-#  - catalog/<section>.md: every technique of a section with its preview GIF and prompt
-#  - CATALOG.md: the list of those pages
+#  - readme/catalog/<section>.md: every technique of a section with its preview GIF and prompt
+#  - readme/CATALOG.md: the list of those pages
 #  - README.md: the catalog as folded text tables (CATALOG markers), and a copy of
-#    docs/tutorial.md and docs/cheat-sheet.md (TUTORIAL and CHEATSHEET markers)
+#    readme/tutorial.md and readme/cheat-sheet.md (TUTORIAL and CHEATSHEET markers)
 # Usage: python scripts/build_readme.py   (run from the repository root)
 import html
 import json
@@ -46,15 +46,15 @@ def cell(text: str) -> str:
 
 
 def preview_table(rows) -> list[str]:
-    """A section page in catalog/: preview GIF, name, tool and prompt for every card."""
+    """A section page in readme/catalog/: preview GIF, name, tool and prompt for every card."""
     out = ["| Preview | Technique | Prompt to copy |", "|---|---|---|"]
     for c in rows:
-        gif = f"media/readme/cards/{c['id'].removeprefix('ex-')}.gif"
+        gif = f"readme/assets/cards/{c['id'].removeprefix('ex-')}.gif"
         if not (ROOT / gif).is_file():
             raise SystemExit(f"missing preview {gif}: run node scripts/make_readme_media.mjs")
-        link = f"../index.html#{c['id']}"
+        link = f"../../index.html#{c['id']}"
         kind = " (clip)" if c["kind"] == "clip" else ""
-        preview = f'<a href="{link}"><img src="../{gif}" width="240" alt="{html.escape(c["title"])}"></a>'
+        preview = f'<a href="{link}"><img src="../../{gif}" width="240" alt="{html.escape(c["title"])}"></a>'
         name = f"**[{cell(c['title'])}]({link})**{kind}<br><sub>{cell(c['tool'])} / {c['runs']}</sub>"
         out.append(f"| {preview} | {name} | {cell(c['prompt'])} |")
     return out
@@ -83,7 +83,7 @@ def sections(cards):
 
 
 def readme_catalog(cards) -> str:
-    out = [counts(cards) + " Each section is folded below. For previews, open [CATALOG.md](CATALOG.md): one page per section."]
+    out = [counts(cards) + " Each section is folded below. For previews, open [CATALOG.md](readme/CATALOG.md): one page per section."]
     for idx, cat, name, blurb, rows in sections(cards):
         n_live = sum(1 for c in rows if c["kind"] == "live")
         n_clip = len(rows) - n_live
@@ -99,7 +99,7 @@ def readme_catalog(cards) -> str:
             tag.append(f"{n_clip} CLIPS")
         tag_html = " / ".join(tag).replace(" ", "&nbsp;")
         out.append(f"<summary><b>Show all {len(rows)} techniques with prompts</b> <sub>{tag_html}</sub><br>{blurb}</summary>\n")
-        out.append(f"[Previews of this section](catalog/{cat}.md)\n")
+        out.append(f"[Previews of this section](readme/catalog/{cat}.md)\n")
         out.extend(text_table(rows))
         out.append("\n</details>")
     return "\n".join(out)
@@ -110,7 +110,7 @@ def catalog_index(cards) -> str:
         GENERATED,
         "# Catalog",
         "",
-        counts(cards) + " Each section has its own page with a preview and the prompt of every card, so a page only loads its own previews. Back to the [README](README.md).",
+        counts(cards) + " Each section has its own page with a preview and the prompt of every card, so a page only loads its own previews. Back to the [README](../README.md).",
         "",
         "| Section | Techniques | What is in it |",
         "|---|---|---|",
@@ -127,22 +127,24 @@ def section_page(cat, name, blurb, rows) -> str:
         "",
         blurb + " Click a preview or a name to open the card in `index.html` (open the file locally; the link jumps to the card).",
         "",
-        "[All sections](../CATALOG.md) / [README](../README.md)",
+        "[All sections](../CATALOG.md) / [README](../../README.md)",
         "",
     ]
-    if (ROOT / f"media/readme/poster-{cat}.jpg").is_file():
-        out.append(f'<p><img src="../media/readme/poster-{cat}.jpg" width="100%" alt="{name}: a contact sheet of the section cards"></p>\n')
+    if (ROOT / f"readme/assets/poster-{cat}.jpg").is_file():
+        out.append(f'<p><img src="../assets/poster-{cat}.jpg" width="100%" alt="{name}: a contact sheet of the section cards"></p>\n')
     out.extend(preview_table(rows))
-    out.append("\n[All sections](../CATALOG.md) / [README](../README.md)")
+    out.append("\n[All sections](../CATALOG.md) / [README](../../README.md)")
     return "\n".join(out) + "\n"
 
 
 def doc_section(name: str) -> str:
-    """docs/<name>.md as a README section: no title, headings one level down, links rebased to the root."""
-    text = (ROOT / "docs" / f"{name}.md").read_text(encoding="utf-8")
+    """readme/<name>.md as a README section: no title, headings one level down, links rebased to the root."""
+    text = (ROOT / "readme" / f"{name}.md").read_text(encoding="utf-8")
     text = re.sub(r"\A<!--.*?-->\n# [^\n]*\n\n", "", text, flags=re.S)
     text = re.sub(r"^(#{2,5}) ", r"#\1 ", text, flags=re.M)
-    text = text.replace("](../README.md#", "](#").replace('src="../', 'src="').replace("](../", "](")
+    text = text.replace("](../README.md#", "](#")
+    text = re.sub(r'(src="|srcset="|\]\()assets/', r"\1readme/assets/", text)
+    text = text.replace('src="../', 'src="').replace("](../", "](")
     return text.rstrip()
 
 
@@ -159,16 +161,16 @@ def main() -> int:
     text = fill(text, "TUTORIAL", doc_section("tutorial"))
     text = fill(text, "CHEATSHEET", doc_section("cheat-sheet"))
     text = fill(text, "CATALOG", readme_catalog(cards))
-    pages = {"README.md": text, "CATALOG.md": catalog_index(cards)}
+    pages = {"README.md": text, "readme/CATALOG.md": catalog_index(cards)}
     for _, cat, name, blurb, rows in sections(cards):
-        pages[f"catalog/{cat}.md"] = section_page(cat, name, blurb, rows)
+        pages[f"readme/catalog/{cat}.md"] = section_page(cat, name, blurb, rows)
     for name, body in pages.items():
         size = len(body.encode("utf-8"))
         print(f"{name}: {size:,} bytes")
         if size > LIMIT:
             print(f"{name} is over GitHub's {LIMIT:,} byte render limit")
             return 1
-    (ROOT / "catalog").mkdir(exist_ok=True)
+    (ROOT / "readme" / "catalog").mkdir(parents=True, exist_ok=True)
     for name, body in pages.items():
         (ROOT / name).write_text(body, encoding="utf-8", newline="\n")
     print(f"catalog written: {len(cards)} cards")

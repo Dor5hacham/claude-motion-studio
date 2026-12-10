@@ -23,7 +23,7 @@ ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
 WORK = Path(ARGS[0]) if ARGS else ROOT / "_work" / "reel4"
 DRAFT = "--draft" in sys.argv
 WEB = ROOT / "media" / "reel" / "claude-motion-reel-4.mp4"
-GIF = ROOT / "media" / "readme" / "hero-reel-4.gif"
+GIF = ROOT / "readme" / "assets" / "hero-reel-4.gif"
 CATALOG = ROOT / "site" / "catalog"
 
 W, H, FPS = 1920, 1080, 30

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-// Makes the images the README and CATALOG.md use, all into media/readme/:
+// Makes the images the README and CATALOG.md use, all into readme/assets/, and copies the page's highlight previews into media/highlights/:
 //  - cards/<card id>.gif: one GIF for every catalog card
 //      Playground toys come from the frame-exact captures of source/reel3 (with the scripted cursor),
 //      rendered clips are cut with FFmpeg, and the other live demos are recorded from index.html
@@ -25,7 +25,7 @@ import { promisify } from 'node:util';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const OUT = path.join(ROOT, 'media', 'readme');
+const OUT = path.join(ROOT, 'readme', 'assets');
 const CARDS = path.join(OUT, 'cards');
 const TMP = path.join(ROOT, '_work', 'readme-frames');
 const TOYS = path.join(ROOT, '_work', 'reel3');
@@ -236,5 +236,9 @@ async function heroGif(file, parts, name) {
 await heroGif('claude-motion-reel.mp4', [8, 16, 24.5, 33, 41, 48.5].map(s => [s, 1.4]), 'hero-reel');
 await heroGif('claude-motion-reel-2.mp4', [[5.4, 1.2], [9.4, 1.2], [13.4, 1.2], [15.4, 1.2], [19, 2], [23, 2], [29.4, 1.2], [31.4, 1.2], [35.6, 1.4]], 'hero-reel-2');
 await heroGif('claude-motion-reel-3.mp4', [[1.8, 1.4], [4.2, 1.2], [10.2, 1.2], [20.2, 1.6], [30.3, 1.2], [38.4, 1.2], [54.4, 1.2], [60.4, 1.2], [82, 2]], 'hero-reel-3');
+const HIGHLIGHTS = path.join(ROOT, 'media', 'highlights');
+for (const m of fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAll(/src="media\/highlights\/([\w-]+)\.gif"/g)) {
+  if (fs.existsSync(path.join(CARDS, m[1] + '.gif'))) fs.copyFileSync(path.join(CARDS, m[1] + '.gif'), path.join(HIGHLIGHTS, m[1] + '.gif'));
+}
 fs.rmSync(TMP, { recursive: true, force: true });
 console.log('done', cards.length, 'cards');

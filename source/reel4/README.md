@@ -5,7 +5,7 @@ Source for the fourth reel, "Recipes": a 77 s showreel of the 36 combo cards at 
 | Output | Format | Where |
 |---|---|---|
 | `media/reel/claude-motion-reel-4.mp4` | 1920x1080, 30 fps, H.264 CRF 20 + AAC | In the repository and on the page |
-| `media/readme/hero-reel-4.gif` | 640x360, 10 fps, 12 s | README hero image |
+| `readme/assets/hero-reel-4.gif` | 640x360, 10 fps, 12 s | README hero image |
 
 | File | What it does |
 |---|---|

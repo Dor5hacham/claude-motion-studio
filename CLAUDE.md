@@ -5,7 +5,8 @@ A motion-design showcase and tutorial: a code-made reel, one offline page (`inde
 ## Layout
 - `index.html`: the whole site. Learn sections + catalog (with Combos) + make (with the Motion workbench, the Director and the brand motion kit) + reference. Opens from `file://`.
 - `site/`: page code. Developer guide: `site/README.md` (card API, sliders, adding clips). Cards live in `site/catalog/techniques/`, `site/catalog/play/` (Playground toys) and `site/catalog/combo/` (combo cards); the card runtime and the clip catalog stay in `site/catalog/`.
-- `media/`: clips (`clips/`, `engine/`, `tools/`, `edit/`), README images (`readme/`), the four reels (`reel/`; the masters in `reel/master/` are git-ignored and published as release assets).
+- `media/`: clips (`clips/`, `engine/`, `tools/`, `edit/`), the page's highlight previews (`highlights/`), the four reels (`reel/`; the masters in `reel/master/` are git-ignored and published as release assets).
+- `readme/`: everything only `README.md` needs, apart from the page's files: art, preview GIFs and posters (`assets/`), the catalog pages, and the tutorial and cheat sheet sources. `index.html` loads nothing from it.
 - `source/`: how every clip was made (`reel/`, `reel2/`, `reel3/`, `reel4/`, `blender/`, `unreal/`, `tools/`, `edit/`, `scratch/`, `libs/`, and `common/` with the shared font finder and Cycles GPU picker). Each folder has a README.
 - `scripts/`: catalog build, site check, README generation, and `chrome.mjs`, which every script uses to start Chrome with a seeded temporary profile.
 - `LICENSE`, `THIRD_PARTY_NOTICES.md`: the MIT license, and the licenses of the bundled third-party files.

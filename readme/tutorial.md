@@ -5,7 +5,7 @@
 
 Claude does not paint pixels and does not generate video with an AI model. It writes a program or a scene file, a renderer runs that program once per frame, and FFmpeg joins the frames and the sound into a video file.
 
-<p align="center"><img src="../media/readme/art/pipeline.svg" width="100%" alt="You describe it, Claude writes code, a renderer draws every frame, and FFmpeg makes the MP4"></p>
+<p align="center"><img src="assets/art/pipeline.svg" width="100%" alt="You describe it, Claude writes code, a renderer draws every frame, and FFmpeg makes the MP4"></p>
 
 <details>
 <summary>Text version of the diagram</summary>
@@ -33,18 +33,18 @@ These are the words motion designers use. In `index.html` each one runs live, an
 
 **Easing** is how speed changes during a move. All nine easings below start and end together:
 
-![Easing race](../media/readme/learn-easing-race.gif)
+![Easing race](assets/learn-easing-race.gif)
 
 | Curve | Word | What it does | Say in a prompt |
 |---|---|---|---|
-| <img src="../media/readme/art/ease-linear.svg" width="96" alt="Linear curve"> | Linear | Constant speed, robotic | "linear scroll for the ticker" |
-| <img src="../media/readme/art/ease-in.svg" width="96" alt="Ease-in curve"> | Ease-in | Slow start, fast end (exits) | "ease-in exit" |
-| <img src="../media/readme/art/ease-out.svg" width="96" alt="Ease-out curve"> | Ease-out | Fast start, slow end (entrances) | "ease-out entrance, 400 ms" |
-| <img src="../media/readme/art/ease-in-out.svg" width="96" alt="Ease-in-out curve"> | Ease-in-out | Slow at both ends, calm | "smooth ease-in-out move" |
-| <img src="../media/readme/art/ease-expo-out.svg" width="96" alt="Expo-out curve"> | Expo-out | Very fast start, long glide, snappy tech feel | "ease-out-expo" |
-| <img src="../media/readme/art/ease-back.svg" width="96" alt="Back / overshoot curve"> | Back / overshoot | Goes past the target and settles | "ease-out-back pop" |
-| <img src="../media/readme/art/ease-elastic.svg" width="96" alt="Elastic curve"> | Elastic, bounce | Wobbles or bounces at the end | "small elastic settle" |
-| <img src="../media/readme/art/ease-spring.svg" width="96" alt="Spring curve"> | Spring | Physics easing: stiffness and damping instead of duration | "spring, stiffness 300, damping 25" |
+| <img src="assets/art/ease-linear.svg" width="96" alt="Linear curve"> | Linear | Constant speed, robotic | "linear scroll for the ticker" |
+| <img src="assets/art/ease-in.svg" width="96" alt="Ease-in curve"> | Ease-in | Slow start, fast end (exits) | "ease-in exit" |
+| <img src="assets/art/ease-out.svg" width="96" alt="Ease-out curve"> | Ease-out | Fast start, slow end (entrances) | "ease-out entrance, 400 ms" |
+| <img src="assets/art/ease-in-out.svg" width="96" alt="Ease-in-out curve"> | Ease-in-out | Slow at both ends, calm | "smooth ease-in-out move" |
+| <img src="assets/art/ease-expo-out.svg" width="96" alt="Expo-out curve"> | Expo-out | Very fast start, long glide, snappy tech feel | "ease-out-expo" |
+| <img src="assets/art/ease-back.svg" width="96" alt="Back / overshoot curve"> | Back / overshoot | Goes past the target and settles | "ease-out-back pop" |
+| <img src="assets/art/ease-elastic.svg" width="96" alt="Elastic curve"> | Elastic, bounce | Wobbles or bounces at the end | "small elastic settle" |
+| <img src="assets/art/ease-spring.svg" width="96" alt="Spring curve"> | Spring | Physics easing: stiffness and damping instead of duration | "spring, stiffness 300, damping 25" |
 
 **The other principles**, most of them with a with-vs-without demo on the page:
 
@@ -68,7 +68,7 @@ These are the words motion designers use. In `index.html` each one runs live, an
 
 | Follow-through | Secondary motion | Arcs |
 |---|---|---|
-| ![Follow-through](../media/readme/learn-follow-through.gif) | ![Secondary motion](../media/readme/learn-secondary-motion.gif) | ![Arcs](../media/readme/learn-arcs.gif) |
+| ![Follow-through](assets/learn-follow-through.gif) | ![Secondary motion](assets/learn-secondary-motion.gif) | ![Arcs](assets/learn-arcs.gif) |
 
 **Camera moves** (all 11 run in the page on the same scene):<br>
 <kbd>static</kbd> <kbd>push-in</kbd> <kbd>pull-out</kbd> <kbd>orbit</kbd> <kbd>pan</kbd> <kbd>tilt</kbd> <kbd>crane</kbd> <kbd>whip pan</kbd> <kbd>rack focus</kbd> <kbd>camera shake</kbd> <kbd>dolly zoom</kbd>
@@ -81,13 +81,13 @@ These are the words motion designers use. In `index.html` each one runs live, an
 
 | Camera orbit | Iris transition |
 |---|---|
-| ![Camera](../media/readme/learn-camera-orbit.gif) | ![Transition](../media/readme/learn-transition-iris.gif) |
+| ![Camera](assets/learn-camera-orbit.gif) | ![Transition](assets/learn-transition-iris.gif) |
 
 ## 3. How to prompt for motion
 
 A good motion prompt reads like a director's brief. These ten parts cover almost everything; the first five do most of the work.
 
-<p align="center"><img src="../media/readme/art/prompt-anatomy.svg" width="100%" alt="The ten parts of a motion brief as keyframes on one track. Deliverable, purpose, look, technique and timeline do most of the work. Motion feel, camera, text on screen, sound and checks follow."></p>
+<p align="center"><img src="assets/art/prompt-anatomy.svg" width="100%" alt="The ten parts of a motion brief as keyframes on one track. Deliverable, purpose, look, technique and timeline do most of the work. Motion feel, camera, text on screen, sound and checks follow."></p>
 
 1. **Deliverable**: length, resolution, fps, format, where to save.
 2. **Purpose**: who watches and why.
@@ -102,7 +102,7 @@ A good motion prompt reads like a director's brief. These ten parts cover almost
 
 The "Your words, live" part of `index.html` lets you click prompt words and see the same title change:
 
-![Your words, live](../media/readme/learn-your-words.gif)
+![Your words, live](assets/learn-your-words.gif)
 
 **Mood to motion:**
 
@@ -117,7 +117,7 @@ The "Your words, live" part of `index.html` lets you click prompt words and see 
 
 **A full example**, played live in the page (the page version leaves out the grain and the vignette):
 
-![Logo reveal](../media/readme/learn-logo-reveal.gif)
+![Logo reveal](assets/learn-logo-reveal.gif)
 
 ```
 Make an 8-second 1080p60 logo reveal and save it to my desktop.

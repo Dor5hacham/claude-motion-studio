@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-// Writes the README art, animated SVGs, into media/readme/art/:
+// Writes the README art, animated SVGs, into readme/assets/art/:
 //  - banner.svg: the project drawn as a motion editor: title, counts, a live viewer and a timeline
 //  - track-*.svg: one 1280x96 header per README chapter, each moving with one named easing
 //  - nav-*.svg: the navigation buttons under the banner
@@ -19,7 +19,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const OUT = path.join(ROOT, 'media', 'readme', 'art');
+const OUT = path.join(ROOT, 'readme', 'assets', 'art');
 const CATALOG = path.join(ROOT, 'scripts', 'catalog.json');
 
 if (!fs.existsSync(CATALOG)) {
@@ -604,4 +604,4 @@ for (const [name, [text, budget]] of Object.entries(files)) {
   console.log(`${name.padEnd(26)} ${String(bytes).padStart(6)} bytes`);
 }
 if (failed) { console.error(`${failed} check(s) failed`); process.exit(1); }
-console.log(`wrote ${Object.keys(files).length} files to media/readme/art/`);
+console.log(`wrote ${Object.keys(files).length} files to readme/assets/art/`);
