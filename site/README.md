@@ -20,6 +20,7 @@
 | `catalog/techniques/*.js` | The live technique demos, grouped by file (type, UI, simulation, GPU, sound, libraries, built from scratch) |
 | `catalog/play/*.js` | The Playground toys, one file per family |
 | `catalog/combo/*.js` | The combo cards: two or three techniques in one shot |
+| `catalog/styles/*.js` | The art style cards: one live card per researched art style, plus the styles invented for this project |
 | `catalog/clips-meta.json` | Descriptions of every rendered clip in `media/` |
 | `catalog/clips.js` | Generated from `clips-meta.json` by `scripts/build_catalog.py` |
 | `catalog/engine.js` | Turns every entry of `clips.js` into a video card |
@@ -27,11 +28,11 @@
 
 ## Add a live demo
 
-Add an `EX.add({...})` call to a file in `catalog/techniques/`, `catalog/play/` or `catalog/combo/`, or to a new file there with its own `<script>` tag in `index.html` (after `core.js` and before `site.js`, which builds the cards). A new file starts with the project's license header.
+Add an `EX.add({...})` call to a file in `catalog/techniques/`, `catalog/play/`, `catalog/combo/` or `catalog/styles/`, or to a new file there with its own `<script>` tag in `index.html` (after `core.js` and before `site.js`, which builds the cards). A new file starts with the project's license header.
 
 ```js
 EX.add({
-  cat: 'sim',                       // section: reel, play, combo, type, mg, ui, sim, gpu, audio, libs, engine, tools, edit, scratch
+  cat: 'sim',                       // section: reel, play, combo, style, type, mg, ui, sim, gpu, audio, libs, engine, tools, edit, scratch
   id: 'mydemo',                     // card id becomes ex-mydemo (linkable as index.html#ex-mydemo)
   title: 'My demo', aka: 'other names', tool: 'Canvas 2D', runs: 'CPU',   // runs: CPU, GPU, WEB, ENGINE
   notice: 'What you see and how it works, in 2 or 3 plain sentences.',
@@ -63,6 +64,14 @@ A combo card (`cat: 'combo'`, in `catalog/combo/`) puts two or three techniques 
 - Give it a `mix` list of 2 or 3 existing card ids, and say in `notice` how the parts feed each other.
 - Use only what `core.js` provides, use `EX.rng(seed)` for random numbers and the `t` argument for time, and make it look good with no input. `source/reel3/capture.mjs --cat combo` loads just `core.js` and the combo files.
 - Add an entry for it to `source/reel4/gestures.json` (same format as the Playground gestures).
+
+### Art style cards
+
+An art style card (`cat: 'style'`, in `catalog/styles/`) shows one art style as motion. The rules of every style (period, palette, shapes, line, composition and the motion grammar derived from them) are in `source/styles/styles.json`, with the sources in `source/styles/README.md`.
+
+- Make an original composition that follows the rules of the style. Do not copy a specific artwork, and do not use sacred or restricted designs.
+- Write the prompt as a style recipe: palette hex codes, shapes, texture, composition and the motion rules.
+- Use only what `core.js` provides, like a combo card. Add a new style to `source/styles/styles.json` and to the timeline in `source/styles/README.md`, with the sources you read.
 
 ## Add a workbench instrument
 

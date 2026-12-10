@@ -43,7 +43,7 @@ const LEARN = [...Object.keys(PHONE), 'c-stagger', 'c-squash', 'c-antic', 'fx-st
 
 // 1. every script is referenced
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-for (const dir of ['site/catalog', 'site/catalog/techniques', 'site/catalog/play', 'site/catalog/combo', 'site/learn']) {
+for (const dir of ['site/catalog', 'site/catalog/techniques', 'site/catalog/play', 'site/catalog/combo', 'site/catalog/styles', 'site/learn']) {
   if (!fs.existsSync(path.join(ROOT, dir))) continue;
   for (const f of fs.readdirSync(path.join(ROOT, dir)).filter(f => f.endsWith('.js'))) {
     if (!html.includes(`${dir}/${f}`)) problems.push(`script not loaded by index.html: ${dir}/${f}`);

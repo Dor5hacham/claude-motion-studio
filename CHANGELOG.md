@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.2 (unreleased)
+
+### New
+- **Art styles in motion** (section 10): art history as motion design. Agents researched 48 art styles on the web, from Paleolithic cave painting to vaporwave, in museum and design-history sources, and derived how each one would move. The section has one live card per chosen style, and each prompt is a style recipe. The research, the rules of every style and 258 source links are in `source/styles`.
+- **Six invented styles**, each made by crossing researched ones, with a manifesto, rules and a live card: Hatchmist, Plate Riot, Phase Frieze, Poolvine, Ragged Cursor and Lamp Grain.
+- **Page styles**: a style picker in the sidebar re-skins the whole page. The new default is the house style invented for this project, Proof Reel: warm paper, one black key line and one vermilion spot ink, from ukiyo-e, risograph and Swiss typography. Seven historical themes (Attic vase, Ink wash, Ukiyo-e print, Deco lacquer, Swiss grid, ANSI terminal, Riso print) and the classic dark look are one click away, and `?style=<id>` links to one.
+
+### Changed
+- Every color in `site/site.css` is a token, so a page style is one block of custom properties in `site/themes.css`.
+
 ## 3.1 (unreleased)
 
 ### New

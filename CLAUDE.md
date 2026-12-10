@@ -4,15 +4,15 @@ A motion-design showcase and tutorial: a code-made reel, one offline page (`inde
 
 ## Layout
 - `index.html`: the whole site. Learn sections + catalog (with Combos) + make (with the Motion workbench, the Director and the brand motion kit) + reference. Opens from `file://`.
-- `site/`: page code. Developer guide: `site/README.md` (card API, sliders, adding clips). Cards live in `site/catalog/techniques/`, `site/catalog/play/` (Playground toys) and `site/catalog/combo/` (combo cards); the card runtime and the clip catalog stay in `site/catalog/`.
+- `site/`: page code. Developer guide: `site/README.md` (card API, sliders, adding clips). Cards live in `site/catalog/techniques/`, `site/catalog/play/` (Playground toys), `site/catalog/combo/` (combo cards) and `site/catalog/styles/` (art style cards); the card runtime and the clip catalog stay in `site/catalog/`.
 - `media/`: clips (`clips/`, `engine/`, `tools/`, `edit/`), the page's highlight previews (`highlights/`), the four reels (`reel/`; the masters in `reel/master/` are git-ignored and published as release assets).
 - `readme/`: everything only `README.md` needs, apart from the page's files: art, preview GIFs and posters (`assets/`), the catalog pages, and the tutorial and cheat sheet sources. `index.html` loads nothing from it.
-- `source/`: how every clip was made (`reel/`, `reel2/`, `reel3/`, `reel4/`, `blender/`, `unreal/`, `tools/`, `edit/`, `scratch/`, `libs/`, and `common/` with the shared font finder and Cycles GPU picker). Each folder has a README.
+- `source/`: how every clip was made (`reel/`, `reel2/`, `reel3/`, `reel4/`, `blender/`, `unreal/`, `tools/`, `edit/`, `scratch/`, `libs/`, `styles/` with the art style research and rules, and `common/` with the shared font finder and Cycles GPU picker). Each folder has a README.
 - `scripts/`: catalog build, site check, README generation, and `chrome.mjs`, which every script uses to start Chrome with a seeded temporary profile.
 - `LICENSE`, `THIRD_PARTY_NOTICES.md`: the MIT license, and the licenses of the bundled third-party files.
 
 ## Rules
-- Everything created must appear on the page with its prompt. New live demo: `EX.add` in a file in `site/catalog/techniques/`, `play/` or `combo/`. New clip: file in `media/<dir>/` plus an entry in `site/catalog/clips-meta.json`.
+- Everything created must appear on the page with its prompt. New live demo: `EX.add` in a file in `site/catalog/techniques/`, `play/`, `combo/` or `styles/`. New clip: file in `media/<dir>/` plus an entry in `site/catalog/clips-meta.json`.
 - The page must keep working from `file://`: classic `<script>` tags only, no ES modules, no `fetch` of local files, no local images in WebGL.
 - Every catalog card should be unique; check `README.md`'s generated tables before adding a near-duplicate.
 - Keep prose plain: sentence-case headings, no em dashes, no emojis in files.
