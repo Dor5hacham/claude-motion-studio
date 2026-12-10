@@ -71,6 +71,7 @@ An art style card (`cat: 'style'`, in `catalog/styles/`) shows one art style as 
 
 - Make an original composition that follows the rules of the style. Do not copy a specific artwork, and do not use sacred or restricted designs.
 - Write the prompt as a style recipe: palette hex codes, shapes, texture, composition and the motion rules.
+- The trend cards (`style-x-*`, in `trends-a.js` and `trends-b.js`) follow styles that web research found popular on X; their evidence and sources are in the "Trending on X" section of `source/styles/README.md`.
 - Use only what `core.js` provides, like a combo card. Add a new style to `source/styles/styles.json` and to the timeline in `source/styles/README.md`, with the sources you read.
 
 ## Add a workbench instrument

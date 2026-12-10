@@ -1,44 +1,31 @@
 # Changelog
 
-## 3.2 (unreleased)
+## 3.0 (2026-12-10)
 
 ### New
 - **Art styles in motion** (section 10): art history as motion design. Agents researched 48 art styles on the web, from Paleolithic cave painting to vaporwave, in museum and design-history sources, and derived how each one would move. The section has one live card per chosen style, and each prompt is a style recipe. The research, the rules of every style and 258 source links are in `source/styles`.
 - **Six invented styles**, each made by crossing researched ones, with a manifesto, rules and a live card: Hatchmist, Plate Riot, Phase Frieze, Poolvine, Ragged Cursor and Lamp Grain.
+- **Trending on X**: six style cards in the looks people share and like on X in late 2026, found by web research: mechanical creature teardown, ink-wash toon 3D, a seamless VJ loop on a beat grid, a moody fly-through in fog, 2D characters in a 3D toon world, and a press-and-hold hidden reveal.
 - **Page styles**: a style picker in the sidebar re-skins the whole page. The new default is the house style invented for this project, Proof Reel: warm paper, one black key line and one vermilion spot ink, from ukiyo-e, risograph and Swiss typography. Seven historical themes (Attic vase, Ink wash, Ukiyo-e print, Deco lacquer, Swiss grid, ANSI terminal, Riso print) and the classic dark look are one click away, and `?style=<id>` links to one.
-
-### Changed
-- Every color in `site/site.css` is a token, so a page style is one block of custom properties in `site/themes.css`.
-
-## 3.1 (unreleased)
-
-### New
-- **Director** (section 22): the page cuts its own reel from live cards on a beat grid, with seven transitions, a title card, lower thirds and a synthesized beat, records it as WebM and writes the prompt for the edit.
-- **Brand motion kit** (section 23): a name, three colors, a mood and a font give one set of motion rules for a logo sting, a lower third, a transition and a seamless loop, with design tokens, a Remotion prompt and WebM recording.
+- **Director** (section 23): the page cuts its own reel from live cards on a beat grid, with seven transitions, a title card, lower thirds and a synthesized beat, records it as WebM and writes the prompt for the edit.
+- **Brand motion kit** (section 24): a name, three colors, a mood and a font give one set of motion rules for a logo sting, a lower third, a transition and a seamless loop, with design tokens, a Remotion prompt and WebM recording.
 - **21 technique cards** in seven sections, for example fake subsurface jade, an anisotropic watch dial, a wavetable morph, Euclidean rhythms, the After Effects text animator with a range selector, view transitions, fractal flames, an ant colony, finite element jelly and Catmull-Clark subdivision from scratch, rubber-hose limbs and an explainer of shape layer operators.
 - **Three Blender clips**: ferrofluid spikes, kinetic sand cut into a pinwheel, paper lanterns over a dusk lake.
 - 37 new glossary terms and two new example prompts.
-
-### Changed
-- GPU cards no longer freeze the page while their shaders compile: with `KHR_parallel_shader_compile`, a card starts to draw when its programs are linked. On the reference machine the longest frame while scrolling through Combos and GPU shaders for the first time went from 1.2 s to 0.2 s.
-
-### Fixed
-- Every script and doc works on Windows, macOS and Linux: fonts, the browser and the Cycles GPU backend are found per OS (`MOTION_FONT_DIR`, `CHROME_PATH` and `CYCLES_DEVICE` override them), Blender resolves relative output folders, and the checks run in bash and PowerShell.
-
-## 3.0 (unreleased)
-
-### New
 - **Combos** (section 09 of `index.html`): 36 live cards that each combine two or three techniques of the catalog into one shot, for example a murmuration that writes words, a fluid wordmark, a glass smash transition with rigid bodies, a dolly zoom down a ray-marched street and an ASCII ray marcher on a phosphor CRT. Every combo card names the cards it is built from ("Built from: A + B"), and search finds a combo by the names of its parts.
-- **Motion workbench** (section 21): seven instruments that write motion code you can copy. Easing curve editor, spring designer (CSS `linear()` from a simulated spring), stagger choreographer, motion path maker, beat and cut planner (cut list and an FFmpeg command), shutter and motion blur lab, and a recipe mixer that renders 400 combinations of a form, a motion, a surface and a timing live and writes their prompt.
+- **Motion workbench** (section 22): seven instruments that write motion code you can copy. Easing curve editor, spring designer (CSS `linear()` from a simulated spring), stagger choreographer, motion path maker, beat and cut planner (cut list and an FFmpeg command), shutter and motion blur lab, and a recipe mixer that renders 400 combinations of a form, a motion, a surface and a timing live and writes their prompt.
 - **Reel 4, "Recipes"**: a 77 s reel of all 36 combo cards. Each hero shot opens with its recipe, every cut is on the beat of a new 124 BPM track in F minor synthesized in Python. Source in `source/reel4`.
 - **Six Blender clips** in 3D engines: anamorphic word in a cloud of tiles, 3D zoetrope under a strobe, letters poured into a glass jar, cymatics on a Chladni plate, a sand harmonograph and iron filings in a moving magnetic field.
 - Tutorial chapters "Combine techniques" and "Write motion code with the workbench", and combo recipes in the cheat sheet.
 
 ### Changed
+- Every color in `site/site.css` is a token, so a page style is one block of custom properties in `site/themes.css`.
+- GPU cards no longer freeze the page while their shaders compile: with `KHR_parallel_shader_compile`, a card starts to draw when its programs are linked. On the reference machine the longest frame while scrolling through Combos and GPU shaders for the first time went from 1.2 s to 0.2 s.
 - The 147 card files moved out of one flat folder: `site/catalog/techniques/`, `site/catalog/play/` and `site/catalog/combo/`. The card runtime and the clip catalog stay in `site/catalog/`.
 - `source/reel3/capture.mjs` takes `--cat combo` to capture the combo cards.
 - The README art counts the reels from `media/reel/`.
 - A shallow clone now downloads about 890 MB (it was about 760 MB): reel 4, six clips and the new previews.
 
 ### Fixed
+- Every script and doc works on Windows, macOS and Linux: fonts, the browser and the Cycles GPU backend are found per OS (`MOTION_FONT_DIR`, `CHROME_PATH` and `CYCLES_DEVICE` override them), Blender resolves relative output folders, and the checks run in bash and PowerShell.
 - Every script that starts Chrome (site check, README previews, catalog export, reel capture) now uses `scripts/chrome.mjs`: a new temporary profile with a seeded `Local State` file. On Windows, a new empty profile otherwise counts as a failed logon, and many runs in a short time can lock the account.
