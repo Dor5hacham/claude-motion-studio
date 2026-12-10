@@ -37,12 +37,11 @@
     const ctx = stage.getContext('2d'); const prog = G.prog(body); ctx.imageSmoothingQuality = 'high';
     const u = { uT: 0 }, tex = useNoise ? noise3D() : null, names = {};
     for (const k in L.p) names[k] = 'u' + k[0].toUpperCase() + k.slice(1);
-    if (tex) { gl.useProgram(prog.p); gl.uniform1i(prog.u.uNoise, 7); }
     return (t, dt) => {
       const s = L.p.scale || 1, w = Math.round(640 * s), h = Math.round(360 * s);
       u.uT = t; for (const k in names) u[names[k]] = L.p[k];
       if (tick) tick(u, t, dt, L);
-      if (tex) { gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_3D, tex); gl.activeTexture(gl.TEXTURE0); }
+      if (tex) { gl.useProgram(prog.p); gl.uniform1i(prog.u.uNoise, 7); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_3D, tex); gl.activeTexture(gl.TEXTURE0); }
       G.draw(prog, null, u, w, h);
       if (tex) { gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_3D, null); gl.activeTexture(gl.TEXTURE0); }
       ctx.drawImage(G.canvas, 0, G.canvas.height - h, w, h, 0, 0, 640, 360);
