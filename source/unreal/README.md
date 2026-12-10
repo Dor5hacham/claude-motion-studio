@@ -18,12 +18,12 @@
 
 ## Run it
 
-The project folder holds only sources. Copy it to a work folder, because Unreal writes `Saved/`, `Intermediate/` and `DerivedDataCache/` next to the `.uproject`. Set `UNREAL_EDITOR` to the editor executable of your Unreal Engine 5.8 install (`Engine/Binaries/Win64/UnrealEditor.exe` inside the engine folder). You also need Python 3.10 or later (the scripts use only the standard library) and FFmpeg. Run these from this folder (`source/unreal`) in Git Bash:
+The project folder holds only sources. Copy it to a work folder, because Unreal writes `Saved/`, `Intermediate/` and `DerivedDataCache/` next to the `.uproject`. Set `UNREAL_EDITOR` to the editor executable of your Unreal Engine 5.8 install, inside the engine folder: `Engine/Binaries/Win64/UnrealEditor.exe` on Windows, `Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor` on macOS, `Engine/Binaries/Linux/UnrealEditor` on Linux. You also need Python 3.10 or later (the scripts use only the standard library) and FFmpeg. Run these from this folder (`source/unreal`) in bash (Git Bash on Windows):
 
 ```
 mkdir -p ../../_work/unreal
 cp -r MotionStudio ../../_work/unreal/
-"$UNREAL_EDITOR" "$(cd ../../_work/unreal/MotionStudio && pwd -W)/MotionStudio.uproject" -log -nosplash &
+"$UNREAL_EDITOR" "$(cd ../../_work/unreal/MotionStudio && (pwd -W 2>/dev/null || pwd))/MotionStudio.uproject" -log -nosplash &
 python mcp_client.py wait 540          # prints MCP READY once the server answers
 python build_scene.py                  # all stages; or name some: level materials niagara actors sequence save
 python render.py ../../_work/unreal/frames-niagara ../../media/engine/unreal-niagara.mp4
