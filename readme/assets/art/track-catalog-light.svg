@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Copyright (c) 2026 Dor5hacham d5shacham@gmail.com SPDX-License-Identifier: MIT -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 96" width="1280" height="96" role="img" aria-labelledby="t d">
-<title id="t">Track 08: 658 techniques, each with a preview and its prompt</title>
-<desc id="d">Chapter header 08: 658 techniques, each with a preview and its prompt. A playhead crosses it with back motion.</desc>
+<title id="t">Track 08: 664 techniques, each with a preview and its prompt</title>
+<desc id="d">Chapter header 08: 664 techniques, each with a preview and its prompt. A playhead crosses it with back motion.</desc>
 <style>
 text{font-family:"Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", Menlo, "DejaVu Sans Mono", "Liberation Mono", monospace}.d{font-family:"Sitka Display", "Sitka Heading", "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "P052", "URW Palladio L", "Noto Serif", "DejaVu Serif", Georgia, serif;font-variant-numeric:lining-nums}
 .nar{display:none}
@@ -26,7 +26,7 @@ text{font-family:"Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", Menlo, "
 <text class="d" x="40" y="72" font-size="62" font-weight="700" textLength="69.4" lengthAdjust="spacingAndGlyphs" fill="#1b1a19">08</text>
 <path d="M126.5,16V80" stroke="#89867f"/>
 <text x="150" y="29" font-size="11" font-weight="700" letter-spacing="2px" fill="#b83218">TRACK 08 / CATALOG</text>
-<g class="ln"><text class="d" x="150" y="59" font-size="28" font-weight="700" textLength="610.4" lengthAdjust="spacingAndGlyphs" fill="#1b1a19">658 techniques, each with a preview and its prompt</text></g>
+<g class="ln"><text class="d" x="150" y="59" font-size="28" font-weight="700" textLength="611" lengthAdjust="spacingAndGlyphs" fill="#1b1a19">664 techniques, each with a preview and its prompt</text></g>
 <path d="M150,80v-7M170,80v-3M190,80v-3M210,80v-3M230,80v-3M250,80v-7M270,80v-3M290,80v-3M310,80v-3M330,80v-3M350,80v-7M370,80v-3M390,80v-3M410,80v-3M430,80v-3M450,80v-7M470,80v-3M490,80v-3M510,80v-3M530,80v-3M550,80v-7M570,80v-3M590,80v-3M610,80v-3M630,80v-3M650,80v-7M670,80v-3M690,80v-3M710,80v-3M730,80v-3M750,80v-7M770,80v-3M790,80v-3M810,80v-3M830,80v-3M850,80v-7M870,80v-3M890,80v-3M910,80v-3M930,80v-3M950,80v-7M970,80v-3M990,80v-3M1010,80v-3" stroke="#89867f" stroke-opacity="1"/>
 <path class="rule" d="M150,80.5H1010.5v-9" fill="none" stroke="#1b1a19"/>
 <g class="ph" transform="translate(1010,0)"><line x1="0" y1="74" x2="0" y2="87" stroke="#b83218" stroke-width="1.6"/><path d="M-6,66h12v7l-6,6-6,-6z" fill="#b83218"/></g>
