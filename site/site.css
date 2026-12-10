@@ -589,3 +589,10 @@ article.ex:target{outline:3px solid var(--amber);outline-offset:3px}
 .brandkit .brandkit-say .brandkit-copy{background:var(--say-btn-bg);color:var(--say-ink);border-color:var(--say-btn-line)}
 @media (max-width:1300px){.brandkit .brandkit-top{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:700px){.brandkit .brandkit-fields,.brandkit .brandkit-stage,.brandkit .brandkit-out{grid-template-columns:minmax(0,1fr)}.brandkit .brandkit-gl{width:100%}.brandkit .brandkit-note{margin-left:0}.brandkit .brandkit-rules table{table-layout:auto}.brandkit .brandkit-rules th{white-space:normal;width:76px;padding-right:4px}.brandkit .brandkit-rules td b{white-space:normal;overflow-wrap:anywhere}}
+/* reduced motion: the sidebar Motion toggle, the Play buttons of still learning demos, and calm CSS while motion is off */
+.motionpick{display:block;width:100%;margin:0 0 6px;padding:6px 10px;text-align:left;font:600 12.5px var(--mono)}
+.motionpick[aria-pressed=false]{border-color:var(--coral);color:var(--coral)}
+.rm-play{position:absolute;z-index:2;padding:4px 12px;font:600 12px var(--mono)}
+html:not(.motion-off) .rm-play{display:none}
+html.motion-off{scroll-behavior:auto}
+html.motion-off *:not(article.ex.playing .domstage *),html.motion-off *:not(article.ex.playing .domstage *)::before,html.motion-off *:not(article.ex.playing .domstage *)::after{scroll-behavior:auto!important;animation-duration:.001s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001s!important;transition-delay:0s!important}

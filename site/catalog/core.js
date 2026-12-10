@@ -122,8 +122,39 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
   function runSetup(L) {
     L.wait = []; building = L;
     try { L.frame = L.d.setup(L.el, L); } catch (err) { console.error(L.d.id, err); }
-    building = null;
+    building = null; L.still = L.paused;
   }
+
+  // ---------- motion preference ----------
+  const MOTION_KEY = 'motion-studio-motion', STILL_T = 1.5, STILL_DT = 1 / 60;
+  const osReduce = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+  const motionSubs = [];
+  function storedMotion() { try { return localStorage.getItem(MOTION_KEY); } catch (err) { return null; } }
+  function wantsReduced() { const s = storedMotion(); return s === 'off' || (s !== 'on' && !!(osReduce && osReduce.matches)); }
+  function showPaused(L) {
+    L.pauseB.textContent = L.paused ? 'Play' : 'Pause'; L.pauseB.classList.toggle('on', L.paused); L.card.classList.toggle('playing', !L.paused);
+    if (L.d.kind === 'video' && L.started) { if (L.paused || !L.vis) L.el.pause(); else L.el.play().catch(() => {}); }
+  }
+  function applyMotion(reduced) {
+    if (reduced === EX.reducedMotion) return;
+    EX.reducedMotion = reduced; document.documentElement.classList.toggle('motion-off', reduced);
+    for (const L of EX.loops) {
+      if (reduced && !L.paused) { L.paused = L.held = true; showPaused(L); }
+      else if (!reduced && L.held) { L.paused = L.held = false; showPaused(L); }
+    }
+    motionSubs.forEach(fn => fn(reduced));
+  }
+  EX.reducedMotion = wantsReduced();
+  document.documentElement.classList.toggle('motion-off', EX.reducedMotion);
+  EX.setMotion = function (on) { try { localStorage.setItem(MOTION_KEY, on ? 'on' : 'off'); } catch (err) { console.warn('motion choice not saved', err); } applyMotion(!on); };
+  EX.onMotion = function (fn) { motionSubs.push(fn); };
+  if (osReduce) osReduce.addEventListener('change', () => applyMotion(wantsReduced()));
+  function drawStill(L) {
+    L.still = false;
+    try { for (let i = Math.round(STILL_T / STILL_DT); i > 0; i--) { L.t += STILL_DT; L.frame(L.t, STILL_DT); } }
+    catch (err) { console.error(L.d.id, err); L.frame = null; }
+  }
+
   EX.add = function (d) { EX.cards.push(d); };
   // Adds tweak sliders (and optionally a templated prompt) to a card registered elsewhere.
   EX.tweak = function (id, params, prompt) { const d = EX.cards.find(c => c.id === id); if (!d) { console.warn('EX.tweak: no card', id); return; } d.params = params; if (prompt) d.prompt = prompt; };
@@ -147,14 +178,15 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
       else if (d.kind === 'video') { stage = document.createElement('video'); stage.muted = true; stage.loop = true; stage.playsInline = true; stage.dataset.src = d.src; }
       else { stage = document.createElement('canvas'); stage.width = w; stage.height = h; }
       const sw = document.createElement('div'); sw.className = 'stagewrap'; sw.appendChild(stage); card.appendChild(sw); if (d.kind === 'dom') fitDom.observe(sw);
-      const L = { el: stage, vis: false, t: 0, started: false, d, frame: null, speed: 1, paused: false, acc: 0, p: {}, wait: [] };
+      const L = { el: stage, card, pauseB: null, vis: false, t: 0, started: false, d, frame: null, speed: 1, paused: EX.reducedMotion, held: EX.reducedMotion, still: false, acc: 0, p: {}, wait: [] };
       (d.params || []).forEach(q => { L.p[q.key] = q.value; });
       // Playback bar: pause, replay, speed; plus a Tweak toggle when the demo has its own parameters.
       const bar = document.createElement('div'); bar.className = 'tweakbar';
       bar.innerHTML = `<button class="tb-pause">Pause</button><button class="tb-replay">Replay</button><label class="tb-speed">Speed <input type="range" min="0.25" max="3" step="0.25" value="1"><b>1x</b></label>${d.params ? '<button class="tb-tweak">Tweak</button>' : ''}${d.kind === 'video' && d.audio ? '<button class="tb-sound">Sound</button>' : ''}`;
       card.appendChild(bar);
-      const pauseB = /** @type {HTMLButtonElement} */ (bar.querySelector('.tb-pause'));
-      pauseB.onclick = () => { L.paused = !L.paused; pauseB.textContent = L.paused ? 'Play' : 'Pause'; pauseB.classList.toggle('on', L.paused); if (d.kind === 'video') L.paused ? stage.pause() : stage.play().catch(() => {}); };
+      const pauseB = L.pauseB = /** @type {HTMLButtonElement} */ (bar.querySelector('.tb-pause'));
+      pauseB.onclick = () => { L.paused = !L.paused; L.held = false; showPaused(L); };
+      showPaused(L);
       /** @type {HTMLButtonElement} */ (bar.querySelector('.tb-replay')).onclick = () => { L.t = 0; L.acc = 0; if (d.kind === 'video') { stage.currentTime = 0; return; } if (!L.started) return; if (d.kind === 'dom') stage.innerHTML = ''; runSetup(L); };
       const sp = /** @type {HTMLInputElement} */ (bar.querySelector('.tb-speed input')), spL = bar.querySelector('.tb-speed b');
       // Clips with a soundtrack start muted; the Sound button unmutes this one video.
@@ -206,10 +238,11 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
   let last = performance.now();
   // Demos marked stepped advance one simulation step per call, so speed changes how many calls run per frame.
   function tick(now) {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; let stills = 1;
     for (const L of EX.loops) {
       while (L.wait.length && gl.getProgramParameter(L.wait[0].p, KHR.COMPLETION_STATUS_KHR)) check(L.wait.shift());
-      if (L.wait.length || !L.vis || !L.frame || L.paused) continue;
+      if (L.wait.length || !L.vis || !L.frame) continue;
+      if (L.paused) { if (L.still && stills-- > 0) drawStill(L); continue; }
       try {
         if (L.d.stepped) { L.acc += L.speed; while (L.acc >= 1) { L.acc -= 1; L.t += dt; L.frame(L.t, dt); } }
         else { L.t += dt * L.speed; L.frame(L.t, dt * L.speed); }
