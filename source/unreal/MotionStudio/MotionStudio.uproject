@@ -9,6 +9,7 @@
 		{ "Name": "EditorToolset", "Enabled": true },
 		{ "Name": "NiagaraToolsets", "Enabled": true },
 		{ "Name": "AnimationAssistantToolset", "Enabled": true },
+		{ "Name": "AllToolsets", "Enabled": true },
 		{ "Name": "Niagara", "Enabled": true },
 		{ "Name": "PythonScriptPlugin", "Enabled": true },
 		{ "Name": "EditorScriptingUtilities", "Enabled": true },
