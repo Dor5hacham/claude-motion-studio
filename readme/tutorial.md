@@ -5,7 +5,7 @@
 
 Claude does not paint pixels and does not generate video with an AI model. It writes a program or a scene file, a renderer runs that program once per frame, and FFmpeg joins the frames and the sound into a video file.
 
-<p align="center"><img src="assets/art/pipeline.svg" width="100%" alt="You describe it, Claude writes code, a renderer draws every frame, and FFmpeg makes the MP4"></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/art/pipeline-dark.svg"><img src="assets/art/pipeline-light.svg" width="100%" alt="You describe it, Claude writes code, a renderer draws every frame, and FFmpeg makes the MP4"></picture></p>
 
 <details>
 <summary>Text version of the diagram</summary>
@@ -37,14 +37,14 @@ These are the words motion designers use. In `index.html` each one runs live, an
 
 | Curve | Word | What it does | Say in a prompt |
 |---|---|---|---|
-| <img src="assets/art/ease-linear.svg" width="96" alt="Linear curve"> | Linear | Constant speed, robotic | "linear scroll for the ticker" |
-| <img src="assets/art/ease-in.svg" width="96" alt="Ease-in curve"> | Ease-in | Slow start, fast end (exits) | "ease-in exit" |
-| <img src="assets/art/ease-out.svg" width="96" alt="Ease-out curve"> | Ease-out | Fast start, slow end (entrances) | "ease-out entrance, 400 ms" |
-| <img src="assets/art/ease-in-out.svg" width="96" alt="Ease-in-out curve"> | Ease-in-out | Slow at both ends, calm | "smooth ease-in-out move" |
-| <img src="assets/art/ease-expo-out.svg" width="96" alt="Expo-out curve"> | Expo-out | Very fast start, long glide, snappy tech feel | "ease-out-expo" |
-| <img src="assets/art/ease-back.svg" width="96" alt="Back / overshoot curve"> | Back / overshoot | Goes past the target and settles | "ease-out-back pop" |
-| <img src="assets/art/ease-elastic.svg" width="96" alt="Elastic curve"> | Elastic, bounce | Wobbles or bounces at the end | "small elastic settle" |
-| <img src="assets/art/ease-spring.svg" width="96" alt="Spring curve"> | Spring | Physics easing: stiffness and damping instead of duration | "spring, stiffness 300, damping 25" |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/art/ease-linear-dark.svg"><img src="assets/art/ease-linear-light.svg" width="96" alt="Linear curve"></picture> | Linear | Constant speed, robotic | "linear scroll for the ticker" |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/art/ease-in-dark.svg"><img src="assets/art/ease-in-light.svg" width="96" alt="Ease-in curve"></picture> | Ease-in | Slow start, fast end (exits) | "ease-in exit" |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/art/ease-out-dark.svg"><img src="assets/art/ease-out-light.svg" width="96" alt="Ease-out curve"></picture> | Ease-out | Fast start, slow end (entrances) | "ease-out entrance, 400 ms" |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/art/ease-in-out-dark.svg"><img src="assets/art/ease-in-out-light.svg" width="96" alt="Ease-in-out curve"></picture> | Ease-in-out | Slow at both ends, calm | "smooth ease-in-out move" |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/art/ease-expo-out-dark.svg"><img src="assets/art/ease-expo-out-light.svg" width="96" alt="Expo-out curve"></picture> | Expo-out | Very fast start, long glide, snappy tech feel | "ease-out-expo" |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/art/ease-back-dark.svg"><img src="assets/art/ease-back-light.svg" width="96" alt="Back / overshoot curve"></picture> | Back / overshoot | Goes past the target and settles | "ease-out-back pop" |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/art/ease-elastic-dark.svg"><img src="assets/art/ease-elastic-light.svg" width="96" alt="Elastic curve"></picture> | Elastic, bounce | Wobbles or bounces at the end | "small elastic settle" |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/art/ease-spring-dark.svg"><img src="assets/art/ease-spring-light.svg" width="96" alt="Spring curve"></picture> | Spring | Physics easing: stiffness and damping instead of duration | "spring, stiffness 300, damping 25" |
 
 **The other principles**, most of them with a with-vs-without demo on the page:
 
@@ -87,7 +87,7 @@ These are the words motion designers use. In `index.html` each one runs live, an
 
 A good motion prompt reads like a director's brief. These ten parts cover almost everything; the first five do most of the work.
 
-<p align="center"><img src="assets/art/prompt-anatomy.svg" width="100%" alt="The ten parts of a motion brief as keyframes on one track. Deliverable, purpose, look, technique and timeline do most of the work. Motion feel, camera, text on screen, sound and checks follow."></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/art/prompt-anatomy-dark.svg"><img src="assets/art/prompt-anatomy-light.svg" width="100%" alt="The ten parts of a motion brief as keyframes on one track. Deliverable, purpose, look, technique and timeline do most of the work. Motion feel, camera, text on screen, sound and checks follow."></picture></p>
 
 1. **Deliverable**: length, resolution, fps, format, where to save.
 2. **Purpose**: who watches and why.

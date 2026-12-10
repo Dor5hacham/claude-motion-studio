@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright (c) 2026 Dor5hacham d5shacham@gmail.com SPDX-License-Identifier: MIT -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 96" width="1280" height="96" role="img" aria-labelledby="t d">
+<title id="t">Track 09: What made each part</title>
+<desc id="d">Chapter header 09: What made each part. A playhead crosses it with elastic motion.</desc>
+<style>
+text{font-family:"Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", Menlo, "DejaVu Sans Mono", "Liberation Mono", monospace}.d{font-family:"Sitka Display", "Sitka Heading", "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "P052", "URW Palladio L", "Noto Serif", "DejaVu Serif", Georgia, serif;font-variant-numeric:lining-nums}
+.nar{display:none}
+@media (max-width:600px){.wide{display:none}.nar{display:inline}}
+.ph{animation:ph 8s linear infinite both}
+@keyframes ph{0%{transform:translate(150px,0)}0.5%{transform:translate(357px,0)}1%{transform:translate(646px,0)}1.5%{transform:translate(933.7px,0)}2%{transform:translate(1159.8px,0)}2.5%{transform:translate(1293.1px,0)}3%{transform:translate(1330.7px,0)}3.5%{transform:translate(1290.3px,0)}4%{transform:translate(1201.7px,0)}4.5%{transform:translate(1096.5px,0)}5%{transform:translate(1001.5px,0)}5.5%{transform:translate(934px,0)}6%{transform:translate(900.7px,0)}6.5%{transform:translate(899.6px,0)}7%{transform:translate(922px,0)}7.5%{transform:translate(957px,0)}8%{transform:translate(993.7px,0)}8.5%{transform:translate(1023.9px,0)}9%{transform:translate(1043px,0)}9.5%{transform:translate(1050px,0)}10%{transform:translate(1046.7px,0)}10.5%{transform:translate(1036.5px,0)}11%{transform:translate(1023.4px,0)}11.5%{transform:translate(1011.1px,0)}12%{transform:translate(1001.9px,0)}12.5%{transform:translate(996.8px,0)}13%{transform:translate(995.9px,0)}13.5%{transform:translate(998.3px,0)}14%{transform:translate(1002.4px,0)}14.5%{transform:translate(1007.1px,0)}15%{transform:translate(1011.1px,0)}15.5%{transform:translate(1013.8px,0)}16%{transform:translate(1014.9px,0)}16.5%{transform:translate(1014.8px,0)}17%{transform:translate(1013.6px,0)}17.5%{transform:translate(1012px,0)}18%{transform:translate(1010.4px,0)}18.5%{transform:translate(1009.2px,0)}19%{transform:translate(1008.4px,0)}19.5%{transform:translate(1008.2px,0)}20%{transform:translate(1008.5px,0)}20.5%{transform:translate(1008.9px,0)}21%{transform:translate(1009.5px,0)}21.5%{transform:translate(1010px,0)}22%{transform:translate(1010px,0)}100%{transform:translate(1010px,0)}}
+.gx{animation:gx 8s linear infinite both}
+@keyframes gx{0%{transform:translate(0px,0);animation-timing-function:linear}22%,100%{transform:translate(146px,0)}}
+.gy{animation:gy 8s linear infinite both}
+@keyframes gy{0%{transform:translate(0,0px)}0.5%{transform:translate(0,-9.6px)}1%{transform:translate(0,-23.1px)}1.5%{transform:translate(0,-36.5px)}2%{transform:translate(0,-47px)}2.5%{transform:translate(0,-53.2px)}3%{transform:translate(0,-54.9px)}3.5%{transform:translate(0,-53px)}4%{transform:translate(0,-48.9px)}4.5%{transform:translate(0,-44px)}5%{transform:translate(0,-39.6px)}5.5%{transform:translate(0,-36.5px)}6%{transform:translate(0,-34.9px)}6.5%{transform:translate(0,-34.9px)}7%{transform:translate(0,-35.9px)}7.5%{transform:translate(0,-37.5px)}8%{transform:translate(0,-39.2px)}8.5%{transform:translate(0,-40.6px)}9%{transform:translate(0,-41.5px)}9.5%{transform:translate(0,-41.9px)}10%{transform:translate(0,-41.7px)}10.5%{transform:translate(0,-41.2px)}11%{transform:translate(0,-40.6px)}11.5%{transform:translate(0,-40.1px)}12%{transform:translate(0,-39.6px)}12.5%{transform:translate(0,-39.4px)}13%{transform:translate(0,-39.3px)}13.5%{transform:translate(0,-39.5px)}14%{transform:translate(0,-39.6px)}14.5%{transform:translate(0,-39.9px)}15%{transform:translate(0,-40.1px)}15.5%{transform:translate(0,-40.2px)}16%{transform:translate(0,-40.2px)}16.5%{transform:translate(0,-40.2px)}17%{transform:translate(0,-40.2px)}17.5%{transform:translate(0,-40.1px)}18%{transform:translate(0,-40px)}18.5%{transform:translate(0,-40px)}19%{transform:translate(0,-39.9px)}19.5%{transform:translate(0,-39.9px)}20%{transform:translate(0,-39.9px)}20.5%{transform:translate(0,-40px)}21%{transform:translate(0,-40px)}21.5%{transform:translate(0,-40px)}22%{transform:translate(0,-40px)}100%{transform:translate(0,-40px)}}
+.ln{animation:ln 8s cubic-bezier(0.2, 0.9, 0.25, 1) infinite both}@keyframes ln{0%{opacity:0;transform:translate(-26px,0)}9%,100%{opacity:1;transform:translate(0,0)}}
+.rule{transform-box:fill-box;transform-origin:0 50%;animation:rule 8s cubic-bezier(0.6, 0, 0.2, 1) infinite both}@keyframes rule{0%{transform:scaleX(0)}12%,100%{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect x=".5" y=".5" width="1279" height="95" rx="3" fill="#f6f1e5" stroke="#89867f"/>
+<path d="M1,24.5H1279M1,48.5H1279M1,72.5H1279" stroke="#d3cfc4" stroke-opacity=".5"/>
+<path d="M6.5,15.5V6.5h9M1264.5,6.5H1273.5v9M1273.5,80.5V89.5h-9M15.5,89.5H6.5v-9" fill="none" stroke="#89867f"/>
+<g fill="#e9e4d9" stroke="#89867f"><rect x="586.1" y="7.6" width="18.2" height="4.9" rx="2.4"/><circle cx="640" cy="10" r="3.5"/><rect x="675.7" y="7.6" width="18.2" height="4.9" rx="2.4"/></g>
+<g class="wide">
+<rect x="20" y="16" width="6" height="64" fill="#1d4e89"/>
+<text class="d" x="40" y="72" font-size="62" font-weight="700" textLength="67.6" lengthAdjust="spacingAndGlyphs" fill="#1b1a19">09</text>
+<path d="M126.5,16V80" stroke="#89867f"/>
+<text x="150" y="29" font-size="11" font-weight="700" letter-spacing="2px" fill="#b83218">TRACK 09 / TOOLS</text>
+<g class="ln"><text class="d" x="150" y="59" font-size="28" font-weight="700" textLength="250.9" lengthAdjust="spacingAndGlyphs" fill="#1b1a19">What made each part</text></g>
+<path d="M150,80v-7M170,80v-3M190,80v-3M210,80v-3M230,80v-3M250,80v-7M270,80v-3M290,80v-3M310,80v-3M330,80v-3M350,80v-7M370,80v-3M390,80v-3M410,80v-3M430,80v-3M450,80v-7M470,80v-3M490,80v-3M510,80v-3M530,80v-3M550,80v-7M570,80v-3M590,80v-3M610,80v-3M630,80v-3M650,80v-7M670,80v-3M690,80v-3M710,80v-3M730,80v-3M750,80v-7M770,80v-3M790,80v-3M810,80v-3M830,80v-3M850,80v-7M870,80v-3M890,80v-3M910,80v-3M930,80v-3M950,80v-7M970,80v-3M990,80v-3M1010,80v-3" stroke="#89867f" stroke-opacity="1"/>
+<path class="rule" d="M150,80.5H1010.5v-9" fill="none" stroke="#1b1a19"/>
+<g class="ph" transform="translate(1010,0)"><line x1="0" y1="74" x2="0" y2="87" stroke="#b83218" stroke-width="1.6"/><path d="M-6,66h12v7l-6,6-6,-6z" fill="#b83218"/></g>
+<rect x="1072" y="18" width="182" height="68" fill="#1b1a19" fill-opacity=".14"/><rect x="1068.5" y="14.5" width="181" height="67" rx="2" fill="#f6f1e5" stroke="#89867f"/>
+<text x="1242" y="75" font-size="11.5" text-anchor="end" fill="#655f53">elastic</text>
+<path d="M1084,74L1086.4,67.5L1088.9,58.3L1091.3,48.1L1093.7,38.4L1096.2,30.1L1098.6,24L1101,20.4L1103.5,19.1L1105.9,19.9L1108.3,22.2L1110.8,25.4L1113.2,29L1115.6,32.5L1118.1,35.4L1120.5,37.5L1122.9,38.8L1125.4,39.3L1127.8,39L1130.2,38.2L1132.7,37L1135.1,35.8L1137.5,34.5L1140,33.5L1142.4,32.8L1144.8,32.3L1147.3,32.1L1149.7,32.2L1152.1,32.5L1154.6,32.9L1157,33.4L1159.4,33.8L1161.9,34.2L1164.3,34.4L1166.7,34.6L1169.2,34.7L1171.6,34.6L1174,34.5L1176.5,34.4L1178.9,34.2L1181.3,34.1L1183.8,33.9L1186.2,33.8L1188.6,33.8L1191.1,33.8L1193.5,33.8L1195.9,33.8L1198.4,33.9L1200.8,33.9L1203.2,34L1205.7,34L1208.1,34.1L1210.5,34.1L1213,34.1L1215.4,34.1L1217.8,34.1L1220.3,34L1222.7,34L1225.1,34L1227.6,34L1230,34" fill="none" stroke="#1b1a19" stroke-width="2" stroke-linejoin="round"/>
+<g transform="translate(1084,74)"><g class="gx" transform="translate(146,0)"><g class="gy" transform="translate(0,-40)"><circle r="4.5" fill="#b83218"/></g></g></g>
+</g><g class="nar">
+<rect x="20" y="16" width="10" height="64" fill="#1d4e89"/>
+<text class="d" x="52" y="74" font-size="72" font-weight="700" textLength="78.5" lengthAdjust="spacingAndGlyphs" fill="#1b1a19">09</text>
+<text x="200" y="63" font-size="48" fill="#655f53">elastic</text>
+</g>
+</svg>

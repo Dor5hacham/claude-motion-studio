@@ -4,7 +4,7 @@ Everything that only the top-level `README.md` needs is in this folder, apart fr
 
 | Path | What it holds | Made by |
 |---|---|---|
-| `assets/art/` | The animated SVG art: banner, chapter headers, navigation buttons, diagrams | `node scripts/make_readme_art.mjs` |
+| `assets/art/` | The animated SVG art in the house style, one `-dark` and one `-light` file per piece: banner, chapter headers, navigation buttons, diagrams | `node scripts/make_readme_art.mjs` |
 | `assets/cards/` | One preview GIF per catalog card | `node scripts/make_readme_media.mjs` |
 | `assets/` | Hero GIFs of the reels, lesson GIFs, section posters, page screenshots | `node scripts/make_readme_media.mjs` |
 | `catalog/`, `CATALOG.md` | One page per catalog section with previews and prompts, and their index | `python scripts/build_readme.py` |

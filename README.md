@@ -1,24 +1,25 @@
-<p align="center"><img src="readme/assets/art/banner.svg" width="100%" alt="Motion Studio drawn as a motion editor: 628 techniques, 230 toys to play, 552 that run live and 4 code-made reels, over a timeline with a moving playhead"></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/banner-dark.svg"><img src="readme/assets/art/banner-light.svg" width="100%" alt="Motion Studio drawn as a motion editor: 658 techniques, 230 toys to play, 582 that run live and 4 code-made reels, over a timeline with a moving playhead"></picture></p>
 
 # Motion Studio: what Claude can animate, what it is called, and how to ask for it
 
+<p align="center">Motion Studio is a hands-on resource for motion design with Claude Code. It shows each technique moving, gives it its proper name, and gives you the prompt that made it. Every frame comes from code.</p>
+
 <p align="center">
-<a href="#reels"><img src="readme/assets/art/nav-reels.svg" height="26" alt="Reels"></a>
-<a href="#quick-start"><img src="readme/assets/art/nav-quick-start.svg" height="26" alt="Quick start"></a>
-<a href="#playground"><img src="readme/assets/art/nav-playground.svg" height="26" alt="Playground"></a>
-<a href="#combos"><img src="readme/assets/art/nav-combos.svg" height="26" alt="Combos"></a>
-<a href="#workbench"><img src="readme/assets/art/nav-workbench.svg" height="26" alt="Workbench"></a>
-<a href="#tutorial"><img src="readme/assets/art/nav-tutorial.svg" height="26" alt="Tutorial"></a>
-<a href="#cheat-sheet"><img src="readme/assets/art/nav-cheat-sheet.svg" height="26" alt="Cheat sheet"></a>
-<a href="#catalog"><img src="readme/assets/art/nav-catalog.svg" height="26" alt="Catalog"></a>
-<a href="#tools-used-here"><img src="readme/assets/art/nav-tools.svg" height="26" alt="Tools"></a>
-<a href="#reproduce"><img src="readme/assets/art/nav-reproduce.svg" height="26" alt="Reproduce"></a>
-<a href="#license"><img src="readme/assets/art/nav-license.svg" height="26" alt="License"></a>
+<a href="#reels"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/nav-reels-dark.svg"><img src="readme/assets/art/nav-reels-light.svg" height="26" alt="Reels"></picture></a>
+<a href="#quick-start"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/nav-quick-start-dark.svg"><img src="readme/assets/art/nav-quick-start-light.svg" height="26" alt="Quick start"></picture></a>
+<a href="#playground"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/nav-playground-dark.svg"><img src="readme/assets/art/nav-playground-light.svg" height="26" alt="Playground"></picture></a>
+<a href="#combos"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/nav-combos-dark.svg"><img src="readme/assets/art/nav-combos-light.svg" height="26" alt="Combos"></picture></a>
+<a href="#workbench"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/nav-workbench-dark.svg"><img src="readme/assets/art/nav-workbench-light.svg" height="26" alt="Workbench"></picture></a>
+<a href="#styles"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/nav-styles-dark.svg"><img src="readme/assets/art/nav-styles-light.svg" height="26" alt="Styles"></picture></a>
+<a href="#tutorial"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/nav-tutorial-dark.svg"><img src="readme/assets/art/nav-tutorial-light.svg" height="26" alt="Tutorial"></picture></a>
+<a href="#cheat-sheet"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/nav-cheat-sheet-dark.svg"><img src="readme/assets/art/nav-cheat-sheet-light.svg" height="26" alt="Cheat sheet"></picture></a>
+<a href="#catalog"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/nav-catalog-dark.svg"><img src="readme/assets/art/nav-catalog-light.svg" height="26" alt="Catalog"></picture></a>
+<a href="#tools-used-here"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/nav-tools-dark.svg"><img src="readme/assets/art/nav-tools-light.svg" height="26" alt="Tools"></picture></a>
+<a href="#reproduce"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/nav-reproduce-dark.svg"><img src="readme/assets/art/nav-reproduce-light.svg" height="26" alt="Reproduce"></picture></a>
+<a href="#license"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/nav-license-dark.svg"><img src="readme/assets/art/nav-license-light.svg" height="26" alt="License"></picture></a>
 </p>
 
 <p align="center"><a href="media/reel/claude-motion-reel-4.mp4"><img src="readme/assets/hero-reel-4.gif" width="100%" alt="Parts of reel 4: each combo card opens with its recipe, the names of the techniques it is built from, then plays full screen"></a><br><sub><b>Reel 4</b>, 77 s: all 36 combo cards and their recipes, rendered by code. <a href="media/reel/claude-motion-reel-4.mp4">Watch with sound</a></sub></p>
-
-Motion Studio is a hands-on resource for motion design with Claude Code. It shows each technique moving, gives it its proper name, and gives you the prompt that made it. Every frame comes from code.
 
 <table>
 <tr>
@@ -40,7 +41,7 @@ Created by Dor Shacham (Dor5hacham) with Claude Code (Opus 5.5). No stock footag
 
 ## Reels
 
-<img src="readme/assets/art/track-reels.svg" width="100%" alt="Track 00: 4 videos where every frame comes from code">
+<picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/track-reels-dark.svg"><img src="readme/assets/art/track-reels-light.svg" width="100%" alt="Track 00: 4 videos where every frame comes from code"></picture>
 
 <table>
 <tr>
@@ -63,7 +64,7 @@ Created by Dor Shacham (Dor5hacham) with Claude Code (Opus 5.5). No stock footag
 
 ## Quick start
 
-<img src="readme/assets/art/track-quick-start.svg" width="100%" alt="Track 01: open one file, no install, no server">
+<picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/track-quick-start-dark.svg"><img src="readme/assets/art/track-quick-start-light.svg" width="100%" alt="Track 01: open one file, no install, no server"></picture>
 
 > [!TIP]
 > Download the repository, then open `index.html` in a current Chrome or Edge. It runs offline, with no install and no server.
@@ -89,7 +90,7 @@ A current Chrome or Edge matters: the WebGPU card needs version 113 or later, an
 
 ## Playground
 
-<img src="readme/assets/art/track-playground.svg" width="100%" alt="Track 02: 230 toys to poke, drag, pluck and break">
+<picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/track-playground-dark.svg"><img src="readme/assets/art/track-playground-light.svg" width="100%" alt="Track 02: 230 toys to poke, drag, pluck and break"></picture>
 
 Every card reacts to your pointer or finger, has sliders to tinker with, and comes with the prompt that made it. They are section 08 of the page: open `index.html` and choose Playground, or open `index.html#play`. The [full list](#playground-230) has every prompt, and the [preview page](readme/catalog/play.md) shows each one moving.
 
@@ -144,7 +145,7 @@ How the Playground was made: many Claude Code agents worked in parallel. Each ca
 
 ## Combos
 
-<img src="readme/assets/art/track-combos.svg" width="100%" alt="Track 03: 36 shots that each combine two or three techniques">
+<picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/track-combos-dark.svg"><img src="readme/assets/art/track-combos-light.svg" width="100%" alt="Track 03: 36 shots that each combine two or three techniques"></picture>
 
 Most good motion design is a combination: a simulation that writes type, a shader driven by a beat, a transition that physics reveals. Each combo card puts two or three techniques from the catalog into one shot, and names the cards it is built from ("Built from: Boids + Particle text"), so you can open each part alone and then ask for the mix. They are section 09 of the page: open `index.html#combo`. [Reel 4](#reels) shows them all, and the [preview page](readme/catalog/combo.md) has every prompt.
 
@@ -175,7 +176,7 @@ How the combos were made: twelve Claude Code agents worked in parallel, one them
 
 ## Workbench
 
-<img src="readme/assets/art/track-workbench.svg" width="100%" alt="Track 04: seven instruments that write motion code">
+<picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/track-workbench-dark.svg"><img src="readme/assets/art/track-workbench-light.svg" width="100%" alt="Track 04: seven instruments that write motion code"></picture>
 
 Seven instruments in the Make part of `index.html` (`index.html#workbench`). Each one shows the motion live while you drag and tune it, and writes code you can copy: CSS, Web Animations, GSAP, Motion (Framer Motion), an FFmpeg command, Blender and After Effects settings, and a prompt sentence with the exact numbers.
 
@@ -216,9 +217,23 @@ Type a name, pick three colors, a mood and a font, and one set of motion rules (
 | Shutter and motion blur lab | Blender and After Effects motion blur settings, a canvas accumulation recipe, the 180 degree rule |
 | Recipe mixer | Pick a form, a motion, a surface and a timing, see the mix rendered live, and copy its prompt with links to the cards that show each part |
 
+## Styles
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/track-styles-dark.svg"><img src="readme/assets/art/track-styles-light.svg" width="100%" alt="Track 05: art history as motion, and styles invented here"></picture>
+
+Art history as motion design. Agents researched art styles from all of history on the web, in museum and design-history sources. For each style they wrote down the palette, the shapes, the line and the composition, and derived how it would move.
+
+- **Art styles in motion** (section 10 of the page, `index.html#style`): one live card per style, from cave walls to vaporwave. Each is an original composition that follows the rules of its style, and every prompt is a style recipe you can reuse. [Previews and prompts](readme/catalog/style.md).
+- **Invented styles**: six new styles made by crossing old ones, each with a manifesto, rules and a card.
+- **Page styles**: the style picker in the sidebar re-skins the whole page. It has the new house style of this project, seven historical themes and the classic look. Add `?style=<id>` to the address to link to one.
+
+<p align="center"><img src="readme/assets/poster-style.jpg" width="100%" alt="A contact sheet of the art style cards"></p>
+
+The research, its sources and the rules of every style are in [source/styles](source/styles/README.md).
+
 ## Tutorial
 
-<img src="readme/assets/art/track-tutorial.svg" width="100%" alt="Track 05: how a video is made, the words, and how to ask">
+<picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/track-tutorial-dark.svg"><img src="readme/assets/art/track-tutorial-light.svg" width="100%" alt="Track 06: how a video is made, the words, and how to ask"></picture>
 
 Also as one page: [readme/tutorial.md](readme/tutorial.md).
 
@@ -227,7 +242,7 @@ Also as one page: [readme/tutorial.md](readme/tutorial.md).
 
 Claude does not paint pixels and does not generate video with an AI model. It writes a program or a scene file, a renderer runs that program once per frame, and FFmpeg joins the frames and the sound into a video file.
 
-<p align="center"><img src="readme/assets/art/pipeline.svg" width="100%" alt="You describe it, Claude writes code, a renderer draws every frame, and FFmpeg makes the MP4"></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/pipeline-dark.svg"><img src="readme/assets/art/pipeline-light.svg" width="100%" alt="You describe it, Claude writes code, a renderer draws every frame, and FFmpeg makes the MP4"></picture></p>
 
 <details>
 <summary>Text version of the diagram</summary>
@@ -259,14 +274,14 @@ These are the words motion designers use. In `index.html` each one runs live, an
 
 | Curve | Word | What it does | Say in a prompt |
 |---|---|---|---|
-| <img src="readme/assets/art/ease-linear.svg" width="96" alt="Linear curve"> | Linear | Constant speed, robotic | "linear scroll for the ticker" |
-| <img src="readme/assets/art/ease-in.svg" width="96" alt="Ease-in curve"> | Ease-in | Slow start, fast end (exits) | "ease-in exit" |
-| <img src="readme/assets/art/ease-out.svg" width="96" alt="Ease-out curve"> | Ease-out | Fast start, slow end (entrances) | "ease-out entrance, 400 ms" |
-| <img src="readme/assets/art/ease-in-out.svg" width="96" alt="Ease-in-out curve"> | Ease-in-out | Slow at both ends, calm | "smooth ease-in-out move" |
-| <img src="readme/assets/art/ease-expo-out.svg" width="96" alt="Expo-out curve"> | Expo-out | Very fast start, long glide, snappy tech feel | "ease-out-expo" |
-| <img src="readme/assets/art/ease-back.svg" width="96" alt="Back / overshoot curve"> | Back / overshoot | Goes past the target and settles | "ease-out-back pop" |
-| <img src="readme/assets/art/ease-elastic.svg" width="96" alt="Elastic curve"> | Elastic, bounce | Wobbles or bounces at the end | "small elastic settle" |
-| <img src="readme/assets/art/ease-spring.svg" width="96" alt="Spring curve"> | Spring | Physics easing: stiffness and damping instead of duration | "spring, stiffness 300, damping 25" |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/ease-linear-dark.svg"><img src="readme/assets/art/ease-linear-light.svg" width="96" alt="Linear curve"></picture> | Linear | Constant speed, robotic | "linear scroll for the ticker" |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/ease-in-dark.svg"><img src="readme/assets/art/ease-in-light.svg" width="96" alt="Ease-in curve"></picture> | Ease-in | Slow start, fast end (exits) | "ease-in exit" |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/ease-out-dark.svg"><img src="readme/assets/art/ease-out-light.svg" width="96" alt="Ease-out curve"></picture> | Ease-out | Fast start, slow end (entrances) | "ease-out entrance, 400 ms" |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/ease-in-out-dark.svg"><img src="readme/assets/art/ease-in-out-light.svg" width="96" alt="Ease-in-out curve"></picture> | Ease-in-out | Slow at both ends, calm | "smooth ease-in-out move" |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/ease-expo-out-dark.svg"><img src="readme/assets/art/ease-expo-out-light.svg" width="96" alt="Expo-out curve"></picture> | Expo-out | Very fast start, long glide, snappy tech feel | "ease-out-expo" |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/ease-back-dark.svg"><img src="readme/assets/art/ease-back-light.svg" width="96" alt="Back / overshoot curve"></picture> | Back / overshoot | Goes past the target and settles | "ease-out-back pop" |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/ease-elastic-dark.svg"><img src="readme/assets/art/ease-elastic-light.svg" width="96" alt="Elastic curve"></picture> | Elastic, bounce | Wobbles or bounces at the end | "small elastic settle" |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/ease-spring-dark.svg"><img src="readme/assets/art/ease-spring-light.svg" width="96" alt="Spring curve"></picture> | Spring | Physics easing: stiffness and damping instead of duration | "spring, stiffness 300, damping 25" |
 
 **The other principles**, most of them with a with-vs-without demo on the page:
 
@@ -309,7 +324,7 @@ These are the words motion designers use. In `index.html` each one runs live, an
 
 A good motion prompt reads like a director's brief. These ten parts cover almost everything; the first five do most of the work.
 
-<p align="center"><img src="readme/assets/art/prompt-anatomy.svg" width="100%" alt="The ten parts of a motion brief as keyframes on one track. Deliverable, purpose, look, technique and timeline do most of the work. Motion feel, camera, text on screen, sound and checks follow."></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/prompt-anatomy-dark.svg"><img src="readme/assets/art/prompt-anatomy-light.svg" width="100%" alt="The ten parts of a motion brief as keyframes on one track. Deliverable, purpose, look, technique and timeline do most of the work. Motion feel, camera, text on screen, sound and checks follow."></picture></p>
 
 1. **Deliverable**: length, resolution, fps, format, where to save.
 2. **Purpose**: who watches and why.
@@ -400,7 +415,7 @@ The prompt sentence is the same motion in words, with the numbers, so you can pa
 
 ## Cheat sheet
 
-<img src="readme/assets/art/track-cheat-sheet.svg" width="100%" alt="Track 06: a prompt template and which tool to ask for">
+<picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/track-cheat-sheet-dark.svg"><img src="readme/assets/art/track-cheat-sheet-light.svg" width="100%" alt="Track 07: a prompt template and which tool to ask for"></picture>
 
 Also as one page: [readme/cheat-sheet.md](readme/cheat-sheet.md).
 
@@ -468,11 +483,11 @@ Give each technique one job, drive them from one clock, and say how they connect
 
 ## Catalog
 
-<img src="readme/assets/art/track-catalog.svg" width="100%" alt="Track 07: 628 techniques, each with a preview and its prompt">
+<picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/track-catalog-dark.svg"><img src="readme/assets/art/track-catalog-light.svg" width="100%" alt="Track 08: 658 techniques, each with a preview and its prompt"></picture>
 
 Every technique Claude made for this project. Click a preview below or a name in the tables to open the card in `index.html` (open the file locally; the link jumps to the card).
 
-<p align="center"><img src="readme/assets/art/catalog-overview.svg" width="100%" alt="The 13 catalog sections as bars, sized by technique count"></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/catalog-overview-dark.svg"><img src="readme/assets/art/catalog-overview-light.svg" width="100%" alt="The 13 catalog sections as bars, sized by technique count"></picture></p>
 
 <table>
 <tr>
@@ -543,12 +558,12 @@ Every technique Claude made for this project. Click a preview below or a name in
 </table>
 
 <!-- CATALOG:START -->
-**628 techniques**: 552 run live in the page (513 with sliders), 76 are rendered clips. Each section is folded below. For previews, open [CATALOG.md](readme/CATALOG.md): one page per section.
+**658 techniques**: 582 run live in the page (543 with sliders), 76 are rendered clips. Each section is folded below. For previews, open [CATALOG.md](readme/CATALOG.md): one page per section.
 
 ### The reel, scene by scene (9)
 
 <details>
-<summary><b>Show all 9 techniques with prompts</b> <sub>SECTION&nbsp;01&nbsp;OF&nbsp;14&nbsp;/&nbsp;9&nbsp;CLIPS</sub><br>Scenes and transitions of the first reel.</summary>
+<summary><b>Show all 9 techniques with prompts</b> <sub>SECTION&nbsp;01&nbsp;OF&nbsp;15&nbsp;/&nbsp;9&nbsp;CLIPS</sub><br>Scenes and transitions of the first reel.</summary>
 
 [Previews of this section](readme/catalog/reel.md)
 
@@ -569,7 +584,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 ### Playground (230)
 
 <details>
-<summary><b>Show all 230 techniques with prompts</b> <sub>SECTION&nbsp;02&nbsp;OF&nbsp;14&nbsp;/&nbsp;230&nbsp;LIVE</sub><br>Toys to poke, drag, pluck and break, each with sliders to tinker with.</summary>
+<summary><b>Show all 230 techniques with prompts</b> <sub>SECTION&nbsp;02&nbsp;OF&nbsp;15&nbsp;/&nbsp;230&nbsp;LIVE</sub><br>Toys to poke, drag, pluck and break, each with sliders to tinker with.</summary>
 
 [Previews of this section](readme/catalog/play.md)
 
@@ -811,7 +826,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 ### Combos (36)
 
 <details>
-<summary><b>Show all 36 techniques with prompts</b> <sub>SECTION&nbsp;03&nbsp;OF&nbsp;14&nbsp;/&nbsp;36&nbsp;LIVE</sub><br>Two or three techniques in one shot, each card linked to the cards it is built from.</summary>
+<summary><b>Show all 36 techniques with prompts</b> <sub>SECTION&nbsp;03&nbsp;OF&nbsp;15&nbsp;/&nbsp;36&nbsp;LIVE</sub><br>Two or three techniques in one shot, each card linked to the cards it is built from.</summary>
 
 [Previews of this section](readme/catalog/combo.md)
 
@@ -856,10 +871,52 @@ Every technique Claude made for this project. Click a preview below or a name in
 
 </details>
 
+### Art styles in motion (30)
+
+<details>
+<summary><b>Show all 30 techniques with prompts</b> <sub>SECTION&nbsp;04&nbsp;OF&nbsp;15&nbsp;/&nbsp;30&nbsp;LIVE</sub><br>Art history as motion: one card per style, from cave walls to vaporwave, plus styles invented here.</summary>
+
+[Previews of this section](readme/catalog/style.md)
+
+| Technique | Made with | Runs on | Prompt to copy |
+|---|---|---|---|
+| [Cave painting: a herd by lamp light](index.html#ex-style-ancient-cave) | Canvas 2D paint layer + GLSL rock wall (procedural relief lit by a moving point light) | GPU | STYLE RECIPE, Paleolithic cave painting. Palette: haematite red #A0402A, goethite yellow #C99A3B, dark brown #6B4226, manganese black #1E1B1A, charcoal #3A3836, calcite wall #E4D9C3. Shapes: 7 animals in profile (horse, aurochs, stag, bison), each with one strong contour for the back, hindquarters and belly and with horns seen from the front; rows of dots and short sticks as signs. Texture: pigment that catches on the high points of rough rock, soft grainy edges, no clean vector lines. Composition: no ground line, no frame, no landscape; the figures float, differ much in scale and overlap; a gap separates a far leg from the body. Motion: build each animal in the painters' order, a sprayed field that fades in, then contour strokes drawn by hand with small speed changes; swap three held leg poses 6 times per second and never morph them; light the wall with one warm lamp pool 240 px wide with irregular flicker 0.60, which reveals and hides the figures. Forbidden: horizon, cast shadows, perspective camera moves. |
+| [Greek Geometric pottery: bands on a turning vase](index.html#ex-style-ancient-geometric) | Canvas 2D (baked band strips, hinge-joint cut-outs, slip and clay textures) | CPU | STYLE RECIPE, Greek Geometric pottery. Palette: pale buff clay #E3B778, orange clay #C98A4B, dark slip #2A1B12, thin brown slip #4A2E1C, over-fired red-brown slip #8E3A1F. Shapes: meander, dog-tooth triangles, lozenge chain, concentric circles joined by tangents, rays at the foot; figures are solid silhouettes with a triangle torso, an oval head with a blob nose and long thighs and calves; horses have long thin bodies. Texture: glossy slip with brush streaks on wheel-turned clay, worn off by 0.35. Composition: horizontal bands from foot to rim divided by triple lines, the meander in the most important band and one figure frieze; figures never overlap, and filling ornaments (zigzag columns, lozenges, dot rosettes, birds) occupy the gaps at density 0.85. Motion: paint the bands on from foot to rim, draw the meander as one continuous path with right-angle turns, then scroll every band at a constant 35 px/s, with adjacent bands at different speeds or directions; figures are rigid cut-outs with hinge joints that step at 96 bpm, and the same figure repeats with a fixed offset. Forbidden: overlap, depth, gradients inside the pattern, organic curves, bounce or elastic easing, empty areas. |
+| [Roman mosaic: a floor laid tile by tile](index.html#ex-style-ancient-mosaic) | Canvas 2D (tile grid state, per-tile pattern functions, ordered dithering) | CPU | STYLE RECIPE, Roman mosaic. Palette: black stone #1E1E1E, white limestone #EFE9DC, red brick #A6452E, yellow stone #D2A44A, blue-grey stone #5E7A8C, green glass #3F7F5F, orange glass #C9793A. Shapes: square tesserae 5 px wide with visible mortar joints; a wave border and a two-colour band around the frame; a round central panel with a dentil ring and curved triangles that swirl around a rosette; dolphins as flat black silhouettes with white inner lines. Texture: matte stone, each tile slightly irregular in shape and tone, stepped edges. Composition: straight-down view, the central panel in plain white tesserae inside nested borders, symmetric about the centre. Motion: quantise everything to one tessera at 6 steps/s; lay the floor in craft order (guide lines, borders around the frame, figure contours, background in straight courses with a short stagger per tile, central panel last as one inserted piece); the borders travel around the frame at constant speed, the swirl turns in steps, and the dolphins swim in circles at speed 1.0 and leave a dithered wake; tiles within 4 tiles of the pointer lift and are laid again. Forbidden: perspective, soft shadows, smooth colour blends, sub-tile motion. |
+| [Byzantine mosaic: a gold ground set cube by cube](index.html#ex-style-sacred-mosaic) | Canvas 2D (tesserae on contour rows, incremental stamp layer, one tilt per cube for the gold glints) | CPU | Style recipe, Byzantine mosaic (c. 330 to 1453). Build every form from tesserae 6.5 px wide with visible plaster joints; each cube is a little irregular, slightly rotated and has its own shade. Palette: gold leaf #D4A72C, cobalt #1E3F8F, turquoise #2F8F83, manganese purple #5A2D62, copper red #A8372C, white #ECE5D2, brown-black #2B211C. Composition: a flat gold ground with no depth, one large central medallion and two smaller ones lower at the sides, a jewel border of red, white and blue cubes, a green strip of ground with flowers at the base; frontal and symmetric, the highest rank in the center. Motion: trace the underdrawing in red-brown at constant speed, then set 420 cubes per second along rows that follow each contour, outline first, then fill, then the gold from the center out; each cube arrives with a short press and a hard stop. No bounce, no morph, no parallax. Hold for a long time while a light sweeps at 1.0x speed and single gold cubes flash at different moments (glitter 1.00x); then fade linearly and build the next medallion. |
+| [Insular knotwork: one ribbon drawn over and under](index.html#ex-style-sacred-knot) | Canvas 2D (knot planned on a lattice with breaks, one closed path resampled by arc length, crossing patches for over and under) | CPU | Style recipe, Insular knotwork (Ireland and Britain, c. 600 to 900). Palette: calf vellum #E9DDC0 with grain, iron gall ink #2A1D14, orpiment yellow #E3B62B, red lead #D2492A, green #4C7A45, woad blue #2B3F6B, lichen purple #6E3A5E; no gold leaf, no shading, no depth. Composition: a rigid rectangular frame divided into panels with pattern on every surface, a central knot panel 7 cells wide with 4 pairs of breaks in the plait, side panels of three-arm spirals, rings of red dots. Line: even ribbons 54% of a cell wide with a dark contour; the ribbon changes color only where it passes under. Motion: one closed ribbon draws on like a pen line at 300 px/s, strictly over, then under, at each crossing, and joins its own start; spirals wind and unwind with slow ease-in-out; red dots appear one by one as an even beat; then a slow push to 1.50x follows a point of light along the ribbon. No loose ends, no two overs in a row, no drop shadows, no fast cuts. |
+| [Gothic stained glass: a rose window lit from behind](index.html#ex-style-sacred-rose) | Canvas 2D (one Path2D per pane, brightness lookup per glass color, static lead and stone layers, blurred bloom) | CPU | Style recipe, Gothic stained glass (France, c. 1140 to 1550). A dark stone wall with a rose window and four lancets, lit only from behind. Palette: cobalt blue #1B3FA0, flashed ruby #B01E28, green #2F7D4A, manganese purple #6A2E6B, silver stain yellow #E8B923, grisaille white #DAD8C4, lead and paint #14110F. Shapes: a twelve-lobe eye, rings of twelve medallions and lozenges, pearl bands, lancets with stacked medallions and striped borders; every piece is small, flat in color and bounded by lead. Texture: uneven streaky glass, dark patina near the leads, a bloom around bright panes. Motion: the lead never moves and no color crosses a lead line; each pane only changes brightness, with slow clouds (speed 1.0x) and a sun that drifts or follows the pointer. After a hold of 8.0 s the colors change cell by cell with 60 ms between cells, by 30 degree steps from the center of the rose out and from the bottom of each lancet up: blue and ruby, then the reverse, then grisaille with color kept for the medallions. Colored light spills on the stone at strength 0.50. |
+| [Chinese ink wash landscape: a handscroll that paints itself](index.html#ex-style-asia-shanshui) | GLSL fragment shader (layered noise ridges, wash passes, mist) + Canvas 2D brush strokes | GPU | Make a Chinese ink wash landscape (shan shui) that paints itself and then travels like a handscroll, 640x360. STYLE RECIPE. Palette: pine-soot ink #1A1917, middle wash #6E6C66, pale wash and mist #B8B3A4, aged silk #E6DCC3, and at strength 0.25 the mineral colors azurite #2F5F8F and malachite #3E8068 on the upper slopes, with a light reddish-brown wash #A56A45 near the water. Shapes: four mountain ranges from noise ridges with steep spires, each dark at the ridge and fading down into blank silk; long hemp-fiber texture strokes run down the slopes; moss dots on the near rocks; pines with needle fans, one small hut and one very small boat with a figure. Texture: silk weave, wash granulation, a brush outline whose width changes with pressure and breaks where the brush is dry. Composition: no vanishing point; far ranges sit higher on the picture and are paler (high, deep and level distance); water and mist are unpainted silk. Motion: draw each range in brush order, first the outline stroke from right to left with a fast attack and an ease-out, then 7 wash passes that bloom from pale to dark; then travel sideways at 16 px per second with parallax between the ranges, never at a constant mechanical speed; mist at amount 0.60 drifts and is the only transition, so forms fade into blank silk and come back. No zoom, no hard wipes, no saturated flashes, no seals and no invented characters. |
+| [Japanese woodblock print: a seven-block print run](index.html#ex-style-asia-ukiyoe) | Canvas 2D (one mask per color block, multiply overprint, wood grain knock-out) | CPU | Make a Japanese woodblock print (ukiyo-e) that prints itself block by block, 640x360. STYLE RECIPE. Palette: sumi ink #1B1A19, turmeric yellow #DDAE3F, beni rose #C9435E, tan orange #D9622B, green #5F8552, Prussian blue #1D4273 (also thinned for water), washi paper #ECE0C4. Shapes: every form has a bold, even black key line and one flat color inside it; waves, pine needles and bark are carved linework, not shading. Texture: paper fibres, wood grain that lets the paper show through each color, and a register error of 0.8 px between blocks. Composition: an original bay scene seen from high up, asymmetric, with a pine cropped by the frame, flat bands of mist, small boats and travelers in one plane, a ruled frame and a margin with one color patch for each block. Motion: one impression every 0.80 s, key block first, then yellow, rose, orange, green, thin blue and deep blue; each impression pops in with a short press and a very small settle, with no fades. The only gradient is bokashi at strength 0.75: a one-direction wipe at the top of the sky, at the horizon and at the bottom of the water. After the last block the flat layers move in parallax at 8 steps per second with step-and-hold timing; then the sheet leaves and the next edition prints in other inks. No soft shadows, no 3D light, no blur, no invented signatures or seals. |
+| [Kolam: one flour line around a grid of dots](index.html#ex-style-asia-kolam) | Canvas 2D (knot tracing on a dot grid: cross or turn at each midpoint) + flour grains as particles | CPU | Make a kolam, the South Indian threshold drawing in rice flour, drawn live and seen from above, 640x360. STYLE RECIPE. Palette: rice flour #F6F2E7, chalk dots #E6E5DF, kavi brick red #9B3A26, swept damp earth #6A5843, washed ground #77704F. Shapes: a grid of dots (pulli) with 7 dots on its longest row; the line passes through the midpoints between neighbor dots, and at each midpoint it crosses (share 0.80) or turns around its dot, so every line is a closed loop, every dot is encircled and no two lines run along each other (sikku, the knot kolam). Texture: the line is thousands of flour grains, 3.4 px wide, on swept earth with broom marks and damp patches. Composition: the design is symmetric under quarter turns, sits in the center of the washed ground and gets a double kavi border. Motion: the dots appear first as a quick stagger from the center; then four mirrored hands draw the line at a constant 55 px per second with no stops, and each loop ends where it started; the red border comes last. Hold, then wind carries the grains away and the next dawn starts a new design. No open line ends, no dot left out, no stop-and-start jitter. Generate the design from the rules; do not copy a published or ritual design. |
+| [Baroque tenebrism: one light opens on a still life](index.html#ex-style-classical-tenebrism) | WebGL2 fragment shader (raymarched still life, one gated light) + Canvas 2D canvas weave | GPU | STYLE RECIPE, Baroque tenebrism. Palette: carbon shadow #0E0C0B, red-brown ground #5A3425, lead white #EFE6D0, yellow ochre #C69A3E, red ochre #9C3A27, azurite #2F5C70, dark copper green #2D4734. Shapes: a few plain objects (jug, bowl, fruit, white cloth) near the picture plane, in front of an empty dark wall. Darkness covers most of the frame. One hidden light source only, a window of light 15 deg wide with a hard edge (shadow hardness 5.0 of 8), no fill light, no second source. No outlines: edges are lost in shadow. The red-brown ground shows through as the only midtone (strength 0.70). Texture: oil on canvas weave, fine cracks, a faint dusty beam. Motion: start in black; the light opens like a shutter with a fast attack and a slow settle (strong ease-out), holds on a still scene for 7.0 s with a small slow flicker, then dips to black and comes back from a new side. Never cut through white, never bounce, never light evenly. |
+| [Divisionism: dots pull back into a river](index.html#ex-style-classical-divisionism) | WebGL2 fragment shader (fixed dab lattice, pure pigment per dab) on a white ground | GPU | STYLE RECIPE, divisionism (Neo-Impressionism). Palette, unmixed: lead white ground #F2EEDF, vermilion #D9442B, chrome yellow #F2B81E, zinc yellow #E6D84F, emerald green #2FA26A, cobalt blue #2C55A8, ultramarine #2D3A9A. No black, no line, no blended gradient. Shapes: the dab is the only unit, 5.0 px wide, near-uniform, on a fixed lattice; forms are simple still masses (poplars, a sailboat, a river bank) made by dab hue and density. Put complementary pairs side by side: orange dabs in blue shadow, red in green, yellow in the light. Composition: calm, horizontal bands, a painted border of dark dabs around the picture. Texture: thick dabs with a little relief, white ground showing between them. Motion: dabs never travel. Start 6.0x closer on abstract dabs and pull back in even steps, one step per beat of 0.50 s, until the eye mixes the image. Then change only dab state in ordered waves: warm to cool light moves across the field (warmth 0.60), ripples step down the water, the boat moves one lattice step at a time. Linear or stepped timing, no spring, no motion blur, no random shake. |
+| [Art Nouveau: whiplash lines grow a poster](index.html#ex-style-classical-artnouveau) | Canvas 2D (clothoid curves with changing line weight, mosaic halo, lithograph grain) | CPU | STYLE RECIPE, Art Nouveau poster. Palette: cream paper #F1E3C5, pastel peach #E5B8A1, sage green #9CAA7B, muted blue-green #6F9A95, gold ochre #C69A3C, aubergine #5C3B5F, dark brown key line #3A2A22. Shapes: asymmetrical S-curves (whiplash) that end in a coil, at every scale: stems, ribbons, tendrils; long leaves, a lily, small blossoms; a round mosaic halo behind the centre; zigzag gold bands at top and bottom. Line: one continuous dark contour with changing weight (weight 1.0) around flat pastel colour, no shading, no perspective. Composition: one flower on the centre axis in front of the halo, flat space, the border is part of the design. Texture: colour lithograph on cream paper with fine grain. Motion: every line grows from its root, slow at the root, faster through the bend, with a quick flick at the tip that overshoots a little and settles (flick 0.8); growth speed 1.0x. A child part starts only when its parent stem reaches it and follows with a delay. At rest a slow sine wave travels along each curve (sway 1.0). The halo draws on as an arc and turns slowly. No straight slides, no hard cuts, no mechanical symmetric timing. |
+| [Italian Futurism: speed forms that multiply](index.html#ex-style-avantgarde-futurism) | Canvas 2D (time-sampled echo copies, stippled pattern fills, burst easing, kinetic type) | CPU | STYLE RECIPE, Italian Futurism in motion. Palette: green #2E7D4F and blue #2B6CB0 for earth and sky, pink #E8A7B4, red #D5322A, cream #F3EFE4, ink black #1B1B1B, newsprint tan #D8CCB0. Shapes: sharp wedges, rotating arcs, broken planes, straight lines of force, crossing arcs for sound. Texture: short Divisionist dabs of broken color over the whole ground and inside every form, two pasted newsprint clippings, canvas grain. Composition: no symmetry and no calm center; planes fan out from a turning point that sits off-center. Motion: the camera is fixed and the objects move at 1.0x speed; each move is a burst with a short ease-in and a long ease-out at unequal intervals; every moving form leaves 6 echo copies behind it, sampled 50 ms apart; lines of force extend in front of the form at 1.0 length and grow with its velocity; sound words in heavy mixed type at 1.0 size pop on each burst and repeat smaller three times. No slow dissolves, hard cuts only. |
+| [Suprematism: planes that leave the black square](index.html#ex-style-avantgarde-suprematism) | Canvas 2D (hand-wobbled outlines, brush and craquelure pattern fills, long ease drift, soft pointer field) | CPU | STYLE RECIPE, Suprematism in motion. Palette: black #121212, warm white ground #F3EEE2, cool white #E8ECEC, red #C9281F, yellow #E6B422, blue #1F4E9C. Shapes: the square first, then rectangles, long bars and one circle; flat planes with no outline, no shadow and no gradient. Texture: oil on canvas painted by hand, so edges wobble by half a pixel, brush strokes show inside each plane, fine cracks show in the black, and the ground has canvas weave. Composition: 10 forms float off-center on white along one axis tilted -24 degrees, with no horizon and no gravity. Motion: start from zero with one black square and hold it for 3.0 s; the other forms slide out from behind it with a 6 s ease-in-out, 0.5 s apart; then every form drifts at a constant slow speed (1.0x) and some turn a few degrees and stop. After 22 s the forms move away into the white and their color fades to cool white on warm white. End with a hard cut to a new arrangement. Nothing falls, bounces or casts a shadow. |
+| [Art Deco: sunburst gate in gold leaf](index.html#ex-style-avantgarde-artdeco) | Canvas 2D (gold leaf pattern fills, metal layer with a source-atop highlight sweep, mirrored geometry, dashed streamlines) | CPU | STYLE RECIPE, Art Deco in motion. Palette: black lacquer #0D0D0F, gold leaf #C8A232, silver chrome #BFC3C7, ivory #F1E8D2, Macassar ebony #3A2317, jade #2E8B6A. Shapes: a half sunburst of 28 rays that alternate long gold and short silver, a stepped tower of 5 tiers with fluted gold trim and jade windows, chevron bands, a round jade medallion, long horizontal streamlines. Texture: gold leaf laid in squares with visible seams and specks, striped ebony veneer, polished lacquer with a soft reflection. Composition: strict mirror symmetry on the central vertical axis, a frame of thin gold lines, ornament that radiates from one center. Motion: two inlaid doors separate from the center with a slow ease-in-out; the sun rises and the rays fan open from the axis over 5 s; the tower rises one tier every 0.9 s; chevrons march up both side bands and streamline dashes run outward at a constant 1.0x speed; a bright highlight crosses all metal every 5.0 s. After 32 s the fan folds and the doors close, then the cycle repeats. No jitter and no rough motion. |
+| [Memphis design: totems that stack themselves](index.html#ex-style-postwar-memphis) | Canvas 2D (clipped pattern fills, a different easing for each part) | CPU | STYLE RECIPE, Memphis design (Milan, 1981 to about 1988). Palette: tomato red #E63B2E, yellow #F6D21A, green #2FA05A, blue #2B6CD4, pink #F39BBF, black #111111, white #FFFFFF, all flat laminate colours. Shapes: 8 solid blocks (slabs, columns, balls, triangles, half discs, wedges) stacked into two uneven totems on a striped floor, some slabs tilted by 30 deg. Texture: flat wipe-clean laminate with a hard flat offset shadow; every block has a different printed pattern (diagonal stripes, dots, grid, confetti marks, zigzag) in black or white; a wall of scattered confetti marks. Composition: asymmetric, nothing matches, pattern covers every surface. Motion: each part arrives one by one with a different rule (drop and bounce, pop with overshoot, elastic slide, spin, held steps), bounce amount 1.00, staggered off the beat; patterns scroll inside the shapes at 22 px per second, independent of the shapes; colours and patterns swap with hard cuts. No gradients, no fades, no realistic materials, no single easing for all parts. Draw new patterns and forms, do not copy a named design. |
+| [Saul Bass style film titles: paper bars that find one symbol](index.html#ex-style-postwar-titles) | Canvas 2D (beat grid, linear moves, time held on frames) | CPU | STYLE RECIPE, graphic film titles in the Saul Bass tradition (Hollywood, 1955 to 1966), as an influence only. Palette: black #000000, white #FFFFFF, grey #8C8C8C, red-orange #E03A1E, orange #F28C28; one flat ground, one bar colour and one accent for each sequence. Shapes: 11 cut-paper bars in horizontal lanes, edges straight but not perfect and a little off-axis (roughness 1.2); one accent piece. Texture: flat paper with fibre grain, film dust and a small gate weave; no gradients, no blur, no 3D depth. Composition: few elements, bars never cross, credits in bold sans serif capitals next to the symbol, set off-kilter. Motion: design to the beat at 104 bpm; each move starts on a beat, runs at linear speed for half a beat and stops dead; bars slide only along their own lane; time is held at 12 fps like paper shot under a camera; abstract fragments first, then one new symbol, then the credits arrive in slices that race together; hard cut to the next ground. One idea in each sequence. Invent a new symbol, do not copy an existing title or poster. |
+| [Psychedelic poster: lettering that swells and swaps colour](index.html#ex-style-postwar-psychedelic) | WebGL2 fragment shader (warped lettering texture, contour bands) | GPU | STYLE RECIPE, 1960s psychedelic poster art (San Francisco Bay Area, 1965 to about 1971). Palette: red #E3242B, green #1FA24A, pink #F25CA8, blue #1F5FBF, orange #FF7A1A on off-white tag paper #F3EEDD; pair colours of equal value (red with green, pink with blue) so that the edges vibrate. Shapes: heavy hand-drawn lettering that stretches and swells to fill an egg shape with no space between the lines (swell 1.00); a thin orange echo line around the letters; undulating bands like smoke or hair around the shape (density 11); an orange and pink border. Texture: flat offset ink with hard edges, a little mottling and missed specks of paper; no gradients. Composition: the full sheet is filled, the lettering is the image, legibility comes second. Motion: slow, continuous and liquid at flow speed 1.0, sine waves only, no hard stop; the main transition is a figure and ground colour swap that floods across the sheet and then holds for a long time; letter edges shimmer by 0.50, well below 3 flashes per second. No grid, no hard cuts, no white space, no band names or portraits, do not trace an existing poster. |
+| [Pixel art: 8-bit walk through day and night](index.html#ex-style-digital-pixel) | Canvas 2D (indexed 160 x 90 buffer, 22-entry palette, 4x integer scale) | CPU | STYLE RECIPE, 8-bit pixel art. Palette: #000000, #FCFCFC, #7C7C7C, #0078F8, #F83800, #00A800, #F8B800 plus other entries of the same console master palette for swaps; one flat color per pixel. Canvas: a 160 x 90 indexed buffer shown at 4x with no smoothing. Shapes: 8 x 8 tiles, small sprites with a one-pixel black outline, stepped slopes of 1:1 and 1:2, checkerboard and 25 percent dither between sky bands, 3 x 5 bitmap letters. Composition: side view with three scroll layers (far peaks at 1/4 speed, pine hills at 1/2, shore tiles at full speed), a lake band, one small walker left of center, light from one side. Motion rules: scroll 24 px/s in whole pixels only; the 4-drawing walk loop holds each drawing for 6 display frames; the walker hops stones on a stepped arc; water moves only by rotating 6 palette entries at 5 steps/s; every 6 s the palette swaps to the next of day, dusk, night and dawn in four hard steps (sky, far hills, near hills and water, foreground). No fractional positions, no blur, no opacity fades, no rotation, no non-integer scale. Pointer leads the walker; click to jump. |
+| [Risograph look: three-ink poster printed in passes](index.html#ex-style-digital-riso) | Canvas 2D (one layer per ink, multiply overprint, halftone patterns, grain knocked out of each layer) | CPU | STYLE RECIPE, risograph look (a screen simulation, not a real print). Paper #F3EDE0, uncoated, with fiber grain and an unprinted margin of 22 px. Three inks only, one layer each, in print order: sunflower #FFB511, fluorescent pink #FF48B0, blue #0075BF; mix colors only by multiply overprint, and make tints only with a 45 degree halftone screen of 6 px cells, never with opacity. Shapes: bold flat spot shapes; a sun disc with a halftone fringe and wedge rays (sunflower), a seven-petal flower and a halftone hill (pink), stem, leaves, flower center, bold one-word title and small caps line (blue), and one registration mark printed by all three inks. Motion rules: animate at 24 fps and hold every copy for 3 frames; each ink stamps on in its own hard-edged pass, left to right in 12 steps; on every held frame give each layer a new random offset up to 1.5 px, a new position of the grain that knocks ink out at strength 0.50, and step the flower, the rays and the leaves by a small fixed amount. After 12 s cut to a fresh sheet with a new layout. No gradients, no glow, no motion blur, no fades, no fourth ink. |
+| [Plotter art: woven grid from order to disorder](index.html#ex-style-digital-plotter) | Canvas 2D (stroke queue with pen-up travel, speed ramps, persistent ink layer) | CPU | STYLE RECIPE, generative plotter art in the manner of the algorists. Palette: paper #F4F0E6, black pen #1A1A1A, blue pen #1F3A93, red pen #C0392B. Line: one continuous vector line of one width, no fills, no variable width; tone comes only from hatching. Composition: a grid of 7 columns by 3 rows of square units on a sheet with open margins, a base line with tick marks and a seven-segment program number drawn by the same pen. Rule: each unit is a square hatched with 14 straight lines from one edge to the opposite edge, alternating vertical and horizontal like a weave; a disorder value that rises from 0 at the left to 0.70 at the right jitters the corners, tilts and drops the square and twists the hatching until the lines cross; chance leaves some units open. Second pen: blue cross-hatching at half the line count on about 4 of 10 units. Third pen: a red square spiral in each open unit. Motion rules: the pen draws one stroke at a time at 4000 px/s with a slow start and stop on every stroke and a short pause at every corner, hatches back and forth, travels with the pen up and leaves no mark, and finishes one pen color before the next. Ink never fades or erases; when a sheet is done, hold, then feed fresh paper and repeat the rule with only the disorder changed. No instant fills, no fades, no blur. |
+| [Strip weaving after kente: narrow strips sewn into one cloth](index.html#ex-style-folk-kente) | Canvas 2D (weave texture baked per pixel into ImageData, strip blits on a beat clock) | CPU | Style recipe, strip weaving inspired by kente (Asante and Ewe, Ghana). Palette of dyed yarn: gold #E8B923, red #C8102E, green #1E7B3A, blue #1F3A93, black #111111, white #F5F0E1, maroon #6B1E23. Shapes: 12 narrow vertical strips, each a sequence of warp-striped sections and weft blocks with small stepped motifs on a 4 px weave grid (diamonds, chevrons, checks, nested squares); no curves, no gradients, and no motif crosses a seam. Texture: visible threads, vertical in the warp sections and horizontal in the weft blocks, with a dark selvedge line at every seam. Composition: all strips share one symmetric warp pattern and the block sequence A-B-A-B, and every second strip is shifted by half a period, so the blocks make a checkerboard across the cloth. Motion: each strip grows along the warp one weft row per shuttle pass, at 14 per s, in hard steps, with a shuttle that jumps from side to side; strips start 4 passes apart and hang 7 px apart on the loom, then slide together linearly, seam by seam, and the cloth holds for 4 s. The wipe to the next cloth is strip by strip. No overshoot, no rotation, no blur. Do not copy a named cloth, and call the result inspired by kente. |
+| [Ndebele house painting: a wall outlined in black, then filled](index.html#ex-style-folk-ndebele) | Canvas 2D (wobbled polygon outlines drawn by path length, baked line and fill layers, plaster grain overlay) | CPU | Style recipe, Ndebele house painting (Ndzundza Ndebele women, South Africa). Palette: limestone whitewash #F4F1E8 ground, soot black #141414 outline, sky blue #4FA3D9, yellow-gold #F2B705, green #2E8B57, red clay #A63A24, dark earth #6E2B1E. Shapes: stepped pyramids, chevrons, triangles, diamonds and rectangles in flat color, each inside a black outline 4.0 px wide; no gradients, no shadows, no perspective, and no fill crosses an outline. Texture: matte paint on rough plaster, hand-drawn straight lines with a wobble of 0.9 px. Composition: one mirror axis in the center, a stepped center form, framed side panels that repeat one module with small variations, a frieze on top and a dark plinth band below. Motion: first draw every outline at a steady 420 px/s, from the center axis outward, the two mirror halves at the same time; then fill the shapes one per beat with a hard pop of flat color; hold 4 s; then a whitewash wipe with a ragged brush edge clears the wall and a new design starts. Make an original design: do not copy the work of a named painter. |
+| [Papel picado: banners punched on a beat, swinging in the wind](index.html#ex-style-folk-papel) | Canvas 2D (one shared cut mask, tinted sheet sprites, sliced pendulum sheets with cast shadows) | CPU | Style recipe, Mexican papel picado (punched tissue paper banners, Puebla). Palette of tissue dyes: purple #7B2D8E, orange #F47B20, marigold #FFC20E, red #D62828, green #1B8F4D, white #FFFFFF, on a flat painted wall. Shapes: every shape is a hole and the image is the paper that remains: one solid motif (sun, flower, heart or star) outlined by short slits, a lattice of small diamonds around it, a row of round holes, a sawtooth bottom edge; curves are faceted from small straight cuts and thin bridges keep the sheet in one piece. Texture: thin flat tissue with faint creases, crisp punched edges, a hard colored shadow on the wall, no fills or gradients inside the sheet. Composition: two cords with 5 identical rectangular sheets on the upper one, each sheet symmetric, the colors in a repeating festive set. Motion: holes appear one per mallet beat, at 16 per s, in hard steps, and one cut makes the same hole in every sheet at once; never draw a cut as a continuous line. The sheets swing from the top edge as damped pendulums, wind strength 1.0, with a phase offset from sheet to sheet so a wave travels along the cord, and the lower edge flutters most. Hold 8 s, then the row slides off along the cord and a new uncut stack fans in. Nothing floats free of a sheet. Use original templates, not the designs of a named workshop. |
+| [Hatchmist: a pen draws three ridges and mist clears the sheet](index.html#ex-style-new-hatchmist) | Canvas 2D (rule-made polylines, per-stroke draw-on timing, parallax) | CPU | STYLE RECIPE, Hatchmist (invented: Chinese ink wash landscape x generative plotter art). Palette: paper #F1EBDC, dark ink #1C1B19, middle ink #6F6D67, pale ink #B9B4A6, and one accent pen for each scene, blue #2F5F8F or brown #A56A45. Shapes: three ridge lines as polylines made from sine terms plus noise amount 1.0, stacked as a far, a middle and a near band; tone comes only from hatching that hangs from each ridge, at 8, 5 and 3 px spacing; a hut is three strokes and a boat is two; mist is where the hatch rule stops and the paper stays blank; no outline around a fill and no solid fill. Texture: one pen width of 1 px (1.25 px for the near band), round caps, ink at 85 percent opacity, a stroke end that tapers over 6 px as shorter dashes, plain paper with no grain. Type: one small vertical column of single-stroke monospaced characters at the right edge, with a program number and a date, for example P-014. Motion: every stroke draws along its path in 900 to 1600 ms with cubic-bezier(0.33, 0, 0.15, 1), and the pen-up pause between ridge strokes is 120 ms; bands start 1800 ms apart, far band first, and hatch lines follow each other by 45 ms; the view travels sideways at a constant 6 px/s with parallax 0.25, 0.5 and 1 and never zooms; the only transition is mist, a blank band of paper that grows upward from the valley line in 2400 ms with cubic-bezier(0.45, 0, 0.55, 1) and covers the old strokes before the next scene draws; the loop is 24 s, with one changed noise amount for each scene; within 90 px of the pointer the strokes stop, and they draw again 800 ms after it leaves. Forbidden: solid fills, fades on a finished line, straight horizontal ridges, bounce, overshoot, hard cuts, more than two pen colors in one scene. |
+| [Plate Riot: five plates slam into a leaning tower](index.html#ex-style-new-plate-riot) | Canvas 2D (polygon plates, dot patterns on a fixed grid, hard-copy echoes) | CPU | STYLE RECIPE, Plate Riot (invented: Italian Futurism x Pop Art Ben-Day dots x Memphis design). Palette: paper #FFF6E0, black #111111, red #E0201B, yellow #FFD400, blue #2B6CD4, pink #F39BBF. Shapes: flat plates (slab, wedge, circle, zigzag bar, burst), each with a 6 px black outline and one fill mode, solid, dotted or empty; dot fields use equal dots on a fixed 8 px grid, and a tint is wider spacing, never a larger dot; no two neighbors share a color or a pattern; 4 straight black lines of force extend in front of a moving plate. Texture: flat ink and hard edges, each color plate 3.0 px off the black line like a print out of register; no gradients and no blur. Type: heavy condensed capitals (Impact, fallback Arial Black) on a slant of 10 degrees inside the burst; new short sound words such as ZAKK, BRUMP and KRIK; the first shout is the largest and each repeat is 70 percent of the one before it, solid first and outline second. Motion: a cycle of 2800 ms (build, hold, fan out). Each color plate enters on a straight path from outside the frame in 280 ms with cubic-bezier(0.08, 0.82, 0.17, 1), pops from 112 to 100 percent in 160 ms with cubic-bezier(0.34, 1.8, 0.64, 1) and stops at a tilt of 0, 30 or 60 degrees. It leaves 5 echo copies 40 ms apart, each with dot spacing 20 percent wider, removed by hard cuts, oldest first, within 200 ms of the stop. Order: yellow, red, blue, pink, with a stagger of 90 ms and every third plate 45 ms late; the black line plate snaps into register last in 80 ms, linear. The sound word scales from 20 to 100 percent in 220 ms with cubic-bezier(0.34, 1.9, 0.64, 1) and holds for 600 ms. The exit turns all plates about one center by 30 or 60 degrees in 200 ms with cubic-bezier(0.7, 0, 0.84, 0), and the next cycle swaps colors and patterns with hard cuts. The tower leans 8 px for each level away from the pointer. Forbidden: fades, blur, gradients, dots that change size, symmetric layouts, equal calm intervals, more than 2 full-frame color swaps in one second. |
+| [Phase Frieze: nine key pattern bands and a travelling swell](index.html#ex-style-new-phase-frieze) | Canvas 2D (one continuous path per band, unit widths from a phase function) | CPU | STYLE RECIPE, Phase Frieze (invented: Greek Geometric pottery x Op Art x De Stijl). Palette: pale ground #F5F3EC, dark slip #2A1B12, buff clay #E3B778, orange clay #C98A4B, red #D3202A, blue #1D3C8F. Shapes: nine horizontal bands from edge to edge with no gap; each band holds one periodic unit made only of horizontal and vertical strokes (key pattern, battlement, step, comb), drawn as a single continuous path; a base unit of 16 px gets up to 8 px wider around one center, with a falloff of 170 px, so the field seems to swell; one band is inverted, and one band is a solid red or blue bar as a rest. Texture: hard flat strokes with square caps and mitre joins in weights of 2, 4, 6 or 8 px; no gradient, no texture and no outline around a stroke. Type: one word in capitals built from the same strokes on a 5 by 5 grid, set in a band as one more periodic unit. Motion: every band scrolls at a constant speed with cubic-bezier(0, 0, 1, 1), at 16, 24, 32 or 48 px per second times 1.00, adjacent bands in opposite directions, each by a whole number of units in a loop of 8000 ms; the swell amount moves as a sine wave with a period of 6000 ms and an amplitude of 3 px, 250 ms later for each band from the bottom to the top; the build draws the bands from the bottom up with a stagger of 180 ms, each as one path while the pen travels 480 px per second; a band changes into the rest bar with a straight wipe along X in 320 ms with cubic-bezier(0.6, 0, 0.4, 1), and the rest bar changes color with a hard cut; pointer X sets the center of the swell and pointer Y selects the rest band. Forbidden: rotation, diagonal travel, curves, overshoot, fades, blur, overlap of bands, an empty band, more than 3 changes in one second. |
+| [Poolvine: six stems that grow, flick and fill with pooled color](index.html#ex-style-new-poolvine) | Canvas 2D (arc-length stems with changing weight, clipped pool fills, spring follow-through) | CPU | STYLE RECIPE, Poolvine (an invented style: Art Nouveau line x Rimpa pooled pigment x Arts and Crafts repeat). Palette: gold ground #C8A548, dark key #2A211A, leaf green #3D7E5B, blue #2A4B9A, red #B43A30, cream #F2EDE0. Ground: a flat gold field with square leaf seams every 80 px that never moves, crossed by one band of stylized water curls (cream lines on blue). Shapes: six stems on asymmetric S-curves that rise from the bottom edge, one in each of six panel divisions, with small changes of size and angle; leaves, buds and five-petal flowers with no outline, each one attached to its stem; no ground line, no horizon, no figure. Line: a stem is one dark contour, 5 px wide at the root and 1.5 px at the tip. Fill: flat color, then a second pigment that spreads from a drop point at the node end and stops with a darker soft edge of 2 to 3 px, the only soft edge in the style. Type: one short word in an old-style serif italic (Palatino or Georgia) on a curved path along a stem, in the dark key color, letters appearing in growth order. Motion rules: each stem draws on from the root in about 1800 ms with cubic-bezier(0.5, 0, 0.1, 1); the last 12 percent is a flick of 140 ms with cubic-bezier(0.3, 1.6, 0.5, 1) and a tip overshoot of 6 degrees; the six stems stagger by 260 ms. Parent before child: a leaf starts 120 ms after the stem passes its node and leaves on one stem stagger by 90 ms. Pool fill: the drop spreads in 900 ms with cubic-bezier(0.16, 1, 0.3, 1) and the dark edge appears in the last third. Loop: a sine wave of 4.0 px with a period of 5000 ms travels along each stem from root to tip, and the water band scrolls one repeat unit in 12000 ms with linear timing. Pointer: stem tips bend up to 14 deg toward it with a delayed follow-through, and the nearest leaf receives a second drop. Exit after 13 s or on a click: all pools drain to their drop points in 600 ms with cubic-bezier(0.7, 0, 0.84, 0), then the stems retract tip first and a new arrangement grows. Forbidden: straight slides, hard cuts, linear timing on a stem, a leaf without a parent, cast shadows, perspective, any gradient other than the pooled edge. |
+| [Ragged Cursor: title cards typed on a cell grid and wiped by paper bars](index.html#ex-style-new-ragged-cursor) | Canvas 2D (40 x 15 cell grid, glyph atlas, bars as cut polygons, beat clock) | CPU | STYLE RECIPE, Ragged Cursor (an invented style: Swiss International Typographic Style x ASCII and ANSI art x Saul Bass style film titles). Palette: paper #FFFFFF, ink #111111, grey #9B9B9B and one accent in each composition, chosen from red #E2231A, blue #1D4E9E and orange #F28C28. Grid: the character cell is 16 by 24 px, 40 columns by 15 rows at 640 x 360, and every shape takes whole cells. Type: one monospaced family (Cascadia Mono, Consolas, Menlo or DejaVu Sans Mono) in two sizes only, 1 cell high and 4 cells high, flush left and ragged right on a module of 4 columns, never centered and never justified. Shapes: one display word, one accent bar of 1 to 3 rows with ends cut 1 to 2 degrees off square, three or four lines of small text, a solid one-cell cursor, and a ruler row where shade characters tone the margin. Flat ink only: no pictures, shadows, gradients or glow. Motion rules: every start is on a beat of 500 ms. Entry order: the display word appears one whole block at a time at 12 blocks per second; then the bar slides in on a straight horizontal path, a whole number of cells, in 240 ms with cubic-bezier(0.2, 0, 0, 1) and an abrupt stop; then the cursor writes the small text in reading order at 30 chars/s with linear timing and a pause of 120 ms at each line break. Idle: the cursor blinks as a hard step, 530 ms on and 530 ms off. Margin change: the text block snaps to the new module column in one step, the lines flow again ragged right and the bar slides to follow. Exit after 12 beats: lines leave with a stagger of 80 ms; a black bar wipes each line out cell by cell from left to right at 60 cells per second, then the bar leaves to the right. Forbidden: positions between cells at rest, opacity fades, scale changes, rotated glyphs, centered or justified text, bounce, crossing bars, more than one accent color. Pointer sets the left margin; click types the next card. |
+| [Lamp Grain: sprayed shapes on a rough wall, shown by a moving lamp](index.html#ex-style-new-lamp-grain) | WebGL2 fragment shader (speck-density inks, multiply overprint, stroke-order texture for the charcoal line) | GPU | STYLE RECIPE, Lamp Grain (an invented style: Paleolithic cave painting technique x risograph print look). Palette: wall #E4D9C3, red ochre #A0402A, yellow ochre #C99A3B, charcoal #3A3836, blue #0075BF, fluorescent pink #FF48B0; two inks in each composition plus the charcoal line, never more than four. Ground: a rough wall in the dark with a low relief that bends the placement of the shapes; no frame, no ground line. Shapes: large spot shapes made by spray through or around a stencil: discs, bars, arcs, torn blobs, and negative shapes where the stencil leaves bare wall inside a sprayed cloud. No animal figures, no hand stencils, no copies of cave signs, no lettering. Texture: all tone is grain; each ink is a field of specks 1 to 2 px wide, dense in the center and sparse at the edge over 10 to 24 px; layers multiply into a third color; specks of the wall take no ink; a few charcoal contour strokes have a dry, broken edge. Motion rules: animate at 24 frames per second and hold each drawing for 3 frames; on each drawing the grain gets a new seed and each ink layer a new register offset of 1 to 3.0 px. Spray-on: speck density rises from 0 to full in 1100 ms with cubic-bezier(0.25, 0.1, 0.25, 1), center first and edge last; layers stagger by 400 ms, light ink before dark ink; the charcoal line comes last at 220 px per second with speed changes of 15 percent. Light: a pool of warm light with a radius of 150 px moves between stops with cubic-bezier(0.45, 0, 0.55, 1), one loop in 14 s, and its brightness changes in steps of 6 percent, at most 3 in one second; outside the pool everything falls to 12% visibility, and the edge of the pool is grain, not a gradient. A shape that moves is shown by 3 offset poses swapped every 375 ms, never by a tween. Transition every 28 s: the lamp leaves, the wall stays dark for 500 ms, and the lamp comes back on a new set of layers. Pointer: the lamp follows it with a lag of 180 ms, and a shape that stays lit for 600 ms receives its next ink layer; a click sprays a new stencil shape at the pointer in the next ink. Forbidden: smooth morphs, vector edges, opacity tints in place of speck density, perspective camera moves, cast shadows, strong or fast flicker. |
+
+</details>
+
 ### Text in motion (39)
 
 <details>
-<summary><b>Show all 39 techniques with prompts</b> <sub>SECTION&nbsp;04&nbsp;OF&nbsp;14&nbsp;/&nbsp;39&nbsp;LIVE</sub><br>Kinetic type, reveals, scrambles and letters that melt, fill or fly.</summary>
+<summary><b>Show all 39 techniques with prompts</b> <sub>SECTION&nbsp;05&nbsp;OF&nbsp;15&nbsp;/&nbsp;39&nbsp;LIVE</sub><br>Kinetic type, reveals, scrambles and letters that melt, fill or fly.</summary>
 
 [Previews of this section](readme/catalog/type.md)
 
@@ -910,7 +967,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 ### 2D motion graphics (36)
 
 <details>
-<summary><b>Show all 36 techniques with prompts</b> <sub>SECTION&nbsp;05&nbsp;OF&nbsp;14&nbsp;/&nbsp;36&nbsp;LIVE</sub><br>Shape layers, paths, morphs, parallax and other 2D animation.</summary>
+<summary><b>Show all 36 techniques with prompts</b> <sub>SECTION&nbsp;06&nbsp;OF&nbsp;15&nbsp;/&nbsp;36&nbsp;LIVE</sub><br>Shape layers, paths, morphs, parallax and other 2D animation.</summary>
 
 [Previews of this section](readme/catalog/mg.md)
 
@@ -958,7 +1015,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 ### App and web UI motion (35)
 
 <details>
-<summary><b>Show all 35 techniques with prompts</b> <sub>SECTION&nbsp;06&nbsp;OF&nbsp;14&nbsp;/&nbsp;35&nbsp;LIVE</sub><br>Buttons, loaders, toggles, cards and transitions for apps and sites.</summary>
+<summary><b>Show all 35 techniques with prompts</b> <sub>SECTION&nbsp;07&nbsp;OF&nbsp;15&nbsp;/&nbsp;35&nbsp;LIVE</sub><br>Buttons, loaders, toggles, cards and transitions for apps and sites.</summary>
 
 [Previews of this section](readme/catalog/ui.md)
 
@@ -1005,7 +1062,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 ### Simulation and generative art (60)
 
 <details>
-<summary><b>Show all 60 techniques with prompts</b> <sub>SECTION&nbsp;07&nbsp;OF&nbsp;14&nbsp;/&nbsp;60&nbsp;LIVE</sub><br>Flow fields, flocks, cloth, sand, slime mold and generative art.</summary>
+<summary><b>Show all 60 techniques with prompts</b> <sub>SECTION&nbsp;08&nbsp;OF&nbsp;15&nbsp;/&nbsp;60&nbsp;LIVE</sub><br>Flow fields, flocks, cloth, sand, slime mold and generative art.</summary>
 
 [Previews of this section](readme/catalog/sim.md)
 
@@ -1077,7 +1134,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 ### GPU shaders (51)
 
 <details>
-<summary><b>Show all 51 techniques with prompts</b> <sub>SECTION&nbsp;08&nbsp;OF&nbsp;14&nbsp;/&nbsp;51&nbsp;LIVE</sub><br>Fragment shaders: fluids, fractals, ray marching, noise and post effects.</summary>
+<summary><b>Show all 51 techniques with prompts</b> <sub>SECTION&nbsp;09&nbsp;OF&nbsp;15&nbsp;/&nbsp;51&nbsp;LIVE</sub><br>Fragment shaders: fluids, fractals, ray marching, noise and post effects.</summary>
 
 [Previews of this section](readme/catalog/gpu.md)
 
@@ -1140,7 +1197,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 ### Sound and motion (22)
 
 <details>
-<summary><b>Show all 22 techniques with prompts</b> <sub>SECTION&nbsp;09&nbsp;OF&nbsp;14&nbsp;/&nbsp;22&nbsp;LIVE</sub><br>Motion that makes or follows sound: synths, visualizers, beat sync.</summary>
+<summary><b>Show all 22 techniques with prompts</b> <sub>SECTION&nbsp;10&nbsp;OF&nbsp;15&nbsp;/&nbsp;22&nbsp;LIVE</sub><br>Motion that makes or follows sound: synths, visualizers, beat sync.</summary>
 
 [Previews of this section](readme/catalog/audio.md)
 
@@ -1174,7 +1231,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 ### Animation libraries (25)
 
 <details>
-<summary><b>Show all 25 techniques with prompts</b> <sub>SECTION&nbsp;10&nbsp;OF&nbsp;14&nbsp;/&nbsp;25&nbsp;LIVE</sub><br>The same ideas with Three.js, GSAP, PixiJS, p5.js, D3, Matter.js and more.</summary>
+<summary><b>Show all 25 techniques with prompts</b> <sub>SECTION&nbsp;11&nbsp;OF&nbsp;15&nbsp;/&nbsp;25&nbsp;LIVE</sub><br>The same ideas with Three.js, GSAP, PixiJS, p5.js, D3, Matter.js and more.</summary>
 
 [Previews of this section](readme/catalog/libs.md)
 
@@ -1211,7 +1268,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 ### 3D engines (Blender, Unreal) (33)
 
 <details>
-<summary><b>Show all 33 techniques with prompts</b> <sub>SECTION&nbsp;11&nbsp;OF&nbsp;14&nbsp;/&nbsp;33&nbsp;CLIPS</sub><br>Blender and Unreal shots: physics, cloth, liquid, fire, Lumen, Niagara.</summary>
+<summary><b>Show all 33 techniques with prompts</b> <sub>SECTION&nbsp;12&nbsp;OF&nbsp;15&nbsp;/&nbsp;33&nbsp;CLIPS</sub><br>Blender and Unreal shots: physics, cloth, liquid, fire, Lumen, Niagara.</summary>
 
 [Previews of this section](readme/catalog/engine.md)
 
@@ -1256,7 +1313,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 ### Code-to-video tools (10)
 
 <details>
-<summary><b>Show all 10 techniques with prompts</b> <sub>SECTION&nbsp;12&nbsp;OF&nbsp;14&nbsp;/&nbsp;10&nbsp;CLIPS</sub><br>Remotion, HyperFrames, Motion Canvas, Manim, Taichi and other code-to-video tools.</summary>
+<summary><b>Show all 10 techniques with prompts</b> <sub>SECTION&nbsp;13&nbsp;OF&nbsp;15&nbsp;/&nbsp;10&nbsp;CLIPS</sub><br>Remotion, HyperFrames, Motion Canvas, Manim, Taichi and other code-to-video tools.</summary>
 
 [Previews of this section](readme/catalog/tools.md)
 
@@ -1278,7 +1335,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 ### Editing and post-production (17)
 
 <details>
-<summary><b>Show all 17 techniques with prompts</b> <sub>SECTION&nbsp;13&nbsp;OF&nbsp;14&nbsp;/&nbsp;17&nbsp;CLIPS</sub><br>Work on footage: speed ramps, grades, datamosh, tracking, stabilization.</summary>
+<summary><b>Show all 17 techniques with prompts</b> <sub>SECTION&nbsp;14&nbsp;OF&nbsp;15&nbsp;/&nbsp;17&nbsp;CLIPS</sub><br>Work on footage: speed ramps, grades, datamosh, tracking, stabilization.</summary>
 
 [Previews of this section](readme/catalog/edit.md)
 
@@ -1307,7 +1364,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 ### Built from scratch (25)
 
 <details>
-<summary><b>Show all 25 techniques with prompts</b> <sub>SECTION&nbsp;14&nbsp;OF&nbsp;14&nbsp;/&nbsp;18&nbsp;LIVE&nbsp;/&nbsp;7&nbsp;CLIPS</sub><br>Renderers, solvers and synths written with no engine or library.</summary>
+<summary><b>Show all 25 techniques with prompts</b> <sub>SECTION&nbsp;15&nbsp;OF&nbsp;15&nbsp;/&nbsp;18&nbsp;LIVE&nbsp;/&nbsp;7&nbsp;CLIPS</sub><br>Renderers, solvers and synths written with no engine or library.</summary>
 
 [Previews of this section](readme/catalog/scratch.md)
 
@@ -1344,7 +1401,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 
 ## Tools used here
 
-<img src="readme/assets/art/track-tools.svg" width="100%" alt="Track 08: what made each part">
+<picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/track-tools-dark.svg"><img src="readme/assets/art/track-tools-light.svg" width="100%" alt="Track 09: what made each part"></picture>
 
 Every tool below made something in the catalog on the reference machine (Ryzen 9 9950X, Radeon RX 9070 XT), a Windows 11 PC with no NVIDIA GPU.
 
@@ -1374,7 +1431,7 @@ Every tool below made something in the catalog on the reference machine (Ryzen 9
 
 ## Reproduce
 
-<img src="readme/assets/art/track-reproduce.svg" width="100%" alt="Track 09: rebuild any clip, reel, image or check">
+<picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/track-reproduce-dark.svg"><img src="readme/assets/art/track-reproduce-light.svg" width="100%" alt="Track 10: rebuild any clip, reel, image or check"></picture>
 
 Install only the tools for the part you rebuild.
 
@@ -1449,7 +1506,7 @@ scripts/                catalog build, site check, README generation and art
 
 ## License
 
-<img src="readme/assets/art/track-license.svg" width="100%" alt="Track 10: MIT, credits and maintenance">
+<picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/track-license-dark.svg"><img src="readme/assets/art/track-license-light.svg" width="100%" alt="Track 11: MIT, credits and maintenance"></picture>
 
 Copyright (c) 2026 Dor5hacham.
 
@@ -1472,4 +1529,4 @@ Motion Studio is an independent project. It is not affiliated with or endorsed b
 
 I maintain this repository from time to time, but not always. Issues and pull requests are welcome, but they can wait a long time for an answer, and some may get no answer. If you need a change fast, fork the repository: the license lets you keep your own copy going.
 
-<p align="center"><img src="readme/assets/art/footer.svg" width="100%" alt="Out point: every frame from code. Motion Studio, (c) 2026 Dor5hacham, MIT License."></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/footer-dark.svg"><img src="readme/assets/art/footer-light.svg" width="100%" alt="Out point: every frame from code. Motion Studio, (c) 2026 Dor5hacham, MIT License."></picture></p>
