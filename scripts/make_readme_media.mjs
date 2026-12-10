@@ -38,7 +38,10 @@ const LIVE_ONLY = process.argv.includes('--live');
 const want = name => !ONLY || ONLY.includes(name);
 const JOBS = +(arg('jobs') || 8);
 const FFJOBS = Math.min(16, os.cpus().length);
-const GIF_VF = 'scale=480:-2:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle';
+const gifVf = (width, colors) => `scale=${width}:-2:flags=lanczos,hqdn3d=3:3:6:6,split[a][b];[a]palettegen=max_colors=${colors}:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle`;
+const GIF_VF = gifVf(360, 64);
+const LEARN_VF = gifVf(400, 96);
+const HERO_VF = gifVf(560, 128);
 
 // Learning demos: canvas id -> gif name.
 const LEARN = [
@@ -168,7 +171,7 @@ async function record(page, item) {
   };
   // A demo that stands still on its own (a button, a card) is recorded again while its buttons or the mouse play with it.
   if (await shoot(false) < 4 && await shoot(true) < 4) still.push(item.name);
-  await ff('-framerate', '10', '-i', path.join(dir, 'f_%03d.png'), '-vf', GIF_VF, item.out);
+  await ff('-framerate', '10', '-i', path.join(dir, 'f_%03d.png'), '-vf', item.card ? GIF_VF : LEARN_VF, item.out);
   fs.rmSync(dir, { recursive: true, force: true });
 }
 if (live.length) {
@@ -228,9 +231,9 @@ async function heroGif(file, parts, name) {
   const src = path.join(ROOT, 'media', 'reel', file);
   if (!fs.existsSync(src) || !want(name)) return;
   const files = [];
-  for (const [i, [s, len]] of parts.entries()) { const f = path.join(TMP, `${name}${i}.mp4`); await ff('-ss', String(s), '-t', String(len), '-i', src, '-an', '-vf', 'fps=10,scale=640:-2', f); files.push(f); }
+  for (const [i, [s, len]] of parts.entries()) { const f = path.join(TMP, `${name}${i}.mp4`); await ff('-ss', String(s), '-t', String(len), '-i', src, '-an', '-vf', 'fps=10,scale=560:-2', f); files.push(f); }
   fs.writeFileSync(path.join(TMP, name + '.txt'), files.map(p => `file '${p.replace(/\\/g, '/')}'`).join('\n'));
-  await ff('-f', 'concat', '-safe', '0', '-i', path.join(TMP, name + '.txt'), '-vf', 'scale=640:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160[p];[b][p]paletteuse=dither=bayer:bayer_scale=4', path.join(OUT, name + '.gif'));
+  await ff('-f', 'concat', '-safe', '0', '-i', path.join(TMP, name + '.txt'), '-vf', HERO_VF, path.join(OUT, name + '.gif'));
   console.log('gif', name);
 }
 await heroGif('claude-motion-reel.mp4', [8, 16, 24.5, 33, 41, 48.5].map(s => [s, 1.4]), 'hero-reel');
