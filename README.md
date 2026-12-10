@@ -80,6 +80,7 @@ git clone --depth 1 https://github.com/Dor5hacham/claude-motion-studio.git
 | Watch a reel | `media/reel/` has all four |
 | Learn the words | Read the [tutorial](#tutorial), then the Learn part of `index.html` |
 | Copy a prompt | Find the technique in the [catalog](#catalog) or on the page |
+| Cut my own reel from the cards | Open the Director: `index.html#director` |
 | Write my own prompt | Use the [template](#cheat-sheet) or the Prompt builder in `index.html` |
 | Rebuild anything | See [Reproduce](#reproduce) |
 
@@ -191,6 +192,12 @@ Seven instruments in the Make part of `index.html` (`index.html#workbench`). Eac
 </table>
 
 <p align="center"><a href="index.html#wb-mixer"><img src="media/readme/learn-wb-mixer.gif" width="66%" alt="Recipe mixer: a form, a motion, a surface and a timing rendered live as one shot" loading="lazy"></a><br><sub>Recipe mixer</sub></p>
+
+### Director
+
+<p align="center"><a href="index.html#director"><img src="media/readme/learn-director.gif" width="66%" alt="The Director cutting live cards together on the beat, with a timeline under the program" loading="lazy"></a></p>
+
+The page cuts its own reel. Pick cards or press Auto-direct, set the tempo, and the Director plays a 16:9 program that cuts between live cards on the beat with cut, crossfade, wipe, iris, push, zoom punch and glitch transitions, a title card, lower thirds and a synthesized beat. Record it as a WebM file in the browser, and copy the prompt that would make the same reel. Section 22 of the page: `index.html#director`.
 
 | Instrument | You copy |
 |---|---|
@@ -378,6 +385,8 @@ Prompts describe motion in words. When you want the exact values in your own cod
 | Beat and cut planner | The tempo, the meter and the length of each shot in beats | The cut list in seconds and frames, an FFmpeg trim and concat command and a prompt sentence |
 | Shutter and motion blur lab | The frame rate, the shutter angle and the speed of a ball, a wheel or a pan | Blender and After Effects motion blur settings, a canvas accumulation recipe and a prompt sentence |
 | Recipe mixer | A form, a motion, a surface and a timing | A prompt for the mix and links to the cards that show each part alone |
+
+The **Director** (`index.html#director`) applies the same idea to a whole reel: it cuts live cards together on a beat grid and writes the prompt for the edit you made.
 
 The prompt sentence is the same motion in words, with the numbers, so you can paste it into a request to Claude: "ease with cubic-bezier(0.34, 1.56, 0.64, 1) over 600 ms: a fast start with 10% overshoot".
 <!-- TUTORIAL:END -->

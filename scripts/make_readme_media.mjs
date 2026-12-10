@@ -46,6 +46,7 @@ const LEARN = [
   ['cam-rig', 'learn-camera-orbit'], ['tr-player', 'learn-transition-iris'], ['pg-preview', 'learn-your-words'], ['mood-energetic', 'learn-mood-energetic'], ['logo-live', 'learn-logo-reveal'],
   ['wb-curve-preview', 'learn-wb-curve'], ['wb-spring-curve', 'learn-wb-spring'], ['wb-stagger-stage', 'learn-wb-stagger'], ['wb-path-canvas', 'learn-wb-path'],
   ['wb-beat-timeline', 'learn-wb-beat'], ['wb-shutter-view', 'learn-wb-shutter'], ['wb-mixer-view', 'learn-wb-mixer'],
+  ['director-program', 'learn-director'],
 ];
 
 const GPU_ARGS = ['--enable-gpu', '--ignore-gpu-blocklist'];

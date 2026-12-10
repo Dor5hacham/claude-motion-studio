@@ -12,6 +12,7 @@
 | `learn/guide-core.js` | Shared helpers (`addLoop`, `addDemo`, `redraw`, `EASES`), easing/stagger/squash/anticipation demos, prompt builder |
 | `learn/live-compare.js` | The with-vs-without comparisons, easing race, frames and fps |
 | `learn/live-scenes.js` | Camera rig, transition player, post-effects stack, moods, "your words, live", logo reveal |
+| `learn/director.js` | The Director: cuts a reel from live cards on a beat grid, with transitions, a synthesized beat and recording to WebM |
 | `learn/wb-*.js` | The Motion workbench instruments: easing curve editor, spring designer, stagger choreographer, motion path maker |
 | `catalog/core.js` | The card runtime: `EX.add`, `EX.tweak`, playback bar, tweak sliders, recipe links (`mix`), shared WebGL context `EX.G` |
 | `catalog/fx-source.js` | The post-effects source frame as a data URI |

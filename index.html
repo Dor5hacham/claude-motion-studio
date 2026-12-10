@@ -42,6 +42,7 @@
   <a href="#scratch" data-cat="scratch">Built from scratch</a>
   <div class="grp">MAKE</div>
   <a href="#workbench">Motion workbench (new)</a>
+  <a href="#director">Director (new)</a>
   <a href="#toolsmap">Tools and outputs</a>
   <a href="#prompting">How to prompt</a>
   <a href="#builder">Prompt builder</a>
@@ -81,6 +82,7 @@
     <a href="#builder"><b>Ask</b><span>Build a full prompt and copy it into Claude Code.</span></a>
     <a href="#combo"><b>Combine</b><span>Two or three techniques in one shot, each with its recipe.</span></a>
     <a href="#workbench"><b>Tune</b><span>Instruments that write easing, spring, stagger, path, cut and shutter code, and a recipe mixer.</span></a>
+    <a href="#director"><b>Direct</b><span>Cut a reel from any cards on the beat and record it as a video file.</span></a>
   </div>
   <div class="note">How to use this page: read <b>Learn</b> once, browse the <b>Catalog</b> (use the search box and the filters at the top), then use <b>Ask</b> whenever you want something new. Every card has Pause, Replay and Speed; cards with a <b>Tweak</b> button have sliders, and their prompt text updates as you move them.</div>
   <div class="tags"><span class="tag gpu">GPU</span><span class="dim">graphics card</span><span class="tag cpu">CPU</span><span class="dim">processor</span><span class="tag web">WEB</span><span class="dim">browser UI: HTML, CSS, SVG</span><span class="tag engine">ENGINE</span><span class="dim">a 3D program like Blender</span></div>
@@ -266,8 +268,13 @@
   <div class="demo" id="wb-shutter"></div>
   <div class="demo" id="wb-mixer"></div>
 </section>
+<section class="sec" id="director">
+  <h2><span class="n">22</span>Director</h2>
+  <p class="lead">Cut a reel from this page, live. Pick cards or let the director choose, set the tempo, and every cut and transition lands on the beat. Record it as a video file, and copy the prompt that would make the same reel.</p>
+  <div class="demo" id="director-root"></div>
+</section>
 <section class="sec" id="toolsmap">
-  <h2><span class="n">22</span>Tools and what they produce</h2>
+  <h2><span class="n">23</span>Tools and what they produce</h2>
   <p class="lead">The tools marked as used made something in the catalog on the reference machine; the last column links to it.</p>
   <table>
     <tr><th>Tool</th><th>What it is</th><th>Runs on</th><th>Best for</th><th>Output</th><th>See it</th></tr>
@@ -311,7 +318,7 @@
 </section>
 
 <section class="sec" id="prompting">
-  <h2><span class="n">23</span>How to prompt for motion</h2>
+  <h2><span class="n">24</span>How to prompt for motion</h2>
   <p class="lead">A good motion prompt reads like a director's brief. Hover a part above to see it in the example prompt.</p>
   <div class="anatomy" id="anatomy">
     <div data-part="1"><b>Deliverable.</b> Length, resolution, fps, format, where to save.</div>
@@ -354,7 +361,7 @@
 </section>
 
 <section class="sec" id="builder">
-  <h2><span class="n">24</span>Prompt builder</h2>
+  <h2><span class="n">25</span>Prompt builder</h2>
   <p class="lead">Pick options. The prompt updates as you change them. Copy it into Claude Code and edit anything you like.</p>
   <div class="builder box">
     <div>
@@ -417,7 +424,7 @@
 </section>
 
 <section class="sec" id="examples">
-  <h2><span class="n">25</span>Example prompts</h2>
+  <h2><span class="n">26</span>Example prompts</h2>
   <p class="lead">Copy these and change the details. The first one plays live in the page, without the grain and the vignette.</p>
   <h3>Logo reveal, 8 seconds</h3>
   <div class="grid2" style="max-width:1280px;align-items:start">
@@ -485,13 +492,13 @@ Music: 120 BPM, scene changes every 4 bars, impact on the ball hit. Test frames 
 <!-- ======================= REFERENCE ======================= -->
 <div class="part" id="part-reference" data-grp="REFERENCE"><span class="pn">PART 5 OF 5</span><b>Reference</b><p>Look things up: every technique in one table, the glossary and how the reels were made.</p><div class="jump"></div></div>
 <section class="sec" id="index">
-  <h2><span class="n">26</span>Technique index</h2>
+  <h2><span class="n">27</span>Technique index</h2>
   <p class="lead">Everything on this page in one table, built automatically from the catalog, so it can never fall out of date. The search box filters it too.</p>
   <table id="tech-index"><thead><tr><th>Technique</th><th>Section</th><th>Made with</th><th>Runs on</th><th>Type</th></tr></thead><tbody></tbody></table>
 </section>
 
 <section class="sec" id="glossary">
-  <h2><span class="n">27</span>Glossary</h2>
+  <h2><span class="n">28</span>Glossary</h2>
   <div class="gloss">
     <div><b>Additive blending.</b> Overlapping colors add up and glow. <a href="#ex-liveparticles">see it</a></div>
     <div><b>Alpha.</b> Transparency. A video "with alpha" can sit on top of other footage.</div>
@@ -581,7 +588,7 @@ Music: 120 BPM, scene changes every 4 bars, impact on the ball hit. Test frames 
 </section>
 
 <section class="sec" id="reel">
-  <h2><span class="n">28</span>How the reels were made</h2>
+  <h2><span class="n">29</span>How the reels were made</h2>
   <p class="lead">The source is in <code>source/reel</code>. Times are from the actual run on the reference machine.</p>
   <table>
     <tr><th>Time</th><th>Scene</th><th>Technique</th><th>Tool</th><th>Card</th></tr>
@@ -621,6 +628,7 @@ Music: 120 BPM, scene changes every 4 bars, impact on the ball hit. Test frames 
 <script src="site/learn/wb-beat.js"></script>
 <script src="site/learn/wb-shutter.js"></script>
 <script src="site/learn/wb-mixer.js"></script>
+<script src="site/learn/director.js"></script>
 <script src="site/catalog/core.js"></script>
 <script src="site/catalog/techniques/type.js"></script>
 <script src="site/catalog/techniques/ui.js"></script>
