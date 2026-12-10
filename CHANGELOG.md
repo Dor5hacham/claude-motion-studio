@@ -24,7 +24,7 @@
 - The 147 card files moved out of one flat folder: `site/catalog/techniques/`, `site/catalog/play/` and `site/catalog/combo/`. The card runtime and the clip catalog stay in `site/catalog/`.
 - `source/reel3/capture.mjs` takes `--cat combo` to capture the combo cards.
 - The README art counts the reels from `media/reel/`.
-- A shallow clone now downloads about 890 MB (it was about 760 MB): reel 4, six clips and the new previews.
+- A shallow clone now downloads about 950 MB (it was about 760 MB in v2.0): reels, clips and the new previews. The offline ZIP of the page is 359 MB.
 
 ### Fixed
 - Every script and doc works on Windows, macOS and Linux: fonts, the browser and the Cycles GPU backend are found per OS (`MOTION_FONT_DIR`, `CHROME_PATH` and `CYCLES_DEVICE` override them), Blender resolves relative output folders, and the checks run in bash and PowerShell.

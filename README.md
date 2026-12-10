@@ -73,7 +73,7 @@ Created by Dor Shacham (Dor5hacham) with Claude Code (Opus 5.5). No stock footag
 git clone --depth 1 https://github.com/Dor5hacham/claude-motion-studio.git
 ```
 
-`--depth 1` skips the history, and still downloads about 890 MB (1.8 GB on disk), mostly previews and video. To get only the page, take the 283 MB ZIP from release [v2.0](https://github.com/Dor5hacham/claude-motion-studio/releases/tag/v2.0).
+`--depth 1` skips the history, and still downloads about 950 MB (1.9 GB on disk), mostly previews and video. To get only the page, take the 359 MB ZIP from release [v3.0](https://github.com/Dor5hacham/claude-motion-studio/releases/tag/v3.0).
 
 | I want to | Do this |
 |---|---|
