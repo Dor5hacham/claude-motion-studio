@@ -122,6 +122,12 @@
   }));
   view();
 
+  const motionB = document.createElement('button'); motionB.type = 'button'; motionB.className = 'motionpick';
+  const showMotion = () => { const on = !EX.reducedMotion; motionB.textContent = 'Motion: ' + (on ? 'on' : 'off'); motionB.setAttribute('aria-pressed', String(on)); };
+  motionB.onclick = () => EX.setMotion(EX.reducedMotion);
+  EX.onMotion(showMotion); showMotion();
+  (nav.querySelector('.stylepick') || nav.querySelector('.sub') || nav.firstElementChild).after(motionB);
+
   // Mobile menu, reading progress and back to top.
   const menuBtn = document.getElementById('menu-btn'), prog = document.getElementById('progress'), toTop = document.getElementById('totop');
   // Menu and Escape open and close the drawer. Opened from the keyboard, focus moves into it; Escape brings it back.

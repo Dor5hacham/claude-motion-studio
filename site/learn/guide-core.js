@@ -25,9 +25,36 @@ const eOut = EASES['ease-out'][0], eInOut = EASES['ease-in-out'][0], eBack = EAS
 const COLORS = ['#ff5a36', '#ffb020', '#2bc4e6', '#7a5cff', '#ece7de'];
 
 const loops = [];
-function addLoop(el, fn) { const L = { el, fn, vis: false, t0: performance.now(), t: 0 }; loops.push(L); guideIO.observe(el); return L; }
+const GUIDE_STILL_T = 1.5;
+let guideHeld = false, guideRefreshQueued = false;
+const guideMotionOff = () => !!(window.EX && window.EX.reducedMotion);
+function addLoop(el, fn) { const L = { el, fn, vis: false, t0: performance.now(), t: 0, play: false, still: true, btn: null }; loops.push(L); guideIO.observe(el); return L; }
 const guideIO = new IntersectionObserver(es => es.forEach(e => { for (const L of loops) if (L.el === e.target) L.vis = e.isIntersecting; }), { threshold: 0.05 });
-(function frame(now) { for (const L of loops) if (L.vis) L.fn(L.t = (now - L.t0) / 1000); requestAnimationFrame(frame); })(performance.now());
+function guideShowPlay(L) { if (L.btn) L.btn.textContent = L.play ? 'Pause' : 'Play'; }
+function guidePlayButton(L) {
+  const host = L.el.parentElement; if (L.btn || !host) return;
+  const b = L.btn = document.createElement('button'); b.type = 'button'; b.className = 'rm-play';
+  if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+  const place = () => { b.style.left = L.el.offsetLeft + 8 + 'px'; b.style.top = L.el.offsetTop + 8 + 'px'; };
+  b.onclick = () => { L.play = !L.play; L.t0 = performance.now() - L.t * 1000; guideShowPlay(L); };
+  host.appendChild(b); const ro = new ResizeObserver(place); ro.observe(L.el); ro.observe(host); place(); guideShowPlay(L);
+}
+(function frame(now) {
+  const off = guideMotionOff();
+  if (off !== guideHeld) { guideHeld = off; for (const L of loops) { L.play = false; L.t0 = now - L.t * 1000; guideShowPlay(L); } }
+  for (const L of loops) {
+    if (!L.vis) continue;
+    if (off && !L.play) { if (L.still) { L.still = false; L.fn(L.t = GUIDE_STILL_T); guidePlayButton(L); } continue; }
+    L.still = false; L.fn(L.t = (now - L.t0) / 1000);
+  }
+  requestAnimationFrame(frame);
+})(performance.now());
+function guideRefresh(e) {
+  if (!guideHeld || guideRefreshQueued || (e.type === 'pointermove' && !e.buttons)) return;
+  guideRefreshQueued = true;
+  requestAnimationFrame(() => { guideRefreshQueued = false; for (const L of loops) if (L.vis && !L.play && !L.still) L.fn(L.t); });
+}
+['click', 'input', 'change', 'keydown', 'pointermove', 'pointerup', 'wheel'].forEach(t => document.addEventListener(t, guideRefresh, { capture: true, passive: true }));
 // Reads the layout, not L.vis: a resize can move a canvas into view before the IntersectionObserver reports it.
 function redraw(L) { const b = L.el.getBoundingClientRect(); if (b.width && b.bottom > 0 && b.top < innerHeight) L.fn(L.t); }
 
