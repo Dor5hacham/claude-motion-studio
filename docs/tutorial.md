@@ -171,6 +171,6 @@ Prompts describe motion in words. When you want the exact values in your own cod
 | Shutter and motion blur lab | The frame rate, the shutter angle and the speed of a ball, a wheel or a pan | Blender and After Effects motion blur settings, a canvas accumulation recipe and a prompt sentence |
 | Recipe mixer | A form, a motion, a surface and a timing | A prompt for the mix and links to the cards that show each part alone |
 
-The **Director** (`index.html#director`) applies the same idea to a whole reel: it cuts live cards together on a beat grid and writes the prompt for the edit you made.
+The **Director** (`index.html#director`) applies the same idea to a whole reel: it cuts live cards together on a beat grid and writes the prompt for the edit you made. The **brand motion kit** (`index.html#brandkit`) turns one set of motion rules into a logo sting, a lower third, a transition and a loop, and writes those rules as design tokens.
 
 The prompt sentence is the same motion in words, with the numbers, so you can paste it into a request to Claude: "ease with cubic-bezier(0.34, 1.56, 0.64, 1) over 600 ms: a fast start with 10% overshoot".

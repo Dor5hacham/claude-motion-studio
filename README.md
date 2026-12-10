@@ -81,6 +81,7 @@ git clone --depth 1 https://github.com/Dor5hacham/claude-motion-studio.git
 | Learn the words | Read the [tutorial](#tutorial), then the Learn part of `index.html` |
 | Copy a prompt | Find the technique in the [catalog](#catalog) or on the page |
 | Cut my own reel from the cards | Open the Director: `index.html#director` |
+| Make a motion identity for a brand | Open the brand motion kit: `index.html#brandkit` |
 | Write my own prompt | Use the [template](#cheat-sheet) or the Prompt builder in `index.html` |
 | Rebuild anything | See [Reproduce](#reproduce) |
 
@@ -198,6 +199,12 @@ Seven instruments in the Make part of `index.html` (`index.html#workbench`). Eac
 <p align="center"><a href="index.html#director"><img src="media/readme/learn-director.gif" width="66%" alt="The Director cutting live cards together on the beat, with a timeline under the program" loading="lazy"></a></p>
 
 The page cuts its own reel. Pick cards or press Auto-direct, set the tempo, and the Director plays a 16:9 program that cuts between live cards on the beat with cut, crossfade, wipe, iris, push, zoom punch and glitch transitions, a title card, lower thirds and a synthesized beat. Record it as a WebM file in the browser, and copy the prompt that would make the same reel. Section 22 of the page: `index.html#director`.
+
+### Brand motion kit
+
+<p align="center"><a href="index.html#brandkit"><img src="media/readme/learn-brandkit.gif" width="66%" alt="A logo sting made by the brand motion kit from a name, three colors and a mood" loading="lazy"></a></p>
+
+Type a name, pick three colors, a mood and a font, and one set of motion rules (duration, easing, overshoot, stagger, hold, texture) drives a logo sting, a lower third, a transition and a seamless loop. Copy the rules as CSS custom properties or JSON, copy a Remotion prompt with the exact numbers, or record each asset as WebM. Section 23 of the page: `index.html#brandkit`.
 
 | Instrument | You copy |
 |---|---|
@@ -386,7 +393,7 @@ Prompts describe motion in words. When you want the exact values in your own cod
 | Shutter and motion blur lab | The frame rate, the shutter angle and the speed of a ball, a wheel or a pan | Blender and After Effects motion blur settings, a canvas accumulation recipe and a prompt sentence |
 | Recipe mixer | A form, a motion, a surface and a timing | A prompt for the mix and links to the cards that show each part alone |
 
-The **Director** (`index.html#director`) applies the same idea to a whole reel: it cuts live cards together on a beat grid and writes the prompt for the edit you made.
+The **Director** (`index.html#director`) applies the same idea to a whole reel: it cuts live cards together on a beat grid and writes the prompt for the edit you made. The **brand motion kit** (`index.html#brandkit`) turns one set of motion rules into a logo sting, a lower third, a transition and a loop, and writes those rules as design tokens.
 
 The prompt sentence is the same motion in words, with the numbers, so you can paste it into a request to Claude: "ease with cubic-bezier(0.34, 1.56, 0.64, 1) over 600 ms: a fast start with 10% overshoot".
 <!-- TUTORIAL:END -->

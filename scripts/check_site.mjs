@@ -39,7 +39,7 @@ SPLIT.forEach(id => { PHONE[id] = [480, 480]; });
 const LEARN = [...Object.keys(PHONE), 'c-stagger', 'c-squash', 'c-antic', 'fx-stack', 'pg-preview',
   ...['premium', 'energetic', 'playful', 'technical', 'dreamy', 'cinematic'].map(m => 'mood-' + m),
   'wb-curve-graph', 'wb-curve-preview', 'wb-spring-curve', 'wb-spring-drop', 'wb-stagger-stage', 'wb-path-canvas', 'wb-beat-timeline', 'wb-beat-monitor', 'wb-shutter-view', 'wb-mixer-view',
-  'director-program'];
+  'director-program', 'brandkit-sting', 'brandkit-lower', 'brandkit-wipe', 'brandkit-loop'];
 
 // 1. every script is referenced
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
@@ -263,7 +263,7 @@ for (const W of [820, 390]) {
 
   // Filters: matching cards only, learn rows follow Show and Runs on, counts follow, aria-pressed marks the choice.
   const fits = (a, f, v) => f === 'runs' ? a.runs === v : v === 'sliders' ? a.sliders === '1' : a.kind === v;
-  const LEARN_RUNS = { CPU: 27, GPU: 1 };
+  const LEARN_RUNS = { CPU: 28, GPU: 1 };
   // The filter row shows in the header while the catalog is on screen.
   const toCatalog = async () => { await p.evaluate(() => document.getElementById('type').scrollIntoView({ behavior: 'instant' })); await p.waitForTimeout(600); };
   await toCatalog();
@@ -272,7 +272,7 @@ for (const W of [820, 390]) {
     s = await state();
     const want = allCards.filter(a => fits(a, f, v)).length, tag = `filter ${f}=${v}`;
     if (s.shown.length !== want || s.shown.some(a => !fits(a, f, v))) ui(`${tag} shows ${s.shown.length} cards, ${want} match`);
-    const learn = s.rows.filter(r => r.learn), wantLearn = f === 'kind' ? (v === 'live' ? 28 : 0) : (LEARN_RUNS[v] || 0);
+    const learn = s.rows.filter(r => r.learn), wantLearn = f === 'kind' ? (v === 'live' ? 29 : 0) : (LEARN_RUNS[v] || 0);
     if (learn.length !== wantLearn || (f === 'runs' && learn.some(r => r.runs !== v))) ui(`${tag} leaves ${learn.length} Learn rows in the index, expected ${wantLearn}`);
     s.counts.filter(c => c.c !== String(c.n)).forEach(c => ui(`${tag}: sidebar count for ${c.href} reads ${c.c}, ${c.n} cards show`));
     s.pressed.filter(b => (b.v.startsWith(f + '=')) && (b.on !== (b.v === `${f}=${v}`) || b.aria !== String(b.on))).forEach(b => ui(`${tag}: button ${b.v} on=${b.on} aria-pressed=${b.aria}`));
