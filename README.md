@@ -1,22 +1,22 @@
-<p align="center"><img src="media/readme/art/banner.svg" width="100%" alt="Motion Studio drawn as a motion editor: 628 techniques, 230 toys to play, 552 that run live and 4 code-made reels, over a timeline with a moving playhead"></p>
+<p align="center"><img src="readme/assets/art/banner.svg" width="100%" alt="Motion Studio drawn as a motion editor: 628 techniques, 230 toys to play, 552 that run live and 4 code-made reels, over a timeline with a moving playhead"></p>
 
 # Motion Studio: what Claude can animate, what it is called, and how to ask for it
 
 <p align="center">
-<a href="#reels"><img src="media/readme/art/nav-reels.svg" height="26" alt="Reels"></a>
-<a href="#quick-start"><img src="media/readme/art/nav-quick-start.svg" height="26" alt="Quick start"></a>
-<a href="#playground"><img src="media/readme/art/nav-playground.svg" height="26" alt="Playground"></a>
-<a href="#combos"><img src="media/readme/art/nav-combos.svg" height="26" alt="Combos"></a>
-<a href="#workbench"><img src="media/readme/art/nav-workbench.svg" height="26" alt="Workbench"></a>
-<a href="#tutorial"><img src="media/readme/art/nav-tutorial.svg" height="26" alt="Tutorial"></a>
-<a href="#cheat-sheet"><img src="media/readme/art/nav-cheat-sheet.svg" height="26" alt="Cheat sheet"></a>
-<a href="#catalog"><img src="media/readme/art/nav-catalog.svg" height="26" alt="Catalog"></a>
-<a href="#tools-used-here"><img src="media/readme/art/nav-tools.svg" height="26" alt="Tools"></a>
-<a href="#reproduce"><img src="media/readme/art/nav-reproduce.svg" height="26" alt="Reproduce"></a>
-<a href="#license"><img src="media/readme/art/nav-license.svg" height="26" alt="License"></a>
+<a href="#reels"><img src="readme/assets/art/nav-reels.svg" height="26" alt="Reels"></a>
+<a href="#quick-start"><img src="readme/assets/art/nav-quick-start.svg" height="26" alt="Quick start"></a>
+<a href="#playground"><img src="readme/assets/art/nav-playground.svg" height="26" alt="Playground"></a>
+<a href="#combos"><img src="readme/assets/art/nav-combos.svg" height="26" alt="Combos"></a>
+<a href="#workbench"><img src="readme/assets/art/nav-workbench.svg" height="26" alt="Workbench"></a>
+<a href="#tutorial"><img src="readme/assets/art/nav-tutorial.svg" height="26" alt="Tutorial"></a>
+<a href="#cheat-sheet"><img src="readme/assets/art/nav-cheat-sheet.svg" height="26" alt="Cheat sheet"></a>
+<a href="#catalog"><img src="readme/assets/art/nav-catalog.svg" height="26" alt="Catalog"></a>
+<a href="#tools-used-here"><img src="readme/assets/art/nav-tools.svg" height="26" alt="Tools"></a>
+<a href="#reproduce"><img src="readme/assets/art/nav-reproduce.svg" height="26" alt="Reproduce"></a>
+<a href="#license"><img src="readme/assets/art/nav-license.svg" height="26" alt="License"></a>
 </p>
 
-<p align="center"><a href="media/reel/claude-motion-reel-4.mp4"><img src="media/readme/hero-reel-4.gif" width="100%" alt="Parts of reel 4: each combo card opens with its recipe, the names of the techniques it is built from, then plays full screen"></a><br><sub><b>Reel 4</b>, 77 s: all 36 combo cards and their recipes, rendered by code. <a href="media/reel/claude-motion-reel-4.mp4">Watch with sound</a></sub></p>
+<p align="center"><a href="media/reel/claude-motion-reel-4.mp4"><img src="readme/assets/hero-reel-4.gif" width="100%" alt="Parts of reel 4: each combo card opens with its recipe, the names of the techniques it is built from, then plays full screen"></a><br><sub><b>Reel 4</b>, 77 s: all 36 combo cards and their recipes, rendered by code. <a href="media/reel/claude-motion-reel-4.mp4">Watch with sound</a></sub></p>
 
 Motion Studio is a hands-on resource for motion design with Claude Code. It shows each technique moving, gives it its proper name, and gives you the prompt that made it. Every frame comes from code.
 
@@ -40,20 +40,20 @@ Created by Dor Shacham (Dor5hacham) with Claude Code (Opus 5.5). No stock footag
 
 ## Reels
 
-<img src="media/readme/art/track-reels.svg" width="100%" alt="Track 00: 4 videos where every frame comes from code">
+<img src="readme/assets/art/track-reels.svg" width="100%" alt="Track 00: 4 videos where every frame comes from code">
 
 <table>
 <tr>
-<td align="center" width="50%"><a href="media/reel/claude-motion-reel-4.mp4"><img src="media/readme/hero-reel-4.gif" width="100%" alt="Parts of reel 4"></a></td>
-<td align="center" width="50%"><a href="media/reel/claude-motion-reel-3.mp4"><img src="media/readme/hero-reel-3.gif" width="100%" alt="Parts of reel 3"></a></td>
+<td align="center" width="50%"><a href="media/reel/claude-motion-reel-4.mp4"><img src="readme/assets/hero-reel-4.gif" width="100%" alt="Parts of reel 4"></a></td>
+<td align="center" width="50%"><a href="media/reel/claude-motion-reel-3.mp4"><img src="readme/assets/hero-reel-3.gif" width="100%" alt="Parts of reel 3"></a></td>
 </tr>
 <tr>
 <td valign="top"><b>Reel 4</b>, 77 s<br><sub>All 36 combo cards: 14 recipe shots, walls of nine, then all at once, cut to a synthesized 124 BPM track in F minor. How: <a href="source/reel4/README.md">source/reel4</a>.</sub></td>
 <td valign="top"><b>Reel 3</b>, 90 s<br><sub>All 230 toys: 25 full-screen shots, walls of nine, then all at once. How: <a href="source/reel3/README.md">source/reel3</a>. 1080p60 master: <a href="https://github.com/Dor5hacham/claude-motion-studio/releases/tag/v2.0">release v2.0</a>.</sub></td>
 </tr>
 <tr>
-<td align="center" width="50%"><a href="media/reel/claude-motion-reel.mp4"><img src="media/readme/hero-reel.gif" width="100%" alt="Parts of six scenes of reel 1"></a></td>
-<td align="center" width="50%"><a href="media/reel/claude-motion-reel-2.mp4"><img src="media/readme/hero-reel-2.gif" width="100%" alt="Parts of reel 2"></a></td>
+<td align="center" width="50%"><a href="media/reel/claude-motion-reel.mp4"><img src="readme/assets/hero-reel.gif" width="100%" alt="Parts of six scenes of reel 1"></a></td>
+<td align="center" width="50%"><a href="media/reel/claude-motion-reel-2.mp4"><img src="readme/assets/hero-reel-2.gif" width="100%" alt="Parts of reel 2"></a></td>
 </tr>
 <tr>
 <td valign="top"><b>Reel 1</b>, 60 s<br><sub>WebGL shaders, a Blender physics shot and a synthesized score. How: <a href="source/reel/README.md">source/reel</a>. Full-quality master: <a href="https://github.com/Dor5hacham/claude-motion-studio/releases/tag/v1.0">release v1.0</a>.</sub></td>
@@ -63,7 +63,7 @@ Created by Dor Shacham (Dor5hacham) with Claude Code (Opus 5.5). No stock footag
 
 ## Quick start
 
-<img src="media/readme/art/track-quick-start.svg" width="100%" alt="Track 01: open one file, no install, no server">
+<img src="readme/assets/art/track-quick-start.svg" width="100%" alt="Track 01: open one file, no install, no server">
 
 > [!TIP]
 > Download the repository, then open `index.html` in a current Chrome or Edge. It runs offline, with no install and no server.
@@ -89,53 +89,53 @@ A current Chrome or Edge matters: the WebGPU card needs version 113 or later, an
 
 ## Playground
 
-<img src="media/readme/art/track-playground.svg" width="100%" alt="Track 02: 230 toys to poke, drag, pluck and break">
+<img src="readme/assets/art/track-playground.svg" width="100%" alt="Track 02: 230 toys to poke, drag, pluck and break">
 
-Every card reacts to your pointer or finger, has sliders to tinker with, and comes with the prompt that made it. They are section 08 of the page: open `index.html` and choose Playground, or open `index.html#play`. The [full list](#playground-230) has every prompt, and the [preview page](catalog/play.md) shows each one moving.
+Every card reacts to your pointer or finger, has sliders to tinker with, and comes with the prompt that made it. They are section 08 of the page: open `index.html` and choose Playground, or open `index.html#play`. The [full list](#playground-230) has every prompt, and the [preview page](readme/catalog/play.md) shows each one moving.
 
 <table>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-w4zoe-zoetrope"><img src="media/readme/cards/w4zoe-zoetrope.gif" width="100%" alt="Zoetrope with a true strobe" loading="lazy"></a><br><sub>Zoetrope with a true strobe</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-w4glass-chapel"><img src="media/readme/cards/w4glass-chapel.gif" width="100%" alt="Sunlight through a stained glass window" loading="lazy"></a><br><sub>Sunlight through a stained glass window</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-w4musicbox-crank"><img src="media/readme/cards/w4musicbox-crank.gif" width="100%" alt="Hand-cranked music box" loading="lazy"></a><br><sub>Hand-cranked music box</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-w4zoe-zoetrope"><img src="readme/assets/cards/w4zoe-zoetrope.gif" width="100%" alt="Zoetrope with a true strobe" loading="lazy"></a><br><sub>Zoetrope with a true strobe</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-w4glass-chapel"><img src="readme/assets/cards/w4glass-chapel.gif" width="100%" alt="Sunlight through a stained glass window" loading="lazy"></a><br><sub>Sunlight through a stained glass window</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-w4musicbox-crank"><img src="readme/assets/cards/w4musicbox-crank.gif" width="100%" alt="Hand-cranked music box" loading="lazy"></a><br><sub>Hand-cranked music box</sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-w4terra-jar"><img src="media/readme/cards/w4terra-jar.gif" width="100%" alt="Sealed terrarium" loading="lazy"></a><br><sub>Sealed terrarium</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-w4ferris-dusk-wheel"><img src="media/readme/cards/w4ferris-dusk-wheel.gif" width="100%" alt="Ferris wheel with swinging gondolas" loading="lazy"></a><br><sub>Ferris wheel with swinging gondolas</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-w4claw-crane-toy"><img src="media/readme/cards/w4claw-crane-toy.gif" width="100%" alt="Claw crane toy" loading="lazy"></a><br><sub>Claw crane toy</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-w4terra-jar"><img src="readme/assets/cards/w4terra-jar.gif" width="100%" alt="Sealed terrarium" loading="lazy"></a><br><sub>Sealed terrarium</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-w4ferris-dusk-wheel"><img src="readme/assets/cards/w4ferris-dusk-wheel.gif" width="100%" alt="Ferris wheel with swinging gondolas" loading="lazy"></a><br><sub>Ferris wheel with swinging gondolas</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-w4claw-crane-toy"><img src="readme/assets/cards/w4claw-crane-toy.gif" width="100%" alt="Claw crane toy" loading="lazy"></a><br><sub>Claw crane toy</sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-w4castle-tide"><img src="media/readme/cards/w4castle-tide.gif" width="100%" alt="Sandcastle against the tide" loading="lazy"></a><br><sub>Sandcastle against the tide</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-w4kinetic-dusk-moire"><img src="media/readme/cards/w4kinetic-dusk-moire.gif" width="100%" alt="Dusk wind sculpture with moire rings" loading="lazy"></a><br><sub>Dusk wind sculpture with moire rings</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-w4cat-laser-pounce"><img src="media/readme/cards/w4cat-laser-pounce.gif" width="100%" alt="Cat that hunts the laser dot" loading="lazy"></a><br><sub>Cat that hunts the laser dot</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-w4castle-tide"><img src="readme/assets/cards/w4castle-tide.gif" width="100%" alt="Sandcastle against the tide" loading="lazy"></a><br><sub>Sandcastle against the tide</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-w4kinetic-dusk-moire"><img src="readme/assets/cards/w4kinetic-dusk-moire.gif" width="100%" alt="Dusk wind sculpture with moire rings" loading="lazy"></a><br><sub>Dusk wind sculpture with moire rings</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-w4cat-laser-pounce"><img src="readme/assets/cards/w4cat-laser-pounce.gif" width="100%" alt="Cat that hunts the laser dot" loading="lazy"></a><br><sub>Cat that hunts the laser dot</sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-w4umbrella-downpour"><img src="media/readme/cards/w4umbrella-downpour.gif" width="100%" alt="Umbrella in a downpour" loading="lazy"></a><br><sub>Umbrella in a downpour</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-w4gearsky-brass-sky"><img src="media/readme/cards/w4gearsky-brass-sky.gif" width="100%" alt="Brass clockwork sky you crank" loading="lazy"></a><br><sub>Brass clockwork sky you crank</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-w4flip-magnet-wall"><img src="media/readme/cards/w4flip-magnet-wall.gif" width="100%" alt="Flip-disc wall you sweep with a magnet" loading="lazy"></a><br><sub>Flip-disc wall you sweep with a magnet</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-w4umbrella-downpour"><img src="readme/assets/cards/w4umbrella-downpour.gif" width="100%" alt="Umbrella in a downpour" loading="lazy"></a><br><sub>Umbrella in a downpour</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-w4gearsky-brass-sky"><img src="readme/assets/cards/w4gearsky-brass-sky.gif" width="100%" alt="Brass clockwork sky you crank" loading="lazy"></a><br><sub>Brass clockwork sky you crank</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-w4flip-magnet-wall"><img src="readme/assets/cards/w4flip-magnet-wall.gif" width="100%" alt="Flip-disc wall you sweep with a magnet" loading="lazy"></a><br><sub>Flip-disc wall you sweep with a magnet</sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-poke-jelly-critters"><img src="media/readme/cards/poke-jelly-critters.gif" width="100%" alt="Jelly critters" loading="lazy"></a><br><sub>Jelly critters</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-crit-gecko"><img src="media/readme/cards/crit-gecko.gif" width="100%" alt="Stepping gecko" loading="lazy"></a><br><sub>Stepping gecko</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-fire-shells"><img src="media/readme/cards/fire-shells.gif" width="100%" alt="Shaped firework shells" loading="lazy"></a><br><sub>Shaped firework shells</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-poke-jelly-critters"><img src="readme/assets/cards/poke-jelly-critters.gif" width="100%" alt="Jelly critters" loading="lazy"></a><br><sub>Jelly critters</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-crit-gecko"><img src="readme/assets/cards/crit-gecko.gif" width="100%" alt="Stepping gecko" loading="lazy"></a><br><sub>Stepping gecko</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-fire-shells"><img src="readme/assets/cards/fire-shells.gif" width="100%" alt="Shaped firework shells" loading="lazy"></a><br><sub>Shaped firework shells</sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-spin-island"><img src="media/readme/cards/spin-island.gif" width="100%" alt="Pocket voxel island" loading="lazy"></a><br><sub>Pocket voxel island</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-shade-ferro"><img src="media/readme/cards/shade-ferro.gif" width="100%" alt="Ferrofluid magnet" loading="lazy"></a><br><sub>Ferrofluid magnet</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-juice-breakout"><img src="media/readme/cards/juice-breakout.gif" width="100%" alt="Juicy breakout" loading="lazy"></a><br><sub>Juicy breakout</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-spin-island"><img src="readme/assets/cards/spin-island.gif" width="100%" alt="Pocket voxel island" loading="lazy"></a><br><sub>Pocket voxel island</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-shade-ferro"><img src="readme/assets/cards/shade-ferro.gif" width="100%" alt="Ferrofluid magnet" loading="lazy"></a><br><sub>Ferrofluid magnet</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-juice-breakout"><img src="readme/assets/cards/juice-breakout.gif" width="100%" alt="Juicy breakout" loading="lazy"></a><br><sub>Juicy breakout</sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-w4pit-ball-pit"><img src="media/readme/cards/w4pit-ball-pit.gif" width="100%" alt="Ball pit you can dive into" loading="lazy"></a><br><sub>Ball pit you can dive into</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-w4tank-fish-tank"><img src="media/readme/cards/w4tank-fish-tank.gif" width="100%" alt="Fish tank you can feed" loading="lazy"></a><br><sub>Fish tank you can feed</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-w4confetti-cannon"><img src="media/readme/cards/w4confetti-cannon.gif" width="100%" alt="Confetti cannon with a floor to sweep" loading="lazy"></a><br><sub>Confetti cannon with a floor to sweep</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-w4pit-ball-pit"><img src="readme/assets/cards/w4pit-ball-pit.gif" width="100%" alt="Ball pit you can dive into" loading="lazy"></a><br><sub>Ball pit you can dive into</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-w4tank-fish-tank"><img src="readme/assets/cards/w4tank-fish-tank.gif" width="100%" alt="Fish tank you can feed" loading="lazy"></a><br><sub>Fish tank you can feed</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-w4confetti-cannon"><img src="readme/assets/cards/w4confetti-cannon.gif" width="100%" alt="Confetti cannon with a floor to sweep" loading="lazy"></a><br><sub>Confetti cannon with a floor to sweep</sub></td>
 </tr>
 </table>
 
 <div align="center">
 <table>
 <tr>
-<td align="center"><img src="media/readme/page-playground.jpg" width="560" alt="The Playground section on a desktop: the sidebar, the section header and two running cards"><br><sub>On a desktop</sub></td>
-<td align="center"><img src="media/readme/page-playground-phone.jpg" width="190" alt="The Playground section on a phone: the section header and the first card"><br><sub>On a phone</sub></td>
+<td align="center"><img src="readme/assets/page-playground.jpg" width="560" alt="The Playground section on a desktop: the sidebar, the section header and two running cards"><br><sub>On a desktop</sub></td>
+<td align="center"><img src="readme/assets/page-playground-phone.jpg" width="190" alt="The Playground section on a phone: the section header and the first card"><br><sub>On a phone</sub></td>
 </tr>
 </table>
 </div>
@@ -144,30 +144,30 @@ How the Playground was made: many Claude Code agents worked in parallel. Each ca
 
 ## Combos
 
-<img src="media/readme/art/track-combos.svg" width="100%" alt="Track 03: 36 shots that each combine two or three techniques">
+<img src="readme/assets/art/track-combos.svg" width="100%" alt="Track 03: 36 shots that each combine two or three techniques">
 
-Most good motion design is a combination: a simulation that writes type, a shader driven by a beat, a transition that physics reveals. Each combo card puts two or three techniques from the catalog into one shot, and names the cards it is built from ("Built from: Boids + Particle text"), so you can open each part alone and then ask for the mix. They are section 09 of the page: open `index.html#combo`. [Reel 4](#reels) shows them all, and the [preview page](catalog/combo.md) has every prompt.
+Most good motion design is a combination: a simulation that writes type, a shader driven by a beat, a transition that physics reveals. Each combo card puts two or three techniques from the catalog into one shot, and names the cards it is built from ("Built from: Boids + Particle text"), so you can open each part alone and then ask for the mix. They are section 09 of the page: open `index.html#combo`. [Reel 4](#reels) shows them all, and the [preview page](readme/catalog/combo.md) has every prompt.
 
 <table>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-combo-flow-logo"><img src="media/readme/cards/combo-flow-logo.gif" width="100%" alt="Fluid wordmark" loading="lazy"></a><br><sub>Fluid wordmark</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-combo-shatter-glass"><img src="media/readme/cards/combo-shatter-glass.gif" width="100%" alt="Glass smash transition" loading="lazy"></a><br><sub>Glass smash transition</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-combo-worlds-vertigo"><img src="media/readme/cards/combo-worlds-vertigo.gif" width="100%" alt="Dolly zoom down a night street" loading="lazy"></a><br><sub>Dolly zoom down a night street</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-combo-flow-logo"><img src="readme/assets/cards/combo-flow-logo.gif" width="100%" alt="Fluid wordmark" loading="lazy"></a><br><sub>Fluid wordmark</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-combo-shatter-glass"><img src="readme/assets/cards/combo-shatter-glass.gif" width="100%" alt="Glass smash transition" loading="lazy"></a><br><sub>Glass smash transition</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-combo-worlds-vertigo"><img src="readme/assets/cards/combo-worlds-vertigo.gif" width="100%" alt="Dolly zoom down a night street" loading="lazy"></a><br><sub>Dolly zoom down a night street</sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-combo-beat-wordcut"><img src="media/readme/cards/combo-beat-wordcut.gif" width="100%" alt="Beat-cut kinetic type" loading="lazy"></a><br><sub>Beat-cut kinetic type</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-combo-typesim-murmur"><img src="media/readme/cards/combo-typesim-murmur.gif" width="100%" alt="Murmuration that writes" loading="lazy"></a><br><sub>Murmuration that writes</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-combo-light-lamp"><img src="media/readme/cards/combo-light-lamp.gif" width="100%" alt="Pendant lamp over block letters" loading="lazy"></a><br><sub>Pendant lamp over block letters</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-combo-beat-wordcut"><img src="readme/assets/cards/combo-beat-wordcut.gif" width="100%" alt="Beat-cut kinetic type" loading="lazy"></a><br><sub>Beat-cut kinetic type</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-combo-typesim-murmur"><img src="readme/assets/cards/combo-typesim-murmur.gif" width="100%" alt="Murmuration that writes" loading="lazy"></a><br><sub>Murmuration that writes</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-combo-light-lamp"><img src="readme/assets/cards/combo-light-lamp.gif" width="100%" alt="Pendant lamp over block letters" loading="lazy"></a><br><sub>Pendant lamp over block letters</sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-combo-retro-ascii"><img src="media/readme/cards/combo-retro-ascii.gif" width="100%" alt="ASCII ray marcher on a phosphor CRT" loading="lazy"></a><br><sub>ASCII ray marcher on a phosphor CRT</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-combo-growth-signature"><img src="media/readme/cards/combo-growth-signature.gif" width="100%" alt="A signature that grows a garden" loading="lazy"></a><br><sub>A signature that grows a garden</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-combo-datamotion-liquid"><img src="media/readme/cards/combo-datamotion-liquid.gif" width="100%" alt="Liquid bar chart that pours" loading="lazy"></a><br><sub>Liquid bar chart that pours</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-combo-retro-ascii"><img src="readme/assets/cards/combo-retro-ascii.gif" width="100%" alt="ASCII ray marcher on a phosphor CRT" loading="lazy"></a><br><sub>ASCII ray marcher on a phosphor CRT</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-combo-growth-signature"><img src="readme/assets/cards/combo-growth-signature.gif" width="100%" alt="A signature that grows a garden" loading="lazy"></a><br><sub>A signature that grows a garden</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-combo-datamotion-liquid"><img src="readme/assets/cards/combo-datamotion-liquid.gif" width="100%" alt="Liquid bar chart that pours" loading="lazy"></a><br><sub>Liquid bar chart that pours</sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-combo-uiphys-island"><img src="media/readme/cards/combo-uiphys-island.gif" width="100%" alt="Liquid island notifications" loading="lazy"></a><br><sub>Liquid island notifications</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-combo-time-pencil"><img src="media/readme/cards/combo-time-pencil.gif" width="100%" alt="Pencil test on ones, twos and threes" loading="lazy"></a><br><sub>Pencil test on ones, twos and threes</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-combo-worlds-powers"><img src="media/readme/cards/combo-worlds-powers.gif" width="100%" alt="Powers of ten, on a loop" loading="lazy"></a><br><sub>Powers of ten, on a loop</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-combo-uiphys-island"><img src="readme/assets/cards/combo-uiphys-island.gif" width="100%" alt="Liquid island notifications" loading="lazy"></a><br><sub>Liquid island notifications</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-combo-time-pencil"><img src="readme/assets/cards/combo-time-pencil.gif" width="100%" alt="Pencil test on ones, twos and threes" loading="lazy"></a><br><sub>Pencil test on ones, twos and threes</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-combo-worlds-powers"><img src="readme/assets/cards/combo-worlds-powers.gif" width="100%" alt="Powers of ten, on a loop" loading="lazy"></a><br><sub>Powers of ten, on a loop</sub></td>
 </tr>
 </table>
 
@@ -175,34 +175,34 @@ How the combos were made: twelve Claude Code agents worked in parallel, one them
 
 ## Workbench
 
-<img src="media/readme/art/track-workbench.svg" width="100%" alt="Track 04: seven instruments that write motion code">
+<img src="readme/assets/art/track-workbench.svg" width="100%" alt="Track 04: seven instruments that write motion code">
 
 Seven instruments in the Make part of `index.html` (`index.html#workbench`). Each one shows the motion live while you drag and tune it, and writes code you can copy: CSS, Web Animations, GSAP, Motion (Framer Motion), an FFmpeg command, Blender and After Effects settings, and a prompt sentence with the exact numbers.
 
 <table>
 <tr>
-<td align="center" width="33%"><a href="index.html#wb-curve"><img src="media/readme/learn-wb-curve.gif" width="100%" alt="Easing curve editor" loading="lazy"></a><br><sub>Easing curve editor</sub></td>
-<td align="center" width="33%"><a href="index.html#wb-spring"><img src="media/readme/learn-wb-spring.gif" width="100%" alt="Spring designer" loading="lazy"></a><br><sub>Spring designer</sub></td>
-<td align="center" width="33%"><a href="index.html#wb-stagger"><img src="media/readme/learn-wb-stagger.gif" width="100%" alt="Stagger choreographer" loading="lazy"></a><br><sub>Stagger choreographer</sub></td>
+<td align="center" width="33%"><a href="index.html#wb-curve"><img src="readme/assets/learn-wb-curve.gif" width="100%" alt="Easing curve editor" loading="lazy"></a><br><sub>Easing curve editor</sub></td>
+<td align="center" width="33%"><a href="index.html#wb-spring"><img src="readme/assets/learn-wb-spring.gif" width="100%" alt="Spring designer" loading="lazy"></a><br><sub>Spring designer</sub></td>
+<td align="center" width="33%"><a href="index.html#wb-stagger"><img src="readme/assets/learn-wb-stagger.gif" width="100%" alt="Stagger choreographer" loading="lazy"></a><br><sub>Stagger choreographer</sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#wb-path"><img src="media/readme/learn-wb-path.gif" width="100%" alt="Motion path maker" loading="lazy"></a><br><sub>Motion path maker</sub></td>
-<td align="center" width="33%"><a href="index.html#wb-beat"><img src="media/readme/learn-wb-beat.gif" width="100%" alt="Beat and cut planner" loading="lazy"></a><br><sub>Beat and cut planner</sub></td>
-<td align="center" width="33%"><a href="index.html#wb-shutter"><img src="media/readme/learn-wb-shutter.gif" width="100%" alt="Shutter and motion blur lab" loading="lazy"></a><br><sub>Shutter and motion blur lab</sub></td>
+<td align="center" width="33%"><a href="index.html#wb-path"><img src="readme/assets/learn-wb-path.gif" width="100%" alt="Motion path maker" loading="lazy"></a><br><sub>Motion path maker</sub></td>
+<td align="center" width="33%"><a href="index.html#wb-beat"><img src="readme/assets/learn-wb-beat.gif" width="100%" alt="Beat and cut planner" loading="lazy"></a><br><sub>Beat and cut planner</sub></td>
+<td align="center" width="33%"><a href="index.html#wb-shutter"><img src="readme/assets/learn-wb-shutter.gif" width="100%" alt="Shutter and motion blur lab" loading="lazy"></a><br><sub>Shutter and motion blur lab</sub></td>
 </tr>
 </table>
 
-<p align="center"><a href="index.html#wb-mixer"><img src="media/readme/learn-wb-mixer.gif" width="66%" alt="Recipe mixer: a form, a motion, a surface and a timing rendered live as one shot" loading="lazy"></a><br><sub>Recipe mixer</sub></p>
+<p align="center"><a href="index.html#wb-mixer"><img src="readme/assets/learn-wb-mixer.gif" width="66%" alt="Recipe mixer: a form, a motion, a surface and a timing rendered live as one shot" loading="lazy"></a><br><sub>Recipe mixer</sub></p>
 
 ### Director
 
-<p align="center"><a href="index.html#director"><img src="media/readme/learn-director.gif" width="66%" alt="The Director cutting live cards together on the beat, with a timeline under the program" loading="lazy"></a></p>
+<p align="center"><a href="index.html#director"><img src="readme/assets/learn-director.gif" width="66%" alt="The Director cutting live cards together on the beat, with a timeline under the program" loading="lazy"></a></p>
 
 The page cuts its own reel. Pick cards or press Auto-direct, set the tempo, and the Director plays a 16:9 program that cuts between live cards on the beat with cut, crossfade, wipe, iris, push, zoom punch and glitch transitions, a title card, lower thirds and a synthesized beat. Record it as a WebM file in the browser, and copy the prompt that would make the same reel. Section 22 of the page: `index.html#director`.
 
 ### Brand motion kit
 
-<p align="center"><a href="index.html#brandkit"><img src="media/readme/learn-brandkit.gif" width="66%" alt="A logo sting made by the brand motion kit from a name, three colors and a mood" loading="lazy"></a></p>
+<p align="center"><a href="index.html#brandkit"><img src="readme/assets/learn-brandkit.gif" width="66%" alt="A logo sting made by the brand motion kit from a name, three colors and a mood" loading="lazy"></a></p>
 
 Type a name, pick three colors, a mood and a font, and one set of motion rules (duration, easing, overshoot, stagger, hold, texture) drives a logo sting, a lower third, a transition and a seamless loop. Copy the rules as CSS custom properties or JSON, copy a Remotion prompt with the exact numbers, or record each asset as WebM. Section 23 of the page: `index.html#brandkit`.
 
@@ -218,16 +218,16 @@ Type a name, pick three colors, a mood and a font, and one set of motion rules (
 
 ## Tutorial
 
-<img src="media/readme/art/track-tutorial.svg" width="100%" alt="Track 05: how a video is made, the words, and how to ask">
+<img src="readme/assets/art/track-tutorial.svg" width="100%" alt="Track 05: how a video is made, the words, and how to ask">
 
-Also as one page: [docs/tutorial.md](docs/tutorial.md).
+Also as one page: [readme/tutorial.md](readme/tutorial.md).
 
 <!-- TUTORIAL:START -->
 ### 1. How a video gets made
 
 Claude does not paint pixels and does not generate video with an AI model. It writes a program or a scene file, a renderer runs that program once per frame, and FFmpeg joins the frames and the sound into a video file.
 
-<p align="center"><img src="media/readme/art/pipeline.svg" width="100%" alt="You describe it, Claude writes code, a renderer draws every frame, and FFmpeg makes the MP4"></p>
+<p align="center"><img src="readme/assets/art/pipeline.svg" width="100%" alt="You describe it, Claude writes code, a renderer draws every frame, and FFmpeg makes the MP4"></p>
 
 <details>
 <summary>Text version of the diagram</summary>
@@ -255,18 +255,18 @@ These are the words motion designers use. In `index.html` each one runs live, an
 
 **Easing** is how speed changes during a move. All nine easings below start and end together:
 
-![Easing race](media/readme/learn-easing-race.gif)
+![Easing race](readme/assets/learn-easing-race.gif)
 
 | Curve | Word | What it does | Say in a prompt |
 |---|---|---|---|
-| <img src="media/readme/art/ease-linear.svg" width="96" alt="Linear curve"> | Linear | Constant speed, robotic | "linear scroll for the ticker" |
-| <img src="media/readme/art/ease-in.svg" width="96" alt="Ease-in curve"> | Ease-in | Slow start, fast end (exits) | "ease-in exit" |
-| <img src="media/readme/art/ease-out.svg" width="96" alt="Ease-out curve"> | Ease-out | Fast start, slow end (entrances) | "ease-out entrance, 400 ms" |
-| <img src="media/readme/art/ease-in-out.svg" width="96" alt="Ease-in-out curve"> | Ease-in-out | Slow at both ends, calm | "smooth ease-in-out move" |
-| <img src="media/readme/art/ease-expo-out.svg" width="96" alt="Expo-out curve"> | Expo-out | Very fast start, long glide, snappy tech feel | "ease-out-expo" |
-| <img src="media/readme/art/ease-back.svg" width="96" alt="Back / overshoot curve"> | Back / overshoot | Goes past the target and settles | "ease-out-back pop" |
-| <img src="media/readme/art/ease-elastic.svg" width="96" alt="Elastic curve"> | Elastic, bounce | Wobbles or bounces at the end | "small elastic settle" |
-| <img src="media/readme/art/ease-spring.svg" width="96" alt="Spring curve"> | Spring | Physics easing: stiffness and damping instead of duration | "spring, stiffness 300, damping 25" |
+| <img src="readme/assets/art/ease-linear.svg" width="96" alt="Linear curve"> | Linear | Constant speed, robotic | "linear scroll for the ticker" |
+| <img src="readme/assets/art/ease-in.svg" width="96" alt="Ease-in curve"> | Ease-in | Slow start, fast end (exits) | "ease-in exit" |
+| <img src="readme/assets/art/ease-out.svg" width="96" alt="Ease-out curve"> | Ease-out | Fast start, slow end (entrances) | "ease-out entrance, 400 ms" |
+| <img src="readme/assets/art/ease-in-out.svg" width="96" alt="Ease-in-out curve"> | Ease-in-out | Slow at both ends, calm | "smooth ease-in-out move" |
+| <img src="readme/assets/art/ease-expo-out.svg" width="96" alt="Expo-out curve"> | Expo-out | Very fast start, long glide, snappy tech feel | "ease-out-expo" |
+| <img src="readme/assets/art/ease-back.svg" width="96" alt="Back / overshoot curve"> | Back / overshoot | Goes past the target and settles | "ease-out-back pop" |
+| <img src="readme/assets/art/ease-elastic.svg" width="96" alt="Elastic curve"> | Elastic, bounce | Wobbles or bounces at the end | "small elastic settle" |
+| <img src="readme/assets/art/ease-spring.svg" width="96" alt="Spring curve"> | Spring | Physics easing: stiffness and damping instead of duration | "spring, stiffness 300, damping 25" |
 
 **The other principles**, most of them with a with-vs-without demo on the page:
 
@@ -290,7 +290,7 @@ These are the words motion designers use. In `index.html` each one runs live, an
 
 | Follow-through | Secondary motion | Arcs |
 |---|---|---|
-| ![Follow-through](media/readme/learn-follow-through.gif) | ![Secondary motion](media/readme/learn-secondary-motion.gif) | ![Arcs](media/readme/learn-arcs.gif) |
+| ![Follow-through](readme/assets/learn-follow-through.gif) | ![Secondary motion](readme/assets/learn-secondary-motion.gif) | ![Arcs](readme/assets/learn-arcs.gif) |
 
 **Camera moves** (all 11 run in the page on the same scene):<br>
 <kbd>static</kbd> <kbd>push-in</kbd> <kbd>pull-out</kbd> <kbd>orbit</kbd> <kbd>pan</kbd> <kbd>tilt</kbd> <kbd>crane</kbd> <kbd>whip pan</kbd> <kbd>rack focus</kbd> <kbd>camera shake</kbd> <kbd>dolly zoom</kbd>
@@ -303,13 +303,13 @@ These are the words motion designers use. In `index.html` each one runs live, an
 
 | Camera orbit | Iris transition |
 |---|---|
-| ![Camera](media/readme/learn-camera-orbit.gif) | ![Transition](media/readme/learn-transition-iris.gif) |
+| ![Camera](readme/assets/learn-camera-orbit.gif) | ![Transition](readme/assets/learn-transition-iris.gif) |
 
 ### 3. How to prompt for motion
 
 A good motion prompt reads like a director's brief. These ten parts cover almost everything; the first five do most of the work.
 
-<p align="center"><img src="media/readme/art/prompt-anatomy.svg" width="100%" alt="The ten parts of a motion brief as keyframes on one track. Deliverable, purpose, look, technique and timeline do most of the work. Motion feel, camera, text on screen, sound and checks follow."></p>
+<p align="center"><img src="readme/assets/art/prompt-anatomy.svg" width="100%" alt="The ten parts of a motion brief as keyframes on one track. Deliverable, purpose, look, technique and timeline do most of the work. Motion feel, camera, text on screen, sound and checks follow."></p>
 
 1. **Deliverable**: length, resolution, fps, format, where to save.
 2. **Purpose**: who watches and why.
@@ -324,7 +324,7 @@ A good motion prompt reads like a director's brief. These ten parts cover almost
 
 The "Your words, live" part of `index.html` lets you click prompt words and see the same title change:
 
-![Your words, live](media/readme/learn-your-words.gif)
+![Your words, live](readme/assets/learn-your-words.gif)
 
 **Mood to motion:**
 
@@ -339,7 +339,7 @@ The "Your words, live" part of `index.html` lets you click prompt words and see 
 
 **A full example**, played live in the page (the page version leaves out the grain and the vignette):
 
-![Logo reveal](media/readme/learn-logo-reveal.gif)
+![Logo reveal](readme/assets/learn-logo-reveal.gif)
 
 ```
 Make an 8-second 1080p60 logo reveal and save it to my desktop.
@@ -400,9 +400,9 @@ The prompt sentence is the same motion in words, with the numbers, so you can pa
 
 ## Cheat sheet
 
-<img src="media/readme/art/track-cheat-sheet.svg" width="100%" alt="Track 06: a prompt template and which tool to ask for">
+<img src="readme/assets/art/track-cheat-sheet.svg" width="100%" alt="Track 06: a prompt template and which tool to ask for">
 
-Also as one page: [docs/cheat-sheet.md](docs/cheat-sheet.md).
+Also as one page: [readme/cheat-sheet.md](readme/cheat-sheet.md).
 
 <!-- CHEATSHEET:START -->
 ### Prompt template
@@ -468,89 +468,89 @@ Give each technique one job, drive them from one clock, and say how they connect
 
 ## Catalog
 
-<img src="media/readme/art/track-catalog.svg" width="100%" alt="Track 07: 628 techniques, each with a preview and its prompt">
+<img src="readme/assets/art/track-catalog.svg" width="100%" alt="Track 07: 628 techniques, each with a preview and its prompt">
 
 Every technique Claude made for this project. Click a preview below or a name in the tables to open the card in `index.html` (open the file locally; the link jumps to the card).
 
-<p align="center"><img src="media/readme/art/catalog-overview.svg" width="100%" alt="The 13 catalog sections as bars, sized by technique count"></p>
+<p align="center"><img src="readme/assets/art/catalog-overview.svg" width="100%" alt="The 13 catalog sections as bars, sized by technique count"></p>
 
 <table>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-fluid"><img src="media/readme/cards/fluid.gif" width="100%" alt="Fluid simulation" loading="lazy"></a><br><sub>Fluid simulation</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-reaction"><img src="media/readme/cards/reaction.gif" width="100%" alt="Reaction-diffusion" loading="lazy"></a><br><sub>Reaction-diffusion</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-physarum"><img src="media/readme/cards/physarum.gif" width="100%" alt="Slime mold network" loading="lazy"></a><br><sub>Slime mold network</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-fluid"><img src="readme/assets/cards/fluid.gif" width="100%" alt="Fluid simulation" loading="lazy"></a><br><sub>Fluid simulation</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-reaction"><img src="readme/assets/cards/reaction.gif" width="100%" alt="Reaction-diffusion" loading="lazy"></a><br><sub>Reaction-diffusion</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-physarum"><img src="readme/assets/cards/physarum.gif" width="100%" alt="Slime mold network" loading="lazy"></a><br><sub>Slime mold network</sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-blackhole"><img src="media/readme/cards/blackhole.gif" width="100%" alt="Black hole" loading="lazy"></a><br><sub>Black hole</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-ocean"><img src="media/readme/cards/ocean.gif" width="100%" alt="Ocean waves" loading="lazy"></a><br><sub>Ocean waves</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-isocity"><img src="media/readme/cards/isocity.gif" width="100%" alt="Isometric city build" loading="lazy"></a><br><sub>Isometric city build</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-blackhole"><img src="readme/assets/cards/blackhole.gif" width="100%" alt="Black hole" loading="lazy"></a><br><sub>Black hole</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-ocean"><img src="readme/assets/cards/ocean.gif" width="100%" alt="Ocean waves" loading="lazy"></a><br><sub>Ocean waves</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-isocity"><img src="readme/assets/cards/isocity.gif" width="100%" alt="Isometric city build" loading="lazy"></a><br><sub>Isometric city build</sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-particletext"><img src="media/readme/cards/particletext.gif" width="100%" alt="Particle text" loading="lazy"></a><br><sub>Particle text</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-liquidtype"><img src="media/readme/cards/liquidtype.gif" width="100%" alt="Liquid-filled type" loading="lazy"></a><br><sub>Liquid-filled type</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-splitflap"><img src="media/readme/cards/splitflap.gif" width="100%" alt="Split-flap board" loading="lazy"></a><br><sub>Split-flap board</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-particletext"><img src="readme/assets/cards/particletext.gif" width="100%" alt="Particle text" loading="lazy"></a><br><sub>Particle text</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-liquidtype"><img src="readme/assets/cards/liquidtype.gif" width="100%" alt="Liquid-filled type" loading="lazy"></a><br><sub>Liquid-filled type</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-splitflap"><img src="readme/assets/cards/splitflap.gif" width="100%" alt="Split-flap board" loading="lazy"></a><br><sub>Split-flap board</sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-softblob"><img src="media/readme/cards/softblob.gif" width="100%" alt="Soft-body blobs (2D)" loading="lazy"></a><br><sub>Soft-body blobs (2D)</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-oscilloscope"><img src="media/readme/cards/oscilloscope.gif" width="100%" alt="Oscilloscope music" loading="lazy"></a><br><sub>Oscilloscope music</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-like"><img src="media/readme/cards/like.gif" width="100%" alt="Like-button burst" loading="lazy"></a><br><sub>Like-button burst</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-softblob"><img src="readme/assets/cards/softblob.gif" width="100%" alt="Soft-body blobs (2D)" loading="lazy"></a><br><sub>Soft-body blobs (2D)</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-oscilloscope"><img src="readme/assets/cards/oscilloscope.gif" width="100%" alt="Oscilloscope music" loading="lazy"></a><br><sub>Oscilloscope music</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-like"><img src="readme/assets/cards/like.gif" width="100%" alt="Like-button burst" loading="lazy"></a><br><sub>Like-button burst</sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-clip-liquid"><img src="media/readme/cards/clip-liquid.gif" width="100%" alt="Liquid pour" loading="lazy"></a><br><sub>Liquid pour</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-clip-cloth"><img src="media/readme/cards/clip-cloth.gif" width="100%" alt="Cloth simulation" loading="lazy"></a><br><sub>Cloth simulation</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-clip-unreal-niagara"><img src="media/readme/cards/clip-unreal-niagara.gif" width="100%" alt="Niagara particle vortex" loading="lazy"></a><br><sub>Niagara particle vortex</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-clip-liquid"><img src="readme/assets/cards/clip-liquid.gif" width="100%" alt="Liquid pour" loading="lazy"></a><br><sub>Liquid pour</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-clip-cloth"><img src="readme/assets/cards/clip-cloth.gif" width="100%" alt="Cloth simulation" loading="lazy"></a><br><sub>Cloth simulation</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-clip-unreal-niagara"><img src="readme/assets/cards/clip-unreal-niagara.gif" width="100%" alt="Niagara particle vortex" loading="lazy"></a><br><sub>Niagara particle vortex</sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-clip-shatter"><img src="media/readme/cards/clip-shatter.gif" width="100%" alt="Shatter in slow motion" loading="lazy"></a><br><sub>Shatter in slow motion</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-clip-cycles-photoreal"><img src="media/readme/cards/clip-cycles-photoreal.gif" width="100%" alt="Photoreal product turntable" loading="lazy"></a><br><sub>Photoreal product turntable</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-clip-webgpu"><img src="media/readme/cards/clip-webgpu.gif" width="100%" alt="WebGPU: one million particles" loading="lazy"></a><br><sub>WebGPU: one million particles</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-clip-shatter"><img src="readme/assets/cards/clip-shatter.gif" width="100%" alt="Shatter in slow motion" loading="lazy"></a><br><sub>Shatter in slow motion</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-clip-cycles-photoreal"><img src="readme/assets/cards/clip-cycles-photoreal.gif" width="100%" alt="Photoreal product turntable" loading="lazy"></a><br><sub>Photoreal product turntable</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-clip-webgpu"><img src="readme/assets/cards/clip-webgpu.gif" width="100%" alt="WebGPU: one million particles" loading="lazy"></a><br><sub>WebGPU: one million particles</sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-clip-threejs-render"><img src="media/readme/cards/clip-threejs-render.gif" width="100%" alt="Three.js rendered to video" loading="lazy"></a><br><sub>Three.js rendered to video</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-clip-remotion"><img src="media/readme/cards/clip-remotion.gif" width="100%" alt="Remotion: React to video" loading="lazy"></a><br><sub>Remotion: React to video</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-clip-hyperframes"><img src="media/readme/cards/clip-hyperframes.gif" width="100%" alt="HyperFrames: HTML to video" loading="lazy"></a><br><sub>HyperFrames: HTML to video</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-clip-threejs-render"><img src="readme/assets/cards/clip-threejs-render.gif" width="100%" alt="Three.js rendered to video" loading="lazy"></a><br><sub>Three.js rendered to video</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-clip-remotion"><img src="readme/assets/cards/clip-remotion.gif" width="100%" alt="Remotion: React to video" loading="lazy"></a><br><sub>Remotion: React to video</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-clip-hyperframes"><img src="readme/assets/cards/clip-hyperframes.gif" width="100%" alt="HyperFrames: HTML to video" loading="lazy"></a><br><sub>HyperFrames: HTML to video</sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-clip-manim"><img src="media/readme/cards/clip-manim.gif" width="100%" alt="Manim: math animation" loading="lazy"></a><br><sub>Manim: math animation</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-clip-speed-ramp"><img src="media/readme/cards/clip-speed-ramp.gif" width="100%" alt="Speed ramp" loading="lazy"></a><br><sub>Speed ramp</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-clip-datamosh"><img src="media/readme/cards/clip-datamosh.gif" width="100%" alt="Datamosh" loading="lazy"></a><br><sub>Datamosh</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-clip-manim"><img src="readme/assets/cards/clip-manim.gif" width="100%" alt="Manim: math animation" loading="lazy"></a><br><sub>Manim: math animation</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-clip-speed-ramp"><img src="readme/assets/cards/clip-speed-ramp.gif" width="100%" alt="Speed ramp" loading="lazy"></a><br><sub>Speed ramp</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-clip-datamosh"><img src="readme/assets/cards/clip-datamosh.gif" width="100%" alt="Datamosh" loading="lazy"></a><br><sub>Datamosh</sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-ui2-glass"><img src="media/readme/cards/ui2-glass.gif" width="100%" alt="Liquid glass lens" loading="lazy"></a><br><sub>Liquid glass lens</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-g2-planet"><img src="media/readme/cards/g2-planet.gif" width="100%" alt="Living planet" loading="lazy"></a><br><sub>Living planet</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-clip-toon-line-art"><img src="media/readme/cards/clip-toon-line-art.gif" width="100%" alt="Anime floating island" loading="lazy"></a><br><sub>Anime floating island</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-ui2-glass"><img src="readme/assets/cards/ui2-glass.gif" width="100%" alt="Liquid glass lens" loading="lazy"></a><br><sub>Liquid glass lens</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-g2-planet"><img src="readme/assets/cards/g2-planet.gif" width="100%" alt="Living planet" loading="lazy"></a><br><sub>Living planet</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-clip-toon-line-art"><img src="readme/assets/cards/clip-toon-line-art.gif" width="100%" alt="Anime floating island" loading="lazy"></a><br><sub>Anime floating island</sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-mg2-walk"><img src="media/readme/cards/mg2-walk.gif" width="100%" alt="Procedural walk cycle" loading="lazy"></a><br><sub>Procedural walk cycle</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-t2-neon"><img src="media/readme/cards/t2-neon.gif" width="100%" alt="Neon sign power-on" loading="lazy"></a><br><sub>Neon sign power-on</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-clip-exploded-view"><img src="media/readme/cards/clip-exploded-view.gif" width="100%" alt="Exploded product view" loading="lazy"></a><br><sub>Exploded product view</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-mg2-walk"><img src="readme/assets/cards/mg2-walk.gif" width="100%" alt="Procedural walk cycle" loading="lazy"></a><br><sub>Procedural walk cycle</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-t2-neon"><img src="readme/assets/cards/t2-neon.gif" width="100%" alt="Neon sign power-on" loading="lazy"></a><br><sub>Neon sign power-on</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-clip-exploded-view"><img src="readme/assets/cards/clip-exploded-view.gif" width="100%" alt="Exploded product view" loading="lazy"></a><br><sub>Exploded product view</sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-x-raster"><img src="media/readme/cards/x-raster.gif" width="100%" alt="Software rasterizer" loading="lazy"></a><br><sub>Software rasterizer</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-au2-polyrhythm"><img src="media/readme/cards/au2-polyrhythm.gif" width="100%" alt="Polyrhythm arcs" loading="lazy"></a><br><sub>Polyrhythm arcs</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-clip-rust-pathtracer"><img src="media/readme/cards/clip-rust-pathtracer.gif" width="100%" alt="Spectral path tracer in Rust" loading="lazy"></a><br><sub>Spectral path tracer in Rust</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-x-raster"><img src="readme/assets/cards/x-raster.gif" width="100%" alt="Software rasterizer" loading="lazy"></a><br><sub>Software rasterizer</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-au2-polyrhythm"><img src="readme/assets/cards/au2-polyrhythm.gif" width="100%" alt="Polyrhythm arcs" loading="lazy"></a><br><sub>Polyrhythm arcs</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-clip-rust-pathtracer"><img src="readme/assets/cards/clip-rust-pathtracer.gif" width="100%" alt="Spectral path tracer in Rust" loading="lazy"></a><br><sub>Spectral path tracer in Rust</sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-l2-d3-globe"><img src="media/readme/cards/l2-d3-globe.gif" width="100%" alt="Dotted globe with flight arcs" loading="lazy"></a><br><sub>Dotted globe with flight arcs</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-s2-attractors"><img src="media/readme/cards/s2-attractors.gif" width="100%" alt="Strange attractors" loading="lazy"></a><br><sub>Strange attractors</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-clip-unreal-lumen"><img src="media/readme/cards/clip-unreal-lumen.gif" width="100%" alt="Lumen daylight time-lapse" loading="lazy"></a><br><sub>Lumen daylight time-lapse</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-l2-d3-globe"><img src="readme/assets/cards/l2-d3-globe.gif" width="100%" alt="Dotted globe with flight arcs" loading="lazy"></a><br><sub>Dotted globe with flight arcs</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-s2-attractors"><img src="readme/assets/cards/s2-attractors.gif" width="100%" alt="Strange attractors" loading="lazy"></a><br><sub>Strange attractors</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-clip-unreal-lumen"><img src="readme/assets/cards/clip-unreal-lumen.gif" width="100%" alt="Lumen daylight time-lapse" loading="lazy"></a><br><sub>Lumen daylight time-lapse</sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-h2-lenia"><img src="media/readme/cards/h2-lenia.gif" width="100%" alt="Lenia creatures" loading="lazy"></a><br><sub>Lenia creatures</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-clip-go-flip-hourglass"><img src="media/readme/cards/clip-go-flip-hourglass.gif" width="100%" alt="Liquid hourglass (FLIP solver in Go)" loading="lazy"></a><br><sub>Liquid hourglass (FLIP solver in Go)</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-clip-taichi-mpm"><img src="media/readme/cards/clip-taichi-mpm.gif" width="100%" alt="Taichi: water, jelly and snow (MPM)" loading="lazy"></a><br><sub>Taichi: water, jelly and snow (MPM)</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-h2-lenia"><img src="readme/assets/cards/h2-lenia.gif" width="100%" alt="Lenia creatures" loading="lazy"></a><br><sub>Lenia creatures</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-clip-go-flip-hourglass"><img src="readme/assets/cards/clip-go-flip-hourglass.gif" width="100%" alt="Liquid hourglass (FLIP solver in Go)" loading="lazy"></a><br><sub>Liquid hourglass (FLIP solver in Go)</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-clip-taichi-mpm"><img src="readme/assets/cards/clip-taichi-mpm.gif" width="100%" alt="Taichi: water, jelly and snow (MPM)" loading="lazy"></a><br><sub>Taichi: water, jelly and snow (MPM)</sub></td>
 </tr>
 </table>
 
 <!-- CATALOG:START -->
-**628 techniques**: 552 run live in the page (513 with sliders), 76 are rendered clips. Each section is folded below. For previews, open [CATALOG.md](CATALOG.md): one page per section.
+**628 techniques**: 552 run live in the page (513 with sliders), 76 are rendered clips. Each section is folded below. For previews, open [CATALOG.md](readme/CATALOG.md): one page per section.
 
 ### The reel, scene by scene (9)
 
 <details>
 <summary><b>Show all 9 techniques with prompts</b> <sub>SECTION&nbsp;01&nbsp;OF&nbsp;14&nbsp;/&nbsp;9&nbsp;CLIPS</sub><br>Scenes and transitions of the first reel.</summary>
 
-[Previews of this section](catalog/reel.md)
+[Previews of this section](readme/catalog/reel.md)
 
 | Technique | Made with | Runs on | Prompt to copy |
 |---|---|---|---|
@@ -571,7 +571,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 <details>
 <summary><b>Show all 230 techniques with prompts</b> <sub>SECTION&nbsp;02&nbsp;OF&nbsp;14&nbsp;/&nbsp;230&nbsp;LIVE</sub><br>Toys to poke, drag, pluck and break, each with sliders to tinker with.</summary>
 
-[Previews of this section](catalog/play.md)
+[Previews of this section](readme/catalog/play.md)
 
 | Technique | Made with | Runs on | Prompt to copy |
 |---|---|---|---|
@@ -813,7 +813,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 <details>
 <summary><b>Show all 36 techniques with prompts</b> <sub>SECTION&nbsp;03&nbsp;OF&nbsp;14&nbsp;/&nbsp;36&nbsp;LIVE</sub><br>Two or three techniques in one shot, each card linked to the cards it is built from.</summary>
 
-[Previews of this section](catalog/combo.md)
+[Previews of this section](readme/catalog/combo.md)
 
 | Technique | Made with | Runs on | Prompt to copy |
 |---|---|---|---|
@@ -861,7 +861,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 <details>
 <summary><b>Show all 39 techniques with prompts</b> <sub>SECTION&nbsp;04&nbsp;OF&nbsp;14&nbsp;/&nbsp;39&nbsp;LIVE</sub><br>Kinetic type, reveals, scrambles and letters that melt, fill or fly.</summary>
 
-[Previews of this section](catalog/type.md)
+[Previews of this section](readme/catalog/type.md)
 
 | Technique | Made with | Runs on | Prompt to copy |
 |---|---|---|---|
@@ -912,7 +912,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 <details>
 <summary><b>Show all 36 techniques with prompts</b> <sub>SECTION&nbsp;05&nbsp;OF&nbsp;14&nbsp;/&nbsp;36&nbsp;LIVE</sub><br>Shape layers, paths, morphs, parallax and other 2D animation.</summary>
 
-[Previews of this section](catalog/mg.md)
+[Previews of this section](readme/catalog/mg.md)
 
 | Technique | Made with | Runs on | Prompt to copy |
 |---|---|---|---|
@@ -960,7 +960,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 <details>
 <summary><b>Show all 35 techniques with prompts</b> <sub>SECTION&nbsp;06&nbsp;OF&nbsp;14&nbsp;/&nbsp;35&nbsp;LIVE</sub><br>Buttons, loaders, toggles, cards and transitions for apps and sites.</summary>
 
-[Previews of this section](catalog/ui.md)
+[Previews of this section](readme/catalog/ui.md)
 
 | Technique | Made with | Runs on | Prompt to copy |
 |---|---|---|---|
@@ -1007,7 +1007,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 <details>
 <summary><b>Show all 60 techniques with prompts</b> <sub>SECTION&nbsp;07&nbsp;OF&nbsp;14&nbsp;/&nbsp;60&nbsp;LIVE</sub><br>Flow fields, flocks, cloth, sand, slime mold and generative art.</summary>
 
-[Previews of this section](catalog/sim.md)
+[Previews of this section](readme/catalog/sim.md)
 
 | Technique | Made with | Runs on | Prompt to copy |
 |---|---|---|---|
@@ -1079,7 +1079,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 <details>
 <summary><b>Show all 51 techniques with prompts</b> <sub>SECTION&nbsp;08&nbsp;OF&nbsp;14&nbsp;/&nbsp;51&nbsp;LIVE</sub><br>Fragment shaders: fluids, fractals, ray marching, noise and post effects.</summary>
 
-[Previews of this section](catalog/gpu.md)
+[Previews of this section](readme/catalog/gpu.md)
 
 | Technique | Made with | Runs on | Prompt to copy |
 |---|---|---|---|
@@ -1142,7 +1142,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 <details>
 <summary><b>Show all 22 techniques with prompts</b> <sub>SECTION&nbsp;09&nbsp;OF&nbsp;14&nbsp;/&nbsp;22&nbsp;LIVE</sub><br>Motion that makes or follows sound: synths, visualizers, beat sync.</summary>
 
-[Previews of this section](catalog/audio.md)
+[Previews of this section](readme/catalog/audio.md)
 
 | Technique | Made with | Runs on | Prompt to copy |
 |---|---|---|---|
@@ -1176,7 +1176,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 <details>
 <summary><b>Show all 25 techniques with prompts</b> <sub>SECTION&nbsp;10&nbsp;OF&nbsp;14&nbsp;/&nbsp;25&nbsp;LIVE</sub><br>The same ideas with Three.js, GSAP, PixiJS, p5.js, D3, Matter.js and more.</summary>
 
-[Previews of this section](catalog/libs.md)
+[Previews of this section](readme/catalog/libs.md)
 
 | Technique | Made with | Runs on | Prompt to copy |
 |---|---|---|---|
@@ -1213,7 +1213,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 <details>
 <summary><b>Show all 33 techniques with prompts</b> <sub>SECTION&nbsp;11&nbsp;OF&nbsp;14&nbsp;/&nbsp;33&nbsp;CLIPS</sub><br>Blender and Unreal shots: physics, cloth, liquid, fire, Lumen, Niagara.</summary>
 
-[Previews of this section](catalog/engine.md)
+[Previews of this section](readme/catalog/engine.md)
 
 | Technique | Made with | Runs on | Prompt to copy |
 |---|---|---|---|
@@ -1258,7 +1258,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 <details>
 <summary><b>Show all 10 techniques with prompts</b> <sub>SECTION&nbsp;12&nbsp;OF&nbsp;14&nbsp;/&nbsp;10&nbsp;CLIPS</sub><br>Remotion, HyperFrames, Motion Canvas, Manim, Taichi and other code-to-video tools.</summary>
 
-[Previews of this section](catalog/tools.md)
+[Previews of this section](readme/catalog/tools.md)
 
 | Technique | Made with | Runs on | Prompt to copy |
 |---|---|---|---|
@@ -1280,7 +1280,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 <details>
 <summary><b>Show all 17 techniques with prompts</b> <sub>SECTION&nbsp;13&nbsp;OF&nbsp;14&nbsp;/&nbsp;17&nbsp;CLIPS</sub><br>Work on footage: speed ramps, grades, datamosh, tracking, stabilization.</summary>
 
-[Previews of this section](catalog/edit.md)
+[Previews of this section](readme/catalog/edit.md)
 
 | Technique | Made with | Runs on | Prompt to copy |
 |---|---|---|---|
@@ -1309,7 +1309,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 <details>
 <summary><b>Show all 25 techniques with prompts</b> <sub>SECTION&nbsp;14&nbsp;OF&nbsp;14&nbsp;/&nbsp;18&nbsp;LIVE&nbsp;/&nbsp;7&nbsp;CLIPS</sub><br>Renderers, solvers and synths written with no engine or library.</summary>
 
-[Previews of this section](catalog/scratch.md)
+[Previews of this section](readme/catalog/scratch.md)
 
 | Technique | Made with | Runs on | Prompt to copy |
 |---|---|---|---|
@@ -1344,7 +1344,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 
 ## Tools used here
 
-<img src="media/readme/art/track-tools.svg" width="100%" alt="Track 08: what made each part">
+<img src="readme/assets/art/track-tools.svg" width="100%" alt="Track 08: what made each part">
 
 Every tool below made something in the catalog on the reference machine (Ryzen 9 9950X, Radeon RX 9070 XT), a Windows 11 PC with no NVIDIA GPU.
 
@@ -1374,7 +1374,7 @@ Every tool below made something in the catalog on the reference machine (Ryzen 9
 
 ## Reproduce
 
-<img src="media/readme/art/track-reproduce.svg" width="100%" alt="Track 09: rebuild any clip, reel, image or check">
+<img src="readme/assets/art/track-reproduce.svg" width="100%" alt="Track 09: rebuild any clip, reel, image or check">
 
 Install only the tools for the part you rebuild.
 
@@ -1412,9 +1412,10 @@ Fonts: several renders use Windows fonts (Bahnschrift, Segoe UI, Consolas, Casca
 index.html              Motion Studio: the whole resource in one offline page
 README.md               this page
 CHANGELOG.md            what changed in each version
-CATALOG.md              the list of preview pages (generated)
-catalog/                one page per section: previews and prompts (generated)
-docs/                   tutorial and cheat sheet (copied into this README)
+readme/                 everything only this README needs, apart from the page's files
+  assets/               preview GIFs (cards/), hero GIFs, posters and SVG art (art/)
+  CATALOG.md, catalog/  one page per section: previews and prompts (generated)
+  tutorial.md, cheat-sheet.md   sources of the Tutorial and Cheat sheet chapters
 LICENSE                 MIT License
 THIRD_PARTY_NOTICES.md  third-party libraries, data and fonts, with their licenses
 media/
@@ -1424,7 +1425,7 @@ media/
   tools/                Remotion, HyperFrames, Motion Canvas, Manim, Three.js, WebGPU, Taichi,
                         Matplotlib, PyVista and FFmpeg-graph clips, plus the Rust and Go clips
   edit/                 FFmpeg editing tricks
-  readme/               previews (cards/), GIFs, posters and SVG art (art/) for the docs
+  highlights/           the 16 previews the page shows under Highlights
 site/
   site.css, site.js     page styles and wiring
   learn/                the Learn section demos and the Motion workbench (wb-*.js)
@@ -1448,7 +1449,7 @@ scripts/                catalog build, site check, README generation and art
 
 ## License
 
-<img src="media/readme/art/track-license.svg" width="100%" alt="Track 10: MIT, credits and maintenance">
+<img src="readme/assets/art/track-license.svg" width="100%" alt="Track 10: MIT, credits and maintenance">
 
 Copyright (c) 2026 Dor5hacham.
 
@@ -1471,4 +1472,4 @@ Motion Studio is an independent project. It is not affiliated with or endorsed b
 
 I maintain this repository from time to time, but not always. Issues and pull requests are welcome, but they can wait a long time for an answer, and some may get no answer. If you need a change fast, fork the repository: the license lets you keep your own copy going.
 
-<p align="center"><img src="media/readme/art/footer.svg" width="100%" alt="Out point: every frame from code. Motion Studio, (c) 2026 Dor5hacham, MIT License."></p>
+<p align="center"><img src="readme/assets/art/footer.svg" width="100%" alt="Out point: every frame from code. Motion Studio, (c) 2026 Dor5hacham, MIT License."></p>
