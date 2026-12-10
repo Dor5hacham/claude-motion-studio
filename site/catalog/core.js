@@ -5,8 +5,9 @@
 
 // Shared runtime for Motion Examples.html.
 // EX.add({...}) registers a demo card. Each demo's setup(stage) returns frame(t, dt),
-// which the loop calls only while the card is on screen. GPU demos share one WebGL2
-// context through EX.G and copy their result into their own 2D canvas.
+// which the loop calls only while the card is on screen and its shader programs are
+// linked. GPU demos share one WebGL2 context through EX.G and copy their result into
+// their own 2D canvas.
 (function () {
   const EX = (window.EX = /** @type {any} */ ({ cards: [] }));
   EX.C = { bg: '#0b0b10', cream: '#f4efe6', coral: '#ff5a36', amber: '#ffb020', cyan: '#2bc4e6', violet: '#7a5cff', navy: '#1d1b3a', paper: '#efe8dc', green: '#5fd38d' };
@@ -42,6 +43,12 @@
   G.canvas = document.createElement('canvas'); G.canvas.width = 960; G.canvas.height = 540;
   G.gl = G.canvas.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false, premultipliedAlpha: false });
   const gl = G.gl;
+  const realClock = performance.now === Performance.prototype.now;
+  const KHR = gl && realClock && gl.getExtension('KHR_parallel_shader_compile');
+  function check(r) {
+    r.sh.forEach((s, i) => { if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s) + '\n' + (i ? r.fs : G.VS)); });
+    if (!gl.getProgramParameter(r.p, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(r.p));
+  }
   if (gl) {
     G.floatOK = !!gl.getExtension('EXT_color_buffer_float');
     gl.getExtension('OES_texture_float_linear');
@@ -59,12 +66,12 @@ float fbm(vec2 p){float s=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<5;
 vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
 `;
     G.prog = function (fsBody) {
-      const p = gl.createProgram();
-      const mk = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(s) + '\n' + src); } gl.attachShader(p, s); };
-      mk(gl.VERTEX_SHADER, G.VS); mk(gl.FRAGMENT_SHADER, G.HEAD + fsBody); gl.linkProgram(p);
-      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(p));
-      const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
-      for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name.replace('[0]', '')] = gl.getUniformLocation(p, a.name); }
+      const p = gl.createProgram(), fs = G.HEAD + fsBody;
+      const mk = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); return s; };
+      const r = { p, fs, sh: [mk(gl.VERTEX_SHADER, G.VS), mk(gl.FRAGMENT_SHADER, fs)] };
+      gl.linkProgram(p);
+      if (KHR && building) building.wait.push(r); else check(r);
+      const u = new Proxy(Object.create(null), { get: (c, k) => k in c ? c[k] : (c[k] = gl.getUniformLocation(p, String(k))) });
       return { p, u };
     };
     // Render target; float targets hold simulation state.
@@ -111,6 +118,12 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
 
   // ---------- cards ----------
   const TAG = { CPU: 'cpu', GPU: 'gpu', WEB: 'web', ENGINE: 'engine' };
+  let building = null;
+  function runSetup(L) {
+    L.wait = []; building = L;
+    try { L.frame = L.d.setup(L.el, L); } catch (err) { console.error(L.d.id, err); }
+    building = null;
+  }
   EX.add = function (d) { EX.cards.push(d); };
   // Adds tweak sliders (and optionally a templated prompt) to a card registered elsewhere.
   EX.tweak = function (id, params, prompt) { const d = EX.cards.find(c => c.id === id); if (!d) { console.warn('EX.tweak: no card', id); return; } d.params = params; if (prompt) d.prompt = prompt; };
@@ -134,7 +147,7 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
       else if (d.kind === 'video') { stage = document.createElement('video'); stage.muted = true; stage.loop = true; stage.playsInline = true; stage.dataset.src = d.src; }
       else { stage = document.createElement('canvas'); stage.width = w; stage.height = h; }
       const sw = document.createElement('div'); sw.className = 'stagewrap'; sw.appendChild(stage); card.appendChild(sw); if (d.kind === 'dom') fitDom.observe(sw);
-      const L = { el: stage, vis: false, t: 0, started: false, d, frame: null, speed: 1, paused: false, acc: 0, p: {} };
+      const L = { el: stage, vis: false, t: 0, started: false, d, frame: null, speed: 1, paused: false, acc: 0, p: {}, wait: [] };
       (d.params || []).forEach(q => { L.p[q.key] = q.value; });
       // Playback bar: pause, replay, speed; plus a Tweak toggle when the demo has its own parameters.
       const bar = document.createElement('div'); bar.className = 'tweakbar';
@@ -142,7 +155,7 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
       card.appendChild(bar);
       const pauseB = /** @type {HTMLButtonElement} */ (bar.querySelector('.tb-pause'));
       pauseB.onclick = () => { L.paused = !L.paused; pauseB.textContent = L.paused ? 'Play' : 'Pause'; pauseB.classList.toggle('on', L.paused); if (d.kind === 'video') L.paused ? stage.pause() : stage.play().catch(() => {}); };
-      /** @type {HTMLButtonElement} */ (bar.querySelector('.tb-replay')).onclick = () => { L.t = 0; L.acc = 0; if (d.kind === 'video') { stage.currentTime = 0; return; } if (!L.started) return; if (d.kind === 'dom') stage.innerHTML = ''; try { L.frame = d.setup(stage, L); } catch (err) { console.error(d.id, err); } };
+      /** @type {HTMLButtonElement} */ (bar.querySelector('.tb-replay')).onclick = () => { L.t = 0; L.acc = 0; if (d.kind === 'video') { stage.currentTime = 0; return; } if (!L.started) return; if (d.kind === 'dom') stage.innerHTML = ''; runSetup(L); };
       const sp = /** @type {HTMLInputElement} */ (bar.querySelector('.tb-speed input')), spL = bar.querySelector('.tb-speed b');
       // Clips with a soundtrack start muted; the Sound button unmutes this one video.
       const soundB = /** @type {HTMLButtonElement} */ (bar.querySelector('.tb-sound'));
@@ -186,7 +199,7 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
     if (L.vis && !L.started) {
       L.started = true;
       if (L.d.kind === 'video') { L.el.src = L.el.dataset.src; L.el.playbackRate = L.speed; }
-      else { try { L.frame = L.d.setup(L.el, L); } catch (err) { console.error(L.d.id, err); } }
+      else runSetup(L);
     }
     if (L.d.kind === 'video') { if (L.vis && !L.paused) L.el.play().catch(() => {}); else L.el.pause(); }
   }), { rootMargin: '100px', threshold: 0.01 });
@@ -195,7 +208,8 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
   function tick(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     for (const L of EX.loops) {
-      if (!L.vis || !L.frame || L.paused) continue;
+      while (L.wait.length && gl.getProgramParameter(L.wait[0].p, KHR.COMPLETION_STATUS_KHR)) check(L.wait.shift());
+      if (L.wait.length || !L.vis || !L.frame || L.paused) continue;
       try {
         if (L.d.stepped) { L.acc += L.speed; while (L.acc >= 1) { L.acc -= 1; L.t += dt; L.frame(L.t, dt); } }
         else { L.t += dt * L.speed; L.frame(L.t, dt * L.speed); }
