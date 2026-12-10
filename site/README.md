@@ -13,10 +13,11 @@
 | `learn/live-compare.js` | The with-vs-without comparisons, easing race, frames and fps |
 | `learn/live-scenes.js` | Camera rig, transition player, post-effects stack, moods, "your words, live", logo reveal |
 | `learn/wb-*.js` | The Motion workbench instruments: easing curve editor, spring designer, stagger choreographer, motion path maker |
-| `catalog/core.js` | The card runtime: `EX.add`, `EX.tweak`, playback bar, tweak sliders, shared WebGL context `EX.G` |
+| `catalog/core.js` | The card runtime: `EX.add`, `EX.tweak`, playback bar, tweak sliders, recipe links (`mix`), shared WebGL context `EX.G` |
 | `catalog/fx-source.js` | The post-effects source frame as a data URI |
 | `catalog/techniques/*.js` | The live technique demos, grouped by file (type, UI, simulation, GPU, sound, libraries, built from scratch) |
 | `catalog/play/*.js` | The Playground toys, one file per family |
+| `catalog/combo/*.js` | The combo cards: two or three techniques in one shot |
 | `catalog/clips-meta.json` | Descriptions of every rendered clip in `media/` |
 | `catalog/clips.js` | Generated from `clips-meta.json` by `scripts/build_catalog.py` |
 | `catalog/engine.js` | Turns every entry of `clips.js` into a video card |
@@ -24,11 +25,11 @@
 
 ## Add a live demo
 
-Add an `EX.add({...})` call to a file in `catalog/techniques/` or `catalog/play/`, or to a new file there with its own `<script>` tag in `index.html` (after `core.js` and before `site.js`, which builds the cards). A new file starts with the project's license header.
+Add an `EX.add({...})` call to a file in `catalog/techniques/`, `catalog/play/` or `catalog/combo/`, or to a new file there with its own `<script>` tag in `index.html` (after `core.js` and before `site.js`, which builds the cards). A new file starts with the project's license header.
 
 ```js
 EX.add({
-  cat: 'sim',                       // section: reel, play, type, mg, ui, sim, gpu, audio, libs, engine, tools, edit, scratch
+  cat: 'sim',                       // section: reel, play, combo, type, mg, ui, sim, gpu, audio, libs, engine, tools, edit, scratch
   id: 'mydemo',                     // card id becomes ex-mydemo (linkable as index.html#ex-mydemo)
   title: 'My demo', aka: 'other names', tool: 'Canvas 2D', runs: 'CPU',   // runs: CPU, GPU, WEB, ENGINE
   notice: 'What you see and how it works, in 2 or 3 plain sentences.',
@@ -42,7 +43,7 @@ EX.add({
 });
 ```
 
-Options: `kind: 'dom'` gives a 640x360 `<div>` instead of a canvas. Under 1100 px `core.js` sets `--k` on it and the stage is scaled down to the card width, so pointer input must be turned into stage pixels: map positions with `(e.clientX - r.left) * 640 / r.width`, and scale drag deltas the same way, `(e.clientX - lastX) * 640 / r.width`, with `r` from the stage's `getBoundingClientRect()`. Raw deltas make the content move slower than the pointer on phones. `w` and `h` change the canvas size from 640x360. A slider in `params` can also take `unit` (text after the value), `dec` (decimal places) and `restart: true` (run `setup` again when it moves). `controls: [{ label, fn: L => ... }]` adds buttons; `stepped: true` marks simulations that advance one step per call. GPU demos share one WebGL2 context through `EX.G` (see `catalog/techniques/gpu.js`): browsers allow only a few contexts per page.
+Options: `kind: 'dom'` gives a 640x360 `<div>` instead of a canvas. Under 1100 px `core.js` sets `--k` on it and the stage is scaled down to the card width, so pointer input must be turned into stage pixels: map positions with `(e.clientX - r.left) * 640 / r.width`, and scale drag deltas the same way, `(e.clientX - lastX) * 640 / r.width`, with `r` from the stage's `getBoundingClientRect()`. Raw deltas make the content move slower than the pointer on phones. `w` and `h` change the canvas size from 640x360. A slider in `params` can also take `unit` (text after the value), `dec` (decimal places) and `restart: true` (run `setup` again when it moves). `controls: [{ label, fn: L => ... }]` adds buttons; `stepped: true` marks simulations that advance one step per call. GPU demos share one WebGL2 context through `EX.G` (see `catalog/techniques/gpu.js`): browsers allow only a few contexts per page. `mix: ['boids', 'particletext']` lists the ids of the cards a demo is built from; the card shows them as "Built from" links and search finds them by those names.
 
 Each catalog section shows its first 6 cards and a "Show all" button (`FOLD` in `site.js`); a search or a filter shows every match. Put the strongest cards of a section first. A link to a card (`#ex-...`) opens its folded section, and clears a search or filter that hides it.
 
@@ -52,6 +53,14 @@ A toy (`cat: 'play'`) has two more rules, because the third reel and the README 
 
 - Put it in a file in `catalog/play/` and use only what `core.js` provides. `source/reel3/capture.mjs` loads just `core.js` and those files.
 - Add a gesture entry for it in `source/reel3/gestures/`, which tells the scripted cursor what to do. The format is in `source/reel3/README.md`.
+
+### Combo cards
+
+A combo card (`cat: 'combo'`, in `catalog/combo/`) puts two or three techniques that have their own cards into one shot. It has the same rules as a Playground toy, because reel 4 is captured from it:
+
+- Give it a `mix` list of 2 or 3 existing card ids, and say in `notice` how the parts feed each other.
+- Use only what `core.js` provides, use `EX.rng(seed)` for random numbers and the `t` argument for time, and make it look good with no input. `source/reel3/capture.mjs --cat combo` loads just `core.js` and the combo files.
+- Add an entry for it to `source/reel4/gestures.json` (same format as the Playground gestures).
 
 ## Add a workbench instrument
 

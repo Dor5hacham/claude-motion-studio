@@ -116,12 +116,18 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
   EX.tweak = function (id, params, prompt) { const d = EX.cards.find(c => c.id === id); if (!d) { console.warn('EX.tweak: no card', id); return; } d.params = params; if (prompt) d.prompt = prompt; };
   // Fills {key} placeholders in a prompt with the current tweak values.
   const fill = (txt, d, p) => txt.replace(/\{(\w+)\}/g, (m, k) => { const q = (d.params || []).find(x => x.key === k); if (!q || p[k] === undefined) return m; const dec = q.dec !== undefined ? q.dec : (String(q.step).split('.')[1] || '').length; return (+p[k]).toFixed(dec) + (q.unit || ''); });
+  // A combo card names the cards it is built from (d.mix: card ids) as links, joined by a plus.
+  const mixOf = d => {
+    if (!d.mix) return '';
+    const parts = d.mix.map(id => { const c = EX.cards.find(x => x.id === id); if (!c) console.error('mix: no card ' + id + ' in ' + d.id); return `<a href="#ex-${id}">${c ? c.title : id}</a>`; });
+    return `<p class="mix"><b>Built from:</b> ${parts.join(' <i>+</i> ')}</p>`;
+  };
   // DOM stages are laid out at 640 x 360; --k scales one down to its card width (site.css, under 1100 px).
   const fitDom = new ResizeObserver(es => es.forEach(e => /** @type {HTMLElement} */ (e.target.firstElementChild).style.setProperty('--k', String(Math.min(1, e.contentRect.width / 640)))));
   EX.build = function () {
     for (const d of EX.cards) {
       const host = document.getElementById('cat-' + d.cat); if (!host) continue;
-      const card = document.createElement('article'); card.className = 'ex'; card.id = 'ex-' + d.id; card.dataset.search = (d.title + ' ' + d.aka + ' ' + d.tool + ' ' + d.cat).toLowerCase();
+      const card = document.createElement('article'); card.className = 'ex'; card.id = 'ex-' + d.id; card.dataset.search = (d.title + ' ' + d.aka + ' ' + d.tool + ' ' + d.cat + ' ' + (d.mix || []).map(id => (EX.cards.find(x => x.id === id) || { title: '' }).title).join(' ')).toLowerCase();
       const w = d.w || 640, h = d.h || 360;
       let stage;
       if (d.kind === 'dom') { stage = document.createElement('div'); stage.className = 'domstage'; }
@@ -164,7 +170,7 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
       const info = document.createElement('div'); info.className = 'info';
       info.innerHTML = `<h3>${d.title}</h3><div class="aka">Also called: ${d.aka}</div>
         <div class="tags"><span class="tag ${TAG[d.runs] || 'cpu'}">${d.runs}</span><span class="tool">${d.tool}</span></div>
-        <p>${d.notice}</p>${d.use ? `<p class="use"><b>Good for:</b> ${d.use}</p>` : ''}
+        <p>${d.notice}</p>${d.use ? `<p class="use"><b>Good for:</b> ${d.use}</p>` : ''}${mixOf(d)}
         <div class="say"><button class="copy">Copy</button><span></span></div>`;
       const promptSpan = info.querySelector('.say span'); promptSpan.textContent = fill(d.prompt, d, L.p);
       /** @type {HTMLButtonElement} */ (info.querySelector('.copy')).onclick = e => { navigator.clipboard.writeText(promptSpan.textContent); /** @type {HTMLElement} */ (e.target).textContent = 'Copied'; setTimeout(() => /** @type {HTMLElement} */ (e.target).textContent = 'Copy', 1200); };

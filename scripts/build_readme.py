@@ -23,6 +23,7 @@ LIMIT = 512_000
 SECTIONS = [
     ("reel", "The reel, scene by scene", "Scenes and transitions of the first reel."),
     ("play", "Playground", "Toys to poke, drag, pluck and break, each with sliders to tinker with."),
+    ("combo", "Combos", "Two or three techniques in one shot, each card linked to the cards it is built from."),
     ("type", "Text in motion", "Kinetic type, reveals, scrambles and letters that melt, fill or fly."),
     ("mg", "2D motion graphics", "Shape layers, paths, morphs, parallax and other 2D animation."),
     ("ui", "App and web UI motion", "Buttons, loaders, toggles, cards and transitions for apps and sites."),

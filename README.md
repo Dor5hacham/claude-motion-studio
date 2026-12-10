@@ -1,4 +1,4 @@
-<p align="center"><img src="media/readme/art/banner.svg" width="100%" alt="Motion Studio drawn as a motion editor: 568 techniques, 230 toys to play, 495 that run live and 3 code-made reels, over a timeline with a moving playhead"></p>
+<p align="center"><img src="media/readme/art/banner.svg" width="100%" alt="Motion Studio drawn as a motion editor: 604 techniques, 230 toys to play, 531 that run live and 4 code-made reels, over a timeline with a moving playhead"></p>
 
 # Motion Studio: what Claude can animate, what it is called, and how to ask for it
 
@@ -6,6 +6,7 @@
 <a href="#reels"><img src="media/readme/art/nav-reels.svg" height="26" alt="Reels"></a>
 <a href="#quick-start"><img src="media/readme/art/nav-quick-start.svg" height="26" alt="Quick start"></a>
 <a href="#playground"><img src="media/readme/art/nav-playground.svg" height="26" alt="Playground"></a>
+<a href="#combos"><img src="media/readme/art/nav-combos.svg" height="26" alt="Combos"></a>
 <a href="#workbench"><img src="media/readme/art/nav-workbench.svg" height="26" alt="Workbench"></a>
 <a href="#tutorial"><img src="media/readme/art/nav-tutorial.svg" height="26" alt="Tutorial"></a>
 <a href="#cheat-sheet"><img src="media/readme/art/nav-cheat-sheet.svg" height="26" alt="Cheat sheet"></a>
@@ -15,7 +16,7 @@
 <a href="#license"><img src="media/readme/art/nav-license.svg" height="26" alt="License"></a>
 </p>
 
-<p align="center"><a href="media/reel/claude-motion-reel-3.mp4"><img src="media/readme/hero-reel-3.gif" width="100%" alt="Parts of reel 3: Playground toys played by a scripted cursor, full screen and in walls"></a><br><sub><b>Reel 3</b>, 90 s: all 230 Playground toys, played by code. <a href="media/reel/claude-motion-reel-3.mp4">Watch with sound</a></sub></p>
+<p align="center"><a href="media/reel/claude-motion-reel-4.mp4"><img src="media/readme/hero-reel-4.gif" width="100%" alt="Parts of reel 4: each combo card opens with its recipe, the names of the techniques it is built from, then plays full screen"></a><br><sub><b>Reel 4</b>, 77 s: all 36 combo cards and their recipes, rendered by code. <a href="media/reel/claude-motion-reel-4.mp4">Watch with sound</a></sub></p>
 
 Motion Studio is a hands-on resource for motion design with Claude Code. It shows each technique moving, gives it its proper name, and gives you the prompt that made it. Every frame comes from code.
 
@@ -26,8 +27,8 @@ Motion Studio is a hands-on resource for motion design with Claude Code. It show
 <th width="33%">I want to build it</th>
 </tr>
 <tr>
-<td valign="top">Watch the <a href="#reels">three reels</a>.<br>Open <code>index.html</code> and play the <a href="#playground">toys</a>.<br>Browse the <a href="#catalog">catalog</a> and copy a prompt.</td>
-<td valign="top">Read the <a href="#tutorial">tutorial</a>: frames, easing, camera, prompting.<br>Keep the <a href="#cheat-sheet">cheat sheet</a> open when you ask for a video.</td>
+<td valign="top">Watch the <a href="#reels">four reels</a>.<br>Open <code>index.html</code> and play the <a href="#playground">toys</a> and the <a href="#combos">combos</a>.<br>Browse the <a href="#catalog">catalog</a> and copy a prompt.</td>
+<td valign="top">Read the <a href="#tutorial">tutorial</a>: frames, easing, camera, prompting, combining techniques.<br>Keep the <a href="#cheat-sheet">cheat sheet</a> open when you ask for a video.</td>
 <td valign="top">Copy exact code from the <a href="#workbench">workbench</a>.<br>See the <a href="#tools-used-here">tools</a> and <a href="#reproduce">how to rebuild</a> each clip and reel.<br>Add a card: <a href="site/README.md">developer guide</a>.</td>
 </tr>
 </table>
@@ -39,18 +40,24 @@ Created by Dor Shacham (Dor5hacham) with Claude Code (Opus 5.5). No stock footag
 
 ## Reels
 
-<img src="media/readme/art/track-reels.svg" width="100%" alt="Track 00: three videos where every frame comes from code">
+<img src="media/readme/art/track-reels.svg" width="100%" alt="Track 00: 4 videos where every frame comes from code">
 
 <table>
 <tr>
-<td align="center" width="33%"><a href="media/reel/claude-motion-reel.mp4"><img src="media/readme/hero-reel.gif" width="100%" alt="Parts of six scenes of reel 1"></a></td>
-<td align="center" width="33%"><a href="media/reel/claude-motion-reel-2.mp4"><img src="media/readme/hero-reel-2.gif" width="100%" alt="Parts of reel 2"></a></td>
-<td align="center" width="33%"><a href="media/reel/claude-motion-reel-3.mp4"><img src="media/readme/hero-reel-3.gif" width="100%" alt="Parts of reel 3"></a></td>
+<td align="center" width="50%"><a href="media/reel/claude-motion-reel-4.mp4"><img src="media/readme/hero-reel-4.gif" width="100%" alt="Parts of reel 4"></a></td>
+<td align="center" width="50%"><a href="media/reel/claude-motion-reel-3.mp4"><img src="media/readme/hero-reel-3.gif" width="100%" alt="Parts of reel 3"></a></td>
+</tr>
+<tr>
+<td valign="top"><b>Reel 4</b>, 77 s<br><sub>All 36 combo cards: 14 recipe shots, walls of nine, then all at once, cut to a synthesized 124 BPM track in F minor. How: <a href="source/reel4/README.md">source/reel4</a>.</sub></td>
+<td valign="top"><b>Reel 3</b>, 90 s<br><sub>All 230 toys: 25 full-screen shots, walls of nine, then all at once. How: <a href="source/reel3/README.md">source/reel3</a>. 1080p60 master: <a href="https://github.com/Dor5hacham/claude-motion-studio/releases/tag/v2.0">release v2.0</a>.</sub></td>
+</tr>
+<tr>
+<td align="center" width="50%"><a href="media/reel/claude-motion-reel.mp4"><img src="media/readme/hero-reel.gif" width="100%" alt="Parts of six scenes of reel 1"></a></td>
+<td align="center" width="50%"><a href="media/reel/claude-motion-reel-2.mp4"><img src="media/readme/hero-reel-2.gif" width="100%" alt="Parts of reel 2"></a></td>
 </tr>
 <tr>
 <td valign="top"><b>Reel 1</b>, 60 s<br><sub>WebGL shaders, a Blender physics shot and a synthesized score. How: <a href="source/reel/README.md">source/reel</a>. Full-quality master: <a href="https://github.com/Dor5hacham/claude-motion-studio/releases/tag/v1.0">release v1.0</a>.</sub></td>
 <td valign="top"><b>Reel 2</b>, 42.5 s<br><sub>29 clips of the second set, cut to a synthesized 120 BPM track. How: <a href="source/reel2/README.md">source/reel2</a>.</sub></td>
-<td valign="top"><b>Reel 3</b>, 90 s<br><sub>All 230 toys: 25 full-screen shots, walls of nine, then all at once. How: <a href="source/reel3/README.md">source/reel3</a>. 1080p60 master: <a href="https://github.com/Dor5hacham/claude-motion-studio/releases/tag/v2.0">release v2.0</a>.</sub></td>
 </tr>
 </table>
 
@@ -70,7 +77,7 @@ git clone --depth 1 https://github.com/Dor5hacham/claude-motion-studio.git
 | I want to | Do this |
 |---|---|
 | See everything live | Open `index.html` |
-| Watch a reel | `media/reel/` has all three |
+| Watch a reel | `media/reel/` has all four |
 | Learn the words | Read the [tutorial](#tutorial), then the Learn part of `index.html` |
 | Copy a prompt | Find the technique in the [catalog](#catalog) or on the page |
 | Write my own prompt | Use the [template](#cheat-sheet) or the Prompt builder in `index.html` |
@@ -133,9 +140,40 @@ Every card reacts to your pointer or finger, has sliders to tinker with, and com
 
 How the Playground was made: many Claude Code agents worked in parallel. Each card file was built by one agent and tested by a second agent in headless Chrome: no console errors, real motion, pointer input, every slider and button, at desktop and phone widths. Cards that looked like an empty stage or repeated another card's idea were cut, with the help of a panel of three reviewer agents.
 
+## Combos
+
+<img src="media/readme/art/track-combos.svg" width="100%" alt="Track 03: 36 shots that each combine two or three techniques">
+
+Most good motion design is a combination: a simulation that writes type, a shader driven by a beat, a transition that physics reveals. Each combo card puts two or three techniques from the catalog into one shot, and names the cards it is built from ("Built from: Boids + Particle text"), so you can open each part alone and then ask for the mix. They are section 09 of the page: open `index.html#combo`. [Reel 4](#reels) shows them all, and the [preview page](catalog/combo.md) has every prompt.
+
+<table>
+<tr>
+<td align="center" width="33%"><a href="index.html#ex-combo-flow-logo"><img src="media/readme/cards/combo-flow-logo.gif" width="100%" alt="Fluid wordmark" loading="lazy"></a><br><sub>Fluid wordmark</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-combo-shatter-glass"><img src="media/readme/cards/combo-shatter-glass.gif" width="100%" alt="Glass smash transition" loading="lazy"></a><br><sub>Glass smash transition</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-combo-worlds-vertigo"><img src="media/readme/cards/combo-worlds-vertigo.gif" width="100%" alt="Dolly zoom down a night street" loading="lazy"></a><br><sub>Dolly zoom down a night street</sub></td>
+</tr>
+<tr>
+<td align="center" width="33%"><a href="index.html#ex-combo-beat-wordcut"><img src="media/readme/cards/combo-beat-wordcut.gif" width="100%" alt="Beat-cut kinetic type" loading="lazy"></a><br><sub>Beat-cut kinetic type</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-combo-typesim-murmur"><img src="media/readme/cards/combo-typesim-murmur.gif" width="100%" alt="Murmuration that writes" loading="lazy"></a><br><sub>Murmuration that writes</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-combo-light-lamp"><img src="media/readme/cards/combo-light-lamp.gif" width="100%" alt="Pendant lamp over block letters" loading="lazy"></a><br><sub>Pendant lamp over block letters</sub></td>
+</tr>
+<tr>
+<td align="center" width="33%"><a href="index.html#ex-combo-retro-ascii"><img src="media/readme/cards/combo-retro-ascii.gif" width="100%" alt="ASCII ray marcher on a phosphor CRT" loading="lazy"></a><br><sub>ASCII ray marcher on a phosphor CRT</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-combo-growth-signature"><img src="media/readme/cards/combo-growth-signature.gif" width="100%" alt="A signature that grows a garden" loading="lazy"></a><br><sub>A signature that grows a garden</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-combo-datamotion-liquid"><img src="media/readme/cards/combo-datamotion-liquid.gif" width="100%" alt="Liquid bar chart that pours" loading="lazy"></a><br><sub>Liquid bar chart that pours</sub></td>
+</tr>
+<tr>
+<td align="center" width="33%"><a href="index.html#ex-combo-uiphys-island"><img src="media/readme/cards/combo-uiphys-island.gif" width="100%" alt="Liquid island notifications" loading="lazy"></a><br><sub>Liquid island notifications</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-combo-time-pencil"><img src="media/readme/cards/combo-time-pencil.gif" width="100%" alt="Pencil test on ones, twos and threes" loading="lazy"></a><br><sub>Pencil test on ones, twos and threes</sub></td>
+<td align="center" width="33%"><a href="index.html#ex-combo-worlds-powers"><img src="media/readme/cards/combo-worlds-powers.gif" width="100%" alt="Powers of ten, on a loop" loading="lazy"></a><br><sub>Powers of ten, on a loop</sub></td>
+</tr>
+</table>
+
+How the combos were made: twelve Claude Code agents worked in parallel, one theme each (type and simulation, beat and visuals, transitions and physics, camera and generated worlds, UI and physics, data, light, pixel feedback, growth, retro rendering, fluids, time). Each agent built three cards in one file with only the page's own card runtime, so the reel capture can load them, checked them in headless Chrome and looked at the screenshots. Then every card was checked again together with the whole page and looked at by eye.
+
 ## Workbench
 
-<img src="media/readme/art/track-workbench.svg" width="100%" alt="Track 03: seven instruments that write motion code">
+<img src="media/readme/art/track-workbench.svg" width="100%" alt="Track 04: seven instruments that write motion code">
 
 Seven instruments in the Make part of `index.html` (`index.html#workbench`). Each one shows the motion live while you drag and tune it, and writes code you can copy: CSS, Web Animations, GSAP, Motion (Framer Motion), an FFmpeg command, Blender and After Effects settings, and a prompt sentence with the exact numbers.
 
@@ -166,7 +204,7 @@ Seven instruments in the Make part of `index.html` (`index.html#workbench`). Eac
 
 ## Tutorial
 
-<img src="media/readme/art/track-tutorial.svg" width="100%" alt="Track 04: how a video is made, the words, and how to ask">
+<img src="media/readme/art/track-tutorial.svg" width="100%" alt="Track 05: how a video is made, the words, and how to ask">
 
 Also as one page: [docs/tutorial.md](docs/tutorial.md).
 
@@ -303,7 +341,31 @@ Post: light film grain, soft vignette.
 Show me 6 test frames before the full render.
 ```
 
-### 4. Write motion code with the workbench
+### 4. Combine techniques
+
+Most good motion design is a combination. One technique alone often looks like a demo; two or three, each doing one job, look like a piece. The Combos section of `index.html` shows this: every combo card names the cards it is built from, so you can see each part alone and then the mix.
+
+A useful way to plan a combination is to give each technique one job:
+
+| Job | Examples from the catalog |
+|---|---|
+| The form: what you see | Type, a logo, a chart, a UI element, a shape |
+| The motion: what moves it | Flocking, a spring, a fluid, a rigid-body step, a beat clock |
+| The surface: how it looks | A shader, a dither, glow, grain, a CRT pass |
+| The timing: when things happen | A stagger, a beat, a speed ramp, a loop |
+
+For example, [Murmuration that writes](index.html#ex-combo-typesim-murmur) gives the form to type, the motion to a flock and the timing to a 12-second word cycle, and [Fluid wordmark](index.html#ex-combo-flow-logo) gives the form to a word, the motion to a fluid and the surface to glowing ink.
+
+Then name the parts and how they connect in the prompt: "Boids that settle into the letters of MOTION (flocking + text sampled into target points), the pointer scatters them, then they form the next word." The connection is the part people forget. "Flocking and type" gives you two things on one screen; "flocking that writes type" gives you one idea.
+
+Rules of thumb:
+
+1. One technique leads, the others support. If everything is loud, nothing reads.
+2. Drive everything from one clock. A beat clock or one timeline keeps the parts in sync; separate timers drift.
+3. Keep one palette across the parts. A combination falls apart fastest on color.
+4. Build and check each part alone first, then join them. Ask for the parts as separate test frames before the full render.
+
+### 5. Write motion code with the workbench
 
 Prompts describe motion in words. When you want the exact values in your own code, use the Motion workbench in the Make part of `index.html`. Each instrument shows the motion live and writes code you can copy:
 
@@ -322,7 +384,7 @@ The prompt sentence is the same motion in words, with the numbers, so you can pa
 
 ## Cheat sheet
 
-<img src="media/readme/art/track-cheat-sheet.svg" width="100%" alt="Track 05: a prompt template and which tool to ask for">
+<img src="media/readme/art/track-cheat-sheet.svg" width="100%" alt="Track 06: a prompt template and which tool to ask for">
 
 Also as one page: [docs/cheat-sheet.md](docs/cheat-sheet.md).
 
@@ -363,6 +425,21 @@ Show me test frames as a contact sheet before the full render.
 | Tracking, stabilizing or annotating footage | OpenCV tracking with a pinned callout, or stabilization |
 | Something no tool does | A renderer or solver written from scratch (see Built from scratch) |
 
+### Combine techniques
+
+Give each technique one job, drive them from one clock, and say how they connect. Every row is a combo card in `index.html`.
+
+| You want | Ask for |
+|---|---|
+| A word that forms out of a crowd | Boids with a fourth steering force toward points sampled from the text ([Murmuration that writes](index.html#ex-combo-typesim-murmur)) |
+| Type that cuts on the music | A beat clock at your BPM, one word per beat, a different entrance per word, punch-in on the downbeat ([Beat-cut kinetic type](index.html#ex-combo-beat-wordcut)) |
+| A transition with weight | Voronoi shards as rigid bodies that fall and bounce, revealing the next scene ([Glass smash transition](index.html#ex-combo-shatter-glass)) |
+| A logo made of liquid | A stable-fluids simulation whose forces come from the blurred logo mask ([Fluid wordmark](index.html#ex-combo-flow-logo)) |
+| A chart that feels physical | Bars as signed distance fields joined with a smooth minimum, values that pour from bar to bar ([Liquid bar chart that pours](index.html#ex-combo-datamotion-liquid)) |
+| Retro look on a modern scene | Ray marching printed as ASCII glyph density through a phosphor CRT pass ([ASCII ray marcher](index.html#ex-combo-retro-ascii)) |
+| Light that tells the story | Shadows of letters cast by a moving lamp, soft penumbra from several light samples ([Pendant lamp over block letters](index.html#ex-combo-light-lamp)) |
+| A camera move with a twist | A dolly zoom: the subject keeps its size while the background stretches ([Dolly zoom down a night street](index.html#ex-combo-worlds-vertigo)) |
+
 ### Habits that save time
 
 1. Give times in seconds: "at 3 s the logo lands".
@@ -375,7 +452,7 @@ Show me test frames as a contact sheet before the full render.
 
 ## Catalog
 
-<img src="media/readme/art/track-catalog.svg" width="100%" alt="Track 06: 568 techniques, each with a preview and its prompt">
+<img src="media/readme/art/track-catalog.svg" width="100%" alt="Track 07: 604 techniques, each with a preview and its prompt">
 
 Every technique Claude made for this project. Click a preview below or a name in the tables to open the card in `index.html` (open the file locally; the link jumps to the card).
 
@@ -450,12 +527,12 @@ Every technique Claude made for this project. Click a preview below or a name in
 </table>
 
 <!-- CATALOG:START -->
-**568 techniques**: 495 run live in the page (456 with sliders), 73 are rendered clips. Each section is folded below. For previews, open [CATALOG.md](CATALOG.md): one page per section.
+**604 techniques**: 531 run live in the page (492 with sliders), 73 are rendered clips. Each section is folded below. For previews, open [CATALOG.md](CATALOG.md): one page per section.
 
 ### The reel, scene by scene (9)
 
 <details>
-<summary><b>Show all 9 techniques with prompts</b> <sub>SECTION&nbsp;01&nbsp;OF&nbsp;13&nbsp;/&nbsp;9&nbsp;CLIPS</sub><br>Scenes and transitions of the first reel.</summary>
+<summary><b>Show all 9 techniques with prompts</b> <sub>SECTION&nbsp;01&nbsp;OF&nbsp;14&nbsp;/&nbsp;9&nbsp;CLIPS</sub><br>Scenes and transitions of the first reel.</summary>
 
 [Previews of this section](catalog/reel.md)
 
@@ -476,7 +553,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 ### Playground (230)
 
 <details>
-<summary><b>Show all 230 techniques with prompts</b> <sub>SECTION&nbsp;02&nbsp;OF&nbsp;13&nbsp;/&nbsp;230&nbsp;LIVE</sub><br>Toys to poke, drag, pluck and break, each with sliders to tinker with.</summary>
+<summary><b>Show all 230 techniques with prompts</b> <sub>SECTION&nbsp;02&nbsp;OF&nbsp;14&nbsp;/&nbsp;230&nbsp;LIVE</sub><br>Toys to poke, drag, pluck and break, each with sliders to tinker with.</summary>
 
 [Previews of this section](catalog/play.md)
 
@@ -715,10 +792,58 @@ Every technique Claude made for this project. Click a preview below or a name in
 
 </details>
 
+### Combos (36)
+
+<details>
+<summary><b>Show all 36 techniques with prompts</b> <sub>SECTION&nbsp;03&nbsp;OF&nbsp;14&nbsp;/&nbsp;36&nbsp;LIVE</sub><br>Two or three techniques in one shot, each card linked to the cards it is built from.</summary>
+
+[Previews of this section](catalog/combo.md)
+
+| Technique | Made with | Runs on | Prompt to copy |
+|---|---|---|---|
+| [Murmuration that writes](index.html#ex-combo-typesim-murmur) | Canvas 2D (boids on a spatial grid + pixel-sampled text targets) | CPU | Starling murmuration at dusk that writes a headline: 1500 boids (separation, alignment, cohesion, at most 12 neighbors through a spatial grid) drawn as tiny flapping V shapes over a reed bed and a lake, navy to amber sky with a low sun; every 12 s sample the words FLOCK, DUSK, MURMUR into points, sort the birds by x and give them the points in order, then add a fourth steering force (strength 1.0) so the flock pours into the word, holds it for 3 s with a soft wave, and bursts apart; a falcon (the pointer) scatters every bird within 85 px, flight speed 1.0, deterministic seed. |
+| [Coral that grows into letters](index.html#ex-combo-typesim-coral) | WebGL2 fragment shaders (Gray-Scott ping-pong in float textures, canvas-drawn type mask) | GPU | Reaction-diffusion type: a Gray-Scott simulation on the GPU (ping-pong float textures, 18 steps/frame) whose feed and kill rates come from a canvas-drawn mask of the words GROW, CORAL, BLOOM: feed 0.0545 and kill 0.0620 inside the letters, starving values outside, so coral grows only inside the type; every 10 s a noisy feed front sweeps left to right, swaps the mask for the next word and drops seeds, the old coral starves and the new word fills in; embossed coral to amber on cream paper with a drop shadow, hatched ghost letters and hairline outlines, specimen labels, crop marks and a ruler; pointer drag lays a fading catalyst trail. |
+| [Banner that tears in the wind](index.html#ex-combo-typesim-banner) | JavaScript Verlet cloth (3D, with tearing) rendered as a lit WebGL2 mesh with a canvas-printed texture | GPU | A printed cloth banner as a 46 x 26 Verlet cloth in 3D: structural and bend links, 8 solver passes, fabric weight 1.0, hung by ten rings from a metal rod between two posts over a hazy morning skyline; wind 1.00 with traveling gust pockets pushes every point along its normal so the cloth billows and flaps; the headline (MOTION, HOLD ON, LET GO, with a small kicker line, navy hem with grommets, coral bottom band) is a canvas texture on the WebGL2 mesh, lit with wrap lighting and a faded mirror print on the back; the pointer grabs and drags the cloth, a link stretched past 2.2x its rest length breaks so the banner rips; then a storm builds, the rings pop off one by one, the wind takes the banner away and the next one slides in along the rod with a stagger; wind streaks and a gust meter. |
+| [Kick-pumped clay sculpture](index.html#ex-combo-beat-sculpture) | GLSL fragment shader (ray-marched smooth-min SDFs) driven by a 120 BPM clock | GPU | Ray-marched clay sculpture in a seamless studio sweep, locked to a 120 BPM drum clock: a core shape joined to six orbiting satellite blobs with a smooth minimum (k 0.34). Every kick squashes the core by 0.45 with volume kept and a spring back past rest, a stretch-up anticipation before each hit, a floor shockwave ring, a hit flash and camera shake 0.50. Snares on 2 and 4 twist it by 0.70 with a decaying wobble, 8th-note hats add a fine surface ripple. On beat 4 of each bar the satellites are pulled in while the core morphs sphere, cube, ring, octahedron, then they burst out with overshoot on the downbeat as the palette cuts (coral and amber on indigo, cyan on coral, cream on teal, violet on amber). Drag to orbit, click to fire an extra hit, render scale 1.00x. |
+| [Beat-cut kinetic type](index.html#ex-combo-beat-wordcut) | Canvas 2D (beat clock, six entrance functions, long-shadow type) | CPU | Kinetic typography cut to a 120 BPM beat: one uppercase Bahnschrift word per beat in a four-bar, 16-word phrase, every beat a hard cut to a new flat color field from coral, amber, cyan, violet, green, navy and cream. Each word gets its own 0.26 s entrance chosen without repeats: slam from 3.6x scale with three smear multiples, two halves that slide in through a mask and meet, a spring stretch, a solid bar wipe, letters that drop one by one with squash, a flip on a spring. Downbeats punch in (zoom 1.00) with a disc behind the word and a short shake, other beats draw two rules; a 10 px long shadow follows the pointer. The last word of the phrase gets the biggest hit on a coral field. Click to stutter the word in 16ths. |
+| [Step sequencer on a halftone pond](index.html#ex-combo-beat-ripples) | Canvas 2D (16-step grid, wave equation on a grid, rotated halftone screen, particle pool) + Web Audio | CPU | Interactive step sequencer at 116 BPM with swing 0.18: four rows (kick, snare, hat, clap) by 16 steps, click a cell to toggle it, and one step mutates per bar when idle. Each fired step drops a Gaussian pulse into an 80 x 45 wave-equation height field (damping 0.984) at its column, so the playhead leaves interfering rings; draw the field as a halftone screen rotated 17 degrees with a dot scale of 1.00x, the dot radius from the square root of the wave height and the ink from its sign (cream crests, coral troughs, amber peaks, violet rest). Each drum adds its own particle burst and an expanding ring in its color, kick coral, snare amber, hat cyan, clap green, on a deep navy ground. |
+| [Glass smash transition](index.html#ex-combo-shatter-glass) | Canvas 2D (Voronoi cells by half-plane clipping + impulse rigid bodies) | CPU | Glass smash transition between three typographic posters (cream, coral and navy, Bahnschrift headlines SILENCE, IMPACT, AFTER). A reticle tightens over the hit point for 0.7 s, then the pane cracks outward at 1,400 px/s and breaks into 72 Voronoi shards (cells clipped by bisector half-planes, seeds packed densely around the impact). Each shard is a 2D rigid body released when the crack front reaches it: impact force 1.0x pushes it out and spins it, gravity 1500 px/s², it hits the floor with restitution 0.32 and friction 0.45 and rocks to rest, then the floor drops away at 1.9 s. Shards keep the print, with a dark glass thickness, a white bevel edge, a specular streak that flares as they spin and soft shadows on the next poster, which pushes in from 106% behind them. White flash, shock ring and glass dust at the hit. Click to aim the hit; move fast through the falling shards to swat them. |
+| [Liquid flood transition](index.html#ex-combo-shatter-flood) | JavaScript SPH particles + WebGL2 point splats and a threshold matte shader | GPU | Liquid flood transition between three typographic posters (amber DROUGHT, deep blue FLOOD, pale green BLOOM). A chrome nozzle slides in at the top edge and pours a 54 px stream of SPH water particles (600 per s particles, Clavet double density relaxation, radius 28 px, rest density 2) that splashes and fills the frame. Splat the particles on the GPU as soft points into a 320 x 180 density field; its threshold is the matte: inside the water the next poster shows, refracted by the field slope (strength 1.00) with a red and blue split, a cyan tint of 0.40, moving caustics, white foam where particles are fast and a bright meniscus on the top surface; the dry poster darkens where it is wet. When full, gravity tilts 57 degrees, the right wall opens and the water rushes out, revealing a third poster. The nozzle follows the pointer; drag to stir, click to splash. |
+| [Banner drop transition](index.html#ex-combo-shatter-banner) | JavaScript 3D Verlet cloth + WebGL2 mesh with per-vertex normals and a blurred shadow pass | GPU | Banner drop transition between three theatre banners (burgundy PREMIERE, indigo ACT TWO, paper ENCORE, Bahnschrift headlines). Each banner is a 40 x 23 point 3D Verlet cloth (structural, shear and bend links, bend stiffness 0.30, 10 solver passes, 120 steps per second) hung from six brass push pins. The pins pop one after another, 0.16 s apart with a longer pause before the last, and fly off spinning; noise wind (1.00x) lifts the cloth off the wall toward the camera and gravity 1200 px/s² pulls it out of frame. Render the cloth as a WebGL2 mesh in perspective with per-vertex normals: the print is lit by a key light from the upper left with a satin highlight, the back is cream paper with the print showing through at 13%, and a blurred shadow on the next banner grows as the cloth lifts. The next banner is already pinned behind, and its pins press in with an overshoot. Drag the cloth to pull it; click a pin to pop it. |
+| [Dolly zoom down a night street](index.html#ex-combo-worlds-vertigo) | GLSL fragment shader (ray-marched street of repeated boxes, wet-road reflection bounce) + Canvas 2D lens HUD | GPU | Dolly zoom (vertigo effect) on a ray-marched night street: the camera pulls back from 92° to 9.0° field of view in an 11 s ease-in-out loop while distance = 2.2 / tan(fov / 2), so a figure in a hat and long coat stays exactly the same size and the street behind him stretches. Procedural towers from a hash per 4 m block, windows on per-window on and off schedules (0.55 lit), sodium street lamps every 8 m, wet road that mirrors it all, warm coral haze at the end of the street, fog 0.012. Cinema bars with a lens readout and a log focal-length ruler; drag sideways to scrub the dolly. |
+| [Powers of ten, on a loop](index.html#ex-combo-worlds-powers) | Canvas 2D (one fixed-point exponential zoom over seven nested generated levels, turning-ellipse galaxy, marching squares contours, kinetic labels) | CPU | A seamless powers-of-ten zoom loop, all generated in code: galaxy (3,600 stars on 90 turning ellipses), star system, planet with noise continents and clouds, a coastline as a marching squares contour map with hypsometric tints, a leaf with veins, its cells with drifting chloroplasts, and an atom whose electron opens into the galaxy again. Nest every level inside the previous one with the Droste fixed-point formula, 9.0x zoom and 28° turn per level, 0.20 levels/s, eased so each level holds a moment. Kinetic labels: level name letters stagger up with a back ease, a 10^n m exponent counter and a scale ladder that track the zoom. Drag sideways to scrub. |
+| [Orbit and rack focus around a chaos sculpture](index.html#ex-combo-worlds-bokeh) | WebGL2 (60,000 points built in the vertex shader from float trajectory textures, thin-lens circle of confusion, hexagonal bokeh sprites, additive float buffer) + Canvas 2D camera HUD | GPU | A strange attractor sculpture (Dadras, Sprott and Chen, morphing every 16 s with a staggered 3 s ease) made of 60,000 points streaming along an RK4 trajectory stored in a float texture (flow 1.00x). Render every point as a hexagonal bokeh sprite whose size is the thin-lens circle of confusion at f/1.4, additive in a float buffer with exposure tone mapping; 0.035 of the points are bright sparks that bloom into bokeh. The camera orbits at 0.14 rad/s with inertia when dragged, an automatic focus pull racks between the front and the back every 9 s, and a tap focuses on the filament under the pointer with a camera-style reticle. Colour by speed: violet slow, coral, amber fast. Small camera HUD in Bahnschrift. |
+| [Liquid island notifications](index.html#ex-combo-uiphys-island) | WebGL2 SDF shader (smooth minimum, refraction) + spring physics + Canvas 2D text | GPU | A dynamic island made of black liquid (an SDF capsule) that buds notification cards: each card is a rounded box joined to the island with a smooth minimum of 44 px that decays over time, so the drop stretches a neck and pinches off, then clears from ink into frosted glass that refracts the wallpaper and a big clock (refraction 1.00, chromatic edges, specular rim that follows the cursor). Cards drop into a stack of three on springs (stiffness 190, damping ratio 0.50), older cards reflow down with a 70 ms stagger, a new alert every 2.4 s; swipe a card sideways with velocity to fling it off, or flick it up to pour it back into the island. |
+| [Receipt that prints and tears](index.html#ex-combo-uiphys-receipt) | Canvas 2D: Verlet cloth with a texture mapped per quad + typewriter text + button state morph | CPU | A card terminal whose Pay button morphs into a spinner and then a drawn check; the success state starts a receipt printer that types the receipt in a monospace font at 75 chars/s and feeds one line per small jerk. The receipt hangs from the slot as a Verlet cloth (9 x 31 points, 12 constraint passes, gravity 800 px/s/s, draft 0.8) with the text mapped onto it per quad, shaded by how much each quad folds, back side shown blank. Its perforation is a row of weak links that break past 1.20x stretch, so the tear runs across from the side you pull; then the strip flutters away and the next order starts. |
+| [Storage bar of falling sand](index.html#ex-combo-uiphys-storage) | Canvas 2D: falling-sand cellular automaton + count-up numbers + particles that fly to a counter | CPU | A storage settings card whose usage bar is a falling-sand cellular automaton turned on its side (180 x 30 cells of 3 px, inside a capsule): gravity points left, tilted by 0.30, so each download pours in at the right end at 14 grains/frame and piles into colored strata that read as the segments of a storage bar, with a count-up GB headline and legend chips. Tap a color and its grains lift out as particles that fly in 0.90 s on curved paths, staggered from right to left, into a Freed counter that pulses on each hit, while the remaining sand slides left to close the gap. At 90% full it shows a warning and clears the biggest category. |
+| [Every dot is one person](index.html#ex-combo-datamotion-units) | Canvas 2D (precomputed layouts, noise-bent flight paths, damped springs) | CPU | Unit chart where each of 500 dots is one commuter, colored by mode (car coral, train cyan, bus violet, bike amber, walk green) on near-black: it loops waffle chart > beeswarm by commute minutes > histogram stacked in 5-minute bins > exploded dot donut. Each regroup takes 1.2 s with ease-in-out and a left-to-right stagger spread of 0.60 s; flight paths bow sideways and are bent by a noise flow field of 36 px; each dot follows its moving target on a spring with damping 0.55 and stretches along its velocity; percentages count up as labels land; the pointer pushes dots aside and hovering a dot highlights its mode with a tooltip. |
+| [Liquid bar chart that pours](index.html#ex-combo-datamotion-liquid) | WebGL2 fragment shader (smooth-union signed distance fields, dome normals) + Canvas 2D labels | GPU | Liquid bar chart in a WebGL2 fragment shader: six bars of colored water (farms, homes, industry, energy, parks, leaks; 1,200 ML total) drawn as signed distance fields joined with a smooth minimum of 16 px, shaded as glossy liquid with dome normals, fresnel rim, specular 0.90, rising bubbles and a floor reflection. Every 1.6 s one bar pours into another: a drop with the exact area of the moved volume buds off the top, flies on a ballistic arc with two trailing droplets and merges with a splash; bar heights follow springs with damping 0.30, the surfaces slosh, and bars re-rank by value and slide past each other, melting together as they cross. Labels count along. Dragging one bar onto another pours 30% of it. |
+| [Scrub the year](index.html#ex-combo-datamotion-year) | Canvas 2D (trimmed path, odometer wheels with carry, timed callouts) | CPU | Year-in-review data story on near-black: a coral area chart of 52 weeks of downloads draws itself left to right over 11.0 s with trim paths, an amber scanning band and a glowing head dot, the rest of the year shown as a faint dotted line. Above it a 7-digit mechanical odometer shows the running total: digits sit on a drum, each wheel turns only while the wheel to its right passes 9, leading zeros are dim, motion-blur ghosts of strength 0.70 smear the fast wheels. Four callouts (front page, v1.0, v2.0, holiday dip) each pop a dot, draw an elbowed leader and raise a label with a counting number out of a mask when the playhead passes their week. The pointer scrubs the playhead through a critically damped spring of stiffness 9.0, so the digits roll backward and callouts retract; then hold the total, rewind with spinning digits, loop. |
+| [Pendant lamp over block letters](index.html#ex-combo-light-lamp) | Canvas 2D (projected shadow slices, multi-sample penumbra, light map multiply, 3D dust motes) | CPU | Top-down desk shot: the word SHADOW as 34 px thick cream block letters on drafting paper, under a coral pendant lamp 175 px above the table that swings on a spring (k 12, damping 2.4) and follows the pointer. Shadows: project each letter from the lamp through one slice per 3 px of height, render that from 8 points on a 12 px bulb disc and average for a soft penumbra; the light pool is a cone with inverse-cube falloff, warm 2700 K over a navy ambient, multiplied onto the paper. 90 dust motes drift in 3D and show only inside the cone. Every 6 s the letters hop in a wave with a spin spring; a click makes them jump. |
+| [God rays through flipping letters](index.html#ex-combo-light-rays) | Canvas 2D letter flips + WebGL2 fragment shader (64-sample radial blur of an occlusion mask, fbm haze, lens ghosts) | GPU | Screen-space god rays through kinetic type: the words LIGHT, LEAKS, INTO, EVERY, CRACK in 112 px Bahnschrift Bold flip letter by letter around their vertical axis (cosine squash, 85 ms stagger, back easing, extruded sides) every 3.2 s, in front of a warm light that drifts behind them and follows the pointer. Draw an occlusion mask at half resolution (light disc white, letters black), blur it toward the light with 64 samples and decay 0.976, gain 1.10, and break the rays into streaks with fbm haze 0.60. Letter faces stay dark with an amber rim toward the light; four lens ghosts fade when the letters cover the light. Click for a flare and the next word. |
+| [Caustics that focus into a word](index.html#ex-combo-light-caustics) | WebGL2 fragment shaders (wave equation on ping-pong float textures, Jacobian caustics with dispersion, text height field) | GPU | Caustic type on a pool floor: a 320x180 GPU wave-equation height field (rain drops at 1.2 per second, a pointer wake, a click drops a stone) plus four drifting sine swells, plus a lens made from the blurred word mask (LIGHT, CALM, FOCUS, DRIFT) at 1.00x strength that fades in every 10 s so the sunlight focuses into the word. Caustic brightness is 1 / /det(I + 14.0 * Hessian of the height)/ per color channel with 0.10 dispersion; the tiled floor with a navy lane line and a 1.2 M mosaic marker is sampled through the same refraction, then sun glints from the surface normals. |
+| [Pixel sort that melts live](index.html#ex-combo-glitch-sort) | WebGL2 fragment shaders (mesh gradient and SDF morph scene, odd-even transposition sort passes on ping-pong textures) | GPU | Live GPU pixel sort over a generated poster: a 5-point mesh gradient in coral, amber, violet, cyan and navy, three shapes that morph between circle, square and triangle through their signed distance fields, and a big cream word in Bahnschrift Bold. A scan line rewrites the poster every 4 beats at 96 BPM; behind it, spans of pixels with brightness between 0.30 and 0.92 are sorted by odd-even transposition, 8 swap passes per frame, so the sort is visible as a drip. The threshold drifts by 0.14 each cycle, the word stays sharp because it is brighter than the band, a lens at the cursor keeps feeding fresh pixels in, and a swipe sets the sort direction. |
+| [Datamosh on the beat](index.html#ex-combo-glitch-mosh) | WebGL2 fragment shaders (block motion vectors from analytic scene warps, feedback through half-float ping-pong textures) | GPU | Live datamosh on a beat: three generated scenes (polar checker rings that swirl, a log-polar tunnel that zooms, bands of the word DATAMOSH that slide at different speeds) cut every 8 beats at 110 BPM. At each cut the I-frame is dropped: the old picture keeps moving with the new scene's motion vectors, one vector per 16 px macroblock, multiplied by 1.6 with a kick on every beat, plus 0.35 of the codec residual so the new edges ghost in. After 5 beats the blocks refresh in random order to a clean frame. A strip of frame-type boxes shows the GOP, and moving the cursor paints extra motion vectors that fade out. |
+| [Time ripples (slit-scan)](index.html#ex-combo-glitch-slitscan) | WebGL2 fragment shaders (ray-marched chrome scene into a 64-layer texture array, ripple tank on ping-pong float textures) | GPU | Slit-scan time displacement of a live ray-marched chrome scene (a tumbling torus and two orbiting chrome shapes in front of sliding neon bars): the last 64 frames are kept in a texture array at 30 fps, and every pixel reads its own past, up to 48 frames back, from a delay map that cycles through rows, rings, a spiral and mirrored columns every 7 s. A ripple tank adds its wave height to the delay map at depth 0.60, damping 0.985, so drops and the cursor send waves of time across the picture, and the wave slope refracts it slightly. Show the delay map as a small inset. |
+| [A signature that grows a garden](index.html#ex-combo-growth-signature) | Canvas 2D (pen path with speed and pressure, space colonization, pipe-model widths) | CPU | On warm paper, a navy pen writes a looping cursive signature with an underline and a dot: the pen slows in tight curves and is thicker on downstrokes. Every 7 px of ink plants a root node, and the ink seeds space colonization attractors in a noisy band up to 80 px above the line (a shorter band below for roots). Nodes step 3.2 px toward the attractors within 46 px, bent a little by value noise, at 30 steps/s; attractors die within 7 px. Branches are thin ink lines, wider by the pipe model; every sixth node unfolds a sage leaf with a back ease; tips that stall bloom into five-petal coral and amber flowers of 4.5 px. At 15.5 s the petals fall in a wave from left to right, then the page fades and a new signature starts. Dragging draws your own stroke, which grows the same way. |
+| [Skyline overgrown by L-systems](index.html#ex-combo-growth-skyline) | Canvas 2D (trim-path reveal on polylines, L-system strings drawn by a turtle every frame) | CPU | A dusk city skyline in cream line art on a violet-to-rose gradient sky with stars and a low moon. Trim paths reveal each building outline from the centre outwards over 1.5 s with an amber spark at the pen point, then the bodies fill navy and the windows flicker on in amber, a few in cyan. From 3 s, 13 L-system plants sprout from the roof corners and setback ledges, and drape over the eaves: rules X → F+[[X]-X]-F[-FX]+X, F → FF+[+F-F-F]-[-F+F+F], X → F[+X]F[-X]+X and X → F[+X][-X]FX, branch angle 24°, each grown by turtle depth over 7.0 s with an ease-out, stems thinner per bracket level, leaf dabs and a few coral, amber, pink or cream five-dot flowers at the tips. The turtle runs every frame, so the plants bend toward the moon, which follows the pointer, with a sway of 1.0; a click on a roof plants a new seed. Fireflies drift after 9 s. At 20 s the plants grow back down, the lines erase, and a new skyline draws. 25 s loop. |
+| [Coral grown inside a letter](index.html#ex-combo-growth-coral) | Canvas 2D growth on a signed distance field + WebGL2 fragment shader (height field, normals, ray-marched shadow) | GPU | Differential growth inside a letter: a 36-point loop starts at the deepest point of a 330 px bold G and grows (neighbour springs, spatial-hash repulsion within 7.0 px, long edges split, 5 random splits per step), while a signed distance field of the glyph from a two-pass chamfer distance transform pushes points back inside. Each frame draw the loop into a height map: inside filled in green, three stacked strokes in red for a rounded ribbon, and its outline every 1.5 s added in blue as growth rings. A WebGL2 shader reads it as relief 12 px deep in a debossed navy plate: normals from the slopes, a light at 90 px height that follows the pointer, a 12-step march toward the light for shadows, coral-to-amber ribbon with wet highlights, violet flesh with the rings. Pressing dents the coral. After 17.6 s the coral sinks and the plate morphs to the next letter of GROW; a column of type on the right tracks the letter and the point count. |
+| [ASCII ray marcher on a phosphor CRT](index.html#ex-combo-retro-ascii) | WebGL2 fragment shaders (one ray per character cell, glyph atlas lookup, depth-edge glyphs, phosphor persistence, CRT pass) | GPU | Combine an ASCII renderer, an SDF morph and a CRT post pass in one GPU shot: ray march four signed distance shapes (torus, box frame, gyroid ball, smooth-min swarm of 5 spheres) that morph into the next every 5.5 s over a checker floor with soft shadows, but march only one ray per character cell 7 px wide and 1.7 times as tall; the lighting picks a glyph from " .:-=+*#%@", a depth jump to a neighbor cell prints an edge stroke / / - \ along the outline, an inverse-video status bar and a typed log line share the same grid; feed the glyph image into a phosphor buffer that keeps 0.62 of the last frame, then a CRT pass with barrel curvature 0.12, scanlines, an RGB aperture grille, a rolling refresh band and bloom 0.90; P1 green phosphor; pointer orbits the camera, a click sends a ripple through the shape. |
+| [Words that burn into dithered smoke](index.html#ex-combo-retro-smoke) | WebGL2 fragment shaders (stable fluids with buoyancy, noise-threshold dissolve, 4x4 Bayer dither to a 4-shade palette, LCD ghosting) | GPU | Combine a stable-fluids smoke solver, a noise-threshold burn transition and ordered dithering: a bold word fades on through the dither, holds, then burns away along a rising fbm threshold; the burning edge injects smoke and an upward push into the fluid (buoyancy 1.2, vorticity 20, 20 pressure iterations); render the smoke density through a 4x4 Bayer matrix into exactly 4 shades of the Game Boy palette #9bbc0f #8bac0f #306230 #0f380f on 3 px screen pixels, with LCD ghosting 0.55 (each pixel lags toward its new shade), a faint pixel grid and the drop shadow the pixels cast on the LCD back plate; a new word every 7.0 s, blinking PUSH START, pointer stirs the smoke and a click puffs it. |
+| [Vector arcade rail shooter](index.html#ex-combo-retro-vector) | Canvas 2D (wireframe projection, additive beam strokes, persistence buffer, multiply color overlay) + Web Audio | CPU | Vector arcade rail shooter that combines XY-scope beam drawing, a 3D starfield fly-through and a wireframe projection pipeline: the camera flies a banking spline rail at 1.0x speed through wireframe asteroids (jittered icosahedra), spinning drones and square gates (object density 0.80); every edge is an additive beam stroke with glow 0.80 and a bright dot on each vertex; the frame is dimmed, not cleared, with persistence 0.74; a ringed wireframe planet with hidden back lines, a vector mountain horizon and speed streaks behind; a Vectrex-style printed overlay tints the white beam (cyan top band, cream middle, coral bottom, strength 0.85); an autopilot fires twin lasers on a 128 BPM beat, hit objects explode edge by edge, stroke-font score and wave HUD, pointer aims and clicks fire, square-wave laser and noise explosion sounds. |
+| [Fluid wordmark](index.html#ex-combo-flow-logo) | WebGL2 fragment shaders (stable fluids) + Canvas 2D word mask | GPU | Fluid wordmark reveal on a dark navy ground: a GPU stable-fluids solver (192 x 108 velocity grid, 20 pressure iterations, vorticity 24, dye persistence 0.991 per frame) driven by a blurred mask of a bold Bahnschrift word. A current of strength 140 runs along the letter edges and carries dye around the outlines, then ink fills the letters from the edges inward in 2 s and holds for 2.2 s. On release the mask pushes the ink outward, the dye rises by buoyancy and curl noise tears it into smoke while the next word forms. Words FLOW, CURL, INK in coral to amber, cyan to violet, amber to cream, glossy highlights from the dye slope, small FORM, HOLD, RELEASE labels, the pointer stirs with force 160. |
+| [Fourier smoke writer](index.html#ex-combo-flow-epismoke) | Canvas 2D (discrete Fourier transform + particles on a curl-noise grid) | CPU | Fourier epicycles that write with smoke on near-black: a closed path (butterfly curve, trefoil knot, heart curve, fish curve, or a loop the viewer draws with the pointer) is resampled to 512 points and turned by a discrete Fourier transform into 200 circles chained tip to tail, largest first, thin cream circles and arms, a hot amber pen tip. One lap takes 10.0 s. The pen releases 2.0 smoke particles per pixel it travels (sampled in 6 sub-steps per frame), each living 3 to 5.6 s, that drift through a two-octave curl-noise field at 1.0x strength and rise slowly, painted additively in coral, amber, cyan and violet on a fading half-resolution layer with a 3 px blur, plus a cream ink line that fades over one lap. Every 2 laps the circles cross-fade by frequency to the next shape in 1.4 s while the pen keeps drawing. |
+| [Complex flow](index.html#ex-combo-flow-complex) | GLSL fragment shader (complex arithmetic per pixel + line integral convolution) | GPU | Complex flow poster, one GLSL fragment shader: domain coloring of f(z) = (z - a)(z - b)(z - c)^2 / ((z - p)(z - q)), hue from arg f around a coral, amber, green, cyan, violet wheel, 1.2 soft contour bands per doubling of /f/, zeros sink into dark wells and poles glow cream. Over it a line integral convolution of sparse value noise along the field e^(i theta) f(z), theta 32° plus a slow 22 degree sway, 44 samples per pixel, streaks 30 px long that travel along the flow at 0.60x speed. The zeros and poles drift on slow Lissajous paths and the zero b meets the pole q every 12 s so they cancel; drag any of them, and the pointer reads out /f/ and arg f. |
+| [Pencil test on ones, twos and threes](index.html#ex-combo-time-pencil) | Canvas 2D (stepped time, ghost poses, smear shapes, exposure sheet) | CPU | Pencil test at 24 fps on cream animation paper with peg holes and a blue field guide: a coral one-eyed pogo creature bounces 0.75 s per hop, 105 px high, squash and stretch 0.75 (the spring compresses on each contact, the body stretches along the stick in the air, the mouth opens on impact, the antennae follow through); every drawing is held for 2 frames, so 1 is on ones, 2 on twos, 3 on threes; 2 onion-skin drawings each way in red pencil before and blue pencil after; a tapered smear, at most 65 px long, on any drawing that moves more than 22 px from the last; a dotted blue arc with one tick per drawing; a scrolling exposure sheet on the right with frame numbers, drawing numbers and hold lines; the eye follows the pointer and a click sends it hopping to that spot. |
+| [Pool break with an automatic speed ramp](index.html#ex-combo-time-ramp) | Canvas 2D (recorded circle physics, event-driven time remap, shutter streaks) | CPU | Top-down pool break as a sports replay: 15 balls in coral, amber, cyan, violet, green and maroon, solids and stripes that roll with visible spots, on deep teal felt with a walnut rail; simulate the break first at 240 steps a second and record it, mark every hit above 160 px/s and every pot, then remap time so playback runs at 2.0x between hits and eases down to 0.12x within a Gaussian 0.12 s wide around each marker; the camera punches in to 1.35x on the hit, ripples ring out from each impact, a 180-degree shutter gives fast balls streaks and keeps slow ones crisp; a speed graph under the table shows the remap curve, hit markers and a playhead; point to aim the cue, click to shoot. |
+| [Ring sculpture with echo and frame blending](index.html#ex-combo-time-echo) | WebGL2 fragment shaders (ray-marched rings with sub-frame shutter samples, 8-frame history, float feedback) | GPU | Ray-marched kinetic sculpture: 9 thin brass and copper rings on one horizontal steel axle, ring k turns 5 + k times every 16 s so they drift apart and realign into a flat target every 8 s like a pendulum wave, studio reflections from a warm softbox, a cyan rim strip and a coral floor bounce, a violet glow at each alignment; time effects stacked on top: up to 5 shutter samples ray-marched across a shutter of up to 4 frames for motion blur, 8 echoes 5 frames apart tinted from coral to blue and composited behind, and frame blending into max trails, all set by one sharp-to-dreamy control at 0.55; spin speed 1.00x with a slow 16 s speed ramp; drag sideways to scrub time with inertia. |
+
+</details>
+
 ### Text in motion (36)
 
 <details>
-<summary><b>Show all 36 techniques with prompts</b> <sub>SECTION&nbsp;03&nbsp;OF&nbsp;13&nbsp;/&nbsp;36&nbsp;LIVE</sub><br>Kinetic type, reveals, scrambles and letters that melt, fill or fly.</summary>
+<summary><b>Show all 36 techniques with prompts</b> <sub>SECTION&nbsp;04&nbsp;OF&nbsp;14&nbsp;/&nbsp;36&nbsp;LIVE</sub><br>Kinetic type, reveals, scrambles and letters that melt, fill or fly.</summary>
 
 [Previews of this section](catalog/type.md)
 
@@ -766,7 +891,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 ### 2D motion graphics (33)
 
 <details>
-<summary><b>Show all 33 techniques with prompts</b> <sub>SECTION&nbsp;04&nbsp;OF&nbsp;13&nbsp;/&nbsp;33&nbsp;LIVE</sub><br>Shape layers, paths, morphs, parallax and other 2D animation.</summary>
+<summary><b>Show all 33 techniques with prompts</b> <sub>SECTION&nbsp;05&nbsp;OF&nbsp;14&nbsp;/&nbsp;33&nbsp;LIVE</sub><br>Shape layers, paths, morphs, parallax and other 2D animation.</summary>
 
 [Previews of this section](catalog/mg.md)
 
@@ -811,7 +936,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 ### App and web UI motion (32)
 
 <details>
-<summary><b>Show all 32 techniques with prompts</b> <sub>SECTION&nbsp;05&nbsp;OF&nbsp;13&nbsp;/&nbsp;32&nbsp;LIVE</sub><br>Buttons, loaders, toggles, cards and transitions for apps and sites.</summary>
+<summary><b>Show all 32 techniques with prompts</b> <sub>SECTION&nbsp;06&nbsp;OF&nbsp;14&nbsp;/&nbsp;32&nbsp;LIVE</sub><br>Buttons, loaders, toggles, cards and transitions for apps and sites.</summary>
 
 [Previews of this section](catalog/ui.md)
 
@@ -855,7 +980,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 ### Simulation and generative art (57)
 
 <details>
-<summary><b>Show all 57 techniques with prompts</b> <sub>SECTION&nbsp;06&nbsp;OF&nbsp;13&nbsp;/&nbsp;57&nbsp;LIVE</sub><br>Flow fields, flocks, cloth, sand, slime mold and generative art.</summary>
+<summary><b>Show all 57 techniques with prompts</b> <sub>SECTION&nbsp;07&nbsp;OF&nbsp;14&nbsp;/&nbsp;57&nbsp;LIVE</sub><br>Flow fields, flocks, cloth, sand, slime mold and generative art.</summary>
 
 [Previews of this section](catalog/sim.md)
 
@@ -924,7 +1049,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 ### GPU shaders (48)
 
 <details>
-<summary><b>Show all 48 techniques with prompts</b> <sub>SECTION&nbsp;07&nbsp;OF&nbsp;13&nbsp;/&nbsp;48&nbsp;LIVE</sub><br>Fragment shaders: fluids, fractals, ray marching, noise and post effects.</summary>
+<summary><b>Show all 48 techniques with prompts</b> <sub>SECTION&nbsp;08&nbsp;OF&nbsp;14&nbsp;/&nbsp;48&nbsp;LIVE</sub><br>Fragment shaders: fluids, fractals, ray marching, noise and post effects.</summary>
 
 [Previews of this section](catalog/gpu.md)
 
@@ -984,7 +1109,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 ### Sound and motion (19)
 
 <details>
-<summary><b>Show all 19 techniques with prompts</b> <sub>SECTION&nbsp;08&nbsp;OF&nbsp;13&nbsp;/&nbsp;19&nbsp;LIVE</sub><br>Motion that makes or follows sound: synths, visualizers, beat sync.</summary>
+<summary><b>Show all 19 techniques with prompts</b> <sub>SECTION&nbsp;09&nbsp;OF&nbsp;14&nbsp;/&nbsp;19&nbsp;LIVE</sub><br>Motion that makes or follows sound: synths, visualizers, beat sync.</summary>
 
 [Previews of this section](catalog/audio.md)
 
@@ -1015,7 +1140,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 ### Animation libraries (25)
 
 <details>
-<summary><b>Show all 25 techniques with prompts</b> <sub>SECTION&nbsp;09&nbsp;OF&nbsp;13&nbsp;/&nbsp;25&nbsp;LIVE</sub><br>The same ideas with Three.js, GSAP, PixiJS, p5.js, D3, Matter.js and more.</summary>
+<summary><b>Show all 25 techniques with prompts</b> <sub>SECTION&nbsp;10&nbsp;OF&nbsp;14&nbsp;/&nbsp;25&nbsp;LIVE</sub><br>The same ideas with Three.js, GSAP, PixiJS, p5.js, D3, Matter.js and more.</summary>
 
 [Previews of this section](catalog/libs.md)
 
@@ -1052,7 +1177,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 ### 3D engines (Blender, Unreal) (30)
 
 <details>
-<summary><b>Show all 30 techniques with prompts</b> <sub>SECTION&nbsp;10&nbsp;OF&nbsp;13&nbsp;/&nbsp;30&nbsp;CLIPS</sub><br>Blender and Unreal shots: physics, cloth, liquid, fire, Lumen, Niagara.</summary>
+<summary><b>Show all 30 techniques with prompts</b> <sub>SECTION&nbsp;11&nbsp;OF&nbsp;14&nbsp;/&nbsp;30&nbsp;CLIPS</sub><br>Blender and Unreal shots: physics, cloth, liquid, fire, Lumen, Niagara.</summary>
 
 [Previews of this section](catalog/engine.md)
 
@@ -1094,7 +1219,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 ### Code-to-video tools (10)
 
 <details>
-<summary><b>Show all 10 techniques with prompts</b> <sub>SECTION&nbsp;11&nbsp;OF&nbsp;13&nbsp;/&nbsp;10&nbsp;CLIPS</sub><br>Remotion, HyperFrames, Motion Canvas, Manim, Taichi and other code-to-video tools.</summary>
+<summary><b>Show all 10 techniques with prompts</b> <sub>SECTION&nbsp;12&nbsp;OF&nbsp;14&nbsp;/&nbsp;10&nbsp;CLIPS</sub><br>Remotion, HyperFrames, Motion Canvas, Manim, Taichi and other code-to-video tools.</summary>
 
 [Previews of this section](catalog/tools.md)
 
@@ -1116,7 +1241,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 ### Editing and post-production (17)
 
 <details>
-<summary><b>Show all 17 techniques with prompts</b> <sub>SECTION&nbsp;12&nbsp;OF&nbsp;13&nbsp;/&nbsp;17&nbsp;CLIPS</sub><br>Work on footage: speed ramps, grades, datamosh, tracking, stabilization.</summary>
+<summary><b>Show all 17 techniques with prompts</b> <sub>SECTION&nbsp;13&nbsp;OF&nbsp;14&nbsp;/&nbsp;17&nbsp;CLIPS</sub><br>Work on footage: speed ramps, grades, datamosh, tracking, stabilization.</summary>
 
 [Previews of this section](catalog/edit.md)
 
@@ -1145,7 +1270,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 ### Built from scratch (22)
 
 <details>
-<summary><b>Show all 22 techniques with prompts</b> <sub>SECTION&nbsp;13&nbsp;OF&nbsp;13&nbsp;/&nbsp;15&nbsp;LIVE&nbsp;/&nbsp;7&nbsp;CLIPS</sub><br>Renderers, solvers and synths written with no engine or library.</summary>
+<summary><b>Show all 22 techniques with prompts</b> <sub>SECTION&nbsp;14&nbsp;OF&nbsp;14&nbsp;/&nbsp;15&nbsp;LIVE&nbsp;/&nbsp;7&nbsp;CLIPS</sub><br>Renderers, solvers and synths written with no engine or library.</summary>
 
 [Previews of this section](catalog/scratch.md)
 
@@ -1179,7 +1304,7 @@ Every technique Claude made for this project. Click a preview below or a name in
 
 ## Tools used here
 
-<img src="media/readme/art/track-tools.svg" width="100%" alt="Track 07: what made each part">
+<img src="media/readme/art/track-tools.svg" width="100%" alt="Track 08: what made each part">
 
 Every tool below made something in the catalog on the reference machine (Ryzen 9 9950X, Radeon RX 9070 XT), a Windows 11 PC with no NVIDIA GPU.
 
@@ -1201,7 +1326,7 @@ Every tool below made something in the catalog on the reference machine (Ryzen 9
 | Matplotlib, PyVista (VTK) | Python plotting in 2D and 3D | Optimizer race, streamlines around a sphere |
 | Rust, Go (standard library only) | Native programs written from scratch | Path tracer, FLIP fluid, lattice Boltzmann, prism, diffraction, font rasterizer, spectrogram |
 | Web Audio API | Sound synthesis and analysis in the browser | The live cards in Sound and motion |
-| Python + NumPy + SciPy | Audio synthesis and video editing | The soundtracks of all three reels; the edit of reels 2 and 3 |
+| Python + NumPy + SciPy | Audio synthesis and video editing | The soundtracks of all four reels; the edit of reels 2, 3 and 4 |
 | Headless Chrome + Playwright | Browser driven by code | Rendering web scenes and toys to frames, README previews, site checks |
 
 > [!NOTE]
@@ -1209,14 +1334,14 @@ Every tool below made something in the catalog on the reference machine (Ryzen 9
 
 ## Reproduce
 
-<img src="media/readme/art/track-reproduce.svg" width="100%" alt="Track 08: rebuild any clip, reel, image or check">
+<img src="media/readme/art/track-reproduce.svg" width="100%" alt="Track 09: rebuild any clip, reel, image or check">
 
 Install only the tools for the part you rebuild.
 
 | To rebuild | You need |
 |---|---|
 | Site checks, catalog, README previews and art | Node 24, `npm i` in `scripts` (and in `source/reel3` for the previews), Chrome, FFmpeg, Python with uv |
-| Reels 2 and 3 | FFmpeg, uv; reel 3 also Node and Chrome |
+| Reels 2, 3 and 4 | FFmpeg, uv; reels 3 and 4 also Node and Chrome |
 | Editing tricks | FFmpeg, uv (NumPy, Pillow, OpenCV); some need the reel 1 master |
 | Blender clips and the physics shot of reel 1 | Blender 5.2 |
 | Unreal clips | Unreal Engine 5.8 |
@@ -1229,6 +1354,7 @@ Fonts: several renders use Windows fonts from `C:/Windows/Fonts`.
 | Reel 1 | [source/reel](source/reel/README.md): render the Blender shot, render 3,600 web frames, synthesize audio, encode |
 | Reel 2 | `uv run --with numpy --with scipy source/reel2/make_reel2.py` ([notes](source/reel2/README.md)) |
 | Reel 3 | [source/reel3](source/reel3/README.md): capture the toys, then `make_reel3.py` |
+| Reel 4 | [source/reel4](source/reel4/README.md): capture the combo cards with `capture.mjs --cat combo`, then `make_reel4.py` |
 | Blender clips | `"$BLENDER" -b -P source/blender/<name>.py -- <out_dir>`, then encode ([notes](source/blender/README.md)) |
 | Unreal clips | [source/unreal](source/unreal/README.md): open the project, wait for the MCP, run the build script of the scene, render |
 | Tool clips | [source/tools](source/tools/README.md), one folder per tool |
@@ -1251,7 +1377,7 @@ docs/                   tutorial and cheat sheet (copied into this README)
 LICENSE                 MIT License
 THIRD_PARTY_NOTICES.md  third-party libraries, data and fonts, with their licenses
 media/
-  reel/                 the three reels (web versions; full-quality masters are release assets)
+  reel/                 the four reels (web versions; full-quality masters are release assets)
   clips/                scenes cut from reel 1
   engine/               Blender and Unreal clips
   tools/                Remotion, HyperFrames, Motion Canvas, Manim, Three.js, WebGPU, Taichi,
@@ -1264,9 +1390,10 @@ site/
   catalog/              the card runtime (core.js) and the clip catalog
     techniques/         the live technique demos
     play/               the Playground toys
+    combo/              the combo cards
   vendor/               third-party libraries (with their licenses)
 source/
-  reel/ reel2/ reel3/   how each reel was made
+  reel/ ... reel4/      how each reel was made
   blender/              Blender scripts for the Blender clips
   unreal/               Unreal project, MCP client, build and render scripts
   tools/                projects for the code-to-video tools
@@ -1280,7 +1407,7 @@ scripts/                catalog build, site check, README generation and art
 
 ## License
 
-<img src="media/readme/art/track-license.svg" width="100%" alt="Track 09: MIT, credits and maintenance">
+<img src="media/readme/art/track-license.svg" width="100%" alt="Track 10: MIT, credits and maintenance">
 
 Copyright (c) 2026 Dor5hacham.
 
