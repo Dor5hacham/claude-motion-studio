@@ -699,6 +699,78 @@
   "prompt": "Blender 5.2 Eevee, 8 s: a flat dark stone skims across a mirror-still pond at dusk, touching the water seven times with hops that shrink by 0.72 each time, then glides and sinks. Solve a 2D wave equation on a 400 x 400 height field with NumPy (3 sub-steps per frame, absorbing border band); each touch is an oscillating source at 3 Hz that follows the stone while it skims, so it sends out a train of rings; rescale so the first ring is about 0.02 units high. A frame-change handler writes the heights into a subdivided water plane, interpolating for motion-blur sub-frames. World shader: dusk gradient from amber at the horizon to plum and navy, soft sun glow, tree-line silhouette from 1D noise over the azimuth, so the water reflects it. Bright droplets as ballistic arcs at each touch, low camera with a slow drift, AgX Punchy."
  },
  {
+  "id": "anamorphic",
+  "cat": "engine",
+  "file": "engine/anamorphic.mp4",
+  "title": "Anamorphic word in a cloud of tiles",
+  "aka": "perspective illusion, anamorphic sculpture, viewpoint reveal",
+  "tool": "Blender 5.2: glyph mosaic sampled with a BVH ray cast, tiles projected along camera rays with NumPy, frame-change handler rewrites the mesh, light linking, Eevee",
+  "runs": "ENGINE",
+  "notice": "About a thousand bevelled tiles hang at random depths in a dark room. The camera orbits in, and only at one point do they click into the word MOTION; then it orbits on and the word falls apart again. Each tile is one mosaic cell of the word, pushed along its own ray from that viewpoint and scaled by its depth, so it always covers the same spot in the image. The tiles twist and breathe along their rays the whole time, settling flat exactly when the camera arrives, and a glint sweeps the faces during the hold.",
+  "use": "brand reveals, 'it depends how you look at it' metaphors, title cards with a twist",
+  "prompt": "Blender 5.2 Eevee, 8 s: an anamorphic sculpture. Sample the word MOTION (Segoe UI Bold) on an 18-row grid by ray casting a BVH of the text mesh; every cell becomes a bevelled tile placed on the ray from a key camera through that cell at a random depth between 0.4 and 1.8 times the key distance and scaled by the same factor, so from the key view the tiles form a perfect mosaic. One mesh, NumPy rewrites it every frame in a frame-change handler: tiles breathe along their rays and twist on their vertical axis, the twist dies out just before the camera arrives. Camera orbits 78 degrees in with a sine ease, holds on the key view for 1.6 s while a narrow glint light sweeps the faces, then orbits on. Coral to amber gradient with a few cream tiles, black void, glossy black floor that mirrors the chaos under the clean word, lamps linked to the tiles only so the floor shows no hot spots."
+ },
+ {
+  "id": "zoetrope",
+  "cat": "engine",
+  "file": "engine/zoetrope.mp4",
+  "title": "3D zoetrope under a strobe",
+  "aka": "stroboscopic animation, sculpture zoetrope, persistence of vision",
+  "tool": "Blender 5.2: 216 sculpted poses placed from Python, keyframed shutter and lights, Eevee motion blur",
+  "runs": "ENGINE",
+  "notice": "A three-tier carousel holds 24 poses per tier: a bouncing ball with squash and stretch, a cube that crouches, hops and flips, and a tower of slabs that turns with a stagger. It spins up under warm light and the poses smear into rings. Then the strobe fires: the shutter drops to a sliver, the light turns cool, and because the carousel turns exactly one slot per frame, every tier comes alive. Nothing in the scene is animated except one rotation; the animation you see is the camera sampling it.",
+  "use": "explaining frame rate and persistence of vision, toy and craft brands, playful intros",
+  "prompt": "Blender 5.2 Eevee, 8 s: a sculpture zoetrope in the style of the classic 3D zoetropes. Navy lacquer carousel with three stepped tiers, brass rims and spindle. 24 slots per tier; slot k holds the pose at phase -k/24: a coral ball bouncing with squash at contact and stretch with speed, an amber cube that crouches, jumps, flips 90 degrees and lands with a squash and a small settle, a cyan to violet tower of six slabs that each turn 90 degrees with a stagger. The carousel spins up to exactly 15 degrees per frame by frame 72 under warm continuous light with the shutter fully open, so the poses smear. At frame 84 the strobe fires: constant-interpolated keys drop the shutter to 0.04, swap the warm lamps for a cool spot and front fill, and bump the exposure for a flash. The camera cranes down from a high three-quarter view to the outer tier."
+ },
+ {
+  "id": "letter-pour",
+  "cat": "engine",
+  "file": "engine/letter-pour.mp4",
+  "title": "Letters poured into a glass jar",
+  "aka": "rigid-body type, letter spill, physics typography",
+  "tool": "Blender 5.2: Bullet rigid bodies (convex hull letters, mesh jar), kinematic jar moved with matrices about its edges, Fresnel glass with transparent shadows, Eevee",
+  "runs": "ENGINE",
+  "notice": "Thirty-six bevelled letters, six sets of MOTION in the studio palette, tumble into a glass jar and settle into a heap you can see through the glass. The jar rocks back once as anticipation, tips over on its bottom edge, then lifts on its lip and shakes the rest out before it settles. The O's roll away like wheels while the camera trucks along.",
+  "use": "type-led brand spots, 'full of ideas' metaphors, product shots with a playful twist",
+  "prompt": "Blender 5.2 Eevee, 8 s, cream paper cyc: 6 sets of the letters M O T I O N in Segoe UI Bold (extrude and bevel), colored coral, amber, cyan, violet, cream and navy, fall as a tumbling column into an open glass jar and pile up. Bullet rigid bodies: letters as convex hulls, the jar as an exact mesh after Solidify, 60 substeps. The jar is kinematic: at 3.5 s it rocks back 5 degrees on its left edge for anticipation, tips 90 degrees over its right edge with a gravity-like ease and a small rebound, then lifts 30 degrees on its lip, shakes twice and sets down, so the letters spill across the floor. Glass as a Fresnel mix of transparent and glossy shaders (blended, transparent shadows) so the heap stays readable, soft key, rim and fill, camera trucks right to follow the spill."
+ },
+ {
+  "id": "cymatics",
+  "cat": "engine",
+  "file": "engine/cymatics.mp4",
+  "title": "Sand on a Chladni plate",
+  "aka": "cymatics, Chladni figures, standing waves, nodal lines, vibrating plate",
+  "tool": "Blender 5.2: grain random walk in NumPy, frame-change handler writes a vertex mesh, Geometry Nodes instances 48,000 grains, Eevee with depth of field and motion blur",
+  "runs": "ENGINE",
+  "notice": "Sand covers a dark anodized plate, and as the plate vibrates the grains run off the moving areas and gather on the still nodal lines. The mode changes three times; each change shakes the sand loose and a new, finer figure forms. Each of the 48,000 grains takes random-walk steps scaled by the plate amplitude under it, computed in NumPy, and Geometry Nodes turns the points into tiny stones.",
+  "use": "science and audio brand spots, music visualizers, product macros with an organic texture",
+  "prompt": "Blender 5.2 Eevee, 1280x720, 30 fps, 8 s: a 30 cm square, 4 mm thick dark anodized aluminum Chladni plate on a center post with a hex bolt, dark floor. 48,000 sand grains (radius 0.6 mm, flattened icospheres with random size, rotation and tone) start evenly spread. In NumPy, with plate coordinates from -1 to 1, each grain takes 16 random-walk steps per frame of size 0.03 x amplitude + 0.0004, where amplitude = |cos(n pi x) cos(m pi y) + s cos(m pi x) cos(n pi y)| / 2, reflected at the edges and kept off the bolt. The mode (n, m, s) changes every 2 s: (1, 2, -), (1, 4, +), (3, 4, +), (3, 5, +); the first 7 frames after each change add a fading 0.011 shake to every grain. Grains hop up to 2.2 mm in proportion to the local amplitude. A frame-change handler writes the positions into a vertex mesh, and Geometry Nodes instances the grains with Euler to Rotation from point attributes. Warm raking area light from the left, a cool rim from behind right, AgX Medium High Contrast. Macro 60 mm lens at f/2.2, the camera pushes in from 0.74 m to 0.43 m and turns 14 degrees with a sine ease, motion blur 0.5."
+ },
+ {
+  "id": "harmonograph",
+  "cat": "engine",
+  "file": "engine/harmonograph.mp4",
+  "title": "Sand harmonograph",
+  "aka": "sand pendulum, Blackburn pendulum, Lissajous figure, damped oscillation, rosette",
+  "tool": "Blender 5.2: damped harmonograph path in NumPy, curve with a sand-ridge bevel object grown by its bevel end, Geometry Nodes grains revealed by Scene Time, Eevee",
+  "runs": "ENGINE",
+  "notice": "A copper funnel on three strings swings over a tray of pale sand and pours a thin line of dark sand. Two damped sine terms per axis make its path, so the line draws a four-lobed rosette whose loops shrink as the swing decays. The line is a curve with a sand-ridge cross-section whose end grows with time, and 60,000 spilled grains appear along it as the funnel passes; at the end the camera tilts low so the late sun shows the relief.",
+  "use": "craft and wellness spots, math and physics explainers, slow satisfying loops",
+  "prompt": "Blender 5.2 Eevee, 1280x720, 30 fps, 8 s: a 78 cm tray of pale sand in an oak frame on a walnut table, warm late-afternoon sun 20 degrees high with 1.2 degree soft shadows and a pale blue sky fill. A copper funnel 8 cm wide hangs 7 cm above the sand on three strings that meet in a knot 22 cm above its rim, and one string runs to a pivot 3.2 m up; the rig tilts each frame to point at the pivot. Funnel path in meters: x = 0.1 sin(3 w t) e^(-0.06 t) + 0.15 sin(w t + pi/2) e^(-0.15 t), y = 0.1 sin(3.03 w t + pi/2) e^(-0.06 t) + 0.15 sin(w t + 0.3) e^(-0.15 t), w = 2 pi x 0.55 Hz. A thin stream of dark sand (noise alpha) falls from the tip. The line is a poly curve with 240 points per second and a Gaussian ridge bevel object 9.6 mm wide and 2 mm high, point radius 1/sqrt(speed) clamped to 0.6 to 1.6; its bevel end is keyed linearly with time and mapped by resolution, not by length, so it stays under the funnel. 60,000 dark grains scatter along both edges and are deleted in Geometry Nodes until the frame they are laid. Camera: 50 mm, 80 degrees high at 1.5 m (nearly top-down), then from 4.3 s it tilts to 14 degrees at 0.98 m while orbiting 40 degrees in total, f/5.6 to f/3.2, motion blur 0.5."
+ },
+ {
+  "id": "iron-filings",
+  "cat": "engine",
+  "file": "engine/iron-filings.mp4",
+  "title": "Iron filings on a moving magnet",
+  "aka": "magnetic field lines, iron filings, bar magnet, field visualization",
+  "tool": "Blender 5.2: two-pole field and filing dynamics in NumPy, frame-change handler writes positions and rotation attributes, Geometry Nodes instances 42,000 prisms, Fresnel acrylic, Eevee",
+  "runs": "ENGINE",
+  "notice": "A red and silver bar magnet slides in under a sheet of cream paper on a clear acrylic shelf, stops, turns and slides out the far edge. The 42,000 graphite-dark filings turn toward the local field line with some lag, stand up where the field is steep, jitter while the field changes and slowly creep toward the poles. The field is two point poles, B = sum q r / |r|^3, computed in NumPy for every filing; Geometry Nodes instances thin prisms from the written positions and rotations.",
+  "use": "science and education spots, tech brand metaphors for attraction and alignment, satisfying product loops",
+  "prompt": "Blender 5.2 Eevee, 1280x720, 30 fps, 8 s: an A4 sheet of cream paper on a 38 x 29 cm, 3 mm clear acrylic shelf (Fresnel mix of transparent and glossy, blended) on four chrome standoffs over a warm grey table. A 10 x 2.2 x 1.2 cm bar magnet, one half glossy red and one half silver, slides under the shelf: it starts poking out of the front left edge, slides in, holds, slides and turns 70 degrees, holds, then turns back and pokes out of the right edge, smoothstep between keys. 42,000 filings, hexagonal prisms 3 to 6 mm long and about 0.4 mm thick, start with random angles. Per frame, 2 substeps in NumPy: field of two point poles 3.8 cm from the magnet center and 1.3 cm below the paper, B = sum q r / |r|^3; each filing turns toward the field line (axial, angle modulo pi) at 0.22 x min(1, |B_h| / B_ref), stands up toward the field up to 70 degrees where |B| is strong, jitters in angle and position in proportion to the relative change of B, and creeps up the gradient of |B|^2 at up to 0.15 mm per substep. A frame-change handler writes positions and Euler rotations, Geometry Nodes instances the prisms (graphite metal, random roughness). Soft key, fill and rim area lights, 40 mm lens at f/5.6 orbiting 60 degrees while it moves from 0.54 m to 0.40 m, motion blur 0.5."
+ },
+ {
   "id": "unreal-focus",
   "cat": "engine",
   "file": "engine/unreal-focus.mp4",

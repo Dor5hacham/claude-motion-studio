@@ -2,7 +2,7 @@
 <!-- Copyright (c) 2026 Dor5hacham d5shacham@gmail.com SPDX-License-Identifier: MIT -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 340" width="1280" height="340" role="img" aria-labelledby="t d">
 <title id="t">The catalog at a glance</title>
-<desc id="d">The 13 catalog sections as bars, sized by technique count: 562 in total, 495 live, 67 clips. The reel, scene by scene: 9; Playground: 230; Text in motion: 36; 2D motion graphics: 33; App and web UI motion: 32; Simulation and generative art: 57; GPU shaders: 48; Sound and motion: 19; Animation libraries: 25; 3D engines (Blender, Unreal): 24; Code-to-video tools: 10; Editing and post-production: 17; Built from scratch: 22.</desc>
+<desc id="d">The 13 catalog sections as bars, sized by technique count: 568 in total, 495 live, 73 clips. The reel, scene by scene: 9; Playground: 230; Text in motion: 36; 2D motion graphics: 33; App and web UI motion: 32; Simulation and generative art: 57; GPU shaders: 48; Sound and motion: 19; Animation libraries: 25; 3D engines (Blender, Unreal): 30; Code-to-video tools: 10; Editing and post-production: 17; Built from scratch: 22.</desc>
 <style>
 text{font-family:'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace}.d{font-family:Bahnschrift, 'Segoe UI', Helvetica, Arial, sans-serif}
 .bar{transform-box:fill-box;transform-origin:0 50%}
@@ -15,7 +15,7 @@ text{font-family:'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace}.d{font-
 <text x="24" y="32" font-size="12" font-weight="700" letter-spacing=".14em" fill="#a39e96">CATALOG</text>
 <rect x="280" y="22" width="18" height="12" rx="2" fill="#a39e96"/><text x="306" y="32" font-size="12" fill="#a39e96">live in the page</text>
 <rect x="450" y="22" width="18" height="12" rx="2" fill="url(#hdim)"/><text x="476" y="32" font-size="12" fill="#a39e96">rendered clip</text>
-<text x="1256" y="32" font-size="12" font-weight="700" letter-spacing=".12em" text-anchor="end" fill="#a39e96"><tspan fill="#ece7de">562</tspan> TECHNIQUES / <tspan fill="#ece7de">495</tspan> LIVE / <tspan fill="#ece7de">67</tspan> CLIPS</text>
+<text x="1256" y="32" font-size="12" font-weight="700" letter-spacing=".12em" text-anchor="end" fill="#a39e96"><tspan fill="#ece7de">568</tspan> TECHNIQUES / <tspan fill="#ece7de">495</tspan> LIVE / <tspan fill="#ece7de">73</tspan> CLIPS</text>
 <path d="M316.5,48V338M353,48V338M389.6,48V338M426.1,48V338M462.6,48V338M499.1,48V338M535.7,48V338M572.2,48V338M608.7,48V338M645.2,48V338M681.7,48V338M718.3,48V338M754.8,48V338M791.3,48V338M827.8,48V338M864.3,48V338M900.9,48V338M937.4,48V338M973.9,48V338M1010.4,48V338M1047,48V338M1083.5,48V338M1120,48V338" stroke="#2a2a38" stroke-dasharray="2 4"/>
 <text x="24" y="67" font-size="12" fill="#a39e96">01</text>
 <text class="d" x="52" y="67.5" font-size="14" font-weight="500" textLength="155.3" lengthAdjust="spacingAndGlyphs" fill="#ece7de">The reel, scene by scene</text>
@@ -55,8 +55,8 @@ text{font-family:'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace}.d{font-
 <g style="animation:fade 8s linear 0.48s infinite both"><text class="d" x="381.3" y="244" font-size="14" font-weight="700" textLength="14.8" lengthAdjust="spacingAndGlyphs" fill="#ece7de">25</text><text x="404.1" y="243.5" font-size="12" fill="#a39e96">all live</text></g>
 <text x="24" y="265" font-size="12" fill="#a39e96">10</text>
 <text class="d" x="52" y="265.5" font-size="14" font-weight="500" textLength="181.4" lengthAdjust="spacingAndGlyphs" fill="#ece7de">3D engines (Blender, Unreal)</text>
-<g class="bar" style="animation:grow 8s linear 0.54s infinite both"><rect x="280" y="255" width="87.7" height="12" rx="2" fill="url(#h5fd38d)"/></g>
-<g style="animation:fade 8s linear 0.54s infinite both"><text class="d" x="377.7" y="266" font-size="14" font-weight="700" textLength="15.3" lengthAdjust="spacingAndGlyphs" fill="#ece7de">24</text><text x="400.9" y="265.5" font-size="12" fill="#a39e96">all clips</text></g>
+<g class="bar" style="animation:grow 8s linear 0.54s infinite both"><rect x="280" y="255" width="109.6" height="12" rx="2" fill="url(#h5fd38d)"/></g>
+<g style="animation:fade 8s linear 0.54s infinite both"><text class="d" x="399.6" y="266" font-size="14" font-weight="700" textLength="15" lengthAdjust="spacingAndGlyphs" fill="#ece7de">30</text><text x="422.5" y="265.5" font-size="12" fill="#a39e96">all clips</text></g>
 <text x="24" y="287" font-size="12" fill="#a39e96">11</text>
 <text class="d" x="52" y="287.5" font-size="14" font-weight="500" textLength="124.9" lengthAdjust="spacingAndGlyphs" fill="#ece7de">Code-to-video tools</text>
 <g class="bar" style="animation:grow 8s linear 0.6s infinite both"><rect x="280" y="277" width="36.5" height="12" rx="2" fill="url(#h7a5cff)"/></g>
