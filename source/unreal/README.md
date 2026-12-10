@@ -4,9 +4,10 @@
 
 | File | What it is |
 |---|---|
-| `MotionStudio/MotionStudio.uproject` | Blank project with no C++. Enables the Unreal MCP (`ModelContextProtocol`), the toolsets it serves (`EditorToolset`, `NiagaraToolsets`, `AnimationAssistantToolset`), Niagara, Python, editor scripting, Sequencer scripting and Movie Render Queue |
+| `MotionStudio/MotionStudio.uproject` | Blank project with no C++. Enables the Unreal MCP (`ModelContextProtocol`), the toolsets it serves (`EditorToolset`, `NiagaraToolsets`, `AnimationAssistantToolset`, and `AllToolsets`, which turns on the other built-in toolset plugins such as PCG, UMG, GAS, StateTree and physics), Niagara, Python, editor scripting, Sequencer scripting and Movie Render Queue |
 | `MotionStudio/Config/DefaultEditorPerProjectUserSettings.ini` | Starts the MCP server with the editor on `http://127.0.0.1:8000/mcp` (no authentication, see [The MCP server is open while the editor runs](#the-mcp-server-is-open-while-the-editor-runs)), with tool search on, and keeps the editor at full speed in the background |
 | `MotionStudio/Config/DefaultEngine.ini` | Lumen global illumination and reflections, virtual shadow maps, DX12 SM6 |
+| `MotionStudio/Config/DefaultGame.ini` | Project name, and the Asset Manager rule for `GameFeatureData`. The GameFeatures plugin (loaded by `AllToolsets`) logs an error at every editor start without this rule |
 | `MotionStudio/Content/Python/motion_studio/tools.py` | A project MCP toolset: `render_sequence`, `render_status`, `cancel_render` (Movie Render Queue). The built-in toolsets have no render tool. `Content/Python/init_unreal.py` registers it when the editor starts |
 | `mcp_client.py` | Small Python client for the MCP (Streamable HTTP, JSON-RPC): `initialize`, `tools/list`, `list_toolsets`, `describe_toolset`, `call_tool` |
 | `build_scene.py` | Builds the whole scene through MCP calls only: level, materials, Niagara system, actors, Level Sequence |
