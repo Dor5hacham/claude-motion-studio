@@ -433,13 +433,14 @@ def make_gif(tl):
     files = []
     for i, (s, ln) in enumerate(gif_parts(tl)):
         f = WORK / f"gif{i}.mp4"
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{s:.3f}", "-t", f"{ln:.3f}", "-i", str(WEB), "-an", "-vf", "fps=10,scale=640:-2",
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{s:.3f}", "-t", f"{ln:.3f}", "-i", str(WEB), "-an", "-vf", "fps=10,scale=560:-2",
                         "-threads", "8", str(f)], check=True)
         files.append(f)
     lst = WORK / "gif.txt"
     lst.write_text("\n".join(f"file '{p.as_posix()}'" for p in files), encoding="utf8")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-vf",
-                    "scale=640:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160[p];[b][p]paletteuse=dither=bayer:bayer_scale=4",
+                    "scale=560:-2:flags=lanczos,hqdn3d=3:3:6:6,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];"
+                    "[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle",
                     str(GIF)], check=True)
     print(f"gif {GIF.stat().st_size / 1e6:.2f} MB -> {GIF}")
 
