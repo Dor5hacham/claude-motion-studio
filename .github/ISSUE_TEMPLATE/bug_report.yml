@@ -1,0 +1,54 @@
+# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
+# SPDX-License-Identifier: MIT
+# Issue form for a bug on the page or in a script.
+name: Bug report
+description: Something on the page or in a script does not work.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for the report. Report a security problem privately, as SECURITY.md tells you, not here.
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Chrome 131, Edge 131
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: Windows 11, macOS 15, Ubuntu 24.04
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Card id or section
+      description: The card id is in the link of the card, for example index.html#ex-boids. For a script, give its path.
+      placeholder: ex-boids, or the Workbench section
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open index.html from file://
+        2. Scroll to ...
+        3. Move the slider ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected and what happened
+    validations:
+      required: true
+  - type: textarea
+    id: console
+    attributes:
+      label: Console output
+      description: Open the developer tools (F12), select Console, and paste the errors. For a script, paste its output.
+      render: text
