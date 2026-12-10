@@ -133,7 +133,31 @@ Post: light film grain, soft vignette.
 Show me 6 test frames before the full render.
 ```
 
-## 4. Write motion code with the workbench
+## 4. Combine techniques
+
+Most good motion design is a combination. One technique alone often looks like a demo; two or three, each doing one job, look like a piece. The Combos section of `index.html` shows this: every combo card names the cards it is built from, so you can see each part alone and then the mix.
+
+A useful way to plan a combination is to give each technique one job:
+
+| Job | Examples from the catalog |
+|---|---|
+| The form: what you see | Type, a logo, a chart, a UI element, a shape |
+| The motion: what moves it | Flocking, a spring, a fluid, a rigid-body step, a beat clock |
+| The surface: how it looks | A shader, a dither, glow, grain, a CRT pass |
+| The timing: when things happen | A stagger, a beat, a speed ramp, a loop |
+
+For example, [Murmuration that writes](../index.html#ex-combo-typesim-murmur) gives the form to type, the motion to a flock and the timing to a 12-second word cycle, and [Fluid wordmark](../index.html#ex-combo-flow-logo) gives the form to a word, the motion to a fluid and the surface to glowing ink.
+
+Then name the parts and how they connect in the prompt: "Boids that settle into the letters of MOTION (flocking + text sampled into target points), the pointer scatters them, then they form the next word." The connection is the part people forget. "Flocking and type" gives you two things on one screen; "flocking that writes type" gives you one idea.
+
+Rules of thumb:
+
+1. One technique leads, the others support. If everything is loud, nothing reads.
+2. Drive everything from one clock. A beat clock or one timeline keeps the parts in sync; separate timers drift.
+3. Keep one palette across the parts. A combination falls apart fastest on color.
+4. Build and check each part alone first, then join them. Ask for the parts as separate test frames before the full render.
+
+## 5. Write motion code with the workbench
 
 Prompts describe motion in words. When you want the exact values in your own code, use the Motion workbench in the Make part of `index.html`. Each instrument shows the motion live and writes code you can copy:
 

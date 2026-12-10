@@ -17,6 +17,8 @@ Source for the third reel: a 90 s showreel of all 230 Playground toys at 120 BPM
 
 ## Rebuild
 
+`capture.mjs` also captures the combo cards for reel 4: add `--cat combo` to any mode (see `source/reel4/README.md`).
+
 Needs Node, Chrome (set `CHROME_PATH` if it is not in the default folder), FFmpeg on PATH and uv. Run from the repository root:
 
 ```

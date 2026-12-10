@@ -40,6 +40,7 @@ const RM = '@media (prefers-reduced-motion:reduce){*{animation:none!important}}'
 // Catalog sections in README order: key, full name, short label, color.
 const SECTIONS = [
   ['reel', 'The reel, scene by scene', 'reel', C.text], ['play', 'Playground', 'play', C.amber],
+  ['combo', 'Combos', 'combo', C.violet],
   ['type', 'Text in motion', 'type', C.coral],
   ['mg', '2D motion graphics', '2D', C.coral], ['ui', 'App and web UI motion', 'UI', C.coral],
   ['sim', 'Simulation and generative art', 'sim', C.cyan], ['gpu', 'GPU shaders', 'GPU', C.violet],
@@ -49,6 +50,7 @@ const SECTIONS = [
 ];
 const count = (pred) => cards.filter(pred).length;
 const TOTAL = cards.length, LIVE = count((c) => c.kind === 'live'), CLIPS = TOTAL - LIVE;
+const REELS = fs.readdirSync(path.join(ROOT, 'media', 'reel')).filter((f) => /^claude-motion-reel(-\d+)?\.mp4$/.test(f)).length;
 const perCat = (cat) => ({ n: count((c) => c.cat === cat), live: count((c) => c.cat === cat && c.kind === 'live'),
   clips: count((c) => c.cat === cat && c.kind === 'clip') });
 
@@ -236,7 +238,7 @@ const put = (name, text, budget = 12 * 1024) => { files[name] = [text, budget]; 
   p(mtext(40, 182, 'what Claude can animate, what it is called, how to ask for it', 15, { fill: C.dim }));
 
   // counts
-  const stats = [[TOTAL, 'techniques', C.coral], [toys, 'toys to play', C.amber], [LIVE, 'run live', C.cyan], [3, 'code-made reels', C.violet]];
+  const stats = [[TOTAL, 'techniques', C.coral], [toys, 'toys to play', C.amber], [LIVE, 'run live', C.cyan], [REELS, 'code-made reels', C.violet]];
   stats.forEach(([n, label, color], i) => {
     const x = 40 + i * 164;
     p(`<g class="pop" style="animation-delay:${f3(i * 0.12)}s"><rect x="${x}" y="204" width="150" height="70" rx="10" fill="${C.panel}" stroke="${color}" stroke-opacity=".55"/>` +
@@ -307,7 +309,7 @@ const put = (name, text, budget = 12 * 1024) => { files[name] = [text, budget]; 
   p(`<rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="16" fill="none" stroke="${C.line}"/>`);
 
   put('banner.svg', doc(W, H, 'Motion Studio',
-    `Motion Studio drawn as a motion editor: ${TOTAL} techniques, ${toys} toys to play, ${LIVE} that run live and 3 code-made reels, a viewer with a bouncing ball, an orbit and beat bars, and five tracks under a moving playhead.`,
+    `Motion Studio drawn as a motion editor: ${TOTAL} techniques, ${toys} toys to play, ${LIVE} that run live and ${REELS} code-made reels, a viewer with a bouncing ball, an orbit and beat bars, and five tracks under a moving playhead.`,
     css.trim(), o.join('\n')), 40 * 1024);
 }
 
@@ -315,9 +317,10 @@ const put = (name, text, budget = 12 * 1024) => { files[name] = [text, budget]; 
 // One header per chapter: a big track number, what the chapter holds, its easing as a graph and a
 // playhead that crosses the header with that easing. Under 600 px only the number and easing show.
 const CHAPTERS = [
-  ['reels', 'Reels', C.coral, 'expo-out', E.expoOut, 'Three videos where every frame comes from code'],
+  ['reels', 'Reels', C.coral, 'expo-out', E.expoOut, `${REELS} videos where every frame comes from code`],
   ['quick-start', 'Quick start', C.cyan, 'ease-out', E.out, 'Open one file. No install, no server'],
   ['playground', 'Playground', C.amber, 'bounce', E.bounce, `${perCat('play').n} toys to poke, drag, pluck and break`],
+  ['combos', 'Combos', C.violet, 'ease-in-out', E.inOut, `${perCat('combo').n} shots that each combine two or three techniques`],
   ['workbench', 'Workbench', C.cyan, 'spring', E.spring, 'Seven instruments that write motion code'],
   ['tutorial', 'Tutorial', C.green, 'ease-in-out', E.inOut, 'How a video is made, the words, and how to ask'],
   ['cheat-sheet', 'Cheat sheet', C.violet, 'spring', E.spring, 'A prompt template and which tool to ask for'],
@@ -553,7 +556,7 @@ CHAPTERS.forEach(([slug, , color, easeName, ease, line], idx) => {
   });
   put('catalog-overview.svg', doc(W, H, 'The catalog at a glance',
     `The ${SECTIONS.length} catalog sections as bars, sized by technique count: ${TOTAL} in total, ${LIVE} live, ${CLIPS} clips. ` +
-    rows.map((r) => `${r.name}: ${r.n}`).join('; ') + '.', css.trim(), o.join('\n')));
+    rows.map((r) => `${r.name}: ${r.n}`).join('; ') + '.', css.trim(), o.join('\n')), 13 * 1024);
 }
 
 // ---------- 7. footer ----------

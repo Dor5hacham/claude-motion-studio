@@ -1,0 +1,297 @@
+{
+ "combo-beat-sculpture": {
+  "warmup": 0,
+  "hero": 5,
+  "peak": 2.0,
+  "ops": []
+ },
+ "combo-beat-wordcut": {
+  "warmup": 0,
+  "hero": 4,
+  "peak": 0.1,
+  "ops": []
+ },
+ "combo-beat-ripples": {
+  "warmup": 0,
+  "hero": 3,
+  "peak": 2.0,
+  "ops": [
+   {
+    "t": 3.2,
+    "tap": [
+     400,
+     110
+    ]
+   },
+   {
+    "t": 4.0,
+    "tap": [
+     240,
+     140
+    ]
+   }
+  ]
+ },
+ "combo-datamotion-units": {
+  "warmup": 0,
+  "hero": 3,
+  "peak": 4.4,
+  "ops": []
+ },
+ "combo-datamotion-liquid": {
+  "warmup": 0,
+  "hero": 3,
+  "peak": 3.0,
+  "ops": []
+ },
+ "combo-datamotion-year": {
+  "warmup": 0,
+  "hero": 2,
+  "peak": 3.5,
+  "ops": []
+ },
+ "combo-flow-logo": {
+  "warmup": 0,
+  "hero": 5,
+  "peak": 1.5,
+  "ops": []
+ },
+ "combo-flow-epismoke": {
+  "warmup": 2,
+  "hero": 3,
+  "peak": 2.0,
+  "ops": []
+ },
+ "combo-flow-complex": {
+  "warmup": 0,
+  "hero": 3,
+  "peak": 2.0,
+  "ops": []
+ },
+ "combo-glitch-sort": {
+  "warmup": 0,
+  "hero": 4,
+  "peak": 2.9,
+  "ops": []
+ },
+ "combo-glitch-mosh": {
+  "warmup": 0,
+  "hero": 5,
+  "peak": 4.2,
+  "ops": []
+ },
+ "combo-glitch-slitscan": {
+  "warmup": 0,
+  "hero": 3,
+  "peak": 2.0,
+  "ops": []
+ },
+ "combo-growth-signature": {
+  "warmup": 0,
+  "hero": 4,
+  "peak": 3.0,
+  "ops": []
+ },
+ "combo-growth-skyline": {
+  "warmup": 4,
+  "hero": 2,
+  "peak": 1.5,
+  "ops": []
+ },
+ "combo-growth-coral": {
+  "warmup": 0,
+  "hero": 2,
+  "peak": 0.6,
+  "ops": []
+ },
+ "combo-light-lamp": {
+  "warmup": 0,
+  "hero": 3,
+  "peak": 1.0,
+  "ops": []
+ },
+ "combo-light-rays": {
+  "warmup": 0,
+  "hero": 4,
+  "peak": 4.5,
+  "ops": []
+ },
+ "combo-light-caustics": {
+  "warmup": 0,
+  "hero": 3,
+  "peak": 0.5,
+  "ops": []
+ },
+ "combo-retro-ascii": {
+  "warmup": 0,
+  "hero": 1,
+  "peak": 4.3,
+  "ops": []
+ },
+ "combo-retro-smoke": {
+  "warmup": 0,
+  "hero": 3,
+  "peak": 4.4,
+  "ops": []
+ },
+ "combo-retro-vector": {
+  "warmup": 0,
+  "hero": 3,
+  "peak": 1.0,
+  "ops": []
+ },
+ "combo-shatter-glass": {
+  "warmup": 0,
+  "hero": 5,
+  "peak": 0.6,
+  "ops": []
+ },
+ "combo-shatter-flood": {
+  "warmup": 0,
+  "hero": 5,
+  "peak": 0.8,
+  "ops": []
+ },
+ "combo-shatter-banner": {
+  "warmup": 0,
+  "hero": 4,
+  "peak": 1.0,
+  "ops": []
+ },
+ "combo-time-pencil": {
+  "warmup": 0,
+  "hero": 3,
+  "peak": 1.0,
+  "ops": []
+ },
+ "combo-time-ramp": {
+  "warmup": 0,
+  "hero": 4,
+  "peak": 1.2,
+  "ops": []
+ },
+ "combo-time-echo": {
+  "warmup": 0,
+  "hero": 4,
+  "peak": 4.2,
+  "ops": []
+ },
+ "combo-typesim-murmur": {
+  "warmup": 5,
+  "hero": 3,
+  "peak": 1.2,
+  "ops": []
+ },
+ "combo-typesim-coral": {
+  "warmup": 0,
+  "hero": 1,
+  "peak": 1.2,
+  "ops": []
+ },
+ "combo-typesim-banner": {
+  "warmup": 0,
+  "hero": 5,
+  "peak": 0.5,
+  "ops": []
+ },
+ "combo-uiphys-island": {
+  "warmup": 0,
+  "hero": 3,
+  "peak": 1.0,
+  "ops": []
+ },
+ "combo-uiphys-receipt": {
+  "warmup": 4.5,
+  "hero": 3,
+  "peak": 0.9,
+  "ops": [
+   {
+    "t": 0.2,
+    "move": [
+     600,
+     120
+    ]
+   },
+   {
+    "t": 0.3,
+    "glide": [
+     475,
+     250
+    ],
+    "d": 0.5
+   },
+   {
+    "t": 0.9,
+    "down": true
+   },
+   {
+    "t": 1.0,
+    "glide": [
+     330,
+     345
+    ],
+    "d": 1.2
+   },
+   {
+    "t": 2.4,
+    "up": true
+   },
+   {
+    "t": 3.0,
+    "leave": true
+   }
+  ]
+ },
+ "combo-uiphys-storage": {
+  "warmup": 0,
+  "hero": 3,
+  "peak": 4.4,
+  "ops": []
+ },
+ "combo-worlds-vertigo": {
+  "warmup": 0,
+  "hero": 5,
+  "peak": 2.0,
+  "ops": []
+ },
+ "combo-worlds-powers": {
+  "warmup": 0,
+  "hero": 5,
+  "peak": 1.5,
+  "ops": []
+ },
+ "combo-worlds-bokeh": {
+  "warmup": 0,
+  "hero": 3,
+  "peak": 0.5,
+  "ops": [
+   {
+    "t": 0.2,
+    "move": [
+     230,
+     200
+    ]
+   },
+   {
+    "t": 0.4,
+    "down": true
+   },
+   {
+    "t": 0.5,
+    "glide": [
+     430,
+     160
+    ],
+    "d": 2.4
+   },
+   {
+    "t": 3.0,
+    "up": true
+   },
+   {
+    "t": 3.3,
+    "leave": true
+   }
+  ]
+ }
+}

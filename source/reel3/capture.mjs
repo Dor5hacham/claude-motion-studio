@@ -3,12 +3,13 @@
  * SPDX-License-Identifier: MIT
  */
 
-// Renders Playground toys frame by frame in headless Chrome (see runtime.js).
+// Renders Playground toys (or, with --cat combo, the combo cards) frame by frame in headless Chrome (see runtime.js).
 // Usage (from source/reel3):
 //   node capture.mjs list --out DIR                                 writes toys.json for make_reel3.py
 //   node capture.mjs sheet --ids a,b --out DIR [--gestures FILE]   contact sheet and motion report per toy
 //   node capture.mjs clips --out DIR [--ids a,b] [--scale 1|3] [--seconds 6] [--fps 60] [--jobs 12]
 //   node capture.mjs fidelity --out DIR [--ids a,b] [--jobs 8]      compares the 3x redraw with the 1x render
+//   every mode takes --cat play|combo (default play): which card folder of site/catalog to load
 import { chromium } from 'playwright-core';
 import { launchChrome } from '../../scripts/chrome.mjs';
 import fs from 'node:fs';
@@ -25,11 +26,12 @@ const [mode, ...argv] = process.argv.slice(2);
 const opt = (name, dflt) => { const i = argv.indexOf('--' + name); return i < 0 ? dflt : argv[i + 1]; };
 const OUT = path.resolve(opt('out', path.join(ROOT, '_work', 'reel3', mode || 'out')));
 const JOBS = +opt('jobs', 8);
+const CAT = opt('cat', 'play');
 
-// The Playground files in the order index.html loads them.
-export function playFiles() {
+// The card files of one folder of site/catalog (play or combo), in the order index.html loads them.
+export function cardFiles(folder = 'play') {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  return [...html.matchAll(/<script src="site\/catalog\/(play\/[\w-]+\.js)"><\/script>/g)].map(m => m[1]);
+  return [...html.matchAll(/<script src="site\/catalog\/([\w-]+\/[\w-]+\.js)"><\/script>/g)].map(m => m[1]).filter(f => f.startsWith(folder + '/'));
 }
 
 export function loadGestures(file) {
@@ -42,7 +44,7 @@ function harness() {
   fs.mkdirSync(OUT, { recursive: true });
   const src = f => `<script src="${pathToFileURL(path.join(CATALOG, f)).href}"></script>`;
   const file = path.join(OUT, '_harness.html');
-  fs.writeFileSync(file, `<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#0b0b10}</style><body></body>\n${['core.js', ...playFiles()].map(src).join('\n')}\n`);
+  fs.writeFileSync(file, `<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#0b0b10}</style><body></body>\n${['core.js', ...cardFiles(CAT)].map(src).join('\n')}\n`);
   return pathToFileURL(file).href;
 }
 
@@ -115,7 +117,7 @@ async function main() {
   const launch = () => launchChrome(chromium, ['--enable-gpu', '--ignore-gpu-blocklist', '--allow-file-access-from-files']);
   const first = await launch();
   const probe = await openPage(first, url, []);
-  const toys = await probe.evaluate(() => window.EX.cards.filter(c => c.cat === 'play').map(c => ({ id: c.id, title: c.title })));
+  const toys = await probe.evaluate(cat => window.EX.cards.filter(c => c.cat === cat).map(c => ({ id: c.id, title: c.title })), CAT);
   await first.close();
   const all = toys.map(t => t.id);
   if (mode === 'list') {

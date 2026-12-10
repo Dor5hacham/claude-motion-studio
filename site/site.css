@@ -199,6 +199,9 @@ article.ex:target{outline:3px solid var(--amber);outline-offset:3px}
 .info p{margin:6px 0;font-size:15px;color:#d8d2c8}
 .info p.use{color:var(--dim);font-size:14px}
 .info p.use b{color:#cfc8bd;font-weight:600}
+.info p.mix{color:var(--dim);font-size:14px}
+.info p.mix b{color:#cfc8bd;font-weight:600}
+.info p.mix i{font-style:normal;color:var(--violet);padding:0 2px}
 .info .say::before{content:"Prompt: "}
 .info .say .copy{float:right;margin:-2px -2px 4px 10px;font:600 11px var(--mono);background:#2a2110;color:var(--amber);border:1px solid #4a3a18;border-radius:6px;padding:3px 8px}
 .tweakbar{display:flex;align-items:center;gap:8px;padding:10px 16px 0;flex-wrap:wrap}
