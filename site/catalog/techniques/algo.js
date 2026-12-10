@@ -742,7 +742,7 @@
   EX.add({
     cat: 'sim', id: 'a2-sudoku', title: 'Sudoku by backtracking', aka: 'depth-first search, constraint satisfaction, backtracking solver, most-constrained-variable heuristic', tool: 'Canvas 2D (recursive backtracking, replayed)', runs: 'CPU',
     notice: 'The solver fills empty squares one at a time with the first digit that breaks no rule, and when a square has no legal digit it erases its last guesses and tries the next one. The chart on the right is the search depth: every drop is a backtrack. Switch to "Fewest options first" and the same puzzle falls in about 50 moves instead of thousands.',
-    use: 'explaining search, recursion and heuristics, puzzle and game content, satisfying solves',
+    use: 'explaining search, recursion and heuristics, puzzle and game content, step-by-step solves',
     controls: [{ label: 'Row by row', on: true, fn: L => { L.mode = 0; L.t = 0; } }, { label: 'Fewest options first', fn: L => { L.mode = 1; L.t = 0; } }],
     prompt: 'Sudoku solved live by backtracking, a 12 s loop per puzzle on near-black: givens in cream Bahnschrift, guesses in amber, the newest guess in coral with a glow, erased guesses flash red; the move rate doubles from a few per second to thousands so the whole search fits in 8 s. A depth chart on the right draws the sawtooth of the search as it happens, with counters for digits placed and backtracks. When solved, a green wave runs over the grid with a small bounce on every digit, then the guesses clear in a wave. A toggle switches to the fewest-options-first heuristic.',
     setup(cv, L) {
@@ -866,7 +866,7 @@
   EX.add({
     cat: 'sim', id: 'a2-rbtree', title: 'Self-balancing tree', aka: 'red-black tree insertion, tree rotations, balanced binary search tree', tool: 'Canvas 2D (red-black tree, snapshots tweened)', runs: 'CPU',
     notice: 'Keys drop into a binary search tree one by one, always as red nodes. When two reds touch, the tree fixes itself: it recolors when the uncle is red, and otherwise rotates around a node so a long branch swings up. Every change is a snapshot and the nodes glide between snapshots, so rotations read as motion. However the keys arrive, the height stays close to log2 of the count.',
-    use: 'computer science explainers, data-structure teaching, satisfying "self-organizing" motion',
+    use: 'computer science explainers, data-structure teaching, "self-organizing" motion',
     params: [{ key: 'keys', label: 'Keys', min: 6, max: 28, step: 1, value: 20, restart: true }, { key: 'pace', label: 'Seconds per step', min: 0.15, max: 1.2, step: 0.05, value: 0.4 }],
     prompt: 'Red-black tree insertion animated, on near-black: {keys} unique keys are inserted one at a time; each new node drops from above the root as a coral (red) circle, then every fix-up step (recolor when the uncle is red, rotate left or right otherwise) is its own snapshot and nodes glide between snapshots with an ease-out-back over {pace}. Black nodes are dark with a cream ring, edges thin cream, the nodes in the current step get an amber ring, a big label names the step (insert 42, recolor, rotate left at 17). All nodes slide sideways to make room. HUD with key count, tree height and log2. Hold, fade, new keys.',
     setup(cv, L) {

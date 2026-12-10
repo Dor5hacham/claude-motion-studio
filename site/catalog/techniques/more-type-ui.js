@@ -168,7 +168,7 @@
   EX.add({
     cat: 'ui', id: 'daynight', kind: 'dom', title: 'Day/night toggle', aka: 'theme switch, dark mode toggle, morphing icon', tool: 'SVG + JavaScript', runs: 'WEB',
     notice: 'One switch, many coordinated moves: the knob slides, the sun becomes a moon as a dark circle slides over it, clouds drift out, stars twinkle in and the whole scene changes color.',
-    use: 'dark-mode switches, settings, delightful onboarding',
+    use: 'dark-mode switches, settings, onboarding',
     prompt: 'Dark-mode toggle: knob slides with ease-in-out (400 ms), the sun morphs into a crescent moon by sliding a mask circle, clouds exit left, stars fade in with stagger, page background crossfades.',
     setup(st) {
       const s = svgEl('svg', { viewBox: '0 0 640 360', width: 640, height: 360 }, st);

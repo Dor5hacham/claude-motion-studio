@@ -27,7 +27,7 @@
   EX.add({
     cat: 'play', id: 'gear-train-builder', title: 'Gear train you build and crank', aka: 'spur gears, meshing gears, gear ratio, idler gear, involute toy, gearbox sandbox', tool: 'Canvas 2D + exact tooth phase solve', runs: 'CPU',
     notice: 'A motor turns the coral drive gear and every gear you add meshes with its neighbor, turning the other way at the ratio of their tooth counts. The tooth phase of each new gear is solved so its gaps always meet the teeth of its parent. Click empty space to add a gear, and drag any gear to crank the whole train by hand.',
-    use: 'mechanical explainers, ratio and torque lessons, satisfying toy interactions',
+    use: 'mechanical explainers, ratio and torque lessons, toy interactions',
     params: [{ key: 'speed', label: 'Motor speed', min: -1, max: 1, step: 0.05, value: 0.25, unit: ' rev/s' }, { key: 'teeth', label: 'Next gear teeth', min: 8, max: 40, step: 1, value: 16 }, { key: 'drive', label: 'Drive gear teeth', min: 12, max: 40, step: 1, value: 24 }],
     prompt: 'An interactive spur gear sandbox: a coral drive gear with {drive} teeth turned by a motor at {speed}, click to add meshing gears of {teeth} teeth that snap to the nearest gear with the tooth phase solved so teeth always interlock, each gear turning opposite to its neighbor at the tooth ratio, speed readouts on every gear, flat colors on a dark background.',
     controls: [

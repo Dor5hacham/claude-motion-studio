@@ -132,7 +132,7 @@
   EX.add({
     cat: 'play', id: 'w4pour-honey-coil', title: 'Honey dipper that coils', aka: 'liquid rope coiling, viscous thread, honey drizzle, syrup strand, stretchy strand, treacle', tool: 'Canvas 2D + falling strand points + diffusing height field', runs: 'CPU',
     notice: 'Honey runs off a dipper in one long strand, and where the strand lands it winds into a small coil that sinks into a slowly spreading pool. Each point of the strand keeps its own place as it falls, so the strand bends and stretches thin when the dipper moves, and the pool is a height field that levels out by diffusion. Move the pointer to carry the dipper and draw with the honey; move fast to stretch the strand.',
-    use: 'food and craft brand moments, viscosity explainers, slow and satisfying hero loops',
+    use: 'food and craft brand moments, viscosity explainers, slow hero loops',
     params: [
       { key: 'visc', label: 'Thickness of the honey', min: 0.5, max: 3, step: 0.1, value: 1.2 },
       { key: 'flow', label: 'Flow', min: 0.3, max: 2, step: 0.05, value: 1 },

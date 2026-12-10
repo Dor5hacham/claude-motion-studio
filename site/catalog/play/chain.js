@@ -124,7 +124,7 @@
   EX.add({
     cat: 'play', id: 'chain-domino-tree', title: 'Branching domino run', aka: 'domino tree, top-down dominoes, toppling wave, fork race, chain reaction map', tool: 'Canvas 2D', runs: 'CPU',
     notice: 'Hundreds of dominoes stand on a winding run that forks again and again, seen from straight above. A falling domino lengthens as it tips, and once it leans far enough it pushes the next one, so the wave splits at every fork and races down each branch. Click a domino to send waves both ways, or swipe across the run to knock dominoes over in the swipe direction.',
-    use: 'cause and effect explainers, spreading processes, network and contagion visuals, satisfying loops',
+    use: 'cause and effect explainers, spreading processes, network and contagion visuals, ambient loops',
     params: [
       { key: 'speed', label: 'Topple speed', min: 0.3, max: 3, step: 0.05, value: 1.2 },
       { key: 'branch', label: 'Branching', min: 0, max: 10, step: 0.5, value: 5, unit: ' %' },
@@ -397,7 +397,7 @@
   EX.add({
     cat: 'play', id: 'chain-mousetraps', title: 'Mousetrap chain reaction', aka: 'mousetrap fission demo, ping pong balls on traps, runaway reaction, critical mass, popping floor', tool: 'Canvas 2D', runs: 'CPU',
     notice: 'A floor of armed mousetraps, each one loaded with balls, seen at a slant so every ball casts a shadow. A ball that lands on an armed trap snaps it and throws that trap\'s balls in random directions, so one dropped ball can set off the whole room. Click anywhere on the floor to drop a ball onto the nearest trap, and change the balls per trap to see the reaction fizzle out or run away.',
-    use: 'chain reaction and critical mass explainers, viral growth visuals, satisfying loops, physics teaching',
+    use: 'chain reaction and critical mass explainers, viral growth visuals, ambient loops, physics teaching',
     params: [
       { key: 'rows', label: 'Rows of traps', min: 3, max: 8, step: 1, value: 6 },
       { key: 'balls', label: 'Balls per trap', min: 1, max: 4, step: 1, value: 3 },

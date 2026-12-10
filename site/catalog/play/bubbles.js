@@ -430,7 +430,7 @@
     cat: 'play', id: 'bubble-wrap', title: 'Endless bubble wrap', aka: 'pop the bubble wrap, squeeze to pop, packing bubbles, stress toy, fidget sheet',
     tool: 'Canvas 2D + per-cell squeeze state', runs: 'CPU',
     notice: 'A sheet of plastic bubble wrap that never runs out. Hold a bubble and it squashes and flattens until it pops with a ring and a jolt, then it slowly blows back up. Press and hold to pop one, or drag across the sheet to pop a whole row.',
-    use: 'fidget toys, stress-relief apps, satisfying idle loops, packaging and shipping promos',
+    use: 'fidget toys, stress-relief apps, idle loops, packaging and shipping promos',
     params: [
       { key: 'size', label: 'Bubble size', min: 24, max: 60, step: 1, value: 38, unit: ' px' },
       { key: 'squeeze', label: 'Squeeze to pop', min: 0.03, max: 0.6, step: 0.01, value: 0.14, unit: ' s' },

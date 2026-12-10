@@ -188,7 +188,7 @@
   EX.add({
     cat: 'sim', id: 's2-chladni', title: 'Chladni sand figures', aka: 'cymatics, standing waves, nodal lines, vibrating plate sand patterns', tool: 'Canvas 2D (particles on a standing-wave field)', runs: 'CPU',
     notice: 'A square plate vibrates in a standing wave. Each of 18,000 sand grains gets kicked in proportion to how much the plate moves under it, so grains bounce off the moving parts and pile up on the still nodal lines. When the mode changes, the sand jumps and finds the new pattern. The map on the right shows the motion: dark is still.',
-    use: 'music and sound visuals, science explainers, satisfying pattern reveals',
+    use: 'music and sound visuals, science explainers, pattern reveals',
     prompt: "Chladni plate seen from above: 18,000 cream sand grains on a dark steel square plate. The plate shape is cos(n pi x) cos(m pi y) - cos(m pi x) cos(n pi y). Each grain gets a random kick scaled by the plate motion under it plus a small slide downhill toward the nodal lines, so the sand forms the pattern in about two seconds. Cycle modes every 5 s, current mode m = {m}, n = {n}, with a small heat map of the vibration and the mode label beside the plate.",
     params: [{ key: 'm', label: 'Mode m', min: 1, max: 12, step: 1, value: 3 }, { key: 'n', label: 'Mode n', min: 1, max: 12, step: 1, value: 5 }],
     setup(cv, L) {
@@ -643,7 +643,7 @@ vec3 c=.5*(run(q+e)+run(q-e));float vg=1.-.35*dot(q/3.2,q/3.2);o=vec4(c*vg,1);}`
   EX.add({
     cat: 'sim', id: 's2-sph', title: 'Water tank (SPH)', aka: 'smoothed particle hydrodynamics, dam break, particle fluid, double density relaxation', tool: 'JavaScript particles (Clavet double density relaxation) + density-field render', runs: 'CPU',
     notice: 'The water is 1,200 particles. Each one measures how crowded it is within a small radius and pushes its neighbours apart when it is too crowded, which makes the swarm behave like a liquid. A gate lifts, the wall of water collapses, slams into the far side and sloshes, then a second blob drops in. The surface is drawn from a smoothed density field, with white foam where particles move fast.',
-    use: 'liquid and product splash concepts, physics explainers, satisfying loops',
+    use: 'liquid and product splash concepts, physics explainers, ambient loops',
     prompt: "2D SPH water tank: 1,200 particles with Clavet double density relaxation (rest density {rho}, stiffness 0.35, near stiffness 0.6), gravity, 3 substeps per frame, spatial hash. A gate lifts and a dam-break wall of water collapses, splashes against the right wall and sloshes; at 8 s a second blob falls in. Render a smoothed density field with a deep-blue to cyan gradient, a soft bright rim and white foam where speed is high, inside a dark glass tank. 17 s loop.",
     params: [{ key: 'rho', label: 'Rest density', min: 1, max: 4, step: 0.1, value: 2, restart: true }],
     setup(cv, L) {

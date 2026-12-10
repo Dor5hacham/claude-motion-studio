@@ -363,7 +363,7 @@
   EX.add({
     cat: 'audio', id: 'au2-sorting', title: 'Sound of sorting', aka: 'sorting algorithm race, audible algorithms, sorting visualizer with sound', tool: 'Web Audio API (stepped oscillators) + Canvas 2D', runs: 'CPU',
     notice: 'Four sorting algorithms race on the same 48 values, and every compare or swap pings a pitch set by the value it touches, so you hear each method: insertion sort as long slides, quicksort as jumps, merge sort as rising runs, heap sort as zigzags. When one finishes, a green check sweep plays the sorted scale. The input changes each round (random, reversed, nearly sorted), and so does the winner.',
-    use: 'computer science teaching, coding content, explainer videos, satisfying loops',
+    use: 'computer science teaching, coding content, explainer videos, ambient loops',
     params: [
       { key: 'rate', label: 'Steps per second', min: 60, max: 900, step: 20, value: 300 },
     ],
@@ -515,7 +515,7 @@
   EX.add({
     cat: 'audio', id: 'au2-pianoroll', title: 'Falling-notes piano', aka: 'Synthesia view, piano roll, MIDI visualizer, piano tutorial', tool: 'Web Audio API (PeriodicWave piano) + Canvas 2D', runs: 'CPU',
     notice: 'The first eight bars of Bach\'s Prelude in C fall toward a three-octave keyboard, and each bar touches its key at the exact moment its note sounds. The key goes down and lights, sparks jump off the hit, and the bar drains into the key while the note rings (left hand violet, right hand coral). The piano is synthesized: a harmonic wave through a closing low-pass filter.',
-    use: 'piano tutorials, music education, MIDI-driven music videos, satisfying loops',
+    use: 'piano tutorials, music education, MIDI-driven music videos, ambient loops',
     params: [
       { key: 'bpm', label: 'Tempo (BPM)', min: 40, max: 110, step: 2, value: 66 },
       { key: 'fall', label: 'Fall speed (px/s)', min: 70, max: 320, step: 10, value: 150 },
