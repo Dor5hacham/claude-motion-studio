@@ -100,21 +100,25 @@ Captions under split demos say WITHOUT and WITH, not left and right, because the
 
 ## Check before committing
 
+Run all checks with one command from the repository root (Node 22 or later, Python 3, [uv](https://docs.astral.sh/uv/) and Chrome on PATH):
+
 ```
-python scripts/build_catalog.py
-npm i --prefix scripts
-node scripts/check_site.mjs
+npm run check
 ```
+
+`scripts/check_all.mjs` runs these steps in order and stops at the first failure, with a summary of the steps that passed:
+
+1. `python scripts/build_catalog.py`, then `git diff --exit-code -- site/catalog/clips.js`: the step fails if the build changed `clips.js`, so commit the rebuilt file.
+2. `uvx ruff check --select F,E9 --ignore F403,F405 source scripts`
+3. `npx -y -p typescript@7 tsc -p site`
+4. `python scripts/check_links.py`: every relative link and image path (markdown links, `src`, `href`, `srcset`) in the tracked `.md` files and `index.html` must point to a file.
+5. `npm i --prefix scripts` if `scripts/node_modules` has no `playwright-core`, then `node scripts/check_site.mjs` (also `npm run check:site`).
+
+GitHub Actions runs `npm run check:fast` (every step except the browser site check, which needs a GPU) on every pull request and every push to `main` (`.github/workflows/checks.yml`). Run the full `npm run check` locally before you open a pull request.
 
 The site check needs Chrome. `scripts/chrome.mjs` uses `CHROME_PATH` if it is set, else the first browser it finds: Chrome in its usual install folder, else Chromium or Edge. Every script starts Chrome through `scripts/chrome.mjs`, which gives each run a new temporary profile with a seeded `Local State` file and deletes it at the end. On Windows, a new empty profile otherwise counts as a failed logon, and many runs in a short time can lock the account.
 
-Optional type check (TypeScript as a linter, with the settings in `site/tsconfig.json`; `globals.d.ts` declares the shared `window` globals and is never loaded by the page):
-
-```
-npx -y -p typescript@7 tsc -p site
-```
-
-With TypeScript 7 it reports zero errors (TypeScript 5.9 reports errors on the same code, so keep the version in the command). DOM lookups carry JSDoc casts such as `/** @type {HTMLCanvasElement} */ (document.getElementById('x'))`, and arrays of mixed tuples carry JSDoc types such as `/** @type {[number, string][]} */`. Keep it at zero: treat any new report as a bug or a missing cast.
+The type check uses TypeScript as a linter, with the settings in `site/tsconfig.json`; `globals.d.ts` declares the shared `window` globals and is never loaded by the page. With TypeScript 7 it reports zero errors (TypeScript 5.9 reports errors on the same code, so keep the version in the command). DOM lookups carry JSDoc casts such as `/** @type {HTMLCanvasElement} */ (document.getElementById('x'))`, and arrays of mixed tuples carry JSDoc types such as `/** @type {[number, string][]} */`. Keep it at zero: treat any new report as a bug or a missing cast.
 
 `check_site.mjs` fails on any unloaded script, unused vendor file, missing file, duplicate id, broken `#link`, prompt `{placeholder}` with no slider, slider unit written twice in a prompt, video that does not play, card without a section, or console error. It renders every card and learning demo at 1700 px, then checks the narrow layouts at 820 and 390 px (DOM stage scaling, stacked split demos, phone designs, the tweak panel, the mobile menu), search, filters, folding, card links, scroll restore, and the WebGPU CPU fallback with no adapter and with no `navigator.gpu`. Add `--shots <dir>` to save a screenshot of every card and learning demo, at every width. `--filter <text>` renders only the cards whose id contains the text; every other check still runs.
 
