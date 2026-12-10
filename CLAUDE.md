@@ -7,7 +7,7 @@ A motion-design showcase and tutorial: a code-made reel, one offline page (`inde
 - `site/`: page code. Developer guide: `site/README.md` (card API, sliders, adding clips).
 - `media/`: clips (`clips/`, `engine/`, `tools/`, `edit/`), README images (`readme/`), reel (`reel/`; the 494 MB master in `reel/master/` is git-ignored and published as Release v1.0).
 - `source/`: how every clip was made (`reel/`, `blender/`, `tools/`, `edit/`, `libs/`). Each folder has a README.
-- `scripts/`: catalog build, site check, README generation.
+- `scripts/`: catalog build, site check, README generation, and `chrome.mjs`, which every script uses to start Chrome with a seeded temporary profile.
 - `LICENSE`, `THIRD_PARTY_NOTICES.md`: the MIT license, and the licenses of the bundled third-party files.
 
 ## Rules
