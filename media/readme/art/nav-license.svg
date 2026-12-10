@@ -5,11 +5,11 @@
 <desc id="d">Jump to License.</desc>
 <style>
 text{font-family:'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace}.d{font-family:Bahnschrift, 'Segoe UI', Helvetica, Arial, sans-serif}
-.run{animation:run 4s ease-in-out 1.6s infinite both}@keyframes run{0%,100%{transform:translate(0,0)}50%{transform:translate(83px,0)}}
+.run{animation:run 4s ease-in-out 1.8s infinite both}@keyframes run{0%,100%{transform:translate(0,0)}50%{transform:translate(83px,0)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 <rect x=".5" y=".5" width="120" height="39" rx="9" fill="#14141c" stroke="#2a2a38"/>
-<text x="12" y="25" font-size="13" font-weight="700" fill="#a39e96">08</text>
+<text x="12" y="25" font-size="13" font-weight="700" fill="#a39e96">09</text>
 <text class="d" x="38" y="26" font-size="17" font-weight="600" textLength="59.2" lengthAdjust="spacingAndGlyphs" fill="#ece7de">License</text>
 <rect x="8" y="34" width="105" height="3" rx="1.5" fill="#a39e96" fill-opacity=".22"/>
 <g transform="translate(8,34)"><rect class="run" width="22" height="3" rx="1.5" fill="#a39e96"/></g>

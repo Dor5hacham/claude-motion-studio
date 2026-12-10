@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Copyright (c) 2026 Dor5hacham d5shacham@gmail.com SPDX-License-Identifier: MIT -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 96" width="1280" height="96" role="img" aria-labelledby="t d">
-<title id="t">Track 04: A prompt template and which tool to ask for</title>
-<desc id="d">Chapter header 04: A prompt template and which tool to ask for. A playhead crosses it with spring motion.</desc>
+<title id="t">Track 05: A prompt template and which tool to ask for</title>
+<desc id="d">Chapter header 05: A prompt template and which tool to ask for. A playhead crosses it with spring motion.</desc>
 <style>
 text{font-family:'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace}.d{font-family:Bahnschrift, 'Segoe UI', Helvetica, Arial, sans-serif}
 .nar{display:none}
@@ -19,7 +19,7 @@ text{font-family:'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace}.d{font-
 <rect x=".5" y=".5" width="1279" height="95" rx="14" fill="#0b0b10" stroke="#2a2a38"/>
 <g class="wide">
 <rect x="14" y="14" width="6" height="68" rx="3" fill="#7a5cff"/>
-<text class="d" x="36" y="70" font-size="62" font-weight="700" textLength="68.8" lengthAdjust="spacingAndGlyphs" fill="#7a5cff">04</text>
+<text class="d" x="36" y="70" font-size="62" font-weight="700" textLength="67" lengthAdjust="spacingAndGlyphs" fill="#7a5cff">05</text>
 <path d="M126.5,16V80" stroke="#2a2a38"/>
 <g class="ln"><text class="d" x="150" y="50" font-size="30" font-weight="600" textLength="591.3" lengthAdjust="spacingAndGlyphs" fill="#ece7de">A prompt template and which tool to ask for</text></g>
 <path d="M150,80v-8M170,80v-3M190,80v-3M210,80v-3M230,80v-3M250,80v-8M270,80v-3M290,80v-3M310,80v-3M330,80v-3M350,80v-8M370,80v-3M390,80v-3M410,80v-3M430,80v-3M450,80v-8M470,80v-3M490,80v-3M510,80v-3M530,80v-3M550,80v-8M570,80v-3M590,80v-3M610,80v-3M630,80v-3M650,80v-8M670,80v-3M690,80v-3M710,80v-3M730,80v-3M750,80v-8M770,80v-3M790,80v-3M810,80v-3M830,80v-3M850,80v-8M870,80v-3M890,80v-3M910,80v-3M930,80v-3M950,80v-8M970,80v-3M990,80v-3M1010,80v-3" stroke="#7a5cff" stroke-opacity="0.6"/>
@@ -30,7 +30,7 @@ text{font-family:'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace}.d{font-
 <g transform="translate(1080,72)"><g class="gx" transform="translate(150,0)"><g class="gy" transform="translate(0,-44)"><circle r="9" fill="#ff5a36" fill-opacity=".28"/><circle r="4.5" fill="#ff5a36"/></g></g></g>
 </g><g class="nar">
 <rect x="20" y="16" width="10" height="64" rx="5" fill="#7a5cff"/>
-<text class="d" x="52" y="74" font-size="72" font-weight="700" textLength="79.9" lengthAdjust="spacingAndGlyphs" fill="#7a5cff">04</text>
+<text class="d" x="52" y="74" font-size="72" font-weight="700" textLength="77.8" lengthAdjust="spacingAndGlyphs" fill="#7a5cff">05</text>
 <text x="200" y="63" font-size="48" fill="#a39e96">spring</text>
 </g>
 </svg>
