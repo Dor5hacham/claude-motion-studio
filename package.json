@@ -1,0 +1,14 @@
+{
+  "name": "claude-motion-studio",
+  "private": true,
+  "license": "MIT",
+  "author": "Dor5hacham",
+  "description": "Checks and README build for the Motion Studio page",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "check": "node scripts/check_all.mjs",
+    "check:fast": "node scripts/check_all.mjs --fast",
+    "check:site": "node scripts/check_site.mjs",
+    "readme": "node scripts/export_catalog.mjs && node scripts/make_readme_media.mjs && node scripts/make_readme_art.mjs && python scripts/build_readme.py"
+  }
+}
