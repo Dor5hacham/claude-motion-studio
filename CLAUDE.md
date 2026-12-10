@@ -4,14 +4,14 @@ A motion-design showcase and tutorial: a code-made reel, one offline page (`inde
 
 ## Layout
 - `index.html`: the whole site. Learn sections + catalog + make + reference. Opens from `file://`.
-- `site/`: page code. Developer guide: `site/README.md` (card API, sliders, adding clips).
-- `media/`: clips (`clips/`, `engine/`, `tools/`, `edit/`), README images (`readme/`), reel (`reel/`; the 494 MB master in `reel/master/` is git-ignored and published as Release v1.0).
-- `source/`: how every clip was made (`reel/`, `blender/`, `tools/`, `edit/`, `libs/`). Each folder has a README.
+- `site/`: page code. Developer guide: `site/README.md` (card API, sliders, adding clips). Cards live in `site/catalog/techniques/` and `site/catalog/play/` (Playground toys); the card runtime and the clip catalog stay in `site/catalog/`.
+- `media/`: clips (`clips/`, `engine/`, `tools/`, `edit/`), README images (`readme/`), the three reels (`reel/`; the masters in `reel/master/` are git-ignored and published as release assets).
+- `source/`: how every clip was made (`reel/`, `reel2/`, `reel3/`, `blender/`, `unreal/`, `tools/`, `edit/`, `scratch/`, `libs/`). Each folder has a README.
 - `scripts/`: catalog build, site check, README generation, and `chrome.mjs`, which every script uses to start Chrome with a seeded temporary profile.
 - `LICENSE`, `THIRD_PARTY_NOTICES.md`: the MIT license, and the licenses of the bundled third-party files.
 
 ## Rules
-- Everything created must appear on the page with its prompt. New live demo: `EX.add` in `site/catalog/`. New clip: file in `media/<dir>/` plus an entry in `site/catalog/clips-meta.json`.
+- Everything created must appear on the page with its prompt. New live demo: `EX.add` in a file in `site/catalog/techniques/` or `play/`. New clip: file in `media/<dir>/` plus an entry in `site/catalog/clips-meta.json`.
 - The page must keep working from `file://`: classic `<script>` tags only, no ES modules, no `fetch` of local files, no local images in WebGL.
 - Every catalog card should be unique; check `README.md`'s generated tables before adding a near-duplicate.
 - Keep prose plain: sentence-case headings, no em dashes, no emojis in files.
@@ -23,7 +23,7 @@ python scripts/build_catalog.py                 # fails if a clip is not on the 
 cd scripts && npm i && cd ..
 node scripts/check_site.mjs                     # links, coverage, vendor files, videos, console errors
 uvx ruff check --select F,E9 --ignore F403,F405 source scripts
-npx -y -p typescript tsc --noEmit --allowJs --checkJs --noImplicitAny false --strict false --noUnusedLocals --target es2022 --lib dom,es2022 site/globals.d.ts site/learn/*.js site/catalog/*.js site/site.js
+npx -y -p typescript@7 tsc --noEmit --allowJs --checkJs --noImplicitAny false --strict false --noUnusedLocals --target es2022 --lib dom,es2022 site/globals.d.ts site/learn/*.js site/catalog/*.js site/catalog/*/*.js site/site.js
 ```
 After catalog or clip changes, regenerate the README in this order: `node scripts/export_catalog.mjs`, `node scripts/make_readme_media.mjs`, `node scripts/make_readme_art.mjs`, `python scripts/build_readme.py`. Then delete `scripts/node_modules/`, `scripts/catalog.json` and `_work/`.
 

@@ -41,13 +41,14 @@ const LEARN = [...Object.keys(PHONE), 'c-stagger', 'c-squash', 'c-antic', 'fx-st
 
 // 1. every script is referenced
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-for (const dir of ['site/catalog', 'site/learn']) {
+for (const dir of ['site/catalog', 'site/catalog/techniques', 'site/catalog/play', 'site/learn']) {
+  if (!fs.existsSync(path.join(ROOT, dir))) continue;
   for (const f of fs.readdirSync(path.join(ROOT, dir)).filter(f => f.endsWith('.js'))) {
     if (!html.includes(`${dir}/${f}`)) problems.push(`script not loaded by index.html: ${dir}/${f}`);
   }
 }
 // vendor scripts: loaded by the page, or loaded on demand by name from libs.js (e.g. Tone.js on first Play)
-const libsSrc = fs.readFileSync(path.join(ROOT, 'site/catalog/libs.js'), 'utf8');
+const libsSrc = fs.readFileSync(path.join(ROOT, 'site/catalog/techniques/libs.js'), 'utf8');
 for (const f of fs.readdirSync(path.join(ROOT, 'site/vendor')).filter(f => f.endsWith('.js'))) {
   if (!html.includes(`site/vendor/${f}`) && !libsSrc.includes(`'${f}'`)) problems.push(`vendor script never used: site/vendor/${f}`);
 }

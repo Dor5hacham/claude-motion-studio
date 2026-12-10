@@ -1207,7 +1207,9 @@ media/
 site/
   site.css, site.js     page styles and wiring
   learn/                the Learn section demos
-  catalog/              every live demo, the clip catalog, the card runtime (core.js)
+  catalog/              the card runtime (core.js) and the clip catalog
+    techniques/         the live technique demos
+    play/               the Playground toys
   vendor/               third-party libraries (with their licenses)
 source/
   reel/ reel2/ reel3/   how each reel was made

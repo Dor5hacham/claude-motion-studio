@@ -156,7 +156,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ### world-atlas land-110m and Natural Earth
 
-- Used in: `site/catalog/set2-libs.js` (the dotted globe card). The land outline was sampled once into a short bitmask that is stored in that file.
+- Used in: `site/catalog/techniques/libs-2.js` (the dotted globe card). The land outline was sampled once into a short bitmask that is stored in that file.
 - world-atlas: ISC License, Copyright Mike Bostock, https://github.com/topojson/world-atlas. The world-atlas version used was not recorded.
 - Natural Earth: public domain, https://www.naturalearthdata.com. world-atlas is built from Natural Earth data.
 

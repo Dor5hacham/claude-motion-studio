@@ -29,7 +29,7 @@ const JOBS = +opt('jobs', 8);
 // The Playground files in the order index.html loads them.
 export function playFiles() {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  return [...html.matchAll(/<script src="site\/catalog\/(set[4-9]-[\w-]+\.js)"><\/script>/g)].map(m => m[1]);
+  return [...html.matchAll(/<script src="site\/catalog\/(play\/[\w-]+\.js)"><\/script>/g)].map(m => m[1]);
 }
 
 export function loadGestures(file) {
