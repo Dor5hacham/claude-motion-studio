@@ -89,7 +89,7 @@
   EX.add({
     cat: 'sim', id: 'sand', title: 'Falling sand', aka: 'cellular automaton, pixel physics, powder simulation', tool: 'JavaScript grid (cellular automaton)', runs: 'CPU',
     notice: 'The screen is a grid of cells. Each frame, every sand grain looks below it: if empty it falls, if blocked it tries to slide diagonally. Three spouts pour colored sand that piles into dunes, then the floor opens.',
-    use: 'satisfying loops, pixel-art games, "filling" transitions',
+    use: 'ambient loops, pixel-art games, "filling" transitions',
     prompt: 'Falling-sand cellular automaton: three moving spouts pour coral, amber and cyan sand that piles into striped dunes, then the floor opens and it all drains, pixel-art look, 12 s loop.',
     setup(cv) {
       const g = cv.getContext('2d'); const SW = 160, SH = 90; let grid = new Uint8Array(SW * SH); const r = rng(77);
@@ -180,7 +180,7 @@
   EX.add({
     cat: 'sim', id: 'pendulumwave', title: 'Pendulum wave', aka: 'harmonic wave, phase pattern, kinetic sculpture', tool: 'Canvas 2D (math only)', runs: 'CPU',
     notice: 'Twenty pendulums with slightly different speeds start together. Their phase difference grows, so they form snakes, split into two and three waves, look random, then line up again. No physics engine, just cosine.',
-    use: 'satisfying loops, science content, elegant intros',
+    use: 'ambient loops, science content, elegant intros',
     prompt: "Pendulum wave of {n} balls: each swings slightly faster than the one before so they form traveling waves, splits and chaos, then realign after {T}; seen from above, soft shadows.",
     params: [{"key": "n", "label": "Pendulums", "min": 5, "max": 30, "step": 1, "value": 20}, {"key": "T", "label": "Pattern repeats every", "min": 6, "max": 60, "step": 1, "value": 24, "unit": " s"}], setup(cv, L) {
       const g = cv.getContext('2d');

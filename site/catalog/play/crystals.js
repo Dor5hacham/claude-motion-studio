@@ -118,7 +118,7 @@
   EX.add({
     cat: 'play', id: 'w4crystal-geode-shatter', title: 'Geode that regrows', aka: 'geode cross-section, amethyst cave, crystals growing inward, shatter and regrow, crystal cluster, agate rim', tool: 'Canvas 2D (faceted prisms anchored on a noise outline)', runs: 'CPU',
     notice: 'A cut geode fills with pointed crystals that grow from the rock wall toward the hollow middle. Each crystal is a two-facet prism anchored on a noisy outline, and a glint runs around the ring. Tap or drag across the crystals to shatter them into sparks, then watch them grow back.',
-    use: 'gem and jewelry pages, reward screens, satisfying break and regrow loops',
+    use: 'gem and jewelry pages, reward screens, break and regrow loops',
     params: [
       { key: 'count', label: 'Crystals', min: 30, max: 160, step: 2, value: 96 },
       { key: 'speed', label: 'Growth speed', min: 5, max: 120, step: 5, value: 40 },

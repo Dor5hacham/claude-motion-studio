@@ -12,7 +12,7 @@
 
   EX.add({
     cat: 'play', id: 'w4loom-hand-loom', title: 'Hand loom you weave on', aka: 'weaving loom, shuttle and heddles, plain weave, twill, satin, diamond weave, textile pattern toy', tool: 'Canvas 2D', runs: 'CPU',
-    notice: 'A hand loom weaves cloth one row at a time: the heddles lift some warp threads, the shuttle flies through the gap, and the reed beats the new row down onto the cloth. The pattern slider picks which threads lift on each row (plain, twill, satin or diamond), so the same threads make very different cloth. Drag sideways to throw the shuttle yourself, and click a thread at the top to dye it a new color.',
+    notice: 'A hand loom weaves cloth one row at a time: the heddles lift some warp threads, the shuttle flies through the gap, and the reed beats the new row down onto the cloth. The pattern slider picks which threads lift on each row (plain, twill, satin or diamond), so the same threads make different cloth. Drag sideways to throw the shuttle yourself, and click a thread at the top to dye it a new color.',
     use: 'craft and making explainers, pattern generators, cozy loading screens',
     params: [
       { key: 'pattern', label: 'Pattern (plain, twill, satin, diamond)', min: 0, max: 3, step: 1, value: 1 },

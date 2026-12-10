@@ -366,7 +366,7 @@
   });
 
   EX.add({
-    cat: 'play', id: 'micro-crumple-todo', title: 'Crumple and toss to-do list', aka: 'task complete animation, paper ball into bin, satisfying checkbox, done and dusted',
+    cat: 'play', id: 'micro-crumple-todo', title: 'Crumple and toss to-do list', aka: 'task complete animation, paper ball into bin, checkbox tick, done and dusted',
     tool: 'Canvas 2D + ballistic physics, rim collisions and list springs', runs: 'CPU',
     notice: 'Tick a task and it gets the ending it deserves: the check mark draws, the line is struck through, the row crumples into a paper ball and is thrown at the bin, where it can bounce off the rim and miss. The rows below slide up on springs and a new task drops in. Click a task to finish it, or grab a paper ball and throw it yourself.',
     use: 'to-do apps, completion feedback, inbox zero moments, gamified checklists',

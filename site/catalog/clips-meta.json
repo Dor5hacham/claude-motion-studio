@@ -104,7 +104,7 @@
   "tool": "Blender 5.2: Bullet physics, Eevee",
   "runs": "ENGINE",
   "notice": "A chrome ball smashes a wall of 432 cubes in slow motion. A Python script built the scene, baked the physics and rendered it with ray-traced reflections, motion blur and depth of field.",
-  "use": "physics showcases, satisfying destruction",
+  "use": "physics showcases, destruction shots",
   "prompt": "Blender rigid-body sim: 500 glossy cubes in a wall, a chrome wrecking ball hits it at 1 s, half-speed slow motion, Eevee with motion blur and depth of field."
  },
  {
@@ -128,7 +128,7 @@
   "tool": "Blender 5.2: cloth with pressure, Eevee",
   "runs": "ENGINE",
   "notice": "Four translucent gummy cubes drop one after another, squash and wobble on landing, and a fifth cream cube drops late, so something is still bouncing near the end. Made with closed cloth meshes that keep their volume with internal pressure; the gummy look is subsurface scattering lit from behind.",
-  "use": "playful brands, candy and toys, satisfying loops",
+  "use": "playful brands, candy and toys, ambient loops",
   "prompt": "5-second Blender clip: four rounded jelly cubes (coral, amber, cyan, violet) drop one after another onto a dark studio floor, squash and wobble on impact, then a cream cube drops late, cloth with pressure so they keep their volume, translucent gummy material (subsurface scattering in each cube's own color, low back light linked to the cubes), camera drifting until the last frame, Eevee 1280x720."
  },
  {
@@ -550,7 +550,7 @@
   "tool": "Blender 5.2: Mantaflow FLIP liquid with inflow, collision sphere, fluid mesh with speed vectors, Cycles on the GPU (AMD HIP)",
   "runs": "ENGINE",
   "notice": "A glossy coral stream is already landing on a cream sphere in the first frame, coats it in an unbroken layer and spills across the floor, until the last of the stream falls at the end. The liquid is simulated as particles (FLIP), turned into a smooth surface mesh every frame, and path traced with motion blur on the moving liquid itself (from per-vertex speed vectors). The outer edge of the spill still breaks into separate lumps.",
-  "use": "food and drink, paint and cosmetics, satisfying product shots",
+  "use": "food and drink, paint and cosmetics, product shots",
   "prompt": "5-second Blender liquid simulation: a thick glossy coral paint stream pours onto a cream sphere on a dark reflective floor, coats it and splashes outward, Mantaflow FLIP with an inflow and the sphere as a collision object, pre-rolled so the stream lands on frame 1 and pouring until near the end, 3 particles per cell and a larger mesh radius with extra smoothing so the thin sheets stay whole, domain resolution 160 with open sides, mesh speed vectors (UNI cache) for motion blur, Cycles on my AMD GPU (HIP) with motion blur, warm key with cyan and violet rims light-linked to the liquid only, slow orbiting push-in, shallow depth of field."
  },
  {
@@ -633,7 +633,7 @@
   "aka": "emissive lighting, light art, fluorescent tubes, Dan Flavin style",
   "tool": "Unreal Engine 5.8: Lumen GI from emissive meshes only, Lumen reflections, Sequencer, Movie Render Queue, built through the Unreal MCP",
   "runs": "ENGINE",
-  "notice": "Six glowing tubes draw themselves along the edges of a white gallery corner, one after another, and each one washes the walls in its own color. There is no light in the scene: Lumen turns the emissive tubes into the only light sources, so the walls blend coral, cyan, amber and violet where the light overlaps, and the polished floor reflects it all. A manual exposure lets the room really go from dark to full color.",
+  "notice": "Six glowing tubes draw themselves along the edges of a white gallery corner, one after another, and each one washes the walls in its own color. There is no light in the scene: Lumen turns the emissive tubes into the only light sources, so the walls blend coral, cyan, amber and violet where the light overlaps, and the polished floor reflects it all. A manual exposure lets the room go from dark to full color.",
   "use": "brand reveals, event and stage visuals, music videos, title cards with a gallery feel",
   "prompt": "Open Unreal Engine 5.8 on a blank project with the Unreal MCP plugin enabled and wait until its MCP server is connected. Then, through the MCP tools: copy the default template level and remove every light, the sky and the fog; build an 8 x 8 x 4 m gallery from scaled cubes with matte white walls and a dark polished floor; make five unlit-looking emissive materials (coral, cyan, amber, violet, warm white) with an emissive strength of about 26; add six 14 cm tubes along the edges of one corner (a vertical one in the corner, two on the floor, two on the ceiling, one diagonal on a wall); in a Level Sequence, make each tube draw itself from one end with an ease-out over about 1.3 s, staggered so they switch on one after another, keep unstarted tubes hidden, and arc a 19 mm cine camera slowly around the corner; manual exposure, bloom, high Lumen scene detail and final gather quality so the thin tubes light the room; render 8 s at 1280x720, 30 fps with Movie Render Queue (16 temporal samples) and encode an MP4."
  },
@@ -755,7 +755,7 @@
   "tool": "Blender 5.2: damped harmonograph path in NumPy, curve with a sand-ridge bevel object grown by its bevel end, Geometry Nodes grains revealed by Scene Time, Eevee",
   "runs": "ENGINE",
   "notice": "A copper funnel on three strings swings over a tray of pale sand and pours a thin line of dark sand. Two damped sine terms per axis make its path, so the line draws a four-lobed rosette whose loops shrink as the swing decays. The line is a curve with a sand-ridge cross-section whose end grows with time, and 60,000 spilled grains appear along it as the funnel passes; at the end the camera tilts low so the late sun shows the relief.",
-  "use": "craft and wellness spots, math and physics explainers, slow satisfying loops",
+  "use": "craft and wellness spots, math and physics explainers, slow loops",
   "prompt": "Blender 5.2 Eevee, 1280x720, 30 fps, 8 s: a 78 cm tray of pale sand in an oak frame on a walnut table, warm late-afternoon sun 20 degrees high with 1.2 degree soft shadows and a pale blue sky fill. A copper funnel 8 cm wide hangs 7 cm above the sand on three strings that meet in a knot 22 cm above its rim, and one string runs to a pivot 3.2 m up; the rig tilts each frame to point at the pivot. Funnel path in meters: x = 0.1 sin(3 w t) e^(-0.06 t) + 0.15 sin(w t + pi/2) e^(-0.15 t), y = 0.1 sin(3.03 w t + pi/2) e^(-0.06 t) + 0.15 sin(w t + 0.3) e^(-0.15 t), w = 2 pi x 0.55 Hz. A thin stream of dark sand (noise alpha) falls from the tip. The line is a poly curve with 240 points per second and a Gaussian ridge bevel object 9.6 mm wide and 2 mm high, point radius 1/sqrt(speed) clamped to 0.6 to 1.6; its bevel end is keyed linearly with time and mapped by resolution, not by length, so it stays under the funnel. 60,000 dark grains scatter along both edges and are deleted in Geometry Nodes until the frame they are laid. Camera: 50 mm, 80 degrees high at 1.5 m (nearly top-down), then from 4.3 s it tilts to 14 degrees at 0.98 m while orbiting 40 degrees in total, f/5.6 to f/3.2, motion blur 0.5."
  },
  {
@@ -767,7 +767,7 @@
   "tool": "Blender 5.2: two-pole field and filing dynamics in NumPy, frame-change handler writes positions and rotation attributes, Geometry Nodes instances 42,000 prisms, Fresnel acrylic, Eevee",
   "runs": "ENGINE",
   "notice": "A red and silver bar magnet slides in under a sheet of cream paper on a clear acrylic shelf, stops, turns and slides out the far edge. The 42,000 graphite-dark filings turn toward the local field line with some lag, stand up where the field is steep, jitter while the field changes and slowly creep toward the poles. The field is two point poles, B = sum q r / |r|^3, computed in NumPy for every filing; Geometry Nodes instances thin prisms from the written positions and rotations.",
-  "use": "science and education spots, tech brand metaphors for attraction and alignment, satisfying product loops",
+  "use": "science and education spots, tech brand metaphors for attraction and alignment, product loops",
   "prompt": "Blender 5.2 Eevee, 1280x720, 30 fps, 8 s: an A4 sheet of cream paper on a 38 x 29 cm, 3 mm clear acrylic shelf (Fresnel mix of transparent and glossy, blended) on four chrome standoffs over a warm grey table. A 10 x 2.2 x 1.2 cm bar magnet, one half glossy red and one half silver, slides under the shelf: it starts poking out of the front left edge, slides in, holds, slides and turns 70 degrees, holds, then turns back and pokes out of the right edge, smoothstep between keys. 42,000 filings, hexagonal prisms 3 to 6 mm long and about 0.4 mm thick, start with random angles. Per frame, 2 substeps in NumPy: field of two point poles 3.8 cm from the magnet center and 1.3 cm below the paper, B = sum q r / |r|^3; each filing turns toward the field line (axial, angle modulo pi) at 0.22 x min(1, |B_h| / B_ref), stands up toward the field up to 70 degrees where |B| is strong, jitters in angle and position in proportion to the relative change of B, and creeps up the gradient of |B|^2 at up to 0.15 mm per substep. A frame-change handler writes positions and Euler rotations, Geometry Nodes instances the prisms (graphite metal, random roughness). Soft key, fill and rim area lights, 40 mm lens at f/5.6 orbiting 60 degrees while it moves from 0.54 m to 0.40 m, motion blur 0.5."
  },
  {
@@ -791,7 +791,7 @@
   "tool": "Blender 5.2: nine keyframed pieces with pivots on their outer edges, rest-position attribute for the stripes and grain, staggered topple with squash and slump, Eevee",
   "runs": "ENGINE",
   "notice": "A steel bench scraper presses four times through a block of five colored sand layers, and each cut opens a thin groove as the outer part moves away. Then the eight outer pieces topple outward one after another in a pinwheel, land on their striped cut faces with a soft squash and slump, and the camera rises to a top view of the pattern around the standing center. Each piece pivots on its outer bottom edge; the stripes and the grain come from a rest-position attribute, so they stay fixed on the sand while it moves and squashes.",
-  "use": "satisfying loops for social media, toy and craft brands, color palette reveals",
+  "use": "loops for social media, toy and craft brands, color palette reveals",
   "prompt": "Blender 5.2 Eevee, 1280x720, 30 fps, 8 s: a 9 x 9 x 5 cm block of kinetic sand in five 1 cm layers, bottom to top violet #7a5cff, cyan #2bc4e6, cream #f4efe6, amber #ffb020, coral #ff5a36, with layer lines wavy by 1.2 mm of noise, on a pale #e9e1d6 sweep. The block is nine 3 cm pieces whose origins sit on the outer bottom edge they will fall over; every vertex stores its rest position, and the material reads it for the constant color ramp, a grain noise (scale 2200) that tints 0.72 to 1.12 and bumps, and a lump noise (scale 160) bump; roughness 0.88, sheen 0.35. A steel bench scraper (15 x 7.5 cm blade, 1.2 mm thick, dark wooden handle) cuts at x = +1.5, x = -1.5, y = +1.5 and y = -1.5 cm, 34 frames each from frame 12: a 20-frame smootherstep press from 2.4 cm above the block, 2 frames down, an 8-frame lift and a 7-frame move and quarter turn to the next line; during each press the outer side slides 1.5 mm away. From frame 150 the eight outer pieces topple outward in a pinwheel, 4 frames apart: 16 frames with angle 90 degrees x u^2, then squash s = 0.05 + 0.11 e^(-t/4) cos(0.55 t) as scale (1 - s) in height, 1 + 0.5 s in length and 1 + 0.3 s in width. Key, fill and rim area lights. 50 mm lens at f/9 orbiting from -32 to -4 degrees; from frame 140 it rises from 30 to 76 degrees and pulls back from 0.42 to 0.62 m, motion blur 0.5."
  },
  {
@@ -839,7 +839,7 @@
   "tool": "Go with the standard library only: FLIP solver on a MAC grid, rotating-frame forces, metaball liquid renderer",
   "runs": "CPU",
   "notice": "A glass hourglass of cyan and coral liquid turns over twice. Each time, the liquid pours through the neck, splashes and traps air, and the lighter coral rises back through the cyan in plumes. 27,157 particles carry the velocity while a grid keeps the flow incompressible; the grid turns with the glass, so gravity rotates and the solver adds the Coriolis and centrifugal forces.",
-  "use": "physics explainers, satisfying loops, product spots for drinks and cosmetics",
+  "use": "physics explainers, ambient loops, product spots for drinks and cosmetics",
   "prompt": "Write a 2D FLIP liquid solver from scratch in Go (standard library only) and render 8 s at 1280x720 30 fps: a glass hourglass on a dark backdrop holds a cyan layer under a lighter coral layer, then turns over twice with eased half turns. Simulate in the glass frame: gravity rotates, add Coriolis, centrifugal and Euler forces, the glass is a signed distance function, 27k particles, 60 to 80 pressure iterations, drift correction, 88 percent FLIP, slight buoyancy so coral rises through cyan. Render particles as metaballs with depth shading from a distance transform, rim light, specular, marbled dye, spray droplets, coral end caps and cream pillars."
  },
  {

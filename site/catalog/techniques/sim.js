@@ -245,7 +245,7 @@
   EX.add({
     cat: 'sim', id: 'hexballs', title: 'Balls in a spinning hexagon', aka: '2D rigid-body physics, collision simulation', tool: 'Canvas 2D (JavaScript physics)', runs: 'CPU',
     notice: 'Gravity pulls the balls down; they bounce off each other and off the walls of a rotating hexagon. The moving walls throw the balls, so they never settle.',
-    use: 'physics showcases, satisfying loops, game-like motion',
+    use: 'physics showcases, ambient loops, game-like motion',
     prompt: "2D physics: 14 balls bounce inside a hexagon spinning at {spin}, gravity {grav}, restitution {bounce}, ball-to-ball collisions, motion trails, colors from my palette.",
     params: [{"key": "grav", "label": "Gravity", "min": 0, "max": 0.5, "step": 0.01, "value": 0.18}, {"key": "bounce", "label": "Bounciness", "min": 0.3, "max": 1, "step": 0.05, "value": 0.85}, {"key": "spin", "label": "Spin speed", "min": -3, "max": 3, "step": 0.1, "value": 0.8, "unit": " rad/s"}], setup(cv, L) {
       const g = cv.getContext('2d'); const r = rng(4); const R = 150, cx = W / 2, cy = H / 2;

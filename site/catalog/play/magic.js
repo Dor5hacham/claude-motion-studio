@@ -220,7 +220,7 @@
   EX.add({
     cat: 'play', id: 'w4magic-wand-trail', title: 'Sparkle wand', aka: 'magic wand trail, fairy dust cursor, pointer sparkle trail, twinkle stars, click burst', tool: 'Canvas 2D particles', runs: 'CPU',
     notice: 'A wand sweeps across the dark and sheds twinkling four-point stars that drift down and fade, with a soft ribbon behind the tip. Each star is a pooled particle with gravity, drag and a sine twinkle, and the wand tip chases its target on a spring. Move the pointer to wave the wand and click or tap to fire a burst of stars.',
-    use: 'cursor effects, celebration moments, magical hero sections',
+    use: 'cursor effects, celebration moments, hero sections',
     params: [
       { key: 'rate', label: 'Sparkles per second', min: 20, max: 500, step: 10, value: 200 },
       { key: 'gravity', label: 'Gravity', min: -150, max: 400, step: 10, value: 110 },
