@@ -11,7 +11,7 @@ A light renderer for a flat world, in one Rust file with no crates (std threads 
 - Each thread draws into its own buffer; the buffers are summed, given a glow from two Gaussian blurs and tone mapped with 1 - exp(-x). Every frame uses the same random numbers, so the noise does not flicker.
 
 ## Render
-Run these from this folder (`source/scratch/light2d`) in Git Bash. `THREADS` sets the thread count (default 12).
+Run these from this folder (`source/scratch/light2d`) in bash (Git Bash on Windows). `THREADS` sets the thread count (default 12).
 ```
 export CARGO_TARGET_DIR="$HOME/cargo-target"   # any folder outside the repo
 RUSTFLAGS="-C target-cpu=native" cargo build --release

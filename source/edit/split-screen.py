@@ -20,7 +20,13 @@
 # Temp:   none on disk (frames are piped between processes).
 
 import subprocess
-from PIL import Image, ImageDraw, ImageFont
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+import fonts
 
 SRC = "../../media/reel/master/claude-motion-reel-master.mp4"
 OUT = "../../media/edit/split-screen.mp4"
@@ -38,7 +44,7 @@ T_EXP0, T_EXP1 = 3.7, 4.6
 BG = (11, 11, 16)
 CREAM = (244, 239, 230)
 ACCENTS = [(255, 90, 54), (43, 196, 230), (255, 176, 32), (122, 92, 255)]
-FONT = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", 40)
+FONT = fonts.pil_font("display", 40)
 
 TW, TH, GAP = 592, 333, 18
 X0 = (W - (2 * TW + GAP)) // 2

@@ -9,11 +9,11 @@
 # because the carousel turns exactly one slot per frame every tier comes alive. The camera cranes
 # down to the outer tier while the loops play.
 # Usage: blender -b -P zoetrope.py -- <out_dir> [test_frame[,test_frame...]]
-import bpy, bmesh, sys, math
+import bpy, bmesh, sys, math, os
 from mathutils import Vector
 
 argv = sys.argv[sys.argv.index("--") + 1:]
-OUT = argv[0]
+OUT = os.path.abspath(argv[0])
 TESTS = [int(x) for x in argv[1].split(",")] if len(argv) > 1 else []
 FPS, FRAMES, N = 30, 240, 24
 STEP = 2 * math.pi / N

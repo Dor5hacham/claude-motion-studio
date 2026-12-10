@@ -34,16 +34,23 @@ Blender is licensed under the GNU GPL. These scripts only drive Blender through 
 
 ## Run one
 
-You need Blender 5.2 and FFmpeg. Run these from this folder (`source/blender`) in Git Bash. Set `BLENDER` to the path of your Blender 5.2 executable first; the example is the default Windows install:
+You need Blender 5.2 and FFmpeg. Run these from the repository root in bash (Git Bash on Windows, any terminal on macOS or Linux). Set `BLENDER` to your Blender 5.2 executable first, with the line for your system:
 
 ```
-export BLENDER="/c/Program Files/Blender Foundation/Blender 5.2/blender.exe"
-"$BLENDER" -b -P cloth.py -- "C:/temp/cloth"          # all frames
-"$BLENDER" -b -P cloth.py -- "C:/temp/cloth" 60       # one test frame, written as test_0060.png
-ffmpeg -framerate 30 -i "C:/temp/cloth/f_%04d.png" -c:v libx264 -crf 22 -preset slow -pix_fmt yuv420p -movflags +faststart ../../media/engine/cloth.mp4
+export BLENDER="/c/Program Files/Blender Foundation/Blender 5.2/blender.exe"   # Windows, default install
+export BLENDER=/Applications/Blender.app/Contents/MacOS/Blender                # macOS
+export BLENDER=blender                                                        # Linux, blender on PATH
 ```
 
-The last command overwrites the committed clip. The newer clips (`anamorphic`, `beat-speaker`, `cymatics`, `domino`, `engrave`, `exploded-view`, `god-rays`, `harmonograph`, `iron-filings`, `letter-pour`, `skipping-stone`, `toon-line-art`, `vine-growth`, `zoetrope`) were encoded with `-crf 20`, the others with `-crf 22`.
+If `BLENDER` is not set, the commands run `blender` from your `PATH`:
+
+```
+"${BLENDER:-blender}" -b -P source/blender/cloth.py -- _work/cloth          # all frames
+"${BLENDER:-blender}" -b -P source/blender/cloth.py -- _work/cloth 60       # one test frame, written as test_0060.png
+ffmpeg -framerate 30 -i _work/cloth/f_%04d.png -c:v libx264 -crf 22 -preset slow -pix_fmt yuv420p -movflags +faststart media/engine/cloth.mp4
+```
+
+The scripts resolve a relative output folder such as `_work/cloth` against the current folder. The last command overwrites the committed clip. Delete `_work/cloth` when done. The newer clips (`anamorphic`, `beat-speaker`, `cymatics`, `domino`, `engrave`, `exploded-view`, `god-rays`, `harmonograph`, `iron-filings`, `letter-pour`, `skipping-stone`, `toon-line-art`, `vine-growth`, `zoetrope`) were encoded with `-crf 20`, the others with `-crf 22`.
 
 Each script's header comment describes the scene and its arguments:
 
@@ -51,10 +58,13 @@ Each script's header comment describes the scene and its arguments:
 - `liquid.py` and `smoke-fire.py` pre-roll their simulation, so their frames start at `f_0013.png` and `f_0021.png`. Put `-start_number 13` or `-start_number 21` before `-i` in the FFmpeg command.
 - `beat-speaker.py` writes `beat.wav` next to its frames. Add it as a second input: `-i "<out_dir>/beat.wav" -c:a aac -shortest`.
 
-What to change on another machine:
+Fonts: `3d-logo.py`, `anamorphic.py`, `engrave.py` and `letter-pour.py` use Segoe UI Bold, and `exploded-view.py` uses Bahnschrift. [`source/common/fonts.py`](../common/README.md) finds the file in the folder in `MOTION_FONT_DIR` first, then in the font folders of Windows, macOS or Linux. Without Segoe UI Bold or Bahnschrift, the scripts use a similar font (Arial, DejaVu Sans, Liberation Sans) or Blender's built-in font, and print one line about it.
 
-- `3d-logo.py`, `anamorphic.py`, `engrave.py` and `letter-pour.py` load Segoe UI Bold, and `exploded-view.py` loads Bahnschrift, from `C:\Windows\Fonts`.
-- The three Cycles scripts (`liquid.py`, `ocean.py`, `cycles-photoreal.py`) set up the GPU through AMD HIP only. Without a HIP device they render on the CPU (and the turntable drops from 160 to 48 samples). For an NVIDIA or Apple GPU, change `compute_device_type` in the script.
+GPU: the three Cycles scripts (`liquid.py`, `ocean.py`, `cycles-photoreal.py`) render on the first GPU backend that has a device, in this order: HIP (AMD), OptiX and CUDA (NVIDIA), Metal (Apple), oneAPI (Intel). They skip AMD's integrated Radeon when a discrete card is present. Without a GPU they render on the CPU, and the turntable drops from 160 to 48 samples. Set `CYCLES_DEVICE` to `HIP`, `OPTIX`, `CUDA`, `METAL`, `ONEAPI` or `CPU` to use only that backend; if it has no device, the script renders on the CPU:
+
+```
+CYCLES_DEVICE=CUDA "${BLENDER:-blender}" -b -P source/blender/ocean.py -- _work/ocean 60
+```
 
 ## Render times
 

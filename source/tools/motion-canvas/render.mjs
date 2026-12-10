@@ -9,16 +9,16 @@
 // and waits until the FFmpeg exporter has finished writing output/project.mp4.
 //
 // Usage: node render.mjs [chromePath]
-// Chrome binary: the argument, else CHROME_PATH, else the standard install path for this OS.
+// Chrome binary: the argument, else CHROME_PATH, else the first browser that scripts/chrome.mjs finds for this OS.
+// Chrome starts with the seeded temporary profile of scripts/chrome.mjs, which is deleted at the end.
 import {spawn} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import puppeteer from 'puppeteer-core';
+import {CHROME as FOUND_CHROME, NO_CHROME, seededProfile, removeProfile} from '../../../scripts/chrome.mjs';
 
-const CHROME = process.argv[2] ?? (process.env.CHROME_PATH || ({
-  win32: 'C:/Program Files/Google/Chrome/Application/chrome.exe',
-  darwin: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-})[process.platform] || '/usr/bin/google-chrome');
+const CHROME = process.argv[2] ?? FOUND_CHROME;
+if (!CHROME) throw new Error(NO_CHROME);
 const PORT = 9123;
 const OUT = path.resolve('output/project.mp4');
 
@@ -41,11 +41,13 @@ function startVite() {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const vite = await startVite();
+const profile = seededProfile();
 let browser;
 try {
   if (fs.existsSync(OUT)) fs.rmSync(OUT);
   browser = await puppeteer.launch({
     executablePath: CHROME,
+    userDataDir: profile,
     headless: true,
     defaultViewport: {width: 1600, height: 1000},
     args: ['--disable-background-timer-throttling', '--disable-renderer-backgrounding'],
@@ -100,4 +102,5 @@ try {
 } finally {
   if (browser) await browser.close();
   vite.kill();
+  removeProfile(profile);
 }

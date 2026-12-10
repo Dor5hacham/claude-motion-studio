@@ -8,11 +8,11 @@
 # front (read from the baked cache on every frame), and cranes up into a top-down reveal.
 # Usage: blender -b -P domino.py -- <out_dir> [test_frame[,test_frame...] | bake]
 #   bake: simulate only and print the wave front every 10 frames (for tuning TIME_SCALE)
-import bpy, bmesh, sys, math, time
+import bpy, bmesh, sys, math, time, os
 from mathutils import Vector, Matrix
 
 argv = sys.argv[sys.argv.index("--") + 1:]
-OUT = argv[0]
+OUT = os.path.abspath(argv[0])
 ARG = argv[1] if len(argv) > 1 else ""
 BAKE_ONLY = ARG == "bake"
 TESTS = [int(x) for x in ARG.split(",")] if ARG and not BAKE_ONLY else []

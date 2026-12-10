@@ -90,15 +90,16 @@ Captions under split demos say WITHOUT and WITH, not left and right, because the
 
 ```
 python scripts/build_catalog.py
-cd scripts && npm i && node check_site.mjs
+npm i --prefix scripts
+node scripts/check_site.mjs
 ```
 
-The site check needs Chrome; set `CHROME_PATH` if it is not in its default folder. Every script starts Chrome through `scripts/chrome.mjs`, which gives each run a new temporary profile with a seeded `Local State` file and deletes it at the end. On Windows, a new empty profile otherwise counts as a failed logon, and many runs in a short time can lock the account.
+The site check needs Chrome. `scripts/chrome.mjs` uses `CHROME_PATH` if it is set, else the first browser it finds: Chrome in its usual install folder, else Chromium or Edge. Every script starts Chrome through `scripts/chrome.mjs`, which gives each run a new temporary profile with a seeded `Local State` file and deletes it at the end. On Windows, a new empty profile otherwise counts as a failed logon, and many runs in a short time can lock the account.
 
-Optional type check (TypeScript as a linter; `globals.d.ts` declares the shared `window` globals and is never loaded by the page):
+Optional type check (TypeScript as a linter, with the settings in `site/tsconfig.json`; `globals.d.ts` declares the shared `window` globals and is never loaded by the page):
 
 ```
-npx -y -p typescript@7 tsc --noEmit --allowJs --checkJs --noImplicitAny false --strict false --noUnusedLocals --target es2022 --lib dom,es2022 site/globals.d.ts site/learn/*.js site/catalog/*.js site/catalog/*/*.js site/site.js
+npx -y -p typescript@7 tsc -p site
 ```
 
 With TypeScript 7 it reports zero errors (TypeScript 5.9 reports errors on the same code, so keep the version in the command). DOM lookups carry JSDoc casts such as `/** @type {HTMLCanvasElement} */ (document.getElementById('x'))`, and arrays of mixed tuples carry JSDoc types such as `/** @type {[number, string][]} */`. Keep it at zero: treat any new report as a bug or a missing cast.
@@ -116,4 +117,4 @@ node scripts/make_readme_art.mjs
 python scripts/build_readme.py
 ```
 
-`make_readme_media.mjs` writes one GIF per card to `media/readme/cards/<id>.gif` (the `id` given to `EX.add`, without `ex-`; clip ids start with `clip-`). `--only <id>,<id>` rebuilds just the named outputs. It reuses a Playground capture it finds in `_work/reel3/sd/`, so delete `<card id>.mp4` there after you change a toy.
+`make_readme_media.mjs` writes one GIF per card to `media/readme/cards/<id>.gif` (the `id` given to `EX.add`, without `ex-`; clip ids start with `clip-`). `--only <id>,<id>` rebuilds just the named outputs. It reuses a Playground capture it finds in `_work/reel3/sd/`, so delete `<card id>.mp4` there after you change a toy. The poster labels use Segoe UI, else DejaVu Sans, Liberation Sans, Arial, Helvetica or Noto Sans, the first one that `scripts/fonts.mjs` finds in `MOTION_FONT_DIR`, then in the font folders of the system (the same search as `source/common/fonts.py`).

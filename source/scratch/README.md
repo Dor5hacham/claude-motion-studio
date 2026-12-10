@@ -14,6 +14,6 @@ Native programs that render a clip with no engine, no graphics API and no crates
 
 ## Build and render
 
-Each folder has a README with the exact commands. Each program writes PPM frames, and FFmpeg encodes them. You need FFmpeg, plus Rust (Cargo) for the six Rust programs or Go 1.25 or later for `flip/`. The commands are written for Git Bash.
+Each folder has a README with the exact commands. Each program writes PPM frames, and FFmpeg encodes them. You need FFmpeg, plus Rust (Cargo) for the six Rust programs or Go 1.25 or later for `flip/`. The commands are written for bash (Git Bash on Windows).
 
 Build folders stay outside the repo: set `CARGO_TARGET_DIR` for Rust, and `go run` uses Go's own build cache. Rendered frames and clips are git-ignored. A full set of PPM frames takes about 0.7 GB, so delete it after encoding. To update the page, copy the new MP4 over the one in `media/tools/`.

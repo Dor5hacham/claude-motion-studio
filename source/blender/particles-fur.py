@@ -9,11 +9,11 @@
 # so it stands again. The hair collides with the floor (Collision modifier on the floor), and a
 # soft turbulence field keeps the fur alive. Eevee with motion blur, dark studio floor.
 # Usage: blender -b -P particles-fur.py -- <out_dir> [test_frame[,test_frame...]]
-import bpy, sys, math, time
+import bpy, sys, math, time, os
 from mathutils import Vector
 
 argv = sys.argv[sys.argv.index("--") + 1:]
-OUT = argv[0]
+OUT = os.path.abspath(argv[0])
 TEST = [int(x) for x in argv[1].split(",")] if len(argv) > 1 else None
 FPS, FRAMES = 30, 150
 GUIDES = 3000            # simulated guide hairs

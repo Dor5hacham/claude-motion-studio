@@ -26,9 +26,14 @@
 # Temp:   none on disk (frames are piped between processes).
 
 import subprocess
+import sys
+from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+import fonts
 
 SRC = "../../media/engine/ocean.mp4"
 OUT = "../../media/edit/pixel-sort.mp4"
@@ -74,9 +79,9 @@ def sort_rows(img, lum, lo, hi):
     return np.take_along_axis(img, idx[..., None], axis=1), mask
 
 
-BOLD = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", 34)
-SMALL = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", 20)
-MONO = ImageFont.truetype("C:/Windows/Fonts/consola.ttf", 16)
+BOLD = fonts.pil_font("display", 34)
+SMALL = fonts.pil_font("display", 20)
+MONO = fonts.pil_font("mono", 16)
 CREAM = (244, 239, 230)
 BAR_X, BAR_Y, BAR_W, BAR_H = 56, H - 52, 420, 12
 ramp = np.repeat(np.linspace(0, 255, BAR_W)[None, :, None], BAR_H, 0).repeat(3, 2).astype(np.uint8)

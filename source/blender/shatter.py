@@ -8,11 +8,11 @@
 # The world is near-black to the camera but shows reflections a studio sky with two softbox
 # strips, so the chrome ball and the glossy obsidian have something to reflect.
 # Usage: blender -b -P shatter.py -- <out_dir> [test_frame]
-import bpy, bmesh, sys, random, time
+import bpy, bmesh, sys, random, time, os
 from mathutils import Vector
 
 argv = sys.argv[sys.argv.index("--") + 1:]
-OUT = argv[0]
+OUT = os.path.abspath(argv[0])
 TEST = int(argv[1]) if len(argv) > 1 else None
 FPS, FRAMES = 30, 150
 IMPACT = 34          # frame the ball reaches the slab

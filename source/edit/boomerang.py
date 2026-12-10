@@ -24,13 +24,18 @@
 # Temp:   none on disk (frames are piped between processes).
 
 import subprocess
+import sys
+from pathlib import Path
+
 import numpy as np
 from PIL import Image
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+import fonts
+
 SRC = "../../media/reel/master/claude-motion-reel-master.mp4"
 OUT = "../../media/edit/boomerang.mp4"
-FONT = "C\\:/Windows/Fonts/bahnschrift.ttf"
-MONO = "C\\:/Windows/Fonts/consola.ttf"
+FONT = fonts.drawtext_font("display")
 W, H, FPS = 1280, 720, 30
 IN, DUR = 1.2, 1.5            # decoded window of the master (60 fps)
 STEP = 3                      # 3 source frames per output frame = 1.5x speed
@@ -99,7 +104,7 @@ for label, a, b in segments:
     if not label:
         continue
     color = {"B": "0xf4efe6", "S": "0x2bc4e6", "F": "0xff5a36"}[label[0]]
-    draw.append(f"drawtext=fontfile='{FONT}':text='{label}':fontsize=30:fontcolor={color}"
+    draw.append(f"drawtext={FONT}:text='{label}':fontsize=30:fontcolor={color}"
                 f":x=50:y=42:enable='between(n,{a},{b - 1})'")
 vf = ",".join(draw)
 

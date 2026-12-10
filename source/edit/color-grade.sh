@@ -70,8 +70,7 @@ EOF
 # 2. Grade, wipe, label, encode.
 # Wipe position (0..1 of the width): one full sweep, then it settles in the middle.
 POS="if(lt(t,4.8),0.5+0.36*cos(PI*t/2.4),0.5+0.36*(1-clip(t-4.8,0,1)*clip(t-4.8,0,1)*(3-2*clip(t-4.8,0,1))))"
-FONT="C\:/Windows/Fonts/bahnschrift.ttf"
-MONO="C\:/Windows/Fonts/consola.ttf"
+{ read -r FONT; read -r MONO; } < <(uv run python -c "import sys; sys.path.insert(0, sys.argv[1]); from fonts import drawtext_font; print(drawtext_font('display')); print(drawtext_font('mono'))" "$(dirname "$0")/../common" | tr -d '\r')
 
 ffmpeg -nostdin -v error -y -ss 22.3 -t 7 -i "$SRC" -filter_complex "
 [0:v]fps=30,crop=1380:776:270:90,scale=1280:720:flags=lanczos,format=gbrp,split=2[orig][g0];
@@ -86,12 +85,12 @@ color=c=0xf4efe6:s=22x64:r=30:d=7[knob];
 [l1][knob]overlay=x='main_w*($POS)-11':y=328:eval=frame,
 drawbox=x=28:y=28:w=170:h=58:color=0x0b0b10@0.72:t=fill,
 drawbox=x=28:y=28:w=6:h=58:color=0x2bc4e6:t=fill,
-drawtext=fontfile='$FONT':text='BEFORE':fontsize=34:fontcolor=0xf4efe6:x=48:y=38,
+drawtext=$FONT:text='BEFORE':fontsize=34:fontcolor=0xf4efe6:x=48:y=38,
 drawbox=x=1082:y=28:w=170:h=58:color=0x0b0b10@0.72:t=fill,
 drawbox=x=1246:y=28:w=6:h=58:color=0xff5a36:t=fill,
-drawtext=fontfile='$FONT':text='AFTER':fontsize=34:fontcolor=0xf4efe6:x=1236-tw:y=38,
+drawtext=$FONT:text='AFTER':fontsize=34:fontcolor=0xf4efe6:x=1236-tw:y=38,
 drawbox=x=(iw-420)/2:y=664:w=420:h=36:color=0x0b0b10@0.72:t=fill,
-drawtext=fontfile='$MONO':text='GRADE  teal + orange 3D LUT':fontsize=19:fontcolor=0xffb020:x=(w-tw)/2:y=673
+drawtext=$MONO:text='GRADE  teal + orange 3D LUT':fontsize=19:fontcolor=0xffb020:x=(w-tw)/2:y=673
 " -r 30 -c:v libx264 -crf 22 -preset slow -pix_fmt yuv420p -movflags +faststart -an "$OUT"
 
 [ -n "${KEEP_WORK:-}" ] || rm -rf "$WORK"

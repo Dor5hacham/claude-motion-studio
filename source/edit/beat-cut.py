@@ -27,10 +27,15 @@
 import os
 import shutil
 import subprocess
+import sys
 import wave
+from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+import fonts
 
 OUT = "../../media/edit/beat-cut.mp4"
 TMP = "../../_work/beat-cut"
@@ -210,9 +215,9 @@ def zoom(img, z):
                                                   box=(x0, y0, x0 + cw, y0 + ch)))
 
 
-BOLD = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", 34)
-SMALL = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", 20)
-MONO = ImageFont.truetype("C:/Windows/Fonts/consola.ttf", 16)
+BOLD = fonts.pil_font("display", 34)
+SMALL = fonts.pil_font("display", 20)
+MONO = fonts.pil_font("mono", 16)
 CREAM = (244, 239, 230)
 KCOL = {"down": (255, 90, 54), "beat": CREAM, "fill": (43, 196, 230)}
 SX, SY, SW, SH = 40, H - 92, W - 80, 56
@@ -247,7 +252,7 @@ for f in range(NF):
         a = min(1.0, dt / 0.15)
         dr.rectangle((0, 0, W, H), fill=(11, 11, 16, int(90 * a)))
         s = 1 + 0.25 * np.exp(-dt * 12)
-        font = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", int(110 * s))
+        font = fonts.pil_font("display", int(110 * s))
         dr.text((W / 2, 190), "ON THE BEAT", font=font, fill=CREAM + (int(255 * a),), anchor="mm")
         dr.text((W / 2, 270), f"{len(kicks)} beats, {len(down)} downbeats, {len(snares)} fill hits, "
                 f"{tempo:.0f} BPM, all found in the audio", font=SMALL, fill=(200, 198, 210, int(255 * a)), anchor="mm")

@@ -30,7 +30,7 @@ cd ../..
 uv run --with numpy --with scipy --with pillow source/reel3/make_reel3.py
 ```
 
-`make_reel3.py --draft` writes a fast 540p30 preview to `_work/reel3/draft.mp4`. The title and label font is Bahnschrift from `C:/Windows/Fonts`.
+`make_reel3.py --draft` writes a fast 540p30 preview to `_work/reel3/draft.mp4`. The title and label font is Bahnschrift Bold and the link on the end card is Cascadia Mono, found by [`source/common/fonts.py`](../common/README.md); other systems get a similar font.
 
 ## How it works
 

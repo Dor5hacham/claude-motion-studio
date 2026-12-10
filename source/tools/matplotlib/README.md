@@ -28,8 +28,10 @@ From this folder:
     uv run --with numpy --with matplotlib python optimizers.py
 
 About a minute (the 3D surface is redrawn every frame). It writes straight over
-`../../../media/tools/matplotlib.mp4`. The script reads Bahnschrift from
-`C:/Windows/Fonts`; change that line on another system.
+`../../../media/tools/matplotlib.mp4`. The script uses Bahnschrift, and
+Consolas for the step counter, found by
+[`source/common/fonts.py`](../../common/README.md). Without them it uses another
+installed font or the DejaVu fonts that come with Matplotlib.
 
 Bahnschrift has no Unicode minus sign, so the script sets `axes.unicode_minus`
 to False and writes the log-axis ticks as `1e-4` instead of mathtext powers.

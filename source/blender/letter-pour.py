@@ -8,11 +8,15 @@
 # letters spill across a cream paper cyc. The glass is a Fresnel mix of transparent and glossy
 # shaders with transparent shadows; the camera trucks to follow the spill.
 # Usage: blender -b -P letter-pour.py -- <out_dir> [test_frame[,test_frame...] | bake]
-import bpy, bmesh, sys, math, random, time
+import bpy, bmesh, sys, math, random, time, os
 from mathutils import Vector, Matrix
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+import fonts
 
 argv = sys.argv[sys.argv.index("--") + 1:]
-OUT = argv[0]
+OUT = os.path.abspath(argv[0])
 ARG = argv[1] if len(argv) > 1 else ""
 BAKE_ONLY = ARG == "bake"
 TESTS = [int(x) for x in ARG.split(",")] if ARG and not BAKE_ONLY else []
@@ -142,7 +146,7 @@ def build_jar():
 
 
 def letter_meshes():
-    font = bpy.data.fonts.load(r"C:\Windows\Fonts\segoeuib.ttf")
+    font = fonts.blender_font("bold")
     out = {}
     for ch in "MOTIN":
         cu = bpy.data.curves.new("L_" + ch, "FONT")

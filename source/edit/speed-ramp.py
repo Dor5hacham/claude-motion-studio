@@ -26,13 +26,18 @@
 # Temp:   none on disk (frames are piped between processes).
 
 import subprocess
+import sys
+from pathlib import Path
+
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+import fonts
 
 SRC = "../../media/reel/master/claude-motion-reel-master.mp4"
 OUT = "../../media/edit/speed-ramp.mp4"
-FONT = "C:/Windows/Fonts/consola.ttf"
-FONT_FF = "C\\:/Windows/Fonts/consola.ttf"   # colon escaped for ffmpeg
+FONT = fonts.drawtext_font("mono")
 
 W, H, FPS = 1280, 720, 30
 IFPS = 150                 # interpolated frame rate
@@ -85,7 +90,7 @@ print("source range", S(0), S(T_END), "needs <=", SRC_IN + SRC_DUR)
 
 # ---- speed graph overlay (drawn once, playhead added per frame) ----
 GX, GY, GW, GH = 1280 - 300, 720 - 128, 270, 96
-font_s = ImageFont.truetype(FONT, 14)
+font_s = fonts.pil_font("mono", 14)
 graph = Image.new("RGBA", (W, H), (0, 0, 0, 0))
 g = ImageDraw.Draw(graph)
 g.rounded_rectangle([GX - 14, GY - 30, GX + GW + 14, GY + GH + 12], 10, fill=(11, 11, 16, 190))
@@ -121,8 +126,8 @@ label = f"%{{eif\\:trunc({R}/10)\\:d}}.%{{eif\\:mod({R},10)\\:d}}x"
 vf = (
     f"drawbox=x=28:y=28:w=232:h=104:color=0x0b0b10@0.72:t=fill,"
     f"drawbox=x=28:y=28:w=6:h=104:color=0xff5a36:t=fill,"
-    f"drawtext=fontfile='{FONT_FF}':text='SPEED RAMP':fontsize=18:fontcolor=0xf4efe6:x=50:y=42,"
-    f"drawtext=fontfile='{FONT_FF}':text='{label}':fontsize=56:fontcolor=0xffb020:x=50:y=66"
+    f"drawtext={FONT}:text='SPEED RAMP':fontsize=18:fontcolor=0xf4efe6:x=50:y=42,"
+    f"drawtext={FONT}:text='{label}':fontsize=56:fontcolor=0xffb020:x=50:y=66"
 )
 enc = subprocess.Popen([
     "ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",

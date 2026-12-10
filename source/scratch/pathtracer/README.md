@@ -13,7 +13,7 @@ A physically based renderer in one Rust file with no crates: only the standard l
 - Output: bloom from two Gaussian blurs, ACES filmic tone curve, sRGB, dithering, binary PPM.
 
 ## Render
-Run these from this folder (`source/scratch/pathtracer`) in Git Bash. `THREADS` sets the thread count (default 12).
+Run these from this folder (`source/scratch/pathtracer`) in bash (Git Bash on Windows). `THREADS` sets the thread count (default 12).
 ```
 export CARGO_TARGET_DIR="$HOME/cargo-target"   # any folder outside the repo
 RUSTFLAGS="-C target-cpu=native" cargo build --release

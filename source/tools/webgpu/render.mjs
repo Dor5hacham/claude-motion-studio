@@ -8,6 +8,7 @@
 // Usage: node render.mjs <page.html> <outDir> <frameCount> <workers> [frame ...]
 // Serves the folder of this script on port 8124 so ES modules and import maps load.
 import { chromium } from 'playwright-core';
+import { launchChrome } from '../../../scripts/chrome.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -34,19 +35,13 @@ const server = http.createServer((req, res) => {
   } catch { res.writeHead(400); res.end(); }
 }).listen(8124, '127.0.0.1');
 
-// Chrome binary: CHROME_PATH if set, else the standard install path for this OS. ANGLE on D3D11 is Windows-only.
-const CHROME = process.env.CHROME_PATH || ({ win32: 'C:/Program Files/Google/Chrome/Application/chrome.exe',
-  darwin: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' })[process.platform] || '/usr/bin/google-chrome';
-const ANGLE = process.platform === 'win32' ? ['--use-angle=d3d11'] : [];
-const browser = await chromium.launch({
-  executablePath: CHROME,
-  args: [...ANGLE, '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu',
-    '--disable-gpu-vsync', '--disable-frame-rate-limit'],
-});
+// Chrome binary and profile come from scripts/chrome.mjs: CHROME_PATH if set, else the first browser found for this OS.
+const browser = await launchChrome(chromium, ['--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu',
+  '--disable-gpu-vsync', '--disable-frame-rate-limit'], { viewport: { width: W, height: H }, deviceScaleFactor: 1 });
 let next = 0, done = 0;
 const t0 = Date.now();
 async function worker(id) {
-  const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+  const page = await browser.newPage();
   page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') console.log(`[w${id}]`, m.text()); });
   page.on('pageerror', e => console.log(`[w${id}] pageerror`, e.message));
   await page.goto(`http://127.0.0.1:8124/${pageName}`);

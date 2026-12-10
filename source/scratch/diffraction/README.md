@@ -10,7 +10,7 @@ A far-field diffraction renderer in one Rust file with no crates (std threads on
 - Tone: log mapping (the pattern spans about five orders of magnitude), then a gamma curve. The inset shows the aperture.
 
 ## Render
-Run these from this folder (`source/scratch/diffraction`) in Git Bash. `THREADS` sets the thread count (default 12).
+Run these from this folder (`source/scratch/diffraction`) in bash (Git Bash on Windows). `THREADS` sets the thread count (default 12).
 ```
 export CARGO_TARGET_DIR="$HOME/cargo-target"   # any folder outside the repo
 RUSTFLAGS="-C target-cpu=native" cargo build --release

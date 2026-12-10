@@ -15,8 +15,11 @@ from scipy.io import wavfile
 from scipy.signal import butter, fftconvolve, sosfilt
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "source" / "common"))
+import fonts
+
 OUT = ROOT / "media" / "reel" / "claude-motion-reel-2.mp4"
-FONT = "C\\:/Windows/Fonts/bahnschrift.ttf"
+FONT = fonts.drawtext_font("display")
 BG, CORAL, CREAM = "0x0b0b10", "0xff5a36", "0xf4efe6"
 FPS, BEAT = 30, 0.5  # 120 BPM: one beat is 0.5 s, one bar is 2 s
 
@@ -305,7 +308,7 @@ def ff(args, cwd):
 
 def text(name, s, work):
     (work / name).write_text(s, encoding="utf8")
-    return f"drawtext=fontfile='{FONT}':textfile='{name}':expansion=none"
+    return f"drawtext={FONT}:textfile='{name}':expansion=none"
 
 
 ENC = ["-an", "-c:v", "libx264", "-crf", "12", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-r", str(FPS), "-threads", "8"]

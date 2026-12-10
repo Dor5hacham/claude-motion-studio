@@ -21,10 +21,14 @@
 import os
 import subprocess
 import sys
+from pathlib import Path
 
 import numpy as np
 import pyvista as pv
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "common"))
+import fonts
 
 OUT = "../../../media/tools/pyvista.mp4"
 W, H, FPS, NF = 1280, 720, 30, 240
@@ -65,9 +69,9 @@ clim = [float(v) for v in np.percentile(lines["speed"], [2, 98])]   # use the wh
 actor = None
 pl.add_light(pv.Light(position=(-4, 6, 5), focal_point=(0, 0, 0), intensity=0.9))
 
-BOLD = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", 34)
-SMALL = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", 20)
-MONO = ImageFont.truetype("C:/Windows/Fonts/consola.ttf", 16)
+BOLD = fonts.pil_font("display", 34)
+SMALL = fonts.pil_font("display", 20)
+MONO = fonts.pil_font("mono", 16)
 CREAM = (244, 239, 230)
 
 TEST = [int(v) for v in sys.argv[sys.argv.index("--test") + 1].split(",")] if "--test" in sys.argv else None

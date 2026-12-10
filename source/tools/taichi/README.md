@@ -37,5 +37,5 @@ the listed frames, as PNGs in `_work/clips/` at the repository root:
 
     uv run --python 3.12 --with taichi --with numpy --with pillow python mpm.py --test 30,150,265
 
-The labels use Bahnschrift and Consolas from `C:/Windows/Fonts`; change those
-paths on another system.
+The labels use Bahnschrift and Consolas, found by
+[`source/common/fonts.py`](../../common/README.md); other systems get a similar font.

@@ -8,11 +8,11 @@
 # modifier (contours, creases and intersections) recomputed for every frame. The sky is a
 # flat gradient seen only by the camera. Eevee, Standard view transform, slow orbit.
 # Usage: blender -b -P toon-line-art.py -- <out_dir> [test_frames, comma separated]
-import bpy, bmesh, sys, math, random
+import bpy, bmesh, sys, math, random, os
 from mathutils import Vector, noise
 
 argv = sys.argv[sys.argv.index("--") + 1:]
-OUT = argv[0]
+OUT = os.path.abspath(argv[0])
 TEST = [int(x) for x in argv[1].split(",")] if len(argv) > 1 else None
 FPS, FRAMES = 30, 240
 random.seed(7)

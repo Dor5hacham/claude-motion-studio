@@ -31,7 +31,7 @@ uv run --with numpy --with scipy --with pillow source/reel4/make_reel4.py
 uv run --with numpy --with scipy --with pillow source/reel4/make_reel4.py --gif
 ```
 
-A hero passes fidelity when its score in `_work/reel4/fid/fidelity.json` is 2.6 or less. Heroes that do not pass, or that have no capture in `hd/`, use their 640x360 capture scaled up with lanczos. `make_reel4.py --draft` writes a fast 540p preview to `_work/reel4/draft.mp4`. The title and label font is Bahnschrift from `C:/Windows/Fonts`. Delete `_work/reel4/` when done.
+A hero passes fidelity when its score in `_work/reel4/fid/fidelity.json` is 2.6 or less. Heroes that do not pass, or that have no capture in `hd/`, use their 640x360 capture scaled up with lanczos. `make_reel4.py --draft` writes a fast 540p preview to `_work/reel4/draft.mp4`. The title and label font is Bahnschrift Bold and the link on the end card is Cascadia Mono, taken from reel 3 (see [`source/common/fonts.py`](../common/README.md)). Delete `_work/reel4/` when done.
 
 ## How it works
 

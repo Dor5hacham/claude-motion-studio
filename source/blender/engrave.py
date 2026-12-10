@@ -8,11 +8,15 @@
 # vertex's distance to that path (Geometry Proximity) and push it down into a 90 degree V groove.
 # Chips are scripted ballistic arcs. The camera follows the tool, then cranes up to the full word.
 # Usage: blender -b -P engrave.py -- <out_dir> [test_frame[,test_frame...]]
-import bpy, bmesh, sys, math, random
+import bpy, bmesh, sys, math, random, os
 from mathutils import Vector, Matrix, geometry
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+import fonts
 
 argv = sys.argv[sys.argv.index("--") + 1:]
-OUT = argv[0]
+OUT = os.path.abspath(argv[0])
 TESTS = [int(x) for x in argv[1].split(",")] if len(argv) > 1 else []
 FPS, FRAMES = 30, 270
 WORD = "MOTION"
@@ -48,7 +52,7 @@ world.use_nodes = True
 world.node_tree.nodes["Background"].inputs[0].default_value = (0.012, 0.012, 0.016, 1)
 
 # ---- Letter outlines, sampled into closed polylines (left to right) ----
-font = bpy.data.fonts.load(r"C:\Windows\Fonts\segoeuib.ttf")
+font = fonts.blender_font("bold")
 cu = bpy.data.curves.new("Word", "FONT")
 cu.body = WORD; cu.font = font; cu.size = 1.6
 cu.align_x = "CENTER"; cu.align_y = "CENTER"

@@ -28,10 +28,15 @@
 
 import os
 import subprocess
+import sys
+from pathlib import Path
 
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+import fonts
 
 OUT = "../../media/edit/photomosaic.mp4"
 TARGET = ("../../media/engine/particles-fur.mp4", 2.5)
@@ -117,8 +122,8 @@ def ease(a, b, x):
     return k * k * (3 - 2 * k)
 
 
-BOLD = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", 34)
-SMALL = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", 20)
+BOLD = fonts.pil_font("display", 34)
+SMALL = fonts.pil_font("display", 20)
 CREAM = (244, 239, 230)
 FULL_C = np.array([GX * TW / 2, GY * TH / 2])                  # mosaic center in mosaic px
 FOC_C = np.array([(FOCUS[0] + 0.5) * TW, (FOCUS[1] + 0.5) * TH])

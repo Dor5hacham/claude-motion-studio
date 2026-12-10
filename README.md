@@ -1340,14 +1340,14 @@ Install only the tools for the part you rebuild.
 
 | To rebuild | You need |
 |---|---|
-| Site checks, catalog, README previews and art | Node 24, `npm i` in `scripts` (and in `source/reel3` for the previews), Chrome, FFmpeg, Python with uv |
+| Site checks, catalog, README previews and art | Node 22 or newer, `npm i` in `scripts` (and in `source/reel3` for the previews), Chrome, FFmpeg, Python with uv |
 | Reels 2, 3 and 4 | FFmpeg, uv; reels 3 and 4 also Node and Chrome |
 | Editing tricks | FFmpeg, uv (NumPy, Pillow, OpenCV); some need the reel 1 master |
 | Blender clips and the physics shot of reel 1 | Blender 5.2 |
 | Unreal clips | Unreal Engine 5.8 |
 | Built-from-scratch clips | Rust (cargo) and Go, FFmpeg |
 
-Fonts: several renders use Windows fonts from `C:/Windows/Fonts`.
+Fonts: several renders use Windows fonts (Bahnschrift, Segoe UI, Consolas, Cascadia Mono). The Python scripts find them on Windows, macOS and Linux with [`source/common/fonts.py`](source/common/README.md) and use a similar font when one is missing; set `MOTION_FONT_DIR` to a folder with the original files to match the clips.
 
 | What | How |
 |---|---|
@@ -1355,13 +1355,13 @@ Fonts: several renders use Windows fonts from `C:/Windows/Fonts`.
 | Reel 2 | `uv run --with numpy --with scipy source/reel2/make_reel2.py` ([notes](source/reel2/README.md)) |
 | Reel 3 | [source/reel3](source/reel3/README.md): capture the toys, then `make_reel3.py` |
 | Reel 4 | [source/reel4](source/reel4/README.md): capture the combo cards with `capture.mjs --cat combo`, then `make_reel4.py` |
-| Blender clips | `"$BLENDER" -b -P source/blender/<name>.py -- <out_dir>`, then encode ([notes](source/blender/README.md)) |
+| Blender clips | `"${BLENDER:-blender}" -b -P source/blender/<name>.py -- <out_dir>`, then encode ([notes](source/blender/README.md)) |
 | Unreal clips | [source/unreal](source/unreal/README.md): open the project, wait for the MCP, run the build script of the scene, render |
 | Tool clips | [source/tools](source/tools/README.md), one folder per tool |
 | Editing tricks | [source/edit](source/edit/README.md) |
 | Built-from-scratch clips | [source/scratch](source/scratch/README.md): one Rust or Go project per clip |
 | Site catalog | `python scripts/build_catalog.py` (fails if any clip is missing from the site) |
-| Site check | `cd scripts && npm i && node check_site.mjs` (links, coverage, console errors, every card renders) |
+| Site check | `npm i --prefix scripts`, then `node scripts/check_site.mjs` (links, coverage, console errors, every card renders) |
 | README and catalog pages | `node scripts/export_catalog.mjs`, `node scripts/make_readme_media.mjs`, `node scripts/make_readme_art.mjs`, `python scripts/build_readme.py` |
 | Add a technique | [site/README.md](site/README.md): the card API, sliders, and how to add a clip |
 

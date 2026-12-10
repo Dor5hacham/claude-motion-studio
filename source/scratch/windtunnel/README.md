@@ -15,7 +15,7 @@ A 2D flow solver and renderer in one Rust file with no crates (std threads only)
 - The wing is filled from its signed distance for clean edges; the gauge in the corner shows the angle of attack.
 
 ## Render
-Run these from this folder (`source/scratch/windtunnel`) in Git Bash. `THREADS` sets the thread count (default 12).
+Run these from this folder (`source/scratch/windtunnel`) in bash (Git Bash on Windows). `THREADS` sets the thread count (default 12).
 ```
 export CARGO_TARGET_DIR="$HOME/cargo-target"   # any folder outside the repo
 RUSTFLAGS="-C target-cpu=native" cargo build --release

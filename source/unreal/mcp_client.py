@@ -9,7 +9,7 @@
 #   python mcp_client.py describe <toolset>                describe_toolset (JSON schema)
 #   python mcp_client.py call <toolset> <tool> ['<json>']  call_tool
 # Image results (such as EditorAppToolset CaptureViewport) are saved as PNG files into
-# UNREAL_MCP_IMAGES (default: the current folder) and their paths are printed.
+# UNREAL_MCP_IMAGES (default: the repository's _work/unreal folder) and their paths are printed.
 # The server URL defaults to http://127.0.0.1:8000/mcp (set UNREAL_MCP_URL to change it).
 import base64
 import http.client
@@ -77,7 +77,7 @@ def _repair_png(data):
 
 
 def _save_png(b64):
-    out_dir = os.environ.get("UNREAL_MCP_IMAGES", ".")
+    out_dir = os.environ.get("UNREAL_MCP_IMAGES", os.path.abspath(os.path.join(__file__, "../../../_work/unreal")))
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, f"mcp_image_{int(time.time() * 1000)}.png")
     with open(path, "wb") as f:

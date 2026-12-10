@@ -20,12 +20,16 @@ Each folder is a small project that turns code into one clip in `media/tools/`. 
 ## What you need
 
 - FFmpeg on PATH.
-- Node.js 22 or newer (24 used here) for Remotion, HyperFrames, Motion Canvas, Three.js and WebGPU.
-- Google Chrome for Motion Canvas (`render.mjs`), Three.js and WebGPU. Remotion and HyperFrames
-  download their own headless Chrome.
+- Node 22 or newer (24 used here) for Remotion, HyperFrames, Motion Canvas, Three.js, WebGPU and
+  the FFmpeg runner.
+- Google Chrome for Motion Canvas (`render.mjs`), Three.js and WebGPU. The scripts find Chrome in its
+  usual install folder, else Chromium or Edge (see [`scripts/chrome.mjs`](../../scripts/chrome.mjs));
+  set `CHROME_PATH` to use another browser executable. Remotion and HyperFrames download their own
+  headless Chrome.
 - [uv](https://docs.astral.sh/uv/) for Manim, Matplotlib, PyVista and Taichi.
-- The clips were made on Windows and use Windows system fonts. The FFmpeg, Matplotlib, PyVista and
-  Taichi sources read font files from `C:/Windows/Fonts`, so change those paths on another system.
+- The clips were made on Windows with Windows system fonts. The FFmpeg, Matplotlib, PyVista and
+  Taichi sources find the font files on Windows, macOS and Linux and use a similar font when one is
+  missing. Set `MOTION_FONT_DIR` to a folder with the original files to search it first.
 
 ## Before you run them
 

@@ -25,9 +25,14 @@
 # Temp:   none on disk (frames are piped between processes).
 
 import subprocess
+import sys
+from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+import fonts
 
 SRC = "../../media/engine/particles-fur.mp4"
 OUT = "../../media/edit/vhs.mp4"
@@ -124,8 +129,8 @@ def mode_at(t):
     return "pause"
 
 
-OSD = ImageFont.truetype("C:/Windows/Fonts/consolab.ttf", 44)
-OSD_S = ImageFont.truetype("C:/Windows/Fonts/consolab.ttf", 34)
+OSD = fonts.pil_font("mono-bold", 44)
+OSD_S = fonts.pil_font("mono-bold", 34)
 
 
 def osd_text(dr, xy, text, font):

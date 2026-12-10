@@ -5,10 +5,10 @@
 # height and color ripple with a radial wave plus animated 4D noise (scene time),
 # rendered with Eevee under a slow camera orbit.
 # Usage: blender -b -P geometry-nodes.py -- <out_dir> [test_frame]
-import bpy, sys, math
+import bpy, sys, math, os
 
 argv = sys.argv[sys.argv.index("--") + 1:]
-OUT = argv[0]
+OUT = os.path.abspath(argv[0])
 TEST = int(argv[1]) if len(argv) > 1 else None
 FPS, FRAMES = 30, 150
 

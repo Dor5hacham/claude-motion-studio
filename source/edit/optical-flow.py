@@ -22,10 +22,15 @@
 # Temp:   none on disk (frames are piped between processes).
 
 import subprocess
+import sys
+from pathlib import Path
 
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+import fonts
 
 SRC = "../../media/tools/threejs.mp4"
 OUT = "../../media/edit/optical-flow.mp4"
@@ -93,9 +98,9 @@ pts = np.column_stack([rng.random(NP) * W, rng.random(NP) * H]).astype(np.float3
 hist = np.repeat(pts[None], TRAIL, 0)
 age = rng.integers(0, 40, NP)
 
-BOLD = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", 34)
-SMALL = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", 20)
-MONO = ImageFont.truetype("C:/Windows/Fonts/consola.ttf", 16)
+BOLD = fonts.pil_font("display", 34)
+SMALL = fonts.pil_font("display", 20)
+MONO = fonts.pil_font("mono", 16)
 CREAM = (244, 239, 230)
 
 enc = subprocess.Popen([

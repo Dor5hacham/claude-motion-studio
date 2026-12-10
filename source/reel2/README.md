@@ -8,7 +8,7 @@ Source for `media/reel/claude-motion-reel-2.mp4`: a 42.5 s beat-synced showreel 
 
 ## Rebuild
 
-Run from the repo root. It needs uv, `ffmpeg` on PATH, the clips in `media/` and the Bahnschrift font at `C:/Windows/Fonts/bahnschrift.ttf`, so as written it runs on Windows:
+Run from the repo root. It needs uv, `ffmpeg` on PATH and the clips in `media/`. The titles and labels use Bahnschrift, found by [`source/common/fonts.py`](../common/README.md); other systems get a similar font:
 
 ```
 uv run --with numpy --with scipy source/reel2/make_reel2.py

@@ -9,10 +9,14 @@
 # curved cyc whose violet glow fades out toward the floor, so there is no hard horizon line. The cyan rim light is linked to
 # the letters only, so it leaves no glow on the floor.
 # Usage: blender -b -P 3d-logo.py -- <out_dir> [test_frame]
-import bpy, bmesh, sys, math
+import bpy, bmesh, sys, math, os
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+import fonts
 
 argv = sys.argv[sys.argv.index("--") + 1:]
-OUT = argv[0]
+OUT = os.path.abspath(argv[0])
 TEST = int(argv[1]) if len(argv) > 1 else None
 FPS, FRAMES = 30, 150
 WORD = "MOTION"
@@ -109,7 +113,7 @@ nt.links.new(addsh.outputs["Shader"], out_node.inputs["Surface"])
 
 # ---- Letters ----
 # A static bold TTF: Bahnschrift is a variable font and Blender only loads its Regular instance
-font = bpy.data.fonts.load(r"C:\Windows\Fonts\segoeuib.ttf")
+font = fonts.blender_font("bold")
 letters = []
 for ch in WORD:
     cu = bpy.data.curves.new("L_" + ch, "FONT")

@@ -10,10 +10,10 @@
 # trail points once the tip has passed. Eevee, cream cyclorama, slow orbit.
 # Usage: blender -b -P vine-growth.py -- <out_dir> [test_frames, comma separated]
 # The simulation is stepped frame by frame before each render so its cache is complete.
-import bpy, bmesh, sys, math
+import bpy, bmesh, sys, math, os
 
 argv = sys.argv[sys.argv.index("--") + 1:]
-OUT = argv[0]
+OUT = os.path.abspath(argv[0])
 TEST = [int(x) for x in argv[1].split(",")] if len(argv) > 1 else None
 FPS, FRAMES = 30, 240
 

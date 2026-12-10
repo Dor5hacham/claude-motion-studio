@@ -3,10 +3,10 @@
 
 # Builds a rigid-body wall-smash scene, bakes Bullet physics and renders with Eevee.
 # Usage: blender -b -P blender_scene.py -- <out_dir> [test_frame]
-import bpy, sys, math, random
+import bpy, sys, math, random, os
 
 argv = sys.argv[sys.argv.index("--") + 1:]
-OUT = argv[0]
+OUT = os.path.abspath(argv[0])
 TEST = int(argv[1]) if len(argv) > 1 else None
 FPS, FRAMES = 60, 480
 random.seed(7)

@@ -7,11 +7,15 @@
 # the parts snap back in reverse order and the keycap presses once. Light studio cyc, soft key and
 # rim lights, clear plastic housing with raytraced refraction.
 # Usage: blender -b -P exploded-view.py -- <out_dir> [test_frame[,test_frame...]]
-import bpy, bmesh, sys, math
+import bpy, bmesh, sys, math, os
 from mathutils import Matrix
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+import fonts
 
 argv = sys.argv[sys.argv.index("--") + 1:]
-OUT = argv[0]
+OUT = os.path.abspath(argv[0])
 TESTS = [int(x) for x in argv[1].split(",")] if len(argv) > 1 else []
 FPS, FRAMES = 30, 270
 FLOOR = -1.3
@@ -288,7 +292,7 @@ for f in (6, 172):
     ease(cam, "location", f, "CUBIC")
 
 # ---- Call-out labels: dot on the part, leader line, billboard text ----
-font = bpy.data.fonts.load(r"C:\Windows\Fonts\bahnschrift.ttf")
+font = fonts.blender_font("display")
 LABELS = [  # (text, anchor x, anchor z, side, appear frame)
     ("01  Keycap", 0.56, 3.18, 1, 66),
     ("02  Top housing", 0.6, 2.44, 1, 71),

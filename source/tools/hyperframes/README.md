@@ -29,7 +29,7 @@ The whole composition is in `index.html`.
 
 ## Requirements
 
-- Node.js 22 or newer and FFmpeg on PATH.
+- Node 22 or newer and FFmpeg on PATH.
 - A network connection: the page loads GSAP 3.14.2 from the jsDelivr CDN. GSAP has its own
   license (see [`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md)).
 - On the first check or render, the CLI downloads its own `chrome-headless-shell`

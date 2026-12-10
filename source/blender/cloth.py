@@ -9,7 +9,7 @@
 import bpy, sys, math, os
 
 argv = sys.argv[sys.argv.index("--") + 1:]
-OUT = argv[0]
+OUT = os.path.abspath(argv[0])
 TEST = int(argv[1]) if len(argv) > 1 else None
 FPS, FRAMES = 30, 150
 GRID = 64  # cloth grid cuts per side; lower it to bake faster

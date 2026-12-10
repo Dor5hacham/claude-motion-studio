@@ -3,6 +3,7 @@
   "private": true,
   "license": "MIT",
   "author": "Dor5hacham",
+  "engines": { "node": ">=22" },
   "scripts": {
     "typecheck": "tsc --noEmit -p .",
     "render": "remotion render src/index.ts StatReel out.mp4 --codec=h264 --crf=16"

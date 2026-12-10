@@ -31,10 +31,14 @@ import os
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+import fonts
 
 SRC = "../../media/engine/shatter.mp4"
 OUT = "../../media/edit/track-callout.mp4"
@@ -148,10 +152,10 @@ for f in range(1, PTS_END):
     cur = nxt
 
 # ---- pass 3: draw ----
-BOLD = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", 34)
-LAB = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", 24)
-SMALL = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", 20)
-MONO = ImageFont.truetype("C:/Windows/Fonts/consola.ttf", 17)
+BOLD = fonts.pil_font("display", 34)
+LAB = fonts.pil_font("display", 24)
+SMALL = fonts.pil_font("display", 20)
+MONO = fonts.pil_font("mono", 17)
 CREAM = (244, 239, 230)
 CYAN = (43, 196, 230)
 STATE_COL = {"TRACKING": (80, 220, 140), "OCCLUDED": (255, 176, 32), "REACQUIRED": CYAN,

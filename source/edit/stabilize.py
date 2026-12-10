@@ -26,10 +26,15 @@
 # Temp:   none on disk.
 
 import subprocess
+import sys
+from pathlib import Path
 
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+import fonts
 
 OUT = "../../media/edit/stabilize.mp4"
 SHOTS = [("../../media/engine/softbody.mp4", 0.0, 5.0), ("../../media/engine/3d-logo.mp4", 1.0, 4.0)]
@@ -94,9 +99,9 @@ for path, start, dur in SHOTS:
 N = len(shaky)
 raw_x, smooth_x = np.array(raw_x), np.array(smooth_x)
 
-BOLD = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", 32)
-LAB = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", 22)
-MONO = ImageFont.truetype("C:/Windows/Fonts/consola.ttf", 15)
+BOLD = fonts.pil_font("display", 32)
+LAB = fonts.pil_font("display", 22)
+MONO = fonts.pil_font("mono", 15)
 CREAM, CORAL, GRAY = (244, 239, 230), (255, 90, 54), (150, 148, 165)
 X1, X2, PY = 12, W - 12 - PW, 84
 GX0, GY0, GW, GH = 60, 500, W - 120, 170
