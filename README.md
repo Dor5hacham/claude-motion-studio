@@ -73,7 +73,7 @@ Created by Dor Shacham (Dor5hacham) with Claude Code (Opus 5.5). No stock footag
 git clone --depth 1 https://github.com/Dor5hacham/claude-motion-studio.git
 ```
 
-`--depth 1` skips the history. To get only the page, take the ZIP from release [v3.0](https://github.com/Dor5hacham/claude-motion-studio/releases/tag/v3.0).
+`--depth 1` skips the history. Then open `index.html`.
 
 | I want to | Do this |
 |---|---|

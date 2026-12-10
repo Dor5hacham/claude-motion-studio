@@ -3,6 +3,9 @@
 ## Unreleased
 
 ### New
+- **Front page**: the overview opens with a hero (Play, Learn, Make), the four reels as a grid with poster frames and folded prompts, the Where to go tiles and the highlights.
+- **Grouped catalog**: Play, Techniques and Production, in the sidebar and in the page. The Make part runs from prompting to the tools.
+- **Page copy**: the page's own text is rewritten to be specific and short, without repeated promises and tool lists.
 - **Continuous integration**: `.github/workflows/checks.yml` runs `npm run check:fast` (catalog, ruff, tsc, links) on each pull request and push to `main`. The browser site check needs a GPU and runs locally.
 - **One command for all checks**: `npm run check` (`scripts/check_all.mjs`), `npm run check:fast` without the browser site check, and `npm run readme` to regenerate the README. `scripts/check_links.py` checks every relative link and image.
 - **Less motion**: the page follows the reduce-motion setting of the system (cards show one still frame and play on demand), and a Motion button in the sidebar turns all motion off or on.
@@ -14,6 +17,7 @@
 - **Browsers**: all 664 cards load with no errors in Firefox and in WebKit (the Safari engine, headless on Windows), as well as in Chrome and Edge. The README says what was and was not tested.
 
 ### Fixed
+- The offline ZIP is removed from release v3.0: clone the repository and open `index.html`.
 - `g2-nebula` and `g2-clouds` no longer stall the page when they first scroll into view (about 65 ms before, none now): their noise texture uniform is set in the frame, not in `setup`. `g2-planet` still stalls once, now 172 ms (214 ms before).
 - `source/unreal/README.md` gives the editor path on every OS and no longer needs Git Bash for `pwd -W`.
 
@@ -41,7 +45,7 @@
 - The 147 card files moved out of one flat folder: `site/catalog/techniques/`, `site/catalog/play/` and `site/catalog/combo/`. The card runtime and the clip catalog stay in `site/catalog/`.
 - `source/reel3/capture.mjs` takes `--cat combo` to capture the combo cards.
 - The README art counts the reels from `media/reel/`.
-- A shallow clone now downloads about 950 MB (it was about 760 MB in v2.0): reels, clips and the new previews. The offline ZIP of the page is 359 MB.
+- A shallow clone now downloads about 950 MB (it was about 760 MB in v2.0): reels, clips and the new previews.
 
 ### Fixed
 - Every script and doc works on Windows, macOS and Linux: fonts, the browser and the Cycles GPU backend are found per OS (`MOTION_FONT_DIR`, `CHROME_PATH` and `CYCLES_DEVICE` override them), Blender resolves relative output folders, and the checks run in bash and PowerShell.
