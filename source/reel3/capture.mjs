@@ -10,6 +10,7 @@
 //   node capture.mjs clips --out DIR [--ids a,b] [--scale 1|3] [--seconds 6] [--fps 60] [--jobs 12]
 //   node capture.mjs fidelity --out DIR [--ids a,b] [--jobs 8]      compares the 3x redraw with the 1x render
 import { chromium } from 'playwright-core';
+import { launchChrome } from '../../scripts/chrome.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync, spawn } from 'node:child_process';
@@ -19,9 +20,6 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../..');
 const CATALOG = path.join(ROOT, 'site', 'catalog');
-const CHROME = process.env.CHROME_PATH || ({ win32: 'C:/Program Files/Google/Chrome/Application/chrome.exe',
-  darwin: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' })[process.platform] || '/usr/bin/google-chrome';
-const ANGLE = process.platform === 'win32' ? ['--use-angle=d3d11'] : [];
 
 const [mode, ...argv] = process.argv.slice(2);
 const opt = (name, dflt) => { const i = argv.indexOf('--' + name); return i < 0 ? dflt : argv[i + 1]; };
@@ -114,7 +112,7 @@ async function fidelity(page, id, g) {
 async function main() {
   const gestures = loadGestures(opt('gestures'));
   const url = harness();
-  const launch = () => chromium.launch({ executablePath: CHROME, args: [...ANGLE, '--enable-gpu', '--ignore-gpu-blocklist', '--allow-file-access-from-files'] });
+  const launch = () => launchChrome(chromium, ['--enable-gpu', '--ignore-gpu-blocklist', '--allow-file-access-from-files']);
   const first = await launch();
   const probe = await openPage(first, url, []);
   const toys = await probe.evaluate(() => window.EX.cards.filter(c => c.cat === 'play').map(c => ({ id: c.id, title: c.title })));

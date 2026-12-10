@@ -15,6 +15,7 @@
 // --only rebuilds just the named outputs, e.g. --only fluid,poster-ui,hero-reel
 // --live records only the live demos and learning demos again
 import { chromium } from 'playwright-core';
+import { launchChrome } from './chrome.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -44,11 +45,8 @@ const LEARN = [
   ['cam-rig', 'learn-camera-orbit'], ['tr-player', 'learn-transition-iris'], ['pg-preview', 'learn-your-words'], ['mood-energetic', 'learn-mood-energetic'], ['logo-live', 'learn-logo-reveal'],
 ];
 
-// Chrome binary: CHROME_PATH if set, else the standard install path for this OS. ANGLE on D3D11 is Windows-only.
-const CHROME = process.env.CHROME_PATH || ({ win32: 'C:/Program Files/Google/Chrome/Application/chrome.exe',
-  darwin: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' })[process.platform] || '/usr/bin/google-chrome';
-const ANGLE = process.platform === 'win32' ? ['--use-angle=d3d11'] : [];
-const launch = () => chromium.launch({ executablePath: CHROME, args: [...ANGLE, '--enable-gpu', '--ignore-gpu-blocklist'] });
+const GPU_ARGS = ['--enable-gpu', '--ignore-gpu-blocklist'];
+const launch = () => launchChrome(chromium, GPU_ARGS);
 const INDEX = pathToFileURL(path.join(ROOT, 'index.html')).href;
 
 async function pool(items, n, worker) {
@@ -192,9 +190,8 @@ const SHOTS = [
   ['page-playground-phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }],
 ].filter(([n]) => want(n));
 if (SHOTS.length) {
-  const browser = await launch();
   for (const [name, opts] of SHOTS) {
-    const ctx = await browser.newContext(opts);
+    const ctx = await launchChrome(chromium, GPU_ARGS, opts);
     const sp = await ctx.newPage();
     await sp.goto(INDEX);
     await sp.waitForTimeout(600);
@@ -204,7 +201,6 @@ if (SHOTS.length) {
     await ctx.close();
     console.log('page shot', name);
   }
-  await browser.close();
 }
 
 // ---------- posters: one labeled grid per catalog section, cut from the card GIFs ----------

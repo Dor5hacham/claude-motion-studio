@@ -77,7 +77,7 @@ python scripts/build_catalog.py
 cd scripts && npm i && node check_site.mjs
 ```
 
-The site check needs Chrome; set `CHROME_PATH` if it is not in its default folder.
+The site check needs Chrome; set `CHROME_PATH` if it is not in its default folder. Every script starts Chrome through `scripts/chrome.mjs`, which gives each run a new temporary profile with a seeded `Local State` file and deletes it at the end. On Windows, a new empty profile otherwise counts as a failed logon, and many runs in a short time can lock the account.
 
 Optional type check (TypeScript as a linter; `globals.d.ts` declares the shared `window` globals and is never loaded by the page):
 
