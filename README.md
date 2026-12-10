@@ -94,7 +94,7 @@ git clone --depth 1 https://github.com/Dor5hacham/claude-motion-studio.git
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/track-playground-dark.svg"><img src="readme/assets/art/track-playground-light.svg" width="100%" alt="Track 02: 230 toys to poke, drag, pluck and break"></picture>
 
-Every card reacts to your pointer or finger, has sliders to tinker with, and comes with the prompt that made it. They are section 08 of the page: open `index.html` and choose Playground, or open `index.html#play`. The [full list](#playground-230) has every prompt, and the [preview page](readme/catalog/play.md) shows each one moving.
+Every card reacts to your pointer or finger, has sliders to tinker with, and comes with the prompt that made it. They are the Playground section of the page: open `index.html` and choose Playground, or open `index.html#play`. The [full list](#playground-230) has every prompt, and the [preview page](readme/catalog/play.md) shows each one moving.
 
 <table>
 <tr>
@@ -149,7 +149,7 @@ How the Playground was made: many Claude Code agents worked in parallel. Each ca
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/track-combos-dark.svg"><img src="readme/assets/art/track-combos-light.svg" width="100%" alt="Track 03: 36 shots that each combine two or three techniques"></picture>
 
-Most good motion design is a combination: a simulation that writes type, a shader driven by a beat, a transition that physics reveals. Each combo card puts two or three techniques from the catalog into one shot, and names the cards it is built from ("Built from: Boids + Particle text"), so you can open each part alone and then ask for the mix. They are section 09 of the page: open `index.html#combo`. [Reel 4](#reels) shows them all, and the [preview page](readme/catalog/combo.md) has every prompt.
+Most good motion design is a combination: a simulation that writes type, a shader driven by a beat, a transition that physics reveals. Each combo card puts two or three techniques from the catalog into one shot, and names the cards it is built from ("Built from: Boids + Particle text"), so you can open each part alone and then ask for the mix. They are the Combos section of the page: open `index.html#combo`. [Reel 4](#reels) shows them all, and the [preview page](readme/catalog/combo.md) has every prompt.
 
 <table>
 <tr>
@@ -201,13 +201,13 @@ Seven instruments in the Make part of `index.html` (`index.html#workbench`). Eac
 
 <p align="center"><a href="index.html#director"><img src="readme/assets/learn-director.gif" width="66%" alt="The Director cutting live cards together on the beat, with a timeline under the program" loading="lazy"></a></p>
 
-The page cuts its own reel. Pick cards or press Auto-direct, set the tempo, and the Director plays a 16:9 program that cuts between live cards on the beat with cut, crossfade, wipe, iris, push, zoom punch and glitch transitions, a title card, lower thirds and a synthesized beat. Record it as a WebM file in the browser, and copy the prompt that would make the same reel. Section 23 of the page: `index.html#director`.
+The page cuts its own reel. Pick cards or press Auto-direct, set the tempo, and the Director plays a 16:9 program that cuts between live cards on the beat with cut, crossfade, wipe, iris, push, zoom punch and glitch transitions, a title card, lower thirds and a synthesized beat. Record it as a WebM file in the browser, and copy the prompt that would make the same reel. It is the Director section of the page: `index.html#director`.
 
 ### Brand motion kit
 
 <p align="center"><a href="index.html#brandkit"><img src="readme/assets/learn-brandkit.gif" width="66%" alt="A logo sting made by the brand motion kit from a name, three colors and a mood" loading="lazy"></a></p>
 
-Type a name, pick three colors, a mood and a font, and one set of motion rules (duration, easing, overshoot, stagger, hold, texture) drives a logo sting, a lower third, a transition and a seamless loop. Copy the rules as CSS custom properties or JSON, copy a Remotion prompt with the exact numbers, or record each asset as WebM. Section 24 of the page: `index.html#brandkit`.
+Type a name, pick three colors, a mood and a font, and one set of motion rules (duration, easing, overshoot, stagger, hold, texture) drives a logo sting, a lower third, a transition and a seamless loop. Copy the rules as CSS custom properties or JSON, copy a Remotion prompt with the exact numbers, or record each asset as WebM. It is the Brand motion kit section of the page: `index.html#brandkit`.
 
 | Instrument | You copy |
 |---|---|
@@ -225,7 +225,7 @@ Type a name, pick three colors, a mood and a font, and one set of motion rules (
 
 Art history as motion design. Agents researched art styles from all of history on the web, in museum and design-history sources. For each style they wrote down the palette, the shapes, the line and the composition, and derived how it would move.
 
-- **Art styles in motion** (section 10 of the page, `index.html#style`): one live card per style, from cave walls to vaporwave. Each is an original composition that follows the rules of its style, and every prompt is a style recipe you can reuse. [Previews and prompts](readme/catalog/style.md).
+- **Art styles in motion** (the Art styles section of the page, `index.html#style`): one live card per style, from cave walls to vaporwave. Each is an original composition that follows the rules of its style, and every prompt is a style recipe you can reuse. [Previews and prompts](readme/catalog/style.md).
 - **Invented styles**: six new styles made by crossing old ones, each with a manifesto, rules and a card.
 - **Trending on X**: six cards in the styles people like on X now, found by web research in December 2026 (trend reports, design press and public coverage of the most-liked posts): a robot creature that takes itself apart, ink-wash toon 3D, a beat-locked VJ loop, a cinematic fly-through in sea fog, 2D characters in a 3D toon world, and a press-and-hold hidden reveal. The trends, their evidence and sources are in [source/styles](source/styles/README.md#trending-on-x).
 - **Page styles**: the style picker in the sidebar re-skins the whole page. It has the new house style of this project, seven historical themes and the classic look. Add `?style=<id>` to the address to link to one.

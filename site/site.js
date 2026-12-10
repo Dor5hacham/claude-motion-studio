@@ -14,7 +14,7 @@
   // Sidebar counts and the hub total.
   let total = 0;
   /** @type {NodeListOf<HTMLAnchorElement>} */ (document.querySelectorAll('nav.side a[data-cat]')).forEach(a => { const n = EX.cards.filter(c => c.cat === a.dataset.cat).length; total += n; const c = document.createElement('span'); c.className = 'c'; c.textContent = n; a.appendChild(c); });
-  const hub = document.getElementById('hub-count'); if (hub) hub.textContent = `${total} techniques, live or as rendered clips, each with a prompt.`;
+  const hub = document.getElementById('hub-count'); if (hub) hub.textContent = total.toLocaleString('en-US');
 
   // Technique index: learning demos first, then every catalog card. A card's row shows exactly when its card shows.
   const LEARN =[['Easing', 'easing', 'Canvas 2D', 'CPU'], ['Easing race', 'easing', 'Canvas 2D', 'CPU'], ['Stagger', 'stagger', 'Canvas 2D', 'CPU'], ['Squash and stretch', 'vocabulary', 'Canvas 2D', 'CPU'], ['Anticipation and overshoot', 'vocabulary', 'Canvas 2D', 'CPU'],
@@ -62,6 +62,9 @@
   const filt = { kind: '', runs: '' };
   EX.cards.forEach(c => { const a = document.getElementById('ex-' + c.id); if (!a) return; a.dataset.kind = c.kind === 'video' ? 'clip' : 'live'; a.dataset.sliders = c.params ? '1' : ''; a.dataset.runs = c.runs; });
   const cats = /** @type {HTMLElement[]} */ ([...document.querySelectorAll('section.cat')]);
+  const heads = /** @type {[HTMLElement, HTMLElement[]][]} */ ([...document.querySelectorAll('.group-head')].map(h => {
+    const s = []; for (let e = h.nextElementSibling; e && e.matches('section.cat'); e = e.nextElementSibling) s.push(e); return [h, s];
+  }));
   cats.forEach(sec => {
     const gal = sec.querySelector('.gal'); if (gal.querySelectorAll('article.ex').length <= FOLD) return;
     const b = document.createElement('button'); b.className = 'more'; gal.after(b);
@@ -82,6 +85,7 @@
       const b = /** @type {HTMLButtonElement} */ (sec.querySelector('button.more'));
       if (b) { b.hidden = narrowed; b.textContent = sec.classList.contains('open') ? 'Show fewer' : `Show all ${cards.length} examples (${cards.length - FOLD} more)`; }
     });
+    heads.forEach(([h, s]) => { h.style.display = s.every(x => x.style.display === 'none') ? 'none' : ''; });
     // Learn rows are live lessons without tweak sliders, so Clips and With sliders hide them; Runs on matches their runs column.
     learnRows.forEach(tr => tr.classList.toggle('hide', !((!s || tr.dataset.search.includes(s)) && (!filt.kind || filt.kind === 'live') && (!filt.runs || tr.dataset.runs === filt.runs))));
     counts.forEach(([c, sec, total]) => { const n = narrowed ? sec.querySelectorAll('article.ex:not(.hide)').length : 0; c.textContent = narrowed ? String(n) : total; c.parentElement.classList.toggle('none', narrowed && !n); });
