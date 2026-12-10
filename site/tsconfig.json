@@ -9,5 +9,5 @@
     "target": "es2022",
     "lib": ["dom", "es2022"]
   },
-  "include": ["globals.d.ts", "learn/*.js", "catalog/*.js", "catalog/*/*.js", "site.js"]
+  "include": ["globals.d.ts", "learn/*.js", "catalog/*.js", "catalog/*/*.js", "site.js", "themes.js"]
 }
