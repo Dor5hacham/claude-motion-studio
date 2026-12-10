@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Copyright (c) 2026 Dor5hacham d5shacham@gmail.com SPDX-License-Identifier: MIT -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 96" width="1280" height="96" role="img" aria-labelledby="t d">
-<title id="t">Track 07: 604 techniques, each with a preview and its prompt</title>
-<desc id="d">Chapter header 07: 604 techniques, each with a preview and its prompt. A playhead crosses it with back motion.</desc>
+<title id="t">Track 07: 625 techniques, each with a preview and its prompt</title>
+<desc id="d">Chapter header 07: 625 techniques, each with a preview and its prompt. A playhead crosses it with back motion.</desc>
 <style>
 text{font-family:'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace}.d{font-family:Bahnschrift, 'Segoe UI', Helvetica, Arial, sans-serif}
 .nar{display:none}
@@ -21,7 +21,7 @@ text{font-family:'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace}.d{font-
 <rect x="14" y="14" width="6" height="68" rx="3" fill="#ff5a36"/>
 <text class="d" x="36" y="70" font-size="62" font-weight="700" textLength="64.5" lengthAdjust="spacingAndGlyphs" fill="#ff5a36">07</text>
 <path d="M126.5,16V80" stroke="#2a2a38"/>
-<g class="ln"><text class="d" x="150" y="50" font-size="30" font-weight="600" textLength="690.6" lengthAdjust="spacingAndGlyphs" fill="#ece7de">604 techniques, each with a preview and its prompt</text></g>
+<g class="ln"><text class="d" x="150" y="50" font-size="30" font-weight="600" textLength="689.1" lengthAdjust="spacingAndGlyphs" fill="#ece7de">625 techniques, each with a preview and its prompt</text></g>
 <path d="M150,80v-8M170,80v-3M190,80v-3M210,80v-3M230,80v-3M250,80v-8M270,80v-3M290,80v-3M310,80v-3M330,80v-3M350,80v-8M370,80v-3M390,80v-3M410,80v-3M430,80v-3M450,80v-8M470,80v-3M490,80v-3M510,80v-3M530,80v-3M550,80v-8M570,80v-3M590,80v-3M610,80v-3M630,80v-3M650,80v-8M670,80v-3M690,80v-3M710,80v-3M730,80v-3M750,80v-8M770,80v-3M790,80v-3M810,80v-3M830,80v-3M850,80v-8M870,80v-3M890,80v-3M910,80v-3M930,80v-3M950,80v-8M970,80v-3M990,80v-3M1010,80v-3" stroke="#ff5a36" stroke-opacity="0.6"/>
 <g class="ph" transform="translate(1010,0)"><line x1="0" y1="68" x2="0" y2="84" stroke="#ff5a36" stroke-width="5" stroke-opacity=".22"/><line x1="0" y1="68" x2="0" y2="84" stroke="#ff5a36" stroke-width="1.6"/><path d="M-6,60h12v7l-6,6-6,-6z" fill="#ff5a36"/></g>
 <rect x="1066" y="10" width="190" height="76" rx="8" fill="#14141c" stroke="#2a2a38"/>
