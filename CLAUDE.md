@@ -21,13 +21,19 @@ A motion-design showcase and tutorial: a code-made reel, one offline page (`inde
 ## Checks (run before every commit)
 Run from the repository root, in bash or PowerShell. On macOS and Linux, `python` may be called `python3`.
 ```
+npm run check                                   # all of the steps below, in order (scripts/check_all.mjs)
+npm run check:fast                              # the same without the browser site check; CI runs this on every pull request
+```
+The steps, one by one:
+```
 python scripts/build_catalog.py                 # fails if a clip is not on the page
 npm i --prefix scripts
-node scripts/check_site.mjs                     # links, coverage, vendor files, videos, console errors
 uvx ruff check --select F,E9 --ignore F403,F405 source scripts
-npx -y -p typescript@7 tsc -p site                    # settings in site/tsconfig.json
+npx -y -p typescript@7 tsc -p site              # settings in site/tsconfig.json
+python scripts/check_links.py                   # every relative link and image in the Markdown files and index.html
+node scripts/check_site.mjs                     # coverage, vendor files, videos, console errors, every card renders
 ```
-After catalog or clip changes, regenerate the README in this order: `node scripts/export_catalog.mjs`, `node scripts/make_readme_media.mjs`, `node scripts/make_readme_art.mjs`, `python scripts/build_readme.py`. Then delete `scripts/node_modules/`, `scripts/catalog.json` and `_work/`.
+After catalog or clip changes, regenerate the README with `npm run readme`, which runs in this order: `node scripts/export_catalog.mjs`, `node scripts/make_readme_media.mjs`, `node scripts/make_readme_art.mjs`, `python scripts/build_readme.py`. Then delete `scripts/node_modules/`, `scripts/catalog.json` and `_work/`.
 
 ## Your machine
 - Paths and hardware differ per machine. Set `BLENDER` to the Blender 5.2 executable (else `blender` on PATH) and `UNREAL_EDITOR` to UnrealEditor. Scripts find Chrome, Chromium or Edge by themselves; set `CHROME_PATH` to choose one. Fonts are found by `source/common/fonts.py` and `scripts/fonts.mjs`; set `MOTION_FONT_DIR` to add a folder. Cycles picks its GPU backend by itself; set `CYCLES_DEVICE` to choose one.

@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+### New
+- **Continuous integration**: `.github/workflows/checks.yml` runs `npm run check:fast` (catalog, ruff, tsc, links) on each pull request and push to `main`. The browser site check needs a GPU and runs locally.
+- **One command for all checks**: `npm run check` (`scripts/check_all.mjs`), `npm run check:fast` without the browser site check, and `npm run readme` to regenerate the README. `scripts/check_links.py` checks every relative link and image.
+- **Less motion**: the page follows the reduce-motion setting of the system (cards show one still frame and play on demand), and a Motion button in the sidebar turns all motion off or on.
+- `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, issue templates and a pull request template.
+
+### Changed
+- **Lighter repository**: the 702 README and highlight GIFs are re-encoded smaller (679 MB to 294 MB, 57 percent less), and `make_readme_media.mjs` makes new ones the same way.
+- Two combo cards that looked like others are redesigned and keep their ids: `combo-typesim-coral` is now a Gray-Scott skin study (zebra stripes around a word, spots inside its letters), and `combo-shatter-banner` is a theater curtain that swings open.
+- **Browsers**: all 664 cards load with no errors in Firefox and in WebKit (the Safari engine, headless on Windows), as well as in Chrome and Edge. The README says what was and was not tested.
+
+### Fixed
+- `g2-nebula` and `g2-clouds` no longer stall the page when they first scroll into view (about 65 ms before, none now): their noise texture uniform is set in the frame, not in `setup`. `g2-planet` still stalls once, now 172 ms (214 ms before).
+- `source/unreal/README.md` gives the editor path on every OS and no longer needs Git Bash for `pwd -W`.
+
 ## 3.0 (2026-12-10)
 
 ### New
