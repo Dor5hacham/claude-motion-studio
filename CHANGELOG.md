@@ -1,5 +1,20 @@
 # Changelog
 
+## 3.1 (unreleased)
+
+### New
+- **Director** (section 22): the page cuts its own reel from live cards on a beat grid, with seven transitions, a title card, lower thirds and a synthesized beat, records it as WebM and writes the prompt for the edit.
+- **Brand motion kit** (section 23): a name, three colors, a mood and a font give one set of motion rules for a logo sting, a lower third, a transition and a seamless loop, with design tokens, a Remotion prompt and WebM recording.
+- **21 technique cards** in seven sections, for example fake subsurface jade, an anisotropic watch dial, a wavetable morph, Euclidean rhythms, the After Effects text animator with a range selector, view transitions, fractal flames, an ant colony, finite element jelly and Catmull-Clark subdivision from scratch, rubber-hose limbs and an explainer of shape layer operators.
+- **Three Blender clips**: ferrofluid spikes, kinetic sand cut into a pinwheel, paper lanterns over a dusk lake.
+- 37 new glossary terms and two new example prompts.
+
+### Changed
+- GPU cards no longer freeze the page while their shaders compile: with `KHR_parallel_shader_compile`, a card starts to draw when its programs are linked. On the reference machine the longest frame while scrolling through Combos and GPU shaders for the first time went from 1.2 s to 0.2 s.
+
+### Fixed
+- Every script and doc works on Windows, macOS and Linux: fonts, the browser and the Cycles GPU backend are found per OS (`MOTION_FONT_DIR`, `CHROME_PATH` and `CYCLES_DEVICE` override them), Blender resolves relative output folders, and the checks run in bash and PowerShell.
+
 ## 3.0 (unreleased)
 
 ### New

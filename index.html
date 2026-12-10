@@ -494,6 +494,30 @@ Scenes, each with a lower-third caption that names the technique and the tool:
 52-60 s  "How this was made" end card
 Transitions: iris, diagonal wipe, blinds, glitch cuts. Post: bloom, grain, vignette, chromatic aberration.
 Music: 120 BPM, scene changes every 4 bars, impact on the ball hit. Test frames first.</pre>
+  <h3>A combo shot, 10 seconds <a href="#ex-combo-light-caustics" style="font-size:14px">see the combo</a></h3>
+  <pre><button class="copy">Copy</button>Make a 10-second 1080p60 title shot for a summer travel brand and save it to my desktop.
+Recipe: three techniques from the page in one WebGL2 pipeline, connected like this:
+- Ripple tank (the motion): a GPU wave equation on ping-pong float textures is the water surface. Rain drops and one stone hit it.
+- Letterpress (the form): as in the letterpress card, the word SUMMER in Bahnschrift Bold is blurred into a soft height field. Add it to the water surface as a lens.
+- Water caustics (the surface): the light on the pool floor comes from that surface, not from a texture, so the ripples and the word both bend it. Brightness is 1 / |det| of the refraction map, per color channel, for rainbow edges.
+One clock drives all three. Look: cream and navy pool tiles with a navy lane line, warm sunlight, coral and cyan fringes, no other text.
+Timeline:
+0.0-3.0 s   light rain, a moving web of caustics on the tiles, slow push-in
+3.0-5.0 s   the rain stops, the water calms, the word lens fades in and the light gathers into SUMMER
+5.0-8.0 s   hold: the word glows on the floor, slow swells keep it alive
+8.0-9.0 s   a stone drops in the center and its rings break the word apart
+9.0-10.0 s  the caustics settle back into a plain web, fade to black
+Show me test frames at 1, 4, 6 and 8.5 s before the full render.</pre>
+  <h3>Exact easing from the workbench <a href="#workbench" style="font-size:14px">see the instruments</a></h3>
+  <pre><button class="copy">Copy</button>Animate the toasts in my web app with exact values from the Motion workbench. CSS and the Web Animations API only, no library.
+Enter, from the spring designer: each toast rises 48 px from below and fades in over the first 120 ms.
+"Bring the card in with a spring: stiffness 300, damping 22, mass 1. Damping ratio 0.64; it overshoots 7.6% and swings 2 times and settles within 0.1% in 596 ms."
+Sample that spring into a CSS linear() easing and play it over 596 ms.
+Exit after 4 s, from the curve editor: the toast drops 48 px and fades out.
+"Ease with cubic-bezier(0.36, 0, 0.66, -0.56) over 400 ms: a 9.8% pull-back and a hard stop, peak speed 4.6x the average at the end."
+When a new toast arrives, the older ones move up one slot with the same spring.
+With prefers-reduced-motion, use a 150 ms opacity fade only.
+Give me a test page with a Replay button and a 0.25x slow-motion switch so I can check the overshoot.</pre>
 </section>
 
 <!-- ======================= REFERENCE ======================= -->
@@ -510,36 +534,55 @@ Music: 120 BPM, scene changes every 4 bars, impact on the ball hit. Test frames 
     <div><b>Additive blending.</b> Overlapping colors add up and glow. <a href="#ex-liveparticles">see it</a></div>
     <div><b>Alpha.</b> Transparency. A video "with alpha" can sit on top of other footage.</div>
     <div><b>Ambient occlusion.</b> Soft darkening in corners and cracks. <a href="#ex-clip-reel-raymarch">see it</a></div>
+    <div><b>Anamorphic.</b> Parts spread in depth or stretched so that they form a picture from one viewpoint only. In film the word also names a lens that squeezes a wide frame, with oval bokeh and long horizontal flares. <a href="#ex-clip-anamorphic">see it</a></div>
     <div><b>Animating on twos.</b> Holding each drawing for two frames, 12 drawings per second, for a hand-made feel. <a href="#ex-mg2-cutout">see it</a></div>
+    <div><b>Arc-length parameterization.</b> Moving along a path by the distance traveled instead of by the curve's own parameter, so the speed stays even and only the easing changes it. <a href="#wb-path">see it</a></div>
     <div><b>Bake.</b> Calculate a simulation once and store it, so rendering is repeatable. <a href="#ex-clip-cloth">see it</a></div>
+    <div><b>Beat grid.</b> The times of every beat and bar at a given BPM. A cut that snaps to the grid lands on the music. <a href="#wb-beat">see it</a></div>
     <div><b>Bezier curve.</b> A smooth curve set by handles. Easing curves are Bezier curves. <a href="#easing">see it</a></div>
     <div><b>Bloom.</b> Glow around bright areas. <a href="#post">see it</a></div>
     <div><b>Boids.</b> Flocking agents that follow three simple rules. <a href="#ex-boids">see it</a></div>
+    <div><b>Bokeh.</b> The look of out-of-focus highlights: discs, or the polygon of the lens aperture. Each disc is a circle of confusion, and it grows with the distance from the focus plane. <a href="#ex-combo-worlds-bokeh">see it</a></div>
     <div><b>BPM.</b> Beats per minute. Sets the rhythm for cuts. <a href="#compare">see it</a></div>
+    <div><b>Caustics.</b> Bright lines and patches where a curved water or glass surface focuses light, like the moving web on the floor of a pool. <a href="#ex-combo-light-caustics">see it</a></div>
+    <div><b>Cellular automaton.</b> A grid where every cell changes by a simple rule that looks only at its neighbors, one step at a time. Falling sand, the Game of Life and snowflake growth work this way. <a href="#ex-combo-uiphys-storage">see it</a></div>
+    <div><b>Chladni figure.</b> The pattern sand makes on a vibrating plate: the grains run off the moving areas and collect on the still nodal lines. Each frequency gives a different figure. <a href="#ex-s2-chladni">see it</a></div>
     <div><b>Color cycling.</b> Animating a still pixel image by rotating the colors of its palette. <a href="#ex-mg2-colorcycle">see it</a></div>
     <div><b>Compositing.</b> Combining layers into the final image.</div>
     <div><b>Compute shader.</b> A GPU program that does general math, like moving a million particles. <a href="#ex-clip-webgpu">see it</a></div>
     <div><b>Contact sheet.</b> Many frames in one grid image, to check a video at a glance.</div>
+    <div><b>cubic-bezier().</b> The CSS way to write an easing curve: four numbers, the x and y of its two handles. A y below 0 gives anticipation, a y above 1 gives overshoot. <a href="#wb-curve">see it</a></div>
     <div><b>Curl noise.</b> Swirling flow without clumping; the standard for particle flow. <a href="#ex-flowfield">see it</a></div>
+    <div><b>Cymatics.</b> Making sound and vibration visible, for example as sand figures on a vibrating plate or standing waves in water. <a href="#ex-clip-cymatics">see it</a></div>
+    <div><b>Damping ratio.</b> How strongly a spring is braked compared to how hard it pulls: damping / (2&radic;(stiffness &times; mass)). Under 1 it bounces, exactly 1 settles fastest with no overshoot, over 1 it creeps in. <a href="#wb-spring">see it</a></div>
     <div><b>Datamosh.</b> Deleting keyframes so motion smears pixels. <a href="#ex-clip-datamosh">see it</a></div>
     <div><b>Depth of field.</b> Only one distance is sharp. <a href="#camera">see it</a></div>
+    <div><b>Differential growth.</b> A closed line that keeps adding points while each point pushes its neighbors away, so it folds into coral and brain-like curves. <a href="#ex-combo-growth-coral">see it</a></div>
     <div><b>Dispersion.</b> Glass bends each color by a different amount, so edges split into rainbows. <a href="#ex-g2-gem">see it</a></div>
     <div><b>Dolly zoom.</b> Camera moves back while zooming in; the background stretches. <a href="#camera">see it</a></div>
+    <div><b>Domain coloring.</b> A picture of a complex function: the hue at each point shows its angle and the bands show its size, so zeros and poles become color wheels. <a href="#ex-combo-flow-complex">see it</a></div>
     <div><b>Domain warping.</b> Feeding noise coordinates through more noise; marble and liquid looks. <a href="#ex-clip-reel-noise">see it</a></div>
     <div><b>Easing.</b> How speed changes during a move. <a href="#easing">see it</a></div>
     <div><b>Eevee / Cycles.</b> Blender's fast renderer / Blender's realistic path tracer. <a href="#ex-clip-cycles-photoreal">see it</a></div>
+    <div><b>Epicycles.</b> A chain of circles that each turn at a fixed speed, so the tip of the last one draws a shape. A Fourier transform finds the circles for any closed outline. <a href="#ex-combo-flow-epismoke">see it</a></div>
     <div><b>Exaggeration.</b> Pushing a move past reality so it reads clearly and feels alive. <a href="#ex-p2-exaggeration">see it</a></div>
+    <div><b>Exposure sheet.</b> The animator's chart of which drawing is shown on which frame. On ones, twos or threes means each drawing is held for one, two or three frames. <a href="#ex-combo-time-pencil">see it</a></div>
     <div><b>fBm.</b> Noise layered at several scales for natural detail. <a href="#ex-clip-reel-noise">see it</a></div>
     <div><b>FLIP fluid.</b> A liquid simulation that moves particles and turns them into a surface. <a href="#ex-clip-liquid">see it</a></div>
     <div><b>Flow field.</b> A grid of directions that particles follow. <a href="#ex-flowfield">see it</a></div>
     <div><b>Follow-through.</b> Parts keep moving after the body stops. <a href="#compare">see it</a></div>
     <div><b>Fragment shader.</b> GPU program that colors each pixel. <a href="#ex-kaleido">see it</a></div>
+    <div><b>Frame blending.</b> Mixing each new frame with the frames before it, so moving things leave fading echoes. Editors also use it to fill slow motion when there are too few frames. <a href="#ex-combo-time-echo">see it</a></div>
+    <div><b>Frame-change handler.</b> A Python function that Blender runs every time the frame changes. The iron filings, the Chladni plate and the anamorphic word use one to write a NumPy simulation into a mesh. <a href="#ex-clip-iron-filings">see it</a></div>
     <div><b>Geometry nodes.</b> Blender's node system for procedural geometry. <a href="#ex-clip-geometry-nodes">see it</a></div>
     <div><b>GLSL / WGSL.</b> Shader languages of WebGL and WebGPU.</div>
+    <div><b>God rays.</b> Beams of light in haze around an object in front of a bright light. In 2D they are made by blurring a mask of the light outward from the light source. <a href="#ex-combo-light-rays">see it</a></div>
     <div><b>Graph editor.</b> The panel where an animator shapes the speed of a move as a curve. <a href="#ex-mg2-graph">see it</a></div>
+    <div><b>Gray-Scott model.</b> The most used reaction-diffusion rule: one chemical is fed in and the other is removed, and those two rates choose spots, stripes, mazes or coral. <a href="#ex-combo-typesim-coral">see it</a></div>
     <div><b>Grease Pencil.</b> Blender's tool for hand-drawn 2D lines inside a 3D scene. <a href="#ex-clip-grease-pencil">see it</a></div>
     <div><b>H.264.</b> The most common video codec.</div>
     <div><b>Halftone.</b> Printing tones as dots of different sizes. <a href="#ex-mg2-halftone">see it</a></div>
+    <div><b>Harmonograph.</b> A pen or a sand funnel moved by two or more damped pendulums, so it draws loops that slowly shrink. <a href="#ex-clip-harmonograph">see it</a></div>
     <div><b>Headless.</b> A program running with no window, controlled by code.</div>
     <div><b>Instancing.</b> Many copies of one object in a single GPU call. <a href="#ex-clip-reel-instancing">see it</a></div>
     <div><b>Inverse kinematics (IK).</b> Place the foot or the hand, and the joints in between solve themselves. <a href="#ex-mg2-walk">see it</a></div>
@@ -549,48 +592,66 @@ Music: 120 BPM, scene changes every 4 bars, impact on the ball hit. Test frames 
     <div><b>Lattice Boltzmann.</b> A fluid solver that streams and collides particle distributions on a grid. <a href="#ex-clip-rust-lbm-windtunnel">see it</a></div>
     <div><b>Lenia.</b> A continuous cellular automaton whose patterns move like living creatures. <a href="#ex-h2-lenia">see it</a></div>
     <div><b>Line art.</b> Outlines that the renderer draws from the 3D model, for a drawn or anime look. <a href="#ex-clip-toon-line-art">see it</a></div>
+    <div><b>Line integral convolution (LIC).</b> Streaks that show a vector field: noise is blurred along the field at every pixel, so the texture follows the flow. <a href="#ex-combo-flow-complex">see it</a></div>
+    <div><b>linear() easing.</b> A CSS easing made of many points joined by straight lines, so CSS can play a spring or a bounce that cubic-bezier() cannot draw. <a href="#wb-spring">see it</a></div>
     <div><b>Lottie.</b> A JSON animation format for apps and websites. <a href="#libs">see it</a></div>
+    <div><b>L-system.</b> A short string of symbols rewritten by rules again and again, then drawn by a turtle that moves and turns. It grows plants and branching patterns. <a href="#ex-combo-growth-skyline">see it</a></div>
     <div><b>LUT.</b> A lookup table that remaps every color; used for grades. <a href="#ex-clip-color-grade">see it</a></div>
     <div><b>Mask / matte.</b> A shape that hides or reveals part of a layer. <a href="#ex-maskreveal">see it</a></div>
     <div><b>Material point method (MPM).</b> Particles carry the material and a grid solves the forces; used for snow, sand and jelly. <a href="#ex-clip-taichi-mpm">see it</a></div>
     <div><b>Metaballs.</b> Blobs that merge smoothly. <a href="#ex-metaballs">see it</a></div>
     <div><b>Motion blur.</b> Streaking of fast objects. <a href="#ex-clip-speed-ramp">see it</a></div>
+    <div><b>Motion path.</b> The path an object follows, usually with its nose turned along it. In CSS, offset-path sets the path, offset-rotate turns the object, and animating offset-distance from 0% to 100% moves it. <a href="#wb-path">see it</a></div>
     <div><b>Motion tracking.</b> Following a point through footage so graphics can stick to it. <a href="#ex-clip-track-callout">see it</a></div>
     <div><b>Noise.</b> Smooth randomness; the base of most organic effects. <a href="#ex-flowfield">see it</a></div>
     <div><b>Onion skin.</b> Faint earlier and later frames shown while animating, to check spacing and arcs. <a href="#ex-mg2-onion">see it</a></div>
     <div><b>Optical flow.</b> Estimating motion between frames to invent new in-between frames. <a href="#ex-clip-speed-ramp">see it</a></div>
+    <div><b>Ordered dither.</b> Showing in-between tones with only a few colors by comparing each pixel to a small repeating grid of thresholds (a Bayer matrix), which gives the regular cross-hatch of old screens. <a href="#ex-combo-retro-smoke">see it</a></div>
     <div><b>Parallax.</b> Near layers move faster than far layers. <a href="#ex-parallax">see it</a></div>
     <div><b>Path tracing.</b> Rendering by following random light paths; the noise fades as samples add up. <a href="#ex-x-pathtrace">see it</a></div>
+    <div><b>Ping-pong buffers.</b> Two GPU textures that take turns: each step reads the last result from one and writes the next into the other. Shaders run simulations and feedback this way. <a href="#ex-combo-glitch-mosh">see it</a></div>
     <div><b>Pixel sorting.</b> Sorting runs of pixels by brightness, so the image melts into streaks. <a href="#ex-clip-pixel-sort">see it</a></div>
     <div><b>Polyrhythm.</b> Two or more rhythms with different beat counts played at the same time. <a href="#ex-au2-polyrhythm">see it</a></div>
     <div><b>Pose to pose.</b> Setting the key poses first and filling the frames between them, instead of animating straight ahead. <a href="#ex-p2-pose-to-pose">see it</a></div>
     <div><b>Procedural.</b> Made by rules and math, not by hand.</div>
+    <div><b>Rack focus.</b> Moving the focus from one distance to another during a shot, so the eye travels from the near subject to the far one. <a href="#ex-t2-rackfocus">see it</a></div>
     <div><b>Rasterization.</b> Turning triangles or curves into pixels, which is what a GPU does in hardware. <a href="#ex-x-raster">see it</a></div>
     <div><b>Ray marching.</b> Stepping a ray through a distance field to find surfaces. <a href="#ex-repeat">see it</a></div>
     <div><b>Reaction-diffusion.</b> Two simulated chemicals that grow organic patterns. <a href="#ex-reaction">see it</a></div>
+    <div><b>Recipe.</b> The techniques a combo is built from, each with one job: the form, the motion, the surface or the timing. Combo cards list theirs under "Built from". <a href="#wb-mixer">see it</a></div>
     <div><b>Rigid body.</b> A physics object that does not bend. <a href="#ex-clip-reel-physics">see it</a></div>
     <div><b>SDF.</b> Signed distance field: a formula for the distance to the nearest surface. <a href="#ex-sdfmorph">see it</a></div>
+    <div><b>Settle time.</b> How long a spring takes to stay within a small distance of its target, 0.1% in the spring designer. Use it as the duration when a tool asks for one. <a href="#wb-spring">see it</a></div>
+    <div><b>Shutter angle.</b> How long the shutter is open in each frame, as a part of 360 degrees. 180 degrees at 24 fps is 1/48 s and gives natural motion blur; smaller angles look choppy, larger ones smear. <a href="#wb-shutter">see it</a></div>
     <div><b>Simulation zone.</b> A Geometry Nodes block that keeps its result from the previous frame, so it can grow. <a href="#ex-clip-vine-growth">see it</a></div>
     <div><b>Slit-scan.</b> Each row of the image comes from a different moment, so motion stretches. <a href="#ex-clip-slit-scan">see it</a></div>
     <div><b>Smear frame.</b> One stretched frame that sells a very fast move. <a href="#ex-mg2-smear">see it</a></div>
+    <div><b>Smooth minimum.</b> Joining two signed distance fields with a soft fillet instead of a sharp crease; one number sets how far they melt into each other. It is how ray-marched blobs merge. <a href="#ex-combo-beat-sculpture">see it</a></div>
+    <div><b>Smoothed particle hydrodynamics (SPH).</b> A liquid made only of particles: each particle feels the pressure of the neighbors inside a small radius. <a href="#ex-combo-shatter-flood">see it</a></div>
     <div><b>Solid drawing.</b> Drawing shapes with volume, weight and perspective, so they feel like objects and not flat cards. <a href="#ex-p2-solid-drawing">see it</a></div>
     <div><b>Sonification.</b> Turning data into sound. <a href="#ex-au2-sonify">see it</a></div>
+    <div><b>Space colonization.</b> A way to grow trees, veins and roots: scattered points pull the nearest branch tips toward them, and each point is removed when a branch reaches it. <a href="#ex-combo-growth-signature">see it</a></div>
     <div><b>Speed ramp.</b> Smoothly changing playback speed inside one shot. <a href="#ex-clip-speed-ramp">see it</a></div>
     <div><b>Spring.</b> Physics-based easing set by stiffness and damping. <a href="#ex-springtail">see it</a></div>
     <div><b>Stabilization.</b> Removing camera shake by tracking the image and moving it back. <a href="#ex-clip-stabilize">see it</a></div>
     <div><b>Stable fluids.</b> A real-time fluid solver. <a href="#ex-fluid">see it</a></div>
     <div><b>Stagger.</b> The same move on many items, offset in time. <a href="#stagger">see it</a></div>
+    <div><b>Stagger amount.</b> The total time from the first start to the last start, shared over all items, instead of a fixed delay per item. An ease on it bunches the starts at one end. <a href="#wb-stagger">see it</a></div>
     <div><b>Staging.</b> Directing the eye: one clear action at a time, with everything else calmer. <a href="#ex-p2-staging">see it</a></div>
+    <div><b>Stiffness and damping.</b> The two settings of a spring: stiffness pulls it toward the target, damping brakes it. More stiffness is faster, more damping is calmer. <a href="#wb-spring">see it</a></div>
     <div><b>Thin-film interference.</b> The colors of soap bubbles and oil, from light reflecting off two very close surfaces. <a href="#ex-g2-bubbles">see it</a></div>
     <div><b>Tone mapping.</b> Turning very bright render values into screen colors (AgX, ACES).</div>
     <div><b>Trim paths.</b> Animating how much of a line is drawn. <a href="#ex-trimpaths">see it</a></div>
     <div><b>Truchet tiles.</b> Simple tiles that form endless patterns when rotated. <a href="#ex-p5-truchet">see it</a></div>
+    <div><b>Verlet integration.</b> A simple physics step that moves each point by its last motion plus the forces, then pulls linked points back to their lengths. It is the usual way to make rope and cloth. <a href="#ex-combo-typesim-banner">see it</a></div>
     <div><b>Vertex shader.</b> GPU program that places points and corners. <a href="#ex-liveparticles">see it</a></div>
     <div><b>Vignette.</b> Darkened edges of the frame. <a href="#post">see it</a></div>
     <div><b>Volumetrics.</b> Rendering smoke, fog and fire as light passing through a volume. <a href="#ex-clip-smoke-fire">see it</a></div>
     <div><b>Voronoi.</b> Cells around random points. <a href="#ex-voronoi">see it</a></div>
+    <div><b>Wagon-wheel effect.</b> On camera, a spinning wheel seems to stand still or turn backward, because each frame catches the spokes at almost the same place. <a href="#wb-shutter">see it</a></div>
     <div><b>Wave function collapse.</b> Filling a grid tile by tile so that every tile fits its neighbors. <a href="#ex-a2-wfc">see it</a></div>
     <div><b>Z-buffer.</b> A depth value per pixel that decides which surface is in front. <a href="#ex-x-raster">see it</a></div>
+    <div><b>Zoetrope.</b> A spinning drum or carousel of poses that comes alive through slits or under a strobe, because each flash shows the next pose in the same place. <a href="#ex-clip-zoetrope">see it</a></div>
   </div>
 </section>
 
