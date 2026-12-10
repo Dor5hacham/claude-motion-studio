@@ -23,7 +23,7 @@
   const tb = document.querySelector('#tech-index tbody');
   const row = (name, href, sec, tool, runs, type) => { const tr = document.createElement('tr'); tr.innerHTML = `<td><a href="#${href}">${name}</a></td><td>${sec}</td><td>${tool}</td><td><span class="tag ${RUNS[runs] || 'cpu'}">${runs}</span></td><td class="dim">${type}</td>`; tb.appendChild(tr); return tr; };
   const WORKBENCH = [['Easing curve editor', 'wb-curve'], ['Spring designer', 'wb-spring'], ['Stagger choreographer', 'wb-stagger'], ['Motion path maker', 'wb-path'], ['Beat and cut planner', 'wb-beat'], ['Shutter and motion blur lab', 'wb-shutter'], ['Recipe mixer', 'wb-mixer']];
-  const MAKE = [['Director', 'director', 'Canvas 2D + Web Audio + MediaRecorder', 'live tool, records a reel']];
+  const MAKE = [['Director', 'director', 'Canvas 2D + Web Audio + MediaRecorder', 'live tool, records a reel'], ['Brand motion kit', 'brandkit', 'Canvas 2D + MediaRecorder', 'live tool, writes motion tokens']];
   const learnRows = LEARN.map(([n, h, tool, runs]) => { const tr = row(n, h, 'Learn', tool, runs, 'live lesson'); tr.dataset.search = (n + ' learn ' + tool).toLowerCase(); tr.dataset.runs = runs; return tr; })
     .concat(WORKBENCH.map(([n, h]) => { const tr = row(n, h, 'Motion workbench', 'Canvas 2D + JS', 'CPU', 'live instrument, writes code'); tr.dataset.search = (n + ' workbench code ' + h).toLowerCase(); tr.dataset.runs = 'CPU'; return tr; }))
     .concat(MAKE.map(([n, h, tool, type]) => { const tr = row(n, h, 'Make', tool, 'CPU', type); tr.dataset.search = (n + ' make ' + tool).toLowerCase(); tr.dataset.runs = 'CPU'; return tr; }));
