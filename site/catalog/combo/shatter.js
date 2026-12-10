@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-// Combo cards where physics drives a transition: a glass pane that smashes, a liquid that floods the frame, and a pinned banner that drops.
+// Combo cards where physics drives a transition: a glass pane that smashes, a liquid that floods the frame, and a theatre curtain that opens on the next poster.
 (function () {
   const W = 640, H = 360, C = EX.C, FONT = 'Bahnschrift, "Segoe UI", sans-serif', ease = EX.ease, seg = EX.seg, clamp01 = EX.clamp01, TAU = Math.PI * 2;
   const STEP = 1 / 120, MAXSTEPS = 24, G = EX.G;
@@ -420,94 +420,101 @@ void main(){vec2 uv=vUv, e=vec2(1.5/320.,1.5/180.); vec4 fc=texture(uF,uv); floa
     },
   });
 
-  const CW = 40, CH = 23, NP = CW * CH, FOC = 900, ITER = 10, PINC = [1, 8, 16, 23, 31, 38];
-  const ORDERS = [[0, 1, 2, 3, 4, 5], [5, 4, 3, 2, 1, 0], [2, 3, 1, 4, 0, 5], [0, 5, 1, 4, 2, 3]];
-  const restX = i => (i % CW) * W / (CW - 1), restY = i => Math.floor(i / CW) * H / (CH - 1);
+  const HW = 20, CH = 24, HN = HW * CH, NP = HN * 2, FOC = 900, ITER = 10, X0 = -12, OV = 24, SP = (W / 2 + OV - X0) / (HW - 1), TOP = 16, SPY = (H + 8 - TOP) / (CH - 1), ZC = -30, GATHER = 84, CLOSED = 1.2, PLEAT = 0.12, PLUMB = 0.003, DAMP = 0.97;
+  const restX = i => { const c = i % HW; return i >= HN ? W - X0 - (HW - 1 - c) * SP : X0 + c * SP; };
+  const restY = i => TOP + Math.floor((i % HN) / HW) * SPY;
+  const restZ = i => ZC - (i >= HN ? 4 : 0);
+  const isTop = i => i % HN < HW;
 
-  function clothNew() {
-    const a = [], b = [], kd = [], f = () => new Float32Array(NP);
-    const add = (i, j, k) => { a.push(i); b.push(j); kd.push(k); };
-    for (let j = 0; j < CH; j++) for (let i = 0; i < CW; i++) {
-      const p = j * CW + i;
-      if (i < CW - 1) add(p, p + 1, 0); if (j < CH - 1) add(p, p + CW, 0);
-      if (i < CW - 1 && j < CH - 1) { add(p, p + CW + 1, 1); add(p + 1, p + CW, 1); }
-      if (i < CW - 2) add(p, p + 2, 2); if (j < CH - 2) add(p, p + 2 * CW, 2);
+  function curtainLinks() {
+    const a = [], b = [], kd = [], add = (i, j, k) => { a.push(i); b.push(j); kd.push(k); };
+    for (let h = 0; h < 2; h++) for (let j = 0; j < CH; j++) for (let i = 0; i < HW; i++) {
+      const p = h * HN + j * HW + i;
+      if (i < HW - 1) add(p, p + 1, 3); if (j < CH - 1) add(p, p + HW, 0);
+      if (i < HW - 1 && j < CH - 1) { add(p, p + HW + 1, 1); add(p + 1, p + HW, 1); }
+      if (j < CH - 2) add(p, p + 2 * HW, 2);
     }
-    const rl = Float32Array.from(a, (p, c) => Math.hypot(restX(b[c]) - restX(p), restY(b[c]) - restY(p)));
+    return { a, b, kd };
+  }
+  function curtainNew() {
+    const { a, b, kd } = curtainLinks(), f = () => new Float32Array(NP);
+    const rl = Float32Array.from(a, (p, c) => Math.hypot(restX(b[c]) - restX(p), restY(b[c]) - restY(p), restZ(b[c]) - restZ(p)));
     const S = {
-      x: f(), y: f(), z: f(), ox: f(), oy: f(), oz: f(), inv: f(), pos: new Float32Array(NP * 3), nrm: new Float32Array(NP * 3), st: new Float32Array(3),
-      ca: Int32Array.from(a), cb: Int32Array.from(b), kind: Uint8Array.from(kd), rl, nc: a.length,
-      pins: PINC.map(c => ({ i: CW + c, on: true, x: 0, y: 0, vx: 0, vy: 0, a: 0, w: 0 })), order: ORDERS[0], popAt: new Float32Array(6),
-      r: EX.rng(9), mode: 0, tt: 0, hold: 0.8, k: 0, cycle: 0, clock: 0, grab: -1, mx: 0, my: 0,
+      x: f(), y: f(), z: f(), ox: f(), oy: f(), oz: f(), inv: f(), pos: new Float32Array(NP * 3), nrm: new Float32Array(NP * 3), st: Float32Array.of(1, 0.85, 0.6, 1),
+      ca: Int32Array.from(a), cb: Int32Array.from(b), kind: Uint8Array.from(kd), rl, nc: a.length, tt: 0, k: 0, open: 0, clock: 0, grab: -1, mx: 0, my: 0,
     };
-    clothReset(S); return S;
+    for (let i = 0; i < NP; i++) { S.x[i] = S.ox[i] = restX(i); S.y[i] = S.oy[i] = restY(i); S.z[i] = S.oz[i] = restZ(i); S.inv[i] = isTop(i) ? 0 : 1; }
+    return S;
   }
-  function clothReset(S) {
-    for (let i = 0; i < NP; i++) { S.x[i] = S.ox[i] = restX(i); S.y[i] = S.oy[i] = restY(i); S.z[i] = S.oz[i] = 0; S.inv[i] = 1; }
-    for (const p of S.pins) { p.on = true; S.inv[p.i] = 0; }
-    S.mode = 0; S.tt = 0; S.grab = -1;
+  function curtainOpen(tt, P) {
+    const o1 = CLOSED + P.dur, o2 = o1 + P.show;
+    if (tt < CLOSED) return 0;
+    return tt < o1 ? ease.inOut(seg(tt, CLOSED, o1)) : tt < o2 ? 1 : 1 - ease.inOut(seg(tt, o2, o2 + P.dur));
   }
-  function clothRelease(S, P, order) {
-    S.mode = 1; S.tt = 0; S.order = order;
-    for (let k = 0; k < 6; k++) S.popAt[k] = 0.1 + k * P.gap + (k === 5 ? 0.35 : 0);
+  function curtainRings(S) {
+    const d = EX.lerp(SP, GATHER / (HW - 1), S.open), pz = Math.sqrt(Math.max(0, SP * SP - d * d));
+    for (let h = 0; h < 2; h++) for (let c = 0; c < HW; c++) {
+      const i = h * HN + c, n = h ? HW - 1 - c : c;
+      S.x[i] = h ? W - X0 - n * d : X0 + n * d; S.y[i] = TOP; S.z[i] = restZ(i) - (n % 2) * pz;
+      S.ox[i] = S.x[i]; S.oy[i] = S.y[i]; S.oz[i] = S.z[i];
+    }
   }
-  function pinPop(S, p) {
-    if (!p.on) return; const r = S.r; p.on = false; if (S.grab !== p.i) S.inv[p.i] = 1;
-    const s = FOC / (FOC + S.z[p.i]); p.x = W / 2 + (S.x[p.i] - W / 2) * s; p.y = H / 2 + (S.y[p.i] - H / 2) * s;
-    p.vx = (r() - 0.5) * 260; p.vy = -220 - 200 * r(); p.w = (r() - 0.5) * 30; p.a = 0;
-  }
-  function clothIntegrate(S, P) {
-    const g2 = P.grav * STEP * STEP, wind = P.wind * 420 * STEP * STEP, tn = S.clock * 0.7;
+  function curtainIntegrate(S, P) {
+    const g2 = P.grav * STEP * STEP, air = P.air * 140 * STEP * STEP, tn = S.clock * 0.5;
     for (let i = 0; i < NP; i++) {
       if (S.inv[i] === 0) continue;
-      const x = S.x[i], y = S.y[i], z = S.z[i], n = EX.noise(x * 0.006 + tn, y * 0.006, tn * 0.5) - 0.5;
-      S.x[i] += (x - S.ox[i]) * 0.993 + wind * n * 0.8; S.y[i] += (y - S.oy[i]) * 0.993 + g2; S.z[i] += (z - S.oz[i]) * 0.993 - wind * (0.55 + n);
+      const x = S.x[i], y = S.y[i], z = S.z[i], n = EX.noise(x * 0.008 + tn, y * 0.008, tn) - 0.5;
+      S.x[i] += (x - S.ox[i]) * DAMP; S.y[i] += (y - S.oy[i]) * DAMP + g2; S.z[i] += (z - S.oz[i]) * DAMP + air * n;
       S.ox[i] = x; S.oy[i] = y; S.oz[i] = z;
     }
     if (S.grab >= 0) {
-      const i = S.grab, zt = -60, s = (FOC + zt) / FOC, tx = W / 2 + (S.mx - W / 2) * s, ty = H / 2 + (S.my - H / 2) * s;
+      const i = S.grab, zt = -90, s = (FOC + zt) / FOC, tx = W / 2 + (S.mx - W / 2) * s, ty = H / 2 + (S.my - H / 2) * s;
       S.ox[i] = S.x[i]; S.oy[i] = S.y[i]; S.oz[i] = S.z[i]; S.x[i] += (tx - S.x[i]) * 0.3; S.y[i] += (ty - S.y[i]) * 0.3; S.z[i] += (zt - S.z[i]) * 0.3;
     }
   }
-  function clothSolve(S, P) {
-    const st = S.st, x = S.x, y = S.y, z = S.z, inv = S.inv; st[0] = 1; st[1] = 0.85; st[2] = P.stiff;
+  function curtainSolve(S, P) {
+    const st = S.st, x = S.x, y = S.y, z = S.z, inv = S.inv;
     for (let it = 0; it < ITER; it++) {
       for (let c = 0; c < S.nc; c++) {
         const a = S.ca[c], b = S.cb[c], wa = inv[a], wb = inv[b], ws = wa + wb; if (ws === 0) continue;
         const dx = x[b] - x[a], dy = y[b] - y[a], dz = z[b] - z[a], d = Math.sqrt(dx * dx + dy * dy + dz * dz); if (d < 1e-6) continue;
-        const k = (d - S.rl[c]) / d * st[S.kind[c]] / ws;
+        const kd = S.kind[c]; if (d < S.rl[c] && (kd === 1 || kd === 3)) continue;
+        const k = (d - S.rl[c]) / d * st[kd] / ws;
         x[a] += dx * k * wa; y[a] += dy * k * wa; z[a] += dz * k * wa; x[b] -= dx * k * wb; y[b] -= dy * k * wb; z[b] -= dz * k * wb;
       }
     }
-    for (let i = 0; i < NP; i++) z[i] = Math.max(-600, Math.min(0, z[i]));
+    curtainPleats(S, P);
+    for (let i = 0; i < NP; i++) z[i] = Math.max(-260, Math.min(-2, z[i]));
   }
-  function clothGone(S) {
-    for (let i = 0; i < NP; i++) if (H / 2 + (S.y[i] - H / 2) * FOC / (FOC + S.z[i]) < H + 6) return false;
-    return true;
+  function curtainPleats(S, P) {
+    const x = S.x, z = S.z;
+    for (let p = 0; p < NP; p++) {
+      if (isTop(p) || S.inv[p] === 0) continue;
+      const i = p % HW, n = p >= HN ? HW - 1 - i : i, l = i > 0 ? p - 1 : p, r = i < HW - 1 ? p + 1 : p, ds = Math.abs(x[r] - x[l]) / (r - l);
+      const off = (n % 2) * P.pleat * Math.sqrt(Math.max(0, SP * SP - ds * ds));
+      z[p] += (restZ(p) - off - z[p]) * PLEAT; x[p] += (x[(p >= HN ? HN : 0) + i] - x[p]) * PLUMB;
+    }
   }
-  function clothTick(S, P) {
-    S.tt += STEP;
-    if (S.mode === 0) { if (S.tt >= S.hold) clothRelease(S, P, ORDERS[S.cycle % ORDERS.length]); return; }
-    for (let k = 0; k < 6; k++) if (S.tt >= S.popAt[k]) pinPop(S, S.pins[S.order[k]]);
-    for (const p of S.pins) if (!p.on) { p.vy += 1600 * STEP; p.x += p.vx * STEP; p.y += p.vy * STEP; p.a += p.w * STEP; }
-    clothIntegrate(S, P); clothSolve(S, P);
-    if (S.grab < 0 && ((S.tt > 1.2 && clothGone(S)) || S.tt > 9)) { S.k = (S.k + 1) % 3; S.cycle++; clothReset(S); S.hold = 1.9; }
+  function curtainTick(S, P) {
+    const end = CLOSED + 2 * P.dur + P.show;
+    S.tt += STEP; if (S.tt >= end) { S.tt -= end; S.k = (S.k + 1) % 3; }
+    S.open = curtainOpen(S.tt, P);
+    curtainRings(S); curtainIntegrate(S, P); curtainSolve(S, P);
   }
-  function clothPress(S, P, x, y) {
+  function curtainPress(S, x, y) {
     let best = -1, bd = 2500;
-    for (const p of S.pins) { if (!p.on) continue; const d = (restX(p.i) - x) ** 2 + (restY(p.i) - y) ** 2; if (d < 260 && S.mode === 1) { pinPop(S, p); return; } }
-    for (let i = 0; i < NP; i++) { const s = FOC / (FOC + S.z[i]), dx = W / 2 + (S.x[i] - W / 2) * s - x, dy = H / 2 + (S.y[i] - H / 2) * s - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } }
-    if (S.mode === 0) clothRelease(S, P, [0, 1, 2, 3, 4, 5].sort((a, b) => Math.abs(restX(S.pins[a].i) - x) - Math.abs(restX(S.pins[b].i) - x)));
+    for (let i = 0; i < NP; i++) {
+      if (isTop(i)) continue;
+      const s = FOC / (FOC + S.z[i]), dx = W / 2 + (S.x[i] - W / 2) * s - x, dy = H / 2 + (S.y[i] - H / 2) * s - y, d = dx * dx + dy * dy;
+      if (d < bd) { bd = d; best = i; }
+    }
     if (best >= 0) { S.grab = best; S.inv[best] = 0; }
   }
-  function clothUnpress(S) {
-    if (S.grab < 0) return; const i = S.grab; S.grab = -1;
-    if (!S.pins.some(p => p.on && p.i === i)) S.inv[i] = 1;
-  }
-  function clothNormals(S) {
+  function curtainUnpress(S) { if (S.grab >= 0) { S.inv[S.grab] = 1; S.grab = -1; } }
+  function curtainNormals(S) {
     const x = S.x, y = S.y, z = S.z;
-    for (let j = 0; j < CH; j++) for (let i = 0; i < CW; i++) {
-      const p = j * CW + i, l = i > 0 ? p - 1 : p, r = i < CW - 1 ? p + 1 : p, u = j > 0 ? p - CW : p, d = j < CH - 1 ? p + CW : p;
+    for (let p = 0; p < NP; p++) {
+      const i = p % HW, j = Math.floor((p % HN) / HW), l = i < HW - 1 ? p : p - 1, r = l + 1, u = j > 0 ? p - HW : p, d = j < CH - 1 ? p + HW : p;
       const ax = x[r] - x[l], ay = y[r] - y[l], az = z[r] - z[l], bx = x[d] - x[u], by = y[d] - y[u], bz = z[d] - z[u];
       const nx = az * by - ay * bz, ny = ax * bz - az * bx, nz = ay * bx - ax * by, L = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
       S.nrm[3 * p] = nx / L; S.nrm[3 * p + 1] = ny / L; S.nrm[3 * p + 2] = nz / L; S.pos[3 * p] = x[p]; S.pos[3 * p + 1] = y[p]; S.pos[3 * p + 2] = z[p];
@@ -523,77 +530,91 @@ void main(){vN=aN; vUv=aUv; vec2 sc; float w=1., dz=0.;
   const MESH_FS = `#version 300 es
 precision highp float; in vec3 vN; in vec2 vUv; uniform sampler2D uTex; uniform float uMode; out vec4 o;
 void main(){if(uMode>.5){o=vec4(1.);return;}
-  vec3 n=normalize(vN), Lv=normalize(vec3(-.35,-.55,-.76)), V=vec3(0.,0.,-1.), Hh=normalize(Lv+V); vec3 base=texture(uTex,vUv).rgb;
-  if(!gl_FrontFacing){n=-n; base=mix(vec3(.93,.9,.84),base,.13);}
-  float sh=1.+1.35*(dot(n,Lv)-dot(V,Lv)); float sp=max(0.,pow(max(dot(n,Hh),0.),36.)-pow(dot(V,Hh),36.));
-  o=vec4(base*clamp(sh,.22,1.25)+sp*.3,1.);}`;
-  const BANNER_BG_FS = `uniform sampler2D uB,uS;
+  vec3 n=normalize(vN), Lv=normalize(vec3(-.3,-.5,-.8)), V=vec3(0.,0.,-1.), Hh=normalize(Lv+V); vec3 base=texture(uTex,vUv).rgb;
+  if(!gl_FrontFacing){n=-n; base*=.55;}
+  float nv=max(dot(n,V),0.), dif=.22+.85*max(dot(n,Lv),0.), sheen=pow(1.-nv,2.5), gold=smoothstep(.3,.5,base.g);
+  vec3 c=base*dif+base*vec3(1.7,1.25,1.15)*sheen*(1.-gold)+gold*pow(max(dot(n,Hh),0.),20.)*vec3(1.,.85,.5)*.7;
+  o=vec4(c,1.);}`;
+  const CURTAIN_BG_FS = `uniform sampler2D uB,uS;
 void main(){vec2 e=vec2(1.6/320.,1.6/180.); float s=0.;
   for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++)s+=texture(uS,vUv+vec2(float(i),float(j))*e).r;
-  o=vec4(texture(uB,vUv).rgb*(1.-.42*s/25.),1.);}`;
+  vec2 q=(vUv-vec2(.5,.42))*vec2(1.78,1.); float spot=.5+.65*exp(-dot(q,q)*2.2);
+  o=vec4(texture(uB,vUv).rgb*spot*(1.-.5*s/25.),1);}`;
 
-  let bannerRes = null;
-  function bannerGL() {
-    if (bannerRes) return bannerRes;
-    const gl = G.gl, mesh = progVF(MESH_VS, MESH_FS), bg = G.prog(BANNER_BG_FS), sh = G.target(FW, FH, false, true), vao = gl.createVertexArray();
-    const uv = new Float32Array(NP * 2), idx = new Uint16Array((CW - 1) * (CH - 1) * 6);
+  function velvet() {
+    const s = 1.5, cv = document.createElement('canvas'); cv.width = W * s; cv.height = H * s; const g = cv.getContext('2d'); g.scale(s, s);
+    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#2e050c'); gr.addColorStop(0.35, '#7d1222'); gr.addColorStop(0.8, '#8f1a2a'); gr.addColorStop(1, '#4a0912'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    const r = EX.rng(17); g.fillStyle = '#000'; for (let k = 0; k < 2600; k++) { g.globalAlpha = 0.04 + 0.05 * r(); g.fillRect(r() * W, r() * H, 1, 2 + r() * 5); } g.globalAlpha = 1;
+    const gold = g.createLinearGradient(0, H - 40, 0, H - 26); gold.addColorStop(0, '#f6d48a'); gold.addColorStop(0.5, '#b07a22'); gold.addColorStop(1, '#f0c66e');
+    g.fillStyle = gold; g.fillRect(0, H - 40, W, 12); g.fillRect(0, H - 50, W, 3);
+    g.strokeStyle = '#d9a645'; g.lineWidth = 1.2; g.beginPath(); for (let x = 1; x < W; x += 3) { g.moveTo(x, H - 28); g.lineTo(x + 0.5, H - 12 - 3 * r()); } g.stroke();
+    g.strokeStyle = '#e8bd62'; g.fillStyle = '#e8bd62'; g.textAlign = 'center';
+    [{ ch: 'M', word: 'MOTION', x: W * 0.27 }, { ch: 'S', word: 'STUDIO', x: W * 0.73 }].forEach(({ ch, word, x }) => {
+      g.lineWidth = 3; g.beginPath(); g.arc(x, 118, 46, 0, TAU); g.stroke(); g.lineWidth = 1; g.beginPath(); g.arc(x, 118, 54, 0, TAU); g.stroke();
+      g.font = `700 54px ${FONT}`; g.fillText(ch, x, 137); g.font = `600 11px ${FONT}`; g.letterSpacing = '6px'; g.fillText(word, x + 3, 196); g.letterSpacing = '0px';
+    });
+    return cv;
+  }
+
+  let curtainRes = null;
+  function curtainGL() {
+    if (curtainRes) return curtainRes;
+    const gl = G.gl, mesh = progVF(MESH_VS, MESH_FS), bg = G.prog(CURTAIN_BG_FS), sh = G.target(FW, FH, false, true), vao = gl.createVertexArray();
+    const uv = new Float32Array(NP * 2), idx = new Uint16Array(2 * (HW - 1) * (CH - 1) * 6);
     for (let i = 0; i < NP; i++) { uv[2 * i] = restX(i) / W; uv[2 * i + 1] = 1 - restY(i) / H; }
-    for (let j = 0, q = 0; j < CH - 1; j++) for (let i = 0; i < CW - 1; i++) { const p = j * CW + i; idx.set([p, p + CW, p + 1, p + 1, p + CW, p + CW + 1], q); q += 6; }
+    let q = 0;
+    for (let h = 0; h < 2; h++) for (let j = 0; j < CH - 1; j++) for (let i = 0; i < HW - 1; i++) { const p = h * HN + j * HW + i; idx.set([p, p + HW, p + 1, p + 1, p + HW, p + HW + 1], q); q += 6; }
     gl.bindVertexArray(vao);
     const mk = (loc, n, data) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); if (typeof data === 'number') gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW); else gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, n, gl.FLOAT, false, 0, 0); return b; };
     const pb = mk(0, 3, NP * 12), nb = mk(1, 3, NP * 12); mk(2, 2, uv);
     const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
     gl.bindVertexArray(null);
-    bannerRes = { mesh, bg, sh, vao, pb, nb, ni: idx.length, tex: SCENES.banner.map((p, i) => texOf(poster(p, i, 1.5))) };
-    return bannerRes;
+    curtainRes = { mesh, bg, sh, vao, pb, nb, ni: idx.length, cloth: texOf(velvet()), tex: SCENES.banner.map((p, i) => texOf(poster(p, i, 1.5))) };
+    return curtainRes;
   }
-  function bannerDraw(R, S) {
-    const gl = G.gl; clothNormals(S);
+  function curtainDraw(R, S) {
+    const gl = G.gl; curtainNormals(S);
     gl.bindVertexArray(R.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, R.pb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, S.pos); gl.bindBuffer(gl.ARRAY_BUFFER, R.nb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, S.nrm);
     gl.useProgram(R.mesh.p); gl.bindFramebuffer(gl.FRAMEBUFFER, R.sh.fb); gl.viewport(0, 0, FW, FH); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform1f(R.mesh.u.uMode, 1); gl.drawElements(gl.TRIANGLES, R.ni, gl.UNSIGNED_SHORT, 0); gl.bindVertexArray(null);
-    G.draw(R.bg, null, { uB: R.tex[(S.k + 1) % 3], uS: R.sh }, W, H);
+    G.draw(R.bg, null, { uB: R.tex[S.k], uS: R.sh }, W, H);
     gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, W, H); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST); gl.enable(gl.DEPTH_TEST);
-    gl.useProgram(R.mesh.p); gl.uniform1f(R.mesh.u.uMode, 0); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, R.tex[S.k]); gl.uniform1i(R.mesh.u.uTex, 0);
+    gl.useProgram(R.mesh.p); gl.uniform1f(R.mesh.u.uMode, 0); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, R.cloth); gl.uniform1i(R.mesh.u.uTex, 0);
     gl.bindVertexArray(R.vao); gl.drawElements(gl.TRIANGLES, R.ni, gl.UNSIGNED_SHORT, 0); gl.bindVertexArray(null); gl.disable(gl.DEPTH_TEST);
   }
-  function pinSprite() {
-    const cv = document.createElement('canvas'); cv.width = cv.height = 32; const g = cv.getContext('2d');
-    const sh = g.createRadialGradient(18, 19, 1, 18, 19, 10); sh.addColorStop(0, 'rgba(0,0,0,0.45)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sh; g.fillRect(0, 0, 32, 32);
-    const hd = g.createRadialGradient(13, 12, 1, 15, 15, 8); hd.addColorStop(0, '#fff4d2'); hd.addColorStop(0.35, C.amber); hd.addColorStop(1, '#7a4100');
-    g.fillStyle = hd; g.beginPath(); g.arc(15, 15, 7.5, 0, TAU); g.fill(); g.strokeStyle = 'rgba(60,30,0,0.6)'; g.lineWidth = 1; g.stroke();
-    return cv;
-  }
-  function drawPins(g, S, spr) {
-    S.pins.forEach((p, n) => {
-      if (p.on) { const s = S.mode === 0 ? ease.back(seg(S.tt, 0.05 + n * 0.06, 0.4 + n * 0.06)) : 1; if (s > 0.01) g.drawImage(spr, restX(p.i) - 15 * s, restY(p.i) - 15 * s, 32 * s, 32 * s); return; }
-      if (p.y > H + 30) return;
-      g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.scale(1.15, 0.7 + 0.3 * Math.abs(Math.cos(p.a))); g.drawImage(spr, -15, -15); g.restore();
-    });
+  function drawRail(g, S) {
+    const rail = g.createLinearGradient(0, 3, 0, 11); rail.addColorStop(0, '#fff0c8'); rail.addColorStop(0.5, '#b8862e'); rail.addColorStop(1, '#5a3a0c');
+    g.fillStyle = '#0b0b10'; g.fillRect(0, 0, W, 4); g.fillStyle = rail; g.fillRect(0, 4, W, 6);
+    g.strokeStyle = '#d9a645'; g.lineWidth = 1.6;
+    for (let h = 0; h < 2; h++) for (let c = 0; c < HW; c += 2) {
+      const i = h * HN + c, s = FOC / (FOC + S.z[i]), x = W / 2 + (S.x[i] - W / 2) * s, y = H / 2 + (S.y[i] - H / 2) * s;
+      g.beginPath(); g.ellipse(x, y - 3, 3.2, 5, 0, 0, TAU); g.stroke();
+    }
   }
 
   EX.add({
-    cat: 'combo', id: 'combo-shatter-banner', title: 'Banner drop transition', aka: 'cloth drop reveal, curtain fall, unpinned poster, fabric wipe', tool: 'JavaScript 3D Verlet cloth + WebGL2 mesh with per-vertex normals and a blurred shadow pass', runs: 'GPU',
-    notice: 'A printed banner hangs from six brass pins. The pins pop one by one, the cloth peels off the wall, billows toward you in the wind and falls out of frame, revealing the next banner, which is pinned up in turn. The motion is the Verlet cloth card in 3D; the print is lit by its folds like the waving flag card; the back shows plain paper with the print shining through, and a soft shadow grows under the fold, as in the page curl card.',
-    use: 'event and theatre announcements, launch reveals, sports team graphics, playful slide transitions',
-    mix: ['cloth2d', 't2-flag', 'ui2-curl'],
+    cat: 'combo', id: 'combo-shatter-banner', title: 'Theatre curtain transition', aka: 'stage curtain reveal, velvet drape wipe, tab curtain, pleated cloth gather, curtain call', tool: 'JavaScript 3D Verlet cloth + WebGL2 mesh with per-vertex normals, velvet sheen and a blurred shadow pass', runs: 'GPU',
+    notice: 'Two velvet curtains hang from brass rings on a rail. To change the scene the rings slide apart, and the top edge of each curtain bunches into pleats whose depth comes from the accordion fold rule: when two rings move closer than the cloth between them, the cloth folds out by the square root of the difference of their squares. The rest of each curtain is the Verlet cloth card in 3D, so the hem swings after the rail stops. The folds are lit like the waving flag card, with a velvet sheen on the slopes, and each curtain casts a soft shadow on the spotlit poster behind. The curtains close, the poster changes, and they open again. Drag a curtain to pull it.',
+    use: 'theatre and event announcements, award shows and premieres, chapter reveals, playful slide transitions',
+    mix: ['cloth2d', 't2-flag', 'mg2-accordion'],
     params: [
-      { key: 'wind', label: 'Wind', min: 0, max: 2, step: 0.05, value: 1, unit: 'x' },
-      { key: 'grav', label: 'Gravity', min: 400, max: 2200, step: 50, value: 1200, unit: ' px/s²' },
-      { key: 'stiff', label: 'Fabric stiffness', min: 0.05, max: 1, step: 0.05, value: 0.3 },
-      { key: 'gap', label: 'Pin delay', min: 0.05, max: 0.5, step: 0.01, value: 0.16, unit: ' s' },
+      { key: 'dur', label: 'Open and close time', min: 1, max: 4, step: 0.1, value: 2.2, unit: ' s' },
+      { key: 'show', label: 'Time open', min: 1, max: 6, step: 0.5, value: 3, unit: ' s' },
+      { key: 'grav', label: 'Gravity', min: 800, max: 4000, step: 50, value: 2600, unit: ' px/s²' },
+      { key: 'pleat', label: 'Pleat depth', min: 0, max: 1.5, step: 0.05, value: 1, unit: 'x' },
+      { key: 'air', label: 'Air sway', min: 0, max: 3, step: 0.1, value: 1, unit: 'x' },
     ],
-    prompt: 'Banner drop transition between three theatre banners (burgundy PREMIERE, indigo ACT TWO, paper ENCORE, Bahnschrift headlines). Each banner is a 40 x 23 point 3D Verlet cloth (structural, shear and bend links, bend stiffness {stiff}, 10 solver passes, 120 steps per second) hung from six brass push pins. The pins pop one after another, {gap} apart with a longer pause before the last, and fly off spinning; noise wind ({wind}) lifts the cloth off the wall toward the camera and gravity {grav} pulls it out of frame. Render the cloth as a WebGL2 mesh in perspective with per-vertex normals: the print is lit by a key light from the upper left with a satin highlight, the back is cream paper with the print showing through at 13%, and a blurred shadow on the next banner grows as the cloth lifts. The next banner is already pinned behind, and its pins press in with an overshoot. Drag the cloth to pull it; click a pin to pop it.',
+    prompt: 'Theatre curtain transition between three posters (burgundy PREMIERE, indigo ACT TWO, paper ENCORE, Bahnschrift headlines). Two red velvet curtains with a gold braid hem, a fringe and a gold M and S crest on the two halves hang from brass rings on a rail; each is a 20 x 24 point 3D Verlet cloth (vertical and vertical bend links, sideways and shear links that resist stretch but buckle freely when pushed together, a weak pull that keeps each column under its ring, 10 solver passes, 120 steps per second, gravity {grav}, noise air sway {air}). The rings slide apart over {dur} with ease-in-out, bunching each curtain into alternating pleats of depth {pleat} x sqrt(rest^2 - spacing^2) wherever its points crowd together, so the hem lags and swings; the curtains stay open {show}, then close, the poster behind changes, and they open again. Render the cloth as a WebGL2 mesh in perspective with per-vertex normals, diffuse light from the upper left, a velvet sheen on the slopes and a highlight on the gold, and a blurred shadow on the spotlit poster. Drag a curtain to pull it.',
     setup(stage, L) {
       if (!G.gl) return noGL(stage);
-      const g = stage.getContext('2d'), R = bannerGL(), S = clothNew(), spr = pinSprite();
+      const g = stage.getContext('2d'), R = curtainGL(), S = curtainNew();
       stage.addEventListener('pointermove', e => { const [x, y] = toStage(stage, e); S.mx = x; S.my = y; });
-      stage.addEventListener('pointerdown', e => { const [x, y] = toStage(stage, e); S.mx = x; S.my = y; clothPress(S, L.p, x, y); });
-      stage.addEventListener('pointerup', () => clothUnpress(S));
-      stage.addEventListener('pointerleave', () => clothUnpress(S));
-      const tick = () => clothTick(S, L.p);
-      return t => { advance(S, t, tick); bannerDraw(R, S); G.copy(g, W, H); drawPins(g, S, spr); };
+      stage.addEventListener('pointerdown', e => { const [x, y] = toStage(stage, e); S.mx = x; S.my = y; curtainPress(S, x, y); });
+      stage.addEventListener('pointerup', () => curtainUnpress(S));
+      stage.addEventListener('pointerleave', () => curtainUnpress(S));
+      const tick = () => curtainTick(S, L.p);
+      return t => { advance(S, t, tick); curtainDraw(R, S); G.copy(g, W, H); drawRail(g, S); };
     },
   });
 })();
