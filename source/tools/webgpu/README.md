@@ -43,7 +43,10 @@ D; add `headed` to open a window).
     npm install
 
 Both scripts need Google Chrome. They use `CHROME_PATH` if that is set, else the
-standard install path for the OS.
+first browser that [`scripts/chrome.mjs`](../../../scripts/chrome.mjs) finds:
+Chrome in its usual install folder, else Chromium or Edge. Each run starts the
+browser with a new temporary profile and deletes it at the end. The labels use
+Bahnschrift and Segoe UI; on other systems Chrome uses its fallback fonts.
 
 ## Render
 

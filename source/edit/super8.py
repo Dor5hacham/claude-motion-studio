@@ -23,10 +23,15 @@
 # Temp:   none on disk.
 
 import subprocess
+import sys
+from pathlib import Path
 
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+import fonts
 
 SRC = "../../media/engine/ocean.mp4"
 OUT = "../../media/edit/super8.mp4"
@@ -97,8 +102,8 @@ for k in range(int(NOUT / FPS * FILM_FPS) + 1):
     frames.append(film_frame(k))
 print("film frames", len(frames))
 
-BOLD = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", 26)
-SMALL = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", 17)
+BOLD = fonts.pil_font("display", 26)
+SMALL = fonts.pil_font("display", 17)
 enc = subprocess.Popen([
     "ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
     "-s", f"{W}x{H}", "-framerate", str(FPS), "-i", "-",

@@ -14,12 +14,14 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 from scipy.io import wavfile
 from scipy.signal import fftconvolve
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "source" / "reel2"))
+sys.path.insert(0, str(ROOT / "source" / "common"))
+import fonts
 import make_reel2 as r2  # noqa: E402  (the instruments of reel 2; the music here is new)
 
 ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
@@ -33,7 +35,6 @@ BEAT = 0.5
 BF = int(BEAT * FPS)  # 30 frames per beat
 BG, CREAM, CORAL, AMBER, CYAN, VIOLET = (11, 11, 16), (244, 239, 230), (255, 90, 54), (255, 176, 32), (43, 196, 230), (122, 92, 255)
 TRACKS = [CORAL, AMBER, CYAN, VIOLET, (95, 211, 141)]
-FONT_DIR = Path("C:/Windows/Fonts")
 
 # (kind, count): heroes are 4 beats each, walls 2 beats each.
 TITLE_BEATS, MEGA_BEATS, END_BEATS = 8, 12, 8
@@ -45,9 +46,13 @@ DUR = TOTAL_BEATS * BEAT
 
 
 def font(size, mono=False):
-    f = ImageFont.truetype(str(FONT_DIR / ("CascadiaMono.ttf" if mono else "bahnschrift.ttf")), size)
-    if not mono:
+    if mono:
+        return fonts.pil_font("code", size)
+    f = fonts.pil_font("display", size)
+    try:
         f.set_variation_by_name("Bold")
+    except (AttributeError, OSError, ValueError):
+        return fonts.pil_font("bold", size)
     return f
 
 

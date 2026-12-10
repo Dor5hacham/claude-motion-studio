@@ -9,7 +9,7 @@ A font parser and rasterizer in one Rust file with no crates. It reads the Georg
 - Coverage: the fill uses a signed-area accumulation rasterizer. Each edge adds the exact area it sweeps through each pixel of a row, and a running sum along the row turns that into coverage between 0 and 1. That gives the soft gray edge pixels in the magnified 34x34 grid, which is the same glyph at about 30 px.
 
 ## Render
-Run these from this folder (`source/scratch/fontraster`) in Git Bash. The fonts come from `C:/Windows/Fonts`; pass `--font` and `--labels` to use other TrueType files (with TrueType outlines, not CFF). The on-screen caption names Georgia whatever font you pass.
+Run these from this folder (`source/scratch/fontraster`) in bash (Git Bash on Windows). The glyph font is the first of `georgia.ttf`, `DejaVuSerif.ttf`, `LiberationSerif-Regular.ttf` and `NotoSerif-Regular.ttf` that the program finds, and the label font is the first of `bahnschrift.ttf`, `DejaVuSans.ttf`, `LiberationSans-Regular.ttf`, `Arial.ttf` and `NotoSans-Regular.ttf`. It looks in `MOTION_FONT_DIR` first, then in the font folders of the system, the same way as [`source/common/fonts.py`](../../common/README.md) (on Windows it finds Georgia and Bahnschrift, as in the clip). Pass `--font` and `--labels` to use other TrueType files (with TrueType outlines, not CFF or `.ttc`). If it finds no font, it stops with a message that names the files. The on-screen caption names Georgia whatever font you pass.
 ```
 export CARGO_TARGET_DIR="$HOME/cargo-target"   # any folder outside the repo
 RUSTFLAGS="-C target-cpu=native" cargo build --release

@@ -16,6 +16,9 @@
 #   uv run --with numpy --with matplotlib python optimizers.py
 # Output: ../../../media/tools/matplotlib.mp4 (8 s, 1280x720, 30 fps)
 
+import sys
+from pathlib import Path
+
 import matplotlib
 
 matplotlib.use("Agg")
@@ -26,14 +29,26 @@ from matplotlib.animation import FFMpegWriter, FuncAnimation  # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 from matplotlib.ticker import FuncFormatter  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "common"))
+import fonts
+
 OUT = "../../../media/tools/matplotlib.mp4"
 FPS, NF, SPF = 30, 240, 3                 # frames, optimizer steps per frame
 BG, CREAM, MUTED = "#0b0b10", "#f4efe6", "#8f8da3"
 OPT = [("SGD", "#ffb020", "sgd", 0.0012), ("Momentum", "#2bc4e6", "mom", 0.0004),
        ("Adam", "#ff5a36", "adam", 0.06)]
 
-font_manager.fontManager.addfont("C:/Windows/Fonts/bahnschrift.ttf")
-plt.rcParams.update({"font.family": "Bahnschrift", "axes.unicode_minus": False, "text.color": CREAM, "axes.labelcolor": MUTED,
+
+def font_family(role, default):
+    path = fonts.font_path(role)
+    if not path:
+        return default
+    font_manager.fontManager.addfont(path)
+    return font_manager.FontProperties(fname=path).get_name()
+
+
+MONO = font_family("mono", "DejaVu Sans Mono")
+plt.rcParams.update({"font.family": font_family("display", "DejaVu Sans"), "axes.unicode_minus": False, "text.color": CREAM, "axes.labelcolor": MUTED,
                      "xtick.color": MUTED, "ytick.color": MUTED, "axes.edgecolor": "#33323f"})
 
 
@@ -82,7 +97,7 @@ axc = fig.add_axes([0.60, 0.50, 0.36, 0.38], facecolor=BG)
 axl = fig.add_axes([0.60, 0.09, 0.36, 0.30], facecolor=BG)
 fig.text(0.035, 0.925, "Three optimizers, one valley", fontsize=26, color=CREAM)
 fig.text(0.037, 0.885, "Rosenbrock function, start (-1.7, 2.6), minimum (1, 1)", fontsize=13, color=MUTED)
-step_txt = fig.text(0.037, 0.05, "", fontsize=13, color=MUTED, family="Consolas")
+step_txt = fig.text(0.037, 0.05, "", fontsize=13, color=MUTED, family=MONO)
 
 ax3.plot_surface(xs, ys, zs, cmap=cmap, rcount=90, ccount=90, linewidth=0, antialiased=False, alpha=0.95)
 ax3.set_axis_off()

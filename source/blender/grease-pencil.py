@@ -8,10 +8,10 @@
 # line wobble of traditional 2D animation. Strokes are generated in Python with pressure taper
 # and hand jitter. Rendered with Eevee, Standard view transform so the paper stays cream.
 # Usage: blender -b -P grease-pencil.py -- <out_dir> [test_frame]
-import bpy, sys, math, random
+import bpy, sys, math, random, os
 
 argv = sys.argv[sys.argv.index("--") + 1:]
-OUT = argv[0]
+OUT = os.path.abspath(argv[0])
 TEST = int(argv[1]) if len(argv) > 1 else None
 FPS, FRAMES = 30, 150
 random.seed(4)

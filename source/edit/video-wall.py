@@ -24,10 +24,15 @@
 # Temp:   none on disk.
 
 import subprocess
+import sys
+from pathlib import Path
 
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+import fonts
 
 OUT = "../../media/edit/video-wall.mp4"
 W, H, FPS = 1280, 720, 30
@@ -103,8 +108,8 @@ ha = (HERO[1] - (COLS - 1) / 2) * DANG
 fill_dist = FOCAL * CW / W                               # distance where the card fills the width
 hero_cam = hc - np.array([np.sin(ha), 0, np.cos(ha)]) * fill_dist
 
-BOLD = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", 34)
-SMALL = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", 20)
+BOLD = fonts.pil_font("display", 34)
+SMALL = fonts.pil_font("display", 20)
 CREAM = (244, 239, 230)
 BG = np.zeros((H, W, 3), np.float32)
 BG[:] = np.linspace(0.07, 0.03, H)[:, None, None] * np.array([1.0, 0.95, 1.4])

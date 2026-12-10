@@ -6,7 +6,7 @@ A motion-design showcase and tutorial: a code-made reel, one offline page (`inde
 - `index.html`: the whole site. Learn sections + catalog (with Combos) + make (with the Motion workbench) + reference. Opens from `file://`.
 - `site/`: page code. Developer guide: `site/README.md` (card API, sliders, adding clips). Cards live in `site/catalog/techniques/`, `site/catalog/play/` (Playground toys) and `site/catalog/combo/` (combo cards); the card runtime and the clip catalog stay in `site/catalog/`.
 - `media/`: clips (`clips/`, `engine/`, `tools/`, `edit/`), README images (`readme/`), the four reels (`reel/`; the masters in `reel/master/` are git-ignored and published as release assets).
-- `source/`: how every clip was made (`reel/`, `reel2/`, `reel3/`, `reel4/`, `blender/`, `unreal/`, `tools/`, `edit/`, `scratch/`, `libs/`). Each folder has a README.
+- `source/`: how every clip was made (`reel/`, `reel2/`, `reel3/`, `reel4/`, `blender/`, `unreal/`, `tools/`, `edit/`, `scratch/`, `libs/`, and `common/` with the shared font finder and Cycles GPU picker). Each folder has a README.
 - `scripts/`: catalog build, site check, README generation, and `chrome.mjs`, which every script uses to start Chrome with a seeded temporary profile.
 - `LICENSE`, `THIRD_PARTY_NOTICES.md`: the MIT license, and the licenses of the bundled third-party files.
 
@@ -18,17 +18,18 @@ A motion-design showcase and tutorial: a code-made reel, one offline page (`inde
 - Every source file the project owns starts with the license header (`Copyright (c) 2026 Dor5hacham d5shacham@gmail.com` and `SPDX-License-Identifier: MIT`). Files in `site/vendor/` keep their own licenses; list any new one in `THIRD_PARTY_NOTICES.md`.
 
 ## Checks (run before every commit)
+Run from the repository root, in bash or PowerShell. On macOS and Linux, `python` may be called `python3`.
 ```
 python scripts/build_catalog.py                 # fails if a clip is not on the page
-cd scripts && npm i && cd ..
+npm i --prefix scripts
 node scripts/check_site.mjs                     # links, coverage, vendor files, videos, console errors
 uvx ruff check --select F,E9 --ignore F403,F405 source scripts
-npx -y -p typescript@7 tsc --noEmit --allowJs --checkJs --noImplicitAny false --strict false --noUnusedLocals --target es2022 --lib dom,es2022 site/globals.d.ts site/learn/*.js site/catalog/*.js site/catalog/*/*.js site/site.js
+npx -y -p typescript@7 tsc -p site                    # settings in site/tsconfig.json
 ```
 After catalog or clip changes, regenerate the README in this order: `node scripts/export_catalog.mjs`, `node scripts/make_readme_media.mjs`, `node scripts/make_readme_art.mjs`, `python scripts/build_readme.py`. Then delete `scripts/node_modules/`, `scripts/catalog.json` and `_work/`.
 
 ## Your machine
-- Paths and hardware differ per machine. Set `BLENDER` to the Blender 5.2 executable and `UNREAL_EDITOR` to UnrealEditor. Set `CHROME_PATH` if Chrome is not in its default install folder.
+- Paths and hardware differ per machine. Set `BLENDER` to the Blender 5.2 executable (else `blender` on PATH) and `UNREAL_EDITOR` to UnrealEditor. Scripts find Chrome, Chromium or Edge by themselves; set `CHROME_PATH` to choose one. Fonts are found by `source/common/fonts.py` and `scripts/fonts.mjs`; set `MOTION_FONT_DIR` to add a folder. Cycles picks its GPU backend by itself; set `CYCLES_DEVICE` to choose one.
 - Render times, particle counts and GPU notes in the docs were measured on one reference machine (Ryzen 9 9950X, Radeon RX 9070 XT). Measure on your own machine before you rely on them, and lower counts or resolution if needed.
 - Cycles uses the GPU backend of your vendor: OptiX or CUDA on NVIDIA, HIP on AMD, Metal on Apple. The Chrome flag `--use-angle=d3d11` is for Windows only.
 - Temporary work goes in `_work/` (git-ignored) and is deleted when done.

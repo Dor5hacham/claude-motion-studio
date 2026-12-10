@@ -8,13 +8,17 @@
 # glint sweeps the faces, then orbits on and the word falls apart. The tiles breathe along their
 # rays all the time, so the cloud moves while the word stays perfectly still in the key view.
 # Usage: blender -b -P anamorphic.py -- <out_dir> [test_frame[,test_frame...]]
-import bpy, bmesh, sys, math, random
+import bpy, bmesh, sys, math, random, os
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+import fonts
 
 argv = sys.argv[sys.argv.index("--") + 1:]
-OUT = argv[0]
+OUT = os.path.abspath(argv[0])
 TESTS = [int(x) for x in argv[1].split(",")] if len(argv) > 1 else []
 FPS, FRAMES = 30, 240
 LOCK_IN, LOCK_OUT = 146, 194
@@ -74,7 +78,7 @@ def key_frame_axes():
 
 
 def glyph_cells():
-    font = bpy.data.fonts.load(r"C:\Windows\Fonts\segoeuib.ttf")
+    font = fonts.blender_font("bold")
     cu = bpy.data.curves.new("Word", "FONT")
     cu.body, cu.font, cu.size = "MOTION", font, 1.0
     cu.align_x, cu.align_y = "CENTER", "CENTER"

@@ -26,9 +26,10 @@ PNG per frame.
     npm install
 
 `render.mjs` needs Google Chrome. It uses `CHROME_PATH` if that is set, else the
-standard install path for the OS (on Windows,
-`C:/Program Files/Google/Chrome/Application/chrome.exe`). For another path, set
-`CHROME_PATH` to your Chrome executable before you render.
+first browser that [`scripts/chrome.mjs`](../../../scripts/chrome.mjs) finds:
+Chrome in its usual install folder, else Chromium or Edge. Each run starts the
+browser with a new temporary profile and deletes it at the end. The labels use
+Bahnschrift and Segoe UI; on other systems Chrome uses its fallback fonts.
 
 ## Render
 

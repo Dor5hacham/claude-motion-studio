@@ -9,12 +9,12 @@
 # handler writes positions and rotations into a vertex mesh that Geometry Nodes instances as thin
 # prisms. Soft studio light, slow orbiting camera.
 # Usage: blender -b -P iron-filings.py -- <out_dir> [test_frame[,test_frame...]]
-import bpy, sys, math, time
+import bpy, sys, math, time, os
 import numpy as np
 from mathutils import Vector
 
 argv = sys.argv[sys.argv.index("--") + 1:]
-OUT = argv[0]
+OUT = os.path.abspath(argv[0])
 TESTS = [int(x) for x in argv[1].split(",")] if len(argv) > 1 else []
 FPS, FRAMES = 30, 240
 S, N, PW, PH, SUB = 0.1, 42000, 2.97, 2.1, 2

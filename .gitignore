@@ -2,6 +2,8 @@
 _work/
 node_modules/
 scripts/catalog.json
+source/libs/three-demo/package-lock.json
+mcp_image_*.png
 # the 494 MB full-quality reel is published as a GitHub Release asset instead
 media/reel/master/
 # reel rebuild outputs
@@ -16,6 +18,7 @@ source/tools/webgpu/test/
 source/tools/motion-canvas/output/
 source/tools/hyperframes/renders/
 source/tools/manim/media/
+source/tools/remotion/still.png
 source/tools/*/*.mp4
 # Python bytecode and environments
 __pycache__/

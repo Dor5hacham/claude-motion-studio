@@ -25,9 +25,14 @@
 # Temp:   none on disk (frames are piped between processes).
 
 import subprocess
+import sys
+from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+import fonts
 
 SRC = "../../media/tools/threejs.mp4"
 OUT = "../../media/edit/slit-scan.mp4"
@@ -70,9 +75,9 @@ def delay_map(t):
     return m * strength, (1 - k1, k1 * (1 - k2), k2)
 
 
-BOLD = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", 34)
-SMALL = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", 20)
-MONO = ImageFont.truetype("C:/Windows/Fonts/consola.ttf", 16)
+BOLD = fonts.pil_font("display", 34)
+SMALL = fonts.pil_font("display", 20)
+MONO = fonts.pil_font("mono", 16)
 CREAM = (244, 239, 230)
 CORAL = (255, 90, 54)
 NAMES = ["ROWS: top is now, bottom is 2 s ago",

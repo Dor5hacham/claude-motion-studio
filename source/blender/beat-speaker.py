@@ -9,11 +9,11 @@
 # Everything is baked to keyframes, so the motion is locked to the sound frame by frame.
 # Eevee with ray-traced reflections. Mux the WAV into the MP4 with ffmpeg afterwards.
 # Usage: blender -b -P beat-speaker.py -- <out_dir> [test_frames, comma separated]
-import bpy, bmesh, sys, math, random, wave
+import bpy, bmesh, sys, math, random, wave, os
 import numpy as np
 
 argv = sys.argv[sys.argv.index("--") + 1:]
-OUT = argv[0]
+OUT = os.path.abspath(argv[0])
 TEST = [int(x) for x in argv[1].split(",")] if len(argv) > 1 else None
 FPS, FRAMES = 30, 240
 SR = 44100

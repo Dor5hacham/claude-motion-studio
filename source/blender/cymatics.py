@@ -8,12 +8,12 @@
 # loose and a new figure forms. A frame handler writes the grain positions into a vertex mesh that
 # Geometry Nodes instances as tiny stones. Warm raking light, macro lens, slow push-in.
 # Usage: blender -b -P cymatics.py -- <out_dir> [test_frame[,test_frame...]]
-import bpy, sys, math, time
+import bpy, sys, math, time, os
 import numpy as np
 from mathutils import Vector
 
 argv = sys.argv[sys.argv.index("--") + 1:]
-OUT = argv[0]
+OUT = os.path.abspath(argv[0])
 TESTS = [int(x) for x in argv[1].split(",")] if len(argv) > 1 else []
 FPS, FRAMES = 30, 240
 HALF, THICK, GRAINS, GRAIN_R, BOLT_R = 0.15, 0.004, 48000, 0.00062, 0.075

@@ -8,11 +8,11 @@
 # noise in Geometry Nodes, with a translucent material and the sun as the only light. Eevee
 # volumetrics with volume shadows from the sun, slow dolly, shallow depth of field.
 # Usage: blender -b -P god-rays.py -- <out_dir> [test_frames, comma separated]
-import bpy, bmesh, sys, math, random
+import bpy, bmesh, sys, math, random, os
 from mathutils import Vector
 
 argv = sys.argv[sys.argv.index("--") + 1:]
-OUT = argv[0]
+OUT = os.path.abspath(argv[0])
 TEST = [int(x) for x in argv[1].split(",")] if len(argv) > 1 else None
 FPS, FRAMES = 30, 240
 random.seed(11)

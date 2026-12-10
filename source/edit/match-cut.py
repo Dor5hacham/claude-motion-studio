@@ -22,10 +22,15 @@
 # Temp:   none on disk.
 
 import subprocess
+import sys
+from pathlib import Path
 
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+import fonts
 
 OUT = "../../media/edit/match-cut.mp4"
 W, H, FPS = 1280, 720, 30
@@ -84,9 +89,9 @@ def virtual_r(f):
     return float(np.exp(np.interp(f, mids, np.log(radii))))
 
 
-BOLD = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", 34)
-SMALL = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", 20)
-MONO = ImageFont.truetype("C:/Windows/Fonts/consola.ttf", 17)
+BOLD = fonts.pil_font("display", 34)
+SMALL = fonts.pil_font("display", 20)
+MONO = fonts.pil_font("mono", 17)
 CREAM = (244, 239, 230)
 enc = subprocess.Popen([
     "ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",

@@ -16,6 +16,7 @@
 // --live records only the live demos and learning demos again
 import { chromium } from 'playwright-core';
 import { launchChrome } from './chrome.mjs';
+import { drawtextFont } from './fonts.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -206,8 +207,9 @@ if (SHOTS.length) {
 }
 
 // ---------- posters: one labeled grid per catalog section, cut from the card GIFs ----------
-const FONT = "fontfile='C\\:/Windows/Fonts/segoeui.ttf'";
-for (const cat of [...new Set(cards.map(c => c.cat))].filter(c => want('poster-' + c))) {
+const POSTERS = [...new Set(cards.map(c => c.cat))].filter(c => want('poster-' + c));
+const FONT = POSTERS.length ? drawtextFont('sans') : '';
+for (const cat of POSTERS) {
   const list = cards.filter(c => c.cat === cat && fs.existsSync(gifOf(c)));
   const dir = path.join(TMP, 'poster-' + cat); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir);
   const cols = list.length > 100 ? 8 : 4;

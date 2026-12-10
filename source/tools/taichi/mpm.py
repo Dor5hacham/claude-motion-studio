@@ -23,10 +23,14 @@
 import os
 import subprocess
 import sys
+from pathlib import Path
 
 import numpy as np
 import taichi as ti
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "common"))
+import fonts
 
 ti.init(arch=ti.vulkan, random_seed=7)
 
@@ -304,9 +308,9 @@ act.from_numpy(act0)
 pcol.from_numpy(col0)
 reset()
 
-BOLD = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", 34)
-LAB = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", 22)
-MONO = ImageFont.truetype("C:/Windows/Fonts/consola.ttf", 17)
+BOLD = fonts.pil_font("display", 34)
+LAB = fonts.pil_font("display", 22)
+MONO = fonts.pil_font("mono", 17)
 CREAM = (244, 239, 230)
 LCOL = {WATER: (43, 196, 230), JELLY: (255, 120, 84), SNOW: (244, 239, 230)}
 

@@ -5,13 +5,13 @@ Source of `site/vendor/three-demo.js`, the bundle behind the
 
 The page opens from `file://`, so it cannot load ES modules. esbuild bundles
 `three-entry.js` and Three.js into one classic script. The script sets
-`window.LIBS_THREE`, and `site/catalog/libs.js` uses it to register the card.
+`window.LIBS_THREE`, and `site/catalog/techniques/libs.js` uses it to register the card.
 `LIBS_THREE.THREE` is the whole Three.js namespace; `site/catalog/techniques/libs-2.js`
 uses it for the `l2-three-island` and `l2-three-flight` cards.
 
 ## Rebuild
 
-Run these commands in this folder (Git Bash or PowerShell):
+Run these commands in this folder in any terminal (bash on macOS or Linux, Git Bash or PowerShell on Windows):
 
 ```
 npm install

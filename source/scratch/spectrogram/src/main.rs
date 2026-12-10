@@ -8,12 +8,16 @@
 // (additive synthesis) and writes a WAV. Then its own FFT analyzes the WAV and draws the scrolling
 // spectrogram, where the word appears as it plays.
 //
-//   spectrogram <out_dir> [--font C:/Windows/Fonts/bahnschrift.ttf]
+//   spectrogram <out_dir> [--font <file.ttf>]
 //
+// Without --font it uses the first of SANS_FONTS found in MOTION_FONT_DIR, then in the font folders
+// of the system (Bahnschrift on Windows).
 // Writes <out_dir>/audio.wav and PPM frames (1280x720, 30 fps) for FFmpeg.
 
+use std::collections::VecDeque;
 use std::f32::consts::PI;
 use std::io::Write;
+use std::path::PathBuf;
 
 const SR: usize = 44100;
 const DUR: f32 = 8.0;
@@ -419,10 +423,52 @@ fn render(t: f32, spec: &[Vec<f32>], audio: &[f32], path: &str) {
     std::fs::File::create(path).unwrap().write_all(&out).unwrap();
 }
 
+const SANS_FONTS: [&str; 5] = ["bahnschrift.ttf", "DejaVuSans.ttf", "LiberationSans-Regular.ttf", "Arial.ttf", "NotoSans-Regular.ttf"];
+const MAX_FONT_DIRS: usize = 4096;
+
+fn system_font_dirs() -> Vec<PathBuf> {
+    let env = |k: &str| std::env::var_os(k).filter(|v| !v.is_empty()).map(PathBuf::from);
+    let home = env("HOME").or_else(|| env("USERPROFILE")).unwrap_or_default();
+    if cfg!(windows) {
+        let windir = env("WINDIR").or_else(|| env("SystemRoot")).unwrap_or_else(|| PathBuf::from("C:\\Windows"));
+        let local = env("LOCALAPPDATA").unwrap_or_else(|| home.join("AppData").join("Local"));
+        return vec![windir.join("Fonts"), local.join("Microsoft").join("Windows").join("Fonts")];
+    }
+    vec!["/System/Library/Fonts".into(), "/Library/Fonts".into(), home.join("Library/Fonts"), "/usr/share/fonts".into(),
+        "/usr/local/share/fonts".into(), home.join(".local/share/fonts"), home.join(".fonts")]
+}
+
+fn find_in(roots: Vec<PathBuf>, names: &[&str]) -> Option<PathBuf> {
+    let mut queue = VecDeque::from(roots);
+    let mut best: Option<(usize, PathBuf)> = None;
+    for _ in 0..MAX_FONT_DIRS {
+        let Some(dir) = queue.pop_front() else { break };
+        let Ok(entries) = std::fs::read_dir(&dir) else { continue };
+        for e in entries.flatten() {
+            if e.file_type().is_ok_and(|t| t.is_dir()) {
+                queue.push_back(e.path());
+                continue;
+            }
+            let name = e.file_name().to_string_lossy().to_lowercase();
+            let rank = names.iter().position(|n| n.to_lowercase() == name);
+            if let Some(r) = rank.filter(|r| best.as_ref().is_none_or(|(b, _)| r < b)) { best = Some((r, e.path())); }
+        }
+    }
+    best.map(|(_, p)| p)
+}
+
+fn find_font(names: &[&str], flag: &str) -> String {
+    let override_dir = std::env::var_os("MOTION_FONT_DIR").filter(|v| !v.is_empty()).map(PathBuf::from);
+    let found = override_dir.and_then(|d| find_in(vec![d], names)).or_else(|| find_in(system_font_dirs(), names));
+    if let Some(p) = found { return p.to_string_lossy().into_owned(); }
+    eprintln!("fonts: no font found for {} ({}). Pass {} <file.ttf> or set MOTION_FONT_DIR to a folder with one of these files.", flag, names.join(", "), flag);
+    std::process::exit(1);
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let out = args.get(1).cloned().unwrap_or_else(|| "frames".into());
-    let font = args.iter().position(|a| a == "--font").and_then(|i| args.get(i + 1)).cloned().unwrap_or_else(|| "C:/Windows/Fonts/bahnschrift.ttf".into());
+    let font = args.iter().position(|a| a == "--font").and_then(|i| args.get(i + 1)).cloned().unwrap_or_else(|| find_font(&SANS_FONTS, "--font"));
     std::fs::create_dir_all(&out).unwrap();
     let f = Font::load(&font);
     // The word, as an image whose rows are tones (row 0 is the highest).

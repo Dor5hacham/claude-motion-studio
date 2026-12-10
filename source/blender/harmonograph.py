@@ -9,12 +9,12 @@
 # laid per unit length; Geometry Nodes grains spill along its edges as the funnel passes. Warm
 # late-afternoon sun; the camera looks down, then tilts low to show the relief.
 # Usage: blender -b -P harmonograph.py -- <out_dir> [test_frame[,test_frame...]]
-import bpy, bmesh, sys, math
+import bpy, bmesh, sys, math, os
 import numpy as np
 from mathutils import Vector
 
 argv = sys.argv[sys.argv.index("--") + 1:]
-OUT = argv[0]
+OUT = os.path.abspath(argv[0])
 TESTS = [int(x) for x in argv[1].split(",")] if len(argv) > 1 else []
 FPS, FRAMES = 30, 240
 W0 = 2 * math.pi * 0.55

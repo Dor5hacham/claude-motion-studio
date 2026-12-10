@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "noEmit": true,
+    "allowJs": true,
+    "checkJs": true,
+    "noImplicitAny": false,
+    "strict": false,
+    "noUnusedLocals": true,
+    "target": "es2022",
+    "lib": ["dom", "es2022"]
+  },
+  "include": ["globals.d.ts", "learn/*.js", "catalog/*.js", "catalog/*/*.js", "site.js"]
+}

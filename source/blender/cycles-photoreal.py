@@ -4,12 +4,13 @@
 # Builds a product-style turntable for Cycles path tracing: a clear glass sphere, a
 # brushed (anisotropic) metal ring and a coral ceramic pill on a stone pedestal, lit by
 # studio softboxes in a seamless cyc, with MNEE shadow caustics and shallow depth of field.
-# Renders on the GPU through HIP when available, otherwise on the CPU.
+# Renders on the GPU when available (HIP first, then OptiX, CUDA, Metal, oneAPI), otherwise on
+# the CPU. Set CYCLES_DEVICE (for example CUDA or CPU) to choose the backend.
 # Usage: blender -b -P cycles-photoreal.py -- <out_dir> [test_frame]
-import bpy, bmesh, sys, math
+import bpy, bmesh, sys, math, os
 
 argv = sys.argv[sys.argv.index("--") + 1:]
-OUT = argv[0]
+OUT = os.path.abspath(argv[0])
 TEST = int(argv[1]) if len(argv) > 1 else None
 FPS, FRAMES = 30, 150
 
@@ -20,27 +21,16 @@ sc.frame_start, sc.frame_end = 1, FRAMES
 sc.render.resolution_x, sc.render.resolution_y = 1280, 720
 sc.render.engine = "CYCLES"
 
-# ---- GPU (HIP) setup ----
-prefs = bpy.context.preferences.addons["cycles"].preferences
-device_ok = False
-try:
-    prefs.compute_device_type = "HIP"
-    prefs.get_devices()
-    # Use every GPU, but skip the CPU's integrated Radeon when a discrete card is present:
-    # mixing them made frames about 2x slower on the RX 9070 XT machine.
-    gpus = [d for d in prefs.devices if d.type != "CPU"]
-    discrete = [d for d in gpus if "(TM) Graphics" not in d.name]
-    for d in prefs.devices:
-        d.use = d in (discrete or gpus)
-        print("CYCLES DEVICE:", d.name, d.type, "use=", d.use)
-        device_ok = device_ok or (d.use and d.type == "HIP")
-except Exception as e:
-    print("HIP setup failed:", e)
-cy = sc.cycles
-cy.device = "GPU" if device_ok else "CPU"
-print("CYCLES RENDER DEVICE:", cy.device, "(HIP)" if device_ok else "(no HIP device)")
+# ---- GPU setup: first backend with a device, or CYCLES_DEVICE ----
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common"))
+from cycles_gpu import pick_gpu
 
-cy.samples = 160 if device_ok else 48
+GPU = pick_gpu()
+cy = sc.cycles
+cy.device = "GPU" if GPU else "CPU"
+print("CYCLES RENDER DEVICE:", cy.device, f"({GPU})" if GPU else "(no GPU device)")
+
+cy.samples = 160 if GPU else 48
 cy.use_adaptive_sampling = True
 cy.adaptive_threshold = 0.02
 cy.use_denoising = True

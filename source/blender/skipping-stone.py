@@ -8,11 +8,11 @@
 # are one world shader, so the water reflects them and the rings show up as distortions in that
 # reflection. A low sun lamp rim-lights the stone and droplets.
 # Usage: blender -b -P skipping-stone.py -- <out_dir> [test_frame[,test_frame...]]
-import bpy, bmesh, sys, math, random, time
+import bpy, bmesh, sys, math, random, time, os
 from mathutils import Vector
 
 argv = sys.argv[sys.argv.index("--") + 1:]
-OUT = argv[0]
+OUT = os.path.abspath(argv[0])
 TESTS = [int(x) for x in argv[1].split(",")] if len(argv) > 1 else []
 FPS, FRAMES = 30, 240
 random.seed(3)

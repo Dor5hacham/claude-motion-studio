@@ -31,8 +31,8 @@ root and leaves the clip alone:
 
     uv run --python 3.12 --with pyvista --with pillow python streamlines.py --test 60,150,239
 
-The labels use Bahnschrift and Consolas from `C:/Windows/Fonts`; change those
-paths on another system.
+The labels use Bahnschrift and Consolas, found by
+[`source/common/fonts.py`](../../common/README.md); other systems get a similar font.
 
 Note: in PyVista 0.49, limit the length of `streamlines_from_source` lines with
 `max_length`. Passing the old `max_time` argument raises an error.

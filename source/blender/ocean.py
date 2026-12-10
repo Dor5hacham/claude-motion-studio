@@ -1,21 +1,22 @@
 # Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
 # SPDX-License-Identifier: MIT
 
-# Builds a stylized sunset ocean, path traced in Cycles on the GPU (HIP when available): an Ocean
-# modifier surface (FFT waves, choppiness, foam attribute) animated by keyframing its time, under a
-# procedural sunset sky with a low sun. A coral-and-cream navigation buoy with a blinking amber
-# lamp rides the swell: for every frame the script reads the evaluated ocean mesh under the buoy
-# and keyframes its height and tilt (smoothed for a little inertia). Distance haze in the water
-# shader hides the patch edges. Foam is built in the water shader: wave crests (height mask broken
-# up by streaky noise) plus an animated ring of churned water and outward ripples around the buoy
-# (buoy-space coordinates). Cycles traces the reflections, so the buoy has a real mirror image in
-# the water, broken up by the waves, without the bands and streaks of Eevee's screen-space tracing.
+# Builds a stylized sunset ocean, path traced in Cycles on the GPU when available (HIP, OptiX, CUDA,
+# Metal or oneAPI; CYCLES_DEVICE overrides): an Ocean modifier surface (FFT waves, choppiness,
+# foam attribute) animated by keyframing its time, under a procedural sunset sky with a low sun.
+# A coral-and-cream navigation buoy with a blinking amber lamp rides the swell: for every frame
+# the script reads the evaluated ocean mesh under the buoy and keyframes its height and tilt
+# (smoothed for a little inertia). Distance haze in the water shader hides the patch edges. Foam
+# is built in the water shader: wave crests (height mask broken up by streaky noise) plus an
+# animated ring of churned water and outward ripples around the buoy (buoy-space coordinates).
+# Cycles traces the reflections, so the buoy has a real mirror image in the water, broken up by
+# the waves, without the bands and streaks of Eevee's screen-space tracing.
 # Usage: blender -b -P ocean.py -- <out_dir> [test_frame]
-import bpy, sys, math, time
+import bpy, sys, math, time, os
 from mathutils import Vector
 
 argv = sys.argv[sys.argv.index("--") + 1:]
-OUT = argv[0]
+OUT = os.path.abspath(argv[0])
 TEST = int(argv[1]) if len(argv) > 1 else None
 FPS, FRAMES = 30, 150
 RES = 12                 # ocean grid resolution; higher = finer ripples, slower
@@ -27,22 +28,13 @@ sc.render.fps = FPS
 sc.frame_start, sc.frame_end = 1, FRAMES
 sc.render.resolution_x, sc.render.resolution_y = 1280, 720
 sc.render.engine = "CYCLES"
-# GPU through HIP; skip the CPU's integrated Radeon when a discrete card is present
-prefs = bpy.context.preferences.addons["cycles"].preferences
-device_ok = False
-try:
-    prefs.compute_device_type = "HIP"
-    prefs.get_devices()
-    gpus = [d for d in prefs.devices if d.type != "CPU"]
-    discrete = [d for d in gpus if "(TM) Graphics" not in d.name]
-    for d in prefs.devices:
-        d.use = d in (discrete or gpus)
-        device_ok = device_ok or (d.use and d.type == "HIP")
-except Exception as e:
-    print("HIP setup failed:", e)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common"))
+from cycles_gpu import pick_gpu
+
+GPU = pick_gpu()
 cy = sc.cycles
-cy.device = "GPU" if device_ok else "CPU"
-print("CYCLES RENDER DEVICE:", cy.device, "(HIP)" if device_ok else "(no HIP device)")
+cy.device = "GPU" if GPU else "CPU"
+print("CYCLES RENDER DEVICE:", cy.device, f"({GPU})" if GPU else "(no GPU device)")
 cy.samples = SAMPLES
 cy.use_adaptive_sampling = True
 cy.adaptive_threshold = 0.02

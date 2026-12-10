@@ -26,10 +26,15 @@
 # Temp:   none on disk.
 
 import subprocess
+import sys
+from pathlib import Path
 
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+import fonts
 
 PLATE = "../../media/engine/3d-logo.mp4"
 ELEMENT = "../../media/engine/smoke-fire.mp4"
@@ -105,9 +110,9 @@ def comp(n):
     return plate, elem_raw, alpha, np.clip(out, 0, 1)
 
 
-BOLD = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", 32)
-LAB = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", 20)
-SMALL = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", 20)
+BOLD = fonts.pil_font("display", 32)
+LAB = fonts.pil_font("display", 20)
+SMALL = fonts.pil_font("display", 20)
 CREAM = (244, 239, 230)
 TW, TH, GAP = 624, 351, 10
 TILES = [(10, 8), (10 + TW + GAP + 2, 8), (10, 8 + TH + GAP), (10 + TW + GAP + 2, 8 + TH + GAP)]

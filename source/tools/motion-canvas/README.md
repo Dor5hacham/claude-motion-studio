@@ -47,11 +47,14 @@ has finished. It deletes an old `output/project.mp4` first.
 ```bash
 npm run render
 # or, with a different Chrome path:
-node render.mjs "C:/Program Files/Google/Chrome/Application/chrome.exe"
+node render.mjs "/path/to/chrome"
 ```
 
 `render.mjs` needs Google Chrome. It takes the path from the argument, else from
-`CHROME_PATH`, else from the standard install path for your system.
+`CHROME_PATH`, else from the first browser that
+[`scripts/chrome.mjs`](../../../scripts/chrome.mjs) finds: Chrome in its usual install
+folder, else Chromium or Edge. Chrome starts with a new temporary profile, which is
+deleted at the end.
 
 The gallery clip was re-encoded after the render:
 

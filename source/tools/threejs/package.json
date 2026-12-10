@@ -3,6 +3,7 @@
   "private": true,
   "license": "MIT",
   "author": "Dor5hacham",
+  "engines": { "node": ">=22" },
   "type": "module",
   "dependencies": {
     "playwright-core": "^1.63.0",

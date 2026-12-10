@@ -32,9 +32,9 @@ Source for the first reel: 60 s at 1920x1080, with web scenes, one Blender physi
 
 ## Rebuild
 
-Needs Node, Chrome (set `CHROME_PATH` if it is not in its default folder), Blender 5.2, FFmpeg on PATH and, for step 4, uv. The text uses the Windows fonts Bahnschrift, Segoe UI and Cascadia Mono or Consolas.
+Needs Node, Chrome, Blender 5.2, FFmpeg on PATH and, for step 4, uv. `render.mjs` finds Chrome like [`scripts/chrome.mjs`](../../scripts/chrome.mjs): Chrome in its usual install folder, else Chromium or Edge; set `CHROME_PATH` to use another browser executable. The text uses the Windows fonts Bahnschrift, Segoe UI and Cascadia Mono or Consolas; on other systems Chrome uses its fallback fonts, so the text looks a little different.
 
-Run these from this folder (`source/reel`) in Git Bash. Steps 1 to 3 write about 11 GB; delete `frames/`, `blender/`, `test/` and `node_modules/` afterwards. The times below are from one machine (Ryzen 9 9950X, Radeon RX 9070 XT).
+Run these from this folder (`source/reel`) in bash (Git Bash on Windows). Steps 1 to 3 write about 11 GB; delete `frames/`, `blender/`, `test/` and `node_modules/` afterwards. The times below are from one machine (Ryzen 9 9950X, Radeon RX 9070 XT).
 
 1. Install the browser driver:
 
@@ -42,11 +42,17 @@ Run these from this folder (`source/reel`) in Git Bash. Steps 1 to 3 write about
    npm install
    ```
 
-2. Render the Blender shot into `blender/` (480 frames, about 4 minutes). Set `BLENDER` to the path of your Blender 5.2 executable first, for example `export BLENDER="/c/Program Files/Blender Foundation/Blender 5.2/blender.exe"` for the default Windows install:
+2. Render the Blender shot into `blender/` (480 frames, about 4 minutes). Set `BLENDER` to your Blender 5.2 executable first, with the line for your system; if it is not set, the command runs `blender` from your `PATH`:
+
+   ```
+   export BLENDER="/c/Program Files/Blender Foundation/Blender 5.2/blender.exe"   # Windows, default install
+   export BLENDER=/Applications/Blender.app/Contents/MacOS/Blender                # macOS
+   export BLENDER=blender                                                        # Linux, blender on PATH
+   ```
 
    ```
    mkdir -p blender
-   "$BLENDER" -b -P blender_scene.py -- "$(pwd -W)/blender"
+   "${BLENDER:-blender}" -b -P blender_scene.py -- blender
    ```
 
 3. Render all 3,600 frames of the reel into `frames/` with 6 Chrome pages (about 18 minutes, needs step 2). `render.mjs` serves this folder on `127.0.0.1:8123` while it runs:

@@ -10,7 +10,7 @@
 import bpy, bmesh, sys, math, os, time
 
 argv = sys.argv[sys.argv.index("--") + 1:]
-OUT = argv[0]
+OUT = os.path.abspath(argv[0])
 ARG = argv[1] if len(argv) > 1 else ""
 PREVIEW = [int(x) for x in ARG.split(":")] if ":" in ARG else None  # start:end:step, half size
 TEST = int(ARG) if ARG and not PREVIEW else None

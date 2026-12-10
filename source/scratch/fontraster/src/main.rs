@@ -7,11 +7,15 @@
 // Reads a font file, decodes a glyph's quadratic outline and animates how it becomes pixels:
 // points, curves, a scanline fill with crossings, then anti-aliased coverage at text size.
 //
-//   fontraster <out_dir> [--frames 240] [--every 1] [--font C:/Windows/Fonts/georgia.ttf] [--labels C:/Windows/Fonts/bahnschrift.ttf]
+//   fontraster <out_dir> [--frames 240] [--every 1] [--font <file.ttf>] [--labels <file.ttf>]
 //
+// Without --font and --labels it uses the first of SERIF_FONTS and SANS_FONTS found in MOTION_FONT_DIR,
+// then in the font folders of the system (Georgia and Bahnschrift on Windows).
 // Writes PPM frames (1280x720, 30 fps) for FFmpeg.
 
+use std::collections::VecDeque;
 use std::io::Write;
+use std::path::PathBuf;
 use std::time::Instant;
 
 const W: usize = 1280;
@@ -473,14 +477,57 @@ fn render(t: f32, glyph: &[Vec<Pt>], gfont: &Font, labels: &[Vec<f32>; 5], path:
     std::fs::File::create(path).unwrap().write_all(&out).unwrap();
 }
 
+const SERIF_FONTS: [&str; 4] = ["georgia.ttf", "DejaVuSerif.ttf", "LiberationSerif-Regular.ttf", "NotoSerif-Regular.ttf"];
+const SANS_FONTS: [&str; 5] = ["bahnschrift.ttf", "DejaVuSans.ttf", "LiberationSans-Regular.ttf", "Arial.ttf", "NotoSans-Regular.ttf"];
+const MAX_FONT_DIRS: usize = 4096;
+
+fn system_font_dirs() -> Vec<PathBuf> {
+    let env = |k: &str| std::env::var_os(k).filter(|v| !v.is_empty()).map(PathBuf::from);
+    let home = env("HOME").or_else(|| env("USERPROFILE")).unwrap_or_default();
+    if cfg!(windows) {
+        let windir = env("WINDIR").or_else(|| env("SystemRoot")).unwrap_or_else(|| PathBuf::from("C:\\Windows"));
+        let local = env("LOCALAPPDATA").unwrap_or_else(|| home.join("AppData").join("Local"));
+        return vec![windir.join("Fonts"), local.join("Microsoft").join("Windows").join("Fonts")];
+    }
+    vec!["/System/Library/Fonts".into(), "/Library/Fonts".into(), home.join("Library/Fonts"), "/usr/share/fonts".into(),
+        "/usr/local/share/fonts".into(), home.join(".local/share/fonts"), home.join(".fonts")]
+}
+
+fn find_in(roots: Vec<PathBuf>, names: &[&str]) -> Option<PathBuf> {
+    let mut queue = VecDeque::from(roots);
+    let mut best: Option<(usize, PathBuf)> = None;
+    for _ in 0..MAX_FONT_DIRS {
+        let Some(dir) = queue.pop_front() else { break };
+        let Ok(entries) = std::fs::read_dir(&dir) else { continue };
+        for e in entries.flatten() {
+            if e.file_type().is_ok_and(|t| t.is_dir()) {
+                queue.push_back(e.path());
+                continue;
+            }
+            let name = e.file_name().to_string_lossy().to_lowercase();
+            let rank = names.iter().position(|n| n.to_lowercase() == name);
+            if let Some(r) = rank.filter(|r| best.as_ref().is_none_or(|(b, _)| r < b)) { best = Some((r, e.path())); }
+        }
+    }
+    best.map(|(_, p)| p)
+}
+
+fn find_font(names: &[&str], flag: &str) -> String {
+    let override_dir = std::env::var_os("MOTION_FONT_DIR").filter(|v| !v.is_empty()).map(PathBuf::from);
+    let found = override_dir.and_then(|d| find_in(vec![d], names)).or_else(|| find_in(system_font_dirs(), names));
+    if let Some(p) = found { return p.to_string_lossy().into_owned(); }
+    eprintln!("fonts: no font found for {} ({}). Pass {} <file.ttf> or set MOTION_FONT_DIR to a folder with one of these files.", flag, names.join(", "), flag);
+    std::process::exit(1);
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let out = args.get(1).cloned().unwrap_or_else(|| "frames".into());
     let geti = |k: &str, d: usize| -> usize { args.iter().position(|a| a == k).and_then(|i| args.get(i + 1)).and_then(|s| s.parse().ok()).unwrap_or(d) };
-    let gets = |k: &str, d: &str| -> String { args.iter().position(|a| a == k).and_then(|i| args.get(i + 1)).cloned().unwrap_or_else(|| d.into()) };
+    let font_arg = |k: &str, names: &[&str]| -> String { args.iter().position(|a| a == k).and_then(|i| args.get(i + 1)).cloned().unwrap_or_else(|| find_font(names, k)) };
     let (frames, every) = (geti("--frames", 240), geti("--every", 1));
-    let gfont = Font::load(&gets("--font", "C:/Windows/Fonts/georgia.ttf"));
-    let lfont = Font::load(&gets("--labels", "C:/Windows/Fonts/bahnschrift.ttf"));
+    let gfont = Font::load(&font_arg("--font", &SERIF_FONTS));
+    let lfont = Font::load(&font_arg("--labels", &SANS_FONTS));
     std::fs::create_dir_all(&out).unwrap();
     let mut glyph = Vec::new();
     gfont.contours(gfont.index('&'), 0.0, 0.0, &mut glyph);

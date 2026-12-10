@@ -28,12 +28,17 @@
 import os
 import shutil
 import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+import fonts
 
 SRC = "../../media/reel/master/claude-motion-reel-master.mp4"
 OUT = "../../media/edit/datamosh.mp4"
 WORK = "../../_work/edit-datamosh"
-FONT = "C\\:/Windows/Fonts/bahnschrift.ttf"
-MONO = "C\\:/Windows/Fonts/consola.ttf"
+FONT = fonts.drawtext_font("display")
+MONO = fonts.drawtext_font("mono")
 
 A_IN, A_DUR = 30.9, 1.6      # shapes on cream paper
 B_IN, B_DUR = 38.5, 4.2      # instanced cube ocean, camera moving
@@ -101,14 +106,14 @@ print(f"frames {len(frames)}  cut {t_cut:.2f}s  bloom {t_bloom:.2f}-{t_bloom_end
 box = "drawbox=x=28:y=28:w=440:h=96:color=0x0b0b10@0.75:t=fill,drawbox=x=28:y=28:w=6:h=96:color=0x7a5cff:t=fill"
 vf = ",".join([
     box,
-    f"drawtext=fontfile='{FONT}':text='DATAMOSH':fontsize=40:fontcolor=0xf4efe6:x=50:y=38",
-    f"drawtext=fontfile='{MONO}':text='CLEAN SHOT A':fontsize=20:fontcolor=0x2bc4e6:x=52:y=90"
+    f"drawtext={FONT}:text='DATAMOSH':fontsize=40:fontcolor=0xf4efe6:x=50:y=38",
+    f"drawtext={MONO}:text='CLEAN SHOT A':fontsize=20:fontcolor=0x2bc4e6:x=52:y=90"
     f":enable='lt(t,{t_cut:.3f})'",
-    f"drawtext=fontfile='{MONO}':text='I-FRAME REMOVED':fontsize=20:fontcolor=0xff5a36:x=52:y=90"
+    f"drawtext={MONO}:text='I-FRAME REMOVED':fontsize=20:fontcolor=0xff5a36:x=52:y=90"
     f":enable='between(t,{t_cut:.3f},{t_bloom:.3f})'",
-    f"drawtext=fontfile='{MONO}':text='P-FRAME BLOOM x{BLOOM_N}':fontsize=20:fontcolor=0xffb020:x=52:y=90"
+    f"drawtext={MONO}:text='P-FRAME BLOOM x{BLOOM_N}':fontsize=20:fontcolor=0xffb020:x=52:y=90"
     f":enable='between(t,{t_bloom:.3f},{t_bloom_end:.3f})'",
-    f"drawtext=fontfile='{MONO}':text='MOTION OF SHOT B, PIXELS OF SHOT A':fontsize=20:fontcolor=0xffb020:x=52:y=90"
+    f"drawtext={MONO}:text='MOTION OF SHOT B, PIXELS OF SHOT A':fontsize=20:fontcolor=0xffb020:x=52:y=90"
     f":enable='gt(t,{t_bloom_end:.3f})'",
 ])
 run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-framerate", "30", "-f", "m4v", "-i", mosh,

@@ -3,6 +3,7 @@
   "private": true,
   "license": "MIT",
   "author": "Dor5hacham",
+  "engines": { "node": ">=22" },
   "description": "Renders the reel frames from reel.html with headless Chrome (render.mjs).",
   "dependencies": {
     "playwright-core": "^1.63.0"

@@ -3,8 +3,9 @@
 
 # Builds a Mantaflow FLIP liquid shot: a glossy coral stream pours onto a cream sphere,
 # coats it and spills across a dark studio floor. Bakes the fluid, then path traces it in Cycles
-# on the GPU (HIP when available) with motion blur: the domain caches mesh speed vectors, which
-# Cycles reads to blur the changing fluid surface itself, not only the camera move. The sim
+# on the GPU when available (HIP, OptiX, CUDA, Metal or oneAPI; CYCLES_DEVICE overrides) with
+# motion blur: the domain caches mesh speed vectors, which Cycles reads to blur the changing
+# fluid surface itself, not only the camera move. The sim
 # pre-rolls PREROLL frames so the stream already hits the sphere on the first rendered frame;
 # frames are written as f_0013.png onward (use ffmpeg -start_number).
 # The fluid cache goes to <out_dir>/cache and is rebaked on every run (a test run bakes only up
@@ -30,22 +31,13 @@ sc.render.fps = FPS
 sc.frame_start, sc.frame_end = F0, F1
 sc.render.resolution_x, sc.render.resolution_y = 1280, 720
 sc.render.engine = "CYCLES"
-# GPU through HIP; skip the CPU's integrated Radeon when a discrete card is present
-prefs = bpy.context.preferences.addons["cycles"].preferences
-device_ok = False
-try:
-    prefs.compute_device_type = "HIP"
-    prefs.get_devices()
-    gpus = [d for d in prefs.devices if d.type != "CPU"]
-    discrete = [d for d in gpus if "(TM) Graphics" not in d.name]
-    for d in prefs.devices:
-        d.use = d in (discrete or gpus)
-        device_ok = device_ok or (d.use and d.type == "HIP")
-except Exception as e:
-    print("HIP setup failed:", e)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common"))
+from cycles_gpu import pick_gpu
+
+GPU = pick_gpu()
 cy = sc.cycles
-cy.device = "GPU" if device_ok else "CPU"
-print("CYCLES RENDER DEVICE:", cy.device, "(HIP)" if device_ok else "(no HIP device)")
+cy.device = "GPU" if GPU else "CPU"
+print("CYCLES RENDER DEVICE:", cy.device, f"({GPU})" if GPU else "(no GPU device)")
 cy.samples = SAMPLES
 cy.use_adaptive_sampling = True
 cy.adaptive_threshold = 0.02

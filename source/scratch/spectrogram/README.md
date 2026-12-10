@@ -9,7 +9,7 @@ One Rust file with no crates that makes a sound whose spectrogram spells MOTION,
 - Picture: the spectrogram scrolls left up to a coral playhead, so the letters appear exactly when you hear them. Decibels map through navy, violet, coral, amber and cream; a waveform strip shows the samples, and faint lines mark every 1 kHz.
 
 ## Render
-Run these from this folder (`source/scratch/spectrogram`) in Git Bash. The font comes from `C:/Windows/Fonts`; pass `--font` to use another TrueType file. The program writes `audio.wav` (mono, 44.1 kHz) next to the frames.
+Run these from this folder (`source/scratch/spectrogram`) in bash (Git Bash on Windows). The font is the first of `bahnschrift.ttf`, `DejaVuSans.ttf`, `LiberationSans-Regular.ttf`, `Arial.ttf` and `NotoSans-Regular.ttf` that the program finds in `MOTION_FONT_DIR`, then in the font folders of the system, the same way as [`source/common/fonts.py`](../../common/README.md) (on Windows it finds Bahnschrift, as in the clip). Pass `--font` to use another TrueType file (with TrueType outlines, not CFF or `.ttc`). If it finds no font, it stops with a message that names the files. The program writes `audio.wav` (mono, 44.1 kHz) next to the frames.
 ```
 export CARGO_TARGET_DIR="$HOME/cargo-target"   # any folder outside the repo
 RUSTFLAGS="-C target-cpu=native" cargo build --release

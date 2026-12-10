@@ -24,7 +24,7 @@ Scripts that change existing footage with FFmpeg and Python. Each one writes a 1
 
 ## Run them
 
-You need [uv](https://docs.astral.sh/uv/) (it fetches the Python packages) and FFmpeg. The scripts load Bahnschrift or Consolas from `C:/Windows/Fonts`, so change those paths on another system. Run each command from this folder (`source/edit`) in Git Bash. A run overwrites the committed clip. The same command is in each file's header.
+You need [uv](https://docs.astral.sh/uv/) (it fetches the Python packages) and FFmpeg. The Python scripts draw their labels in Bahnschrift and Consolas, found by [`source/common/fonts.py`](../common/README.md) on Windows, macOS and Linux; without them they use a similar font, and `MOTION_FONT_DIR` sets a folder to search first. `color-grade.sh` gets its two fonts from the same file. Run each command from this folder (`source/edit`) in bash (Git Bash on Windows). A run overwrites the committed clip. The same command is in each file's header.
 
 ```
 uv run --with numpy --with pillow speed-ramp.py
