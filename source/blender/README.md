@@ -23,6 +23,12 @@ Each script builds one scene from nothing, bakes its simulation if it has one, a
 | `engrave.py` | `engrave.mp4` | V-bit engraves MOTION into an anodized block | Geometry Nodes carving (Geometry Proximity to a timed toolpath, Scene Time), text outlines sampled with `interpolate_bezier` |
 | `domino.py` | `domino.mp4` | 241 dominoes fall along a spiral to the center | Bullet rigid bodies that start deactivated, kinematic nudge, wave front read from the bake to aim the camera |
 | `skipping-stone.py` | `skipping-stone.mp4` | Stone skips seven times across a dusk pond, rings interfere | Wave equation solved in NumPy, frame-change handler writes the mesh, procedural sky and tree line in the world shader |
+| `anamorphic.py` | `anamorphic.mp4` | About a thousand floating tiles click into the word MOTION from one viewpoint only, then fall apart as the camera orbits on | Text mesh ray cast with `BVHTree` to sample a mosaic, tiles placed along key-camera rays and scaled by depth, NumPy frame-change handler (breathing and twist), light linking |
+| `zoetrope.py` | `zoetrope.mp4` | Three-tier zoetrope spins up, then the strobe fires and a bouncing ball, a flipping cube and a staggered tower come alive | 216 poses placed from Python, one rotation at exactly one slot per frame, keyframed motion-blur shutter, lamp energies and exposure (constant interpolation) |
+| `letter-pour.py` | `letter-pour.mp4` | Six sets of MOTION letters pour into a glass jar; the jar rocks back, tips, then lifts on its lip and shakes them out | Bullet rigid bodies (convex-hull letters, mesh jar after Solidify), kinematic jar moved with matrices about its edges, Fresnel glass (transparent and glossy mix) with transparent shadows |
+| `cymatics.py` | `cymatics.mp4` | 48,000 sand grains on a dark anodized Chladni plate leave the antinodes and draw four nodal figures in turn, shaken loose at each mode change | Grain random walk in NumPy with a step set by the plate amplitude, frame-change handler writes a vertex mesh, Geometry Nodes instances the grains, macro depth of field |
+| `harmonograph.py` | `harmonograph.mp4` | A copper funnel on a damped pendulum pours dark sand into a four-lobed rosette on pale sand; the camera tilts low to show the relief | Damped harmonograph path in NumPy, curve with a sand-ridge bevel object grown by its bevel end (mapped by resolution), Geometry Nodes grains revealed by Scene Time, pendulum rig keyed per frame |
+| `iron-filings.py` | `iron-filings.mp4` | 42,000 iron filings on paper turn to the field of a red and silver bar magnet that slides and turns under an acrylic shelf | Two-pole field, lagged alignment, standing and creep in NumPy, frame-change handler writes positions and rotation attributes, Geometry Nodes instances, Fresnel acrylic |
 
 Blender is licensed under the GNU GPL. These scripts only drive Blender through its Python API; the frames and clips Blender renders are not covered by the GPL.
 
@@ -37,17 +43,17 @@ export BLENDER="/c/Program Files/Blender Foundation/Blender 5.2/blender.exe"
 ffmpeg -framerate 30 -i "C:/temp/cloth/f_%04d.png" -c:v libx264 -crf 22 -preset slow -pix_fmt yuv420p -movflags +faststart ../../media/engine/cloth.mp4
 ```
 
-The last command overwrites the committed clip. The newer clips (`beat-speaker`, `domino`, `engrave`, `exploded-view`, `god-rays`, `skipping-stone`, `toon-line-art`, `vine-growth`) were encoded with `-crf 20`, the others with `-crf 22`.
+The last command overwrites the committed clip. The newer clips (`anamorphic`, `beat-speaker`, `cymatics`, `domino`, `engrave`, `exploded-view`, `god-rays`, `harmonograph`, `iron-filings`, `letter-pour`, `skipping-stone`, `toon-line-art`, `vine-growth`, `zoetrope`) were encoded with `-crf 20`, the others with `-crf 22`.
 
 Each script's header comment describes the scene and its arguments:
 
-- Some take one test frame, others a comma-separated list such as `30,90,150`. `softbody.py` also takes `start:end:step` for a half-size preview, and `domino.py` takes `bake` to simulate without rendering.
+- Some take one test frame, others a comma-separated list such as `30,90,150`. `softbody.py` also takes `start:end:step` for a half-size preview, and `domino.py` and `letter-pour.py` take `bake` to simulate without rendering.
 - `liquid.py` and `smoke-fire.py` pre-roll their simulation, so their frames start at `f_0013.png` and `f_0021.png`. Put `-start_number 13` or `-start_number 21` before `-i` in the FFmpeg command.
 - `beat-speaker.py` writes `beat.wav` next to its frames. Add it as a second input: `-i "<out_dir>/beat.wav" -c:a aac -shortest`.
 
 What to change on another machine:
 
-- `3d-logo.py` and `engrave.py` load Segoe UI Bold, and `exploded-view.py` loads Bahnschrift, from `C:\Windows\Fonts`.
+- `3d-logo.py`, `anamorphic.py`, `engrave.py` and `letter-pour.py` load Segoe UI Bold, and `exploded-view.py` loads Bahnschrift, from `C:\Windows\Fonts`.
 - The three Cycles scripts (`liquid.py`, `ocean.py`, `cycles-photoreal.py`) set up the GPU through AMD HIP only. Without a HIP device they render on the CPU (and the turntable drops from 160 to 48 samples). For an NVIDIA or Apple GPU, change `compute_device_type` in the script.
 
 ## Render times
