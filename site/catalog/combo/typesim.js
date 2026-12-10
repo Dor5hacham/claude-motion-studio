@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-// Type x simulation combo cards: a starling murmuration that writes, coral that grows inside letters, and a printed cloth banner that tears.
+// Type x simulation combo cards: a starling murmuration that writes, a word hidden in animal-skin Turing patterns, and a printed cloth banner that tears.
 (function () {
   const C = EX.C, W = 640, H = 360, FONT = 'Bahnschrift, "Segoe UI", sans-serif', TAU = Math.PI * 2;
   const mkCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -218,101 +218,110 @@
     },
   });
 
-  const RD_WORDS = ['GROW', 'CORAL', 'BLOOM'], RW = 640, RH = 360;
-  let rdGL = null;
+  const SK_WORDS = ['WILD', 'HIDE', 'PREY'], RW = 640, RH = 360, SK_OUT = 0.55, SK_IN = 0.45, SK_STAG = 0.14, SK_RISE = 0.9, SK_FEED = [0.03, 0.029];
+  const SK_KIT = [
+    { name: 'ZEBRA', light: [0.95, 0.92, 0.85], dark: [0.07, 0.06, 0.07], tint: [1.0, 0.82, 0.6] },
+    { name: 'LEOPARD', light: [0.9, 0.62, 0.28], dark: [0.17, 0.09, 0.05], tint: [1.0, 0.93, 0.75] },
+    { name: 'TIGER', light: [0.98, 0.47, 0.13], dark: [0.05, 0.04, 0.05], tint: [1.0, 0.95, 0.85] },
+  ];
+  let skGL = null;
 
-  function maskTex(gl, word) {
-    const c = mkCanvas(RW, RH), g = c.getContext('2d');
-    g.fillStyle = '#000'; g.fillRect(0, 0, RW, RH);
-    if (word) { fitFont(g, word, 700, 210, RW * 0.84); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(word, RW / 2, RH * 0.53); }
-    const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    return tex;
-  }
-
-  const RD_SIDE = 'float side(vec2 uv){float n=vnoise(uv*vec2(9.,5.))*.06;return 1.-smoothstep(uWipe-.02,uWipe+.02,uv.x+n);}';
-
-  function rdInit() {
-    const G = EX.G, gl = G.gl;
-    rdGL = {
-      masks: [''].concat(RD_WORDS).map(w => maskTex(gl, w)),
-      pp: G.pingpong(RW, RH, true, true),
-      clear: G.prog('void main(){o=vec4(1,0,0,1);}'),
-      step: G.prog(`uniform sampler2D uS,uA,uB; uniform float uF,uK,uWipe,uSeed; uniform vec3 uP; ${RD_SIDE}
-        void main(){vec2 px=1./uRes; vec4 s=texture(uS,vUv); vec2 c=s.rg; vec2 q=vUv*uRes;
+  function skInit() {
+    const G = EX.G, gl = G.gl, c = mkCanvas(RW, RH);
+    const mk = () => {
+      const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, RW, RH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      return tex;
+    };
+    skGL = {
+      mask: [mk(), mk()], cur: 0, c, g: c.getContext('2d'), pp: G.pingpong(RW, RH, true, true),
+      seed: G.prog('uniform float uSeed; void main(){float s=step(.97,hash21(floor(vUv*uRes/3.)+uSeed)); o=vec4(1.-.5*s,.5*s,0,1);}'),
+      step: G.prog(`uniform sampler2D uS,uM,uM0; uniform vec2 uIn,uOut; uniform vec3 uP; uniform float uSeed;
+        void main(){vec2 px=1./uRes; vec2 c=texture(uS,vUv).rg;
         vec2 lap=-c+.2*(texture(uS,vUv+vec2(px.x,0)).rg+texture(uS,vUv-vec2(px.x,0)).rg+texture(uS,vUv+vec2(0,px.y)).rg+texture(uS,vUv-vec2(0,px.y)).rg)
           +.05*(texture(uS,vUv+px).rg+texture(uS,vUv-px).rg+texture(uS,vUv+vec2(px.x,-px.y)).rg+texture(uS,vUv+vec2(-px.x,px.y)).rg);
-        float mb=texture(uB,vUv).r, m=mix(texture(uA,vUv).r,mb,side(vUv));
-        float pd=uP.z>0.?length(q-uP.xy):1e4; float cat=max(s.b*.9994,uP.z>0.?smoothstep(uP.z,uP.z*.35,pd):0.);
-        float alive=clamp(max(smoothstep(.3,.7,m),cat),0.,1.);
-        float f=mix(.02,uF,alive), k=mix(.068,uK,alive);
-        float a=c.r,b=c.g,abb=a*b*b; a+=lap.r-abb+f*(1.-a); b+=.5*lap.g+abb-(k+f)*b; b*=1.-.004*(1.-alive);
-        if(pd<2.5) b=1.;
-        float fr=abs(vUv.x+vnoise(vUv*vec2(9.,5.))*.06-uWipe);
-        if(fr<.008&&mb>.6&&hash21(floor(q/7.)+uSeed)>.93){a=.5; b=max(b,.9);}
-        o=vec4(clamp(a,0.,1.),clamp(b,0.,1.),cat,1);}`),
-      show: G.prog(`uniform sampler2D uS,uA,uB; uniform float uWipe; ${RD_SIDE}
+        vec2 fk=mix(uOut,uIn,smoothstep(.3,.7,texture(uM,vUv).r));
+        float a=c.r,b=c.g,abb=a*b*b; a+=lap.r-abb+fk.x*(1.-a); b+=.5*lap.g+abb-(fk.x+fk.y)*b;
+        if(uP.z>0.&&length(vUv*uRes-uP.xy)<uP.z) b=max(b,.8);
+        if(abs(texture(uM,vUv).r-texture(uM0,vUv).r)>.15){float s=step(.96,hash21(floor(vUv*uRes/3.)+uSeed)); a=1.-.5*s; b=.5*s;}
+        o=vec4(clamp(a,0.,1.),clamp(b,0.,1.),0,1);}`),
+      show: G.prog(`uniform sampler2D uS,uM; uniform vec3 uLi,uDk,uTi;
         void main(){vec2 px=1./vec2(${RW}.,${RH}.); float b=texture(uS,vUv).g;
         float bx=texture(uS,vUv+vec2(px.x,0)).g-texture(uS,vUv-vec2(px.x,0)).g, by=texture(uS,vUv+vec2(0,px.y)).g-texture(uS,vUv-vec2(0,px.y)).g;
-        vec3 n=normalize(vec3(-bx*7.,-by*7.,1.)); vec3 ld=normalize(vec3(-.5,.6,.75)); float l=dot(n,ld);
-        vec3 paper=vec3(.945,.915,.865)-fbm(vUv*vec2(150.,84.))*.05-fbm(vUv*vec2(5.,3.))*.05;
-        float sh=texture(uS,vUv+vec2(.007,-.011)).g; paper*=1.-.28*smoothstep(.08,.35,sh);
-        float mb=texture(uB,vUv).r, m=mix(texture(uA,vUv).r,mb,side(vUv));
-        float hatch=step(.72,fract((gl_FragCoord.x-gl_FragCoord.y)/7.))*smoothstep(.3,.7,m)*.08;
-        paper=mix(paper,vec3(.11,.11,.23),hatch+clamp(fwidth(m)*1.3,0.,1.)*.45);
-        float k=smoothstep(.1,.3,b);
-        vec3 coral=mix(vec3(.62,.1,.16),vec3(1.,.36,.22),smoothstep(.15,.3,b)); coral=mix(coral,vec3(1.,.7,.2),smoothstep(.32,.5,b));
-        vec3 col=coral*(.55+.6*max(l,0.))+pow(max(dot(reflect(-ld,n),vec3(0,0,1)),0.),18.)*.35;
-        col=mix(paper,col,k); vec2 v=vUv-.5; col*=1.-dot(v,v)*.45; o=vec4(col,1);}`),
+        vec3 n=normalize(vec3(-bx*3.,-by*3.,1.)); float l=dot(n,normalize(vec3(-.4,.5,.8)));
+        float m=smoothstep(.3,.7,texture(uM,vUv).r), hair=vnoise(vUv*vec2(40.,300.)+vec2(0.,vnoise(vUv*vec2(5.,3.))*6.));
+        float k=smoothstep(.2,.3,b+(hair-.5)*.06);
+        vec3 col=mix(uLi*mix(vec3(1),uTi,m*.55),uDk,k); col*=.8+.25*l+(hair-.5)*.12;
+        vec2 v=vUv-.5; col*=1.-dot(v,v)*.8; o=vec4(col,1);}`),
     };
   }
 
-  function rdOverlay(g, P, wipe, cyc) {
-    const ink = 'rgba(29,27,58,', marks = [[18, 18, 1, 1], [W - 18, 18, -1, 1], [18, H - 18, 1, -1], [W - 18, H - 18, -1, -1]];
-    g.strokeStyle = ink + '0.55)'; g.lineWidth = 1; g.beginPath();
-    for (let i = 0; i < 4; i++) { const m = marks[i]; g.moveTo(m[0], m[1] + 12 * m[3]); g.lineTo(m[0], m[1]); g.lineTo(m[0] + 12 * m[2], m[1]); }
-    g.stroke();
-    label(g, `SPECIMEN 0${(cyc % RD_WORDS.length) + 1}`, 30, 38, 11, 700, ink + '0.85)', 'left', 3);
-    label(g, 'Gray-Scott, grown inside a type mask', 30, 53, 10, 400, ink + '0.55)', 'left', 0.5);
-    label(g, `feed ${P.f.toFixed(4)}   kill ${P.k.toFixed(4)}`, W - 30, 38, 10, 600, ink + '0.7)', 'right', 1);
-    label(g, `next: ${RD_WORDS[cyc % RD_WORDS.length]}`, W - 30, 53, 10, 400, ink + '0.55)', 'right', 1);
-    g.strokeStyle = ink + '0.35)'; g.beginPath(); g.moveTo(40, H - 30); g.lineTo(W - 40, H - 30);
-    for (let i = 0; i <= 28; i++) { const x = 40 + i * (W - 80) / 28; g.moveTo(x, H - 30); g.lineTo(x, H - (i % 4 ? 34 : 38)); }
-    g.stroke();
-    if (wipe > 0 && wipe < 1) {
-      const x = wipe * W; g.strokeStyle = 'rgba(255,90,54,0.45)'; g.beginPath(); g.moveTo(x, 64); g.lineTo(x, H - 40); g.stroke();
-      g.fillStyle = C.coral; g.beginPath(); g.moveTo(x, H - 30); g.lineTo(x - 5, H - 21); g.lineTo(x + 5, H - 21); g.fill();
-      label(g, 'feed front', x, H - 9, 9, 600, 'rgba(255,90,54,0.9)', 'center', 1.5);
+  function skWord(g, word, ct, start, out) {
+    fitFont(g, word, 700, RH * 0.95, RW * 0.84); g.letterSpacing = '2px';
+    const ch = [...word], ws = ch.map(c => g.measureText(c).width + 2), tw = ws.reduce((a, b) => a + b, 0), base = RH * 0.78, lift = RH * 0.8;
+    let x = (RW - tw) / 2;
+    for (let i = 0; i < ch.length; i++) {
+      const k = EX.seg(ct, start + i * SK_STAG, start + i * SK_STAG + (out ? SK_OUT : SK_RISE));
+      const dy = out ? EX.ease.inExpo(k) * lift : (1 - EX.ease.expo(k)) * lift;
+      g.fillText(ch[i], x, base + dy); x += ws[i];
     }
+    g.letterSpacing = '0px';
   }
 
+  function skMask(R, cyc, ct) {
+    const g = R.g, n = SK_WORDS.length;
+    g.fillStyle = '#000'; g.fillRect(0, 0, RW, RH);
+    g.save(); g.beginPath(); g.rect(0, 0, RW, RH * 0.8); g.clip();
+    g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.filter = 'blur(2px)';
+    if (cyc > 0 && ct < SK_OUT + 0.6) skWord(g, SK_WORDS[(cyc - 1) % n], ct, 0, true);
+    skWord(g, SK_WORDS[cyc % n], ct, cyc > 0 ? SK_IN : 0.2, false);
+    g.restore();
+    R.cur = 1 - R.cur; const gl = EX.G.gl; gl.bindTexture(gl.TEXTURE_2D, R.mask[R.cur]); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, R.c); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  }
+
+  function skOverlay(g, P, cyc, ct) {
+    const kit = SK_KIT[cyc % SK_KIT.length], a = EX.clamp01(ct * 2) * 0.92;
+    g.fillStyle = 'rgba(11,11,16,0.62)'; g.fillRect(0, 0, W, 46);
+    label(g, `SKIN STUDY 0${(cyc % SK_KIT.length) + 1}  ${kit.name}`, 22, 20, 11, 700, `rgba(244,239,230,${a})`, 'left', 3);
+    label(g, 'Gray-Scott: spots inside the letters, stripes outside', 22, 36, 10, 400, 'rgba(244,239,230,0.65)', 'left', 0.5);
+    label(g, `spots  f ${SK_FEED[0]}  k ${P.kin.toFixed(4)}`, W - 22, 20, 10, 600, 'rgba(255,176,32,0.9)', 'right', 1);
+    label(g, `stripes  f ${SK_FEED[1]}  k ${P.kout.toFixed(4)}`, W - 22, 36, 10, 600, 'rgba(43,196,230,0.9)', 'right', 1);
+  }
+
+  const skMixKit = (cyc, ct) => {
+    const n = SK_KIT.length, a = SK_KIT[(cyc + n - 1) % n], b = SK_KIT[cyc % n], k = cyc === 0 ? 1 : EX.ease.inOut(EX.seg(ct, 0.2, 1.6));
+    const m = key => [0, 1, 2].map(i => EX.lerp(a[key][i], b[key][i], k));
+    return { uLi: m('light'), uDk: m('dark'), uTi: m('tint') };
+  };
+
   EX.add({
-    cat: 'combo', id: 'combo-typesim-coral', title: 'Coral that grows into letters', aka: 'reaction-diffusion type, Gray-Scott lettering, Turing pattern headline, organic type fill, growing logo',
-    tool: 'WebGL2 fragment shaders (Gray-Scott ping-pong in float textures, canvas-drawn type mask)', runs: 'GPU', mix: ['reaction', 'maskreveal'],
-    notice: 'A Gray-Scott reaction-diffusion runs on the GPU, but the feed and kill rates are read from a type mask: inside the letters they make coral, outside they starve it, so the pattern can only live in the word. A feed front sweeps across the specimen, swaps the mask for the next word and drops seeds as it goes, so the old coral starves where the new letters are not and spreads where they are. Press and drag to lay a catalyst trail that coral follows out of the letters for a moment.',
-    use: 'organic logo reveals, biotech and science brands, generative posters, slow ambient titles',
-    params: [{ key: 'f', label: 'Feed in letters', min: 0.03, max: 0.07, step: 0.0005, value: 0.0545, dec: 4 }, { key: 'k', label: 'Kill in letters', min: 0.055, max: 0.068, step: 0.0005, value: 0.062, dec: 4 }, { key: 'rate', label: 'Growth speed', min: 4, max: 32, step: 1, value: 18, unit: ' steps/frame' }, { key: 'hold', label: 'Time per word', min: 6, max: 16, step: 1, value: 10, unit: ' s' }],
-    prompt: 'Reaction-diffusion type: a Gray-Scott simulation on the GPU (ping-pong float textures, {rate}) whose feed and kill rates come from a canvas-drawn mask of the words GROW, CORAL, BLOOM: feed {f} and kill {k} inside the letters, starving values outside, so coral grows only inside the type; every {hold} a noisy feed front sweeps left to right, swaps the mask for the next word and drops seeds, the old coral starves and the new word fills in; embossed coral to amber on cream paper with a drop shadow, hatched ghost letters and hairline outlines, specimen labels, crop marks and a ruler; pointer drag lays a fading catalyst trail.',
+    cat: 'combo', id: 'combo-typesim-coral', title: 'A word hidden in animal skin', aka: 'Turing pattern type, reaction-diffusion lettering, zebra and leopard print headline, animal-print reveal, Gray-Scott regimes',
+    tool: 'WebGL2 fragment shaders (Gray-Scott ping-pong in float textures, canvas-drawn letter mask)', runs: 'GPU', mix: ['reaction', 'maskreveal'],
+    notice: 'One Gray-Scott reaction-diffusion covers the frame like a hide, but its feed and kill rates come from a mask: outside the letters they settle into stripes, inside into spots, so the word is written by the kind of pattern, with only a faint tint and no outline. The mask is a masked letter reveal: the old word drops out of a slot letter by letter and the new one rises in with a stagger, and wherever a letter passes, the skin is wiped and regrows from fresh seeds in the right pattern, while the palette turns from zebra to leopard to tiger. Drag to scratch new marks into the skin.',
+    use: 'fashion and animal-print brands, wildlife and documentary titles, hidden-word posters, slow ambient backgrounds',
+    params: [{ key: 'kin', label: 'Kill in letters (spots)', min: 0.059, max: 0.0615, step: 0.0005, value: 0.06, dec: 4 }, { key: 'kout', label: 'Kill outside (stripes)', min: 0.054, max: 0.062, step: 0.0005, value: 0.057, dec: 4 }, { key: 'rate', label: 'Growth speed', min: 4, max: 48, step: 1, value: 28, unit: ' steps/frame' }, { key: 'hold', label: 'Time per word', min: 6, max: 16, step: 1, value: 9, unit: ' s' }],
+    prompt: 'A word hidden in animal skin: one Gray-Scott reaction-diffusion (640 x 360 ping-pong float textures, {rate}) fills the frame; a canvas-drawn mask of the words WILD, HIDE, PREY picks the regime, feed 0.03 and kill {kin} inside the letters for spots, feed 0.029 and kill {kout} outside for labyrinth stripes, so the word reads as a patch of spots in a striped hide, with a faint lighter tint and no outline. Every {hold} the mask runs a masked letter reveal: the old letters drop out of a slot with a stagger and the new ones rise in with ease-out-expo, and every cell a moving letter passes over is cleared and reseeded, so the hide regrows spots inside the new word and stripes where the old one was. Shade it as fur with fine hair streaks and a soft emboss, palette crossfading zebra (cream and black), leopard (gold and dark brown), tiger (orange and black); field-guide labels on a dark top bar; pointer drag scratches new marks.',
     setup(stage, L) {
       const G = EX.G; if (!G.gl) return noGL(stage);
       const ctx = /** @type {HTMLCanvasElement} */ (stage).getContext('2d');
-      if (!rdGL) rdInit();
-      const R = rdGL, ptr = [0, 0, 0]; let seed = 0;
-      G.draw(R.clear, R.pp.write, {}); R.pp.swap();
+      if (!skGL) skInit();
+      const R = skGL, ptr = [0, 0, 0]; let seeded = false, maskAt = -1;
       stage.style.touchAction = 'none';
       const move = e => { const p = toStage(stage, e); ptr[0] = p[0] * RW / W; ptr[1] = (1 - p[1] / H) * RH; };
-      stage.addEventListener('pointerdown', e => { move(e); ptr[2] = 16; });
+      stage.addEventListener('pointerdown', e => { move(e); ptr[2] = 6; });
       stage.addEventListener('pointermove', move);
       const up = () => { ptr[2] = 0; }; stage.addEventListener('pointerup', up); stage.addEventListener('pointerleave', up); stage.addEventListener('pointercancel', up);
       return t => {
-        const P = L.p, cyc = Math.floor(t / P.hold), ct = t - cyc * P.hold, n = RD_WORDS.length;
-        const wipe = EX.lerp(-0.1, 1.1, EX.ease.inOut(EX.seg(ct, 0.3, 3.3)));
-        const A = cyc === 0 ? R.masks[0] : R.masks[1 + (cyc - 1) % n], B = R.masks[1 + cyc % n];
-        for (let i = 0; i < Math.round(P.rate); i++) { G.draw(R.step, R.pp.write, { uS: R.pp.read, uA: A, uB: B, uF: P.f, uK: P.k, uWipe: wipe, uSeed: (seed++ % 9973) * 1.37, uP: ptr }); R.pp.swap(); }
-        G.draw(R.show, null, { uS: R.pp.read, uA: A, uB: B, uWipe: wipe }, W, H); G.copy(ctx, W, H);
-        rdOverlay(ctx, P, wipe, cyc);
+        const P = L.p, cyc = Math.floor(t / P.hold), ct = t - cyc * P.hold;
+        if (!seeded) { G.draw(R.seed, R.pp.write, { uSeed: 7 }); R.pp.swap(); seeded = true; }
+        const m0 = R.mask[R.cur], fresh = ct < 2.4 || maskAt !== cyc;
+        if (fresh) { skMask(R, cyc, ct); maskAt = cyc; }
+        const m = R.mask[R.cur], u = { uS: null, uM: m, uM0: fresh ? m0 : m, uIn: [SK_FEED[0], P.kin], uOut: [SK_FEED[1], P.kout], uP: ptr, uSeed: (t * 61) % 997 };
+        for (let i = 0; i < Math.round(P.rate); i++) { u.uS = R.pp.read; G.draw(R.step, R.pp.write, u); R.pp.swap(); }
+        G.draw(R.show, null, Object.assign({ uS: R.pp.read, uM: m }, skMixKit(cyc, ct)), W, H); G.copy(ctx, W, H);
+        skOverlay(ctx, P, cyc, ct);
       };
     },
   });
