@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
+# SPDX-License-Identifier: MIT
+# Issue form for an idea for a new card.
+name: Card idea
+description: Suggest a technique that the page does not show yet.
+labels: [idea]
+body:
+  - type: markdown
+    attributes:
+      value: Every card must be unique. Before you send an idea, search the page and the catalog in the README for a near-duplicate.
+  - type: input
+    id: technique
+    attributes:
+      label: Technique
+      description: Its proper name, and other names that people use for it.
+      placeholder: Verlet cloth, also mass-spring cloth
+    validations:
+      required: true
+  - type: dropdown
+    id: section
+    attributes:
+      label: Section
+      options:
+        - Playground
+        - Combos
+        - Art styles in motion
+        - Text in motion
+        - 2D motion graphics
+        - App and web UI motion
+        - Simulation and generative art
+        - GPU shaders
+        - Sound and motion
+        - Animation libraries
+        - 3D engines (Blender, Unreal)
+        - Code-to-video tools
+        - Editing and post-production
+        - Built from scratch
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: new
+    attributes:
+      label: Why it is new
+      description: Which cards are the closest to it, and what this technique shows that they do not.
+    validations:
+      required: true
+  - type: textarea
+    id: reference
+    attributes:
+      label: Description or reference
+      description: What it looks like and what it is good for. A link to a description is welcome. Do not ask for a copy of a specific artwork.
