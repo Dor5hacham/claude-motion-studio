@@ -72,7 +72,7 @@ Created by Dor Shacham (Dor5hacham) with Claude Code (Opus 5.5). No stock footag
 git clone --depth 1 https://github.com/Dor5hacham/claude-motion-studio.git
 ```
 
-`--depth 1` skips the history, and still downloads about 760 MB (1.6 GB on disk), mostly previews and video. To get only the page, take the 283 MB ZIP from release [v2.0](https://github.com/Dor5hacham/claude-motion-studio/releases/tag/v2.0).
+`--depth 1` skips the history, and still downloads about 890 MB (1.8 GB on disk), mostly previews and video. To get only the page, take the 283 MB ZIP from release [v2.0](https://github.com/Dor5hacham/claude-motion-studio/releases/tag/v2.0).
 
 | I want to | Do this |
 |---|---|
@@ -1371,6 +1371,7 @@ Fonts: several renders use Windows fonts from `C:/Windows/Fonts`.
 ```
 index.html              Motion Studio: the whole resource in one offline page
 README.md               this page
+CHANGELOG.md            what changed in each version
 CATALOG.md              the list of preview pages (generated)
 catalog/                one page per section: previews and prompts (generated)
 docs/                   tutorial and cheat sheet (copied into this README)
