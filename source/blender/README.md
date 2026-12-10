@@ -29,6 +29,9 @@ Each script builds one scene from nothing, bakes its simulation if it has one, a
 | `cymatics.py` | `cymatics.mp4` | 48,000 sand grains on a dark anodized Chladni plate leave the antinodes and draw four nodal figures in turn, shaken loose at each mode change | Grain random walk in NumPy with a step set by the plate amplitude, frame-change handler writes a vertex mesh, Geometry Nodes instances the grains, macro depth of field |
 | `harmonograph.py` | `harmonograph.mp4` | A copper funnel on a damped pendulum pours dark sand into a four-lobed rosette on pale sand; the camera tilts low to show the relief | Damped harmonograph path in NumPy, curve with a sand-ridge bevel object grown by its bevel end (mapped by resolution), Geometry Nodes grains revealed by Scene Time, pendulum rig keyed per frame |
 | `iron-filings.py` | `iron-filings.mp4` | 42,000 iron filings on paper turn to the field of a red and silver bar magnet that slides and turns under an acrylic shelf | Two-pole field, lagged alignment, standing and creep in NumPy, frame-change handler writes positions and rotation attributes, Geometry Nodes instances, Fresnel acrylic |
+| `ferrofluid.py` | `ferrofluid.mp4` | Black ferrofluid on a glass stage gathers into a mound and grows a hexagonal field of spikes as a magnet rises under it, then the spikes shoot up and lean out when the magnet snaps to the glass | Spike lattice with damped springs in NumPy, frame-change handler writes a 307,201-vertex polar mesh, light linking (rim strips on the fluid and stage only), camera-only world color |
+| `kinetic-sand.py` | `kinetic-sand.mp4` | A bench scraper cuts a five-layer kinetic sand block four times, then the eight outer pieces topple outward into a striped pinwheel with a soft squash | Pieces pivoting on their outer bottom edges, rest-position attribute for stripes and grain, staggered keyframed topple with squash and slump |
+| `paper-lanterns.py` | `paper-lanterns.mp4` | Forty paper sky lanterns lift off a dusk lake and climb in a light wind, mirrored in the rippled water | Keyframed lanterns with point lights, 4D noise flicker in the emission, height-layered mist volume, tree-line ridges from summed sines, compositor Bloom (Blender 5 compositor node group) |
 
 Blender is licensed under the GNU GPL. These scripts only drive Blender through its Python API; the frames and clips Blender renders are not covered by the GPL.
 
@@ -50,7 +53,7 @@ If `BLENDER` is not set, the commands run `blender` from your `PATH`:
 ffmpeg -framerate 30 -i _work/cloth/f_%04d.png -c:v libx264 -crf 22 -preset slow -pix_fmt yuv420p -movflags +faststart media/engine/cloth.mp4
 ```
 
-The scripts resolve a relative output folder such as `_work/cloth` against the current folder. The last command overwrites the committed clip. Delete `_work/cloth` when done. The newer clips (`anamorphic`, `beat-speaker`, `cymatics`, `domino`, `engrave`, `exploded-view`, `god-rays`, `harmonograph`, `iron-filings`, `letter-pour`, `skipping-stone`, `toon-line-art`, `vine-growth`, `zoetrope`) were encoded with `-crf 20`, the others with `-crf 22`.
+The scripts resolve a relative output folder such as `_work/cloth` against the current folder. The last command overwrites the committed clip. Delete `_work/cloth` when done. The newer clips (`anamorphic`, `beat-speaker`, `cymatics`, `domino`, `engrave`, `exploded-view`, `ferrofluid`, `god-rays`, `harmonograph`, `iron-filings`, `kinetic-sand`, `letter-pour`, `paper-lanterns`, `skipping-stone`, `toon-line-art`, `vine-growth`, `zoetrope`) were encoded with `-crf 20`, the others with `-crf 22`.
 
 Each script's header comment describes the scene and its arguments:
 
