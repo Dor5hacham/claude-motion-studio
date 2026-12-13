@@ -1,0 +1,15 @@
+/**
+ * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
+ * SPDX-License-Identifier: MIT
+ */
+
+/* Page breakpoints: the drawer under 1100 px and the phone layout. */
+@media (max-width:1400px){.search{width:220px}header.top .crumb{display:none}}
+/* Under 1100 px the sidebar is a drawer below the header (hidden from Tab while closed), the chapter tabs and the
+   filter row scroll sideways in one row. */
+@media (max-width:1100px){nav.side{top:var(--hdr,0px);transform:translateX(-100%);visibility:hidden;transition:transform .2s,visibility 0s .2s;box-shadow:0 0 40px var(--shadow-color)}nav.side.open{transform:none;visibility:visible;transition:transform .2s}header.top .menu{display:inline-block}.chapters{flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}.search{width:auto;flex:1 1 160px;min-width:0;max-width:300px}.filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 18px}.filters>*{flex:none}header.top{padding:10px 76px 10px 18px}.totop{right:18px}header.top,main{margin-left:0}.part{padding:22px 20px 20px 24px}.part b{font-size:34px}main{padding:0 18px 80px}.grid2,.grid3,.builder,.anatomy,.pg,.moods{grid-template-columns:1fr}.gloss{columns:1}}
+/* Phones: the search box gets its own header row, and tables use fixed columns so long words break instead of
+   widening the page. */
+@media (max-width:700px){header.top{padding-top:8px;padding-bottom:8px;row-gap:8px}.totop{top:8px}.chapters{flex:1 1 0}.search{flex-basis:100%;max-width:none}.chapters a{padding:6px 8px;letter-spacing:.5px}
+  table{table-layout:fixed;font-size:12.5px}th,td{padding:7px 4px;overflow-wrap:anywhere}th{letter-spacing:.5px;font-size:10.5px}td .tag{letter-spacing:0;padding:1px 4px;font-size:10.5px}
+  #tech-index td .proofopen{display:block;margin:4px 0 0;white-space:normal}#tech-index thead th:nth-child(1){width:34%}#tech-index thead th:nth-child(2){width:30%}#tech-index thead th:nth-child(3){width:56px}#tech-index tr.grp th{font-size:18px;padding:22px 4px 6px}}

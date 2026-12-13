@@ -28,7 +28,7 @@ The full card API is in the [developer guide](site/README.md). The essentials:
    | Combos (combo) | `site/catalog/combo/` |
    | Art styles (style) | `site/catalog/styles/` |
 
-   A new file needs its own classic `<script>` tag in `index.html`, after `core.js` and before `site.js`.
+   A new file needs its own classic `<script>` tag in `index.html`, after `site/catalog/core.js` and before `site/page/core.js`.
 2. Fill in the fields: `cat` (the section), `id` (the card becomes `index.html#ex-<id>`), `title`, `aka`, `tool`, `runs` (CPU, GPU, WEB or ENGINE), `notice` (what you see and how it works, in 2 or 3 plain sentences), `use`, `prompt` and `setup(stage, L)`, which returns the frame function `(t, dt) => {...}`.
 3. Write a `prompt` that someone can copy into Claude Code to make the same thing. If the card has sliders in `params`, put each slider in the prompt as `{key}`: the page replaces it with the current value. The check fails on a `{placeholder}` with no slider.
 4. Start every new file with the license header of the project:
