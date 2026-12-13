@@ -6,13 +6,15 @@
 // The galley proof sheet: one catalog card's notes and its full prompt, every number marked, slider values live.
 (function () {
   const WIDE = '(min-width:1380px)', MAX_FIXED = 6, COPIED_MS = 1200;
-  const NUM = /(?<![\w#.])-?\d+(?:[.,]\d+)*(?:\s?(?:x\s?\d+(?:\.\d+)?|BPM|fps|px|ms|seconds?|s|degrees|deg|%|k|cm|m|frames))?(?!\w)/g;
-  const KINDS = [{ re: /BPM/, kind: 'tempo' }, { re: /fps/, kind: 'frame rate' }, { re: /x\s?\d/, kind: 'size or count' }, { re: /deg/, kind: 'angle' }, { re: /px|cm|\dm$|\sm$/, kind: 'size' }, { re: /%/, kind: 'amount' }, { re: /(k|frames)$/, kind: 'count' }, { re: /^\d{4}s$/, kind: 'decade' }, { re: /(ms|seconds?|\ds|\ss)$/, kind: 'duration' }];
+  const NUM = /(?<![\w#.])-?\d+(?:[.,]\d+)*(?:\s?(?:x\s?\d+(?:\.\d+)?|x|BPM|fps|px|ms|seconds?|s|degrees|deg|%|k|K|p|cm|m|frames))?(?!\w)/g;
+  const KINDS = [{ re: /BPM/, kind: 'tempo' }, { re: /fps/, kind: 'frame rate' }, { re: /x\s?\d/, kind: 'size or count' }, { re: /\dx$/, kind: 'multiplier' }, { re: /\d(p|K)$/, kind: 'size' }, { re: /deg/, kind: 'angle' }, { re: /px|cm|\dm$|\sm$/, kind: 'size' }, { re: /%/, kind: 'amount' }, { re: /(k|frames)$/, kind: 'count' }, { re: /^\d{4}s$/, kind: 'decade' }, { re: /(ms|seconds?|\ds|\ss)$/, kind: 'duration' }];
   const wide = matchMedia(WIDE);
   /** @type {{ card: HTMLElement, d: any, L: any, marks: { key: string, text: HTMLElement, val: HTMLElement, inp: HTMLInputElement }[] } | null} */
   let cur = null;
   /** @type {HTMLElement | null} */
   let opener = null;
+  /** @type {HTMLElement | null} */
+  let openedCard = null;
 
   const scrim = document.createElement('div');
   const sheet = document.createElement('aside');
@@ -130,6 +132,7 @@
     const modal = !sheet.hidden && !wide.matches;
     if (modal) sheet.setAttribute('aria-modal', 'true'); else sheet.removeAttribute('aria-modal');
     document.querySelectorAll('main, nav.side, header.top, .totop').forEach(el => { /** @type {HTMLElement} */ (el).inert = modal; });
+    if (modal && !sheet.contains(document.activeElement)) closeB.focus({ preventScroll: true });
   }
 
   function bringIntoView(card) {
@@ -141,7 +144,7 @@
   function open(card, from, scroll) {
     if (!card) return;
     if (cur && cur.card === card && !sheet.hidden) { close(); return; }
-    opener = from;
+    opener = from; openedCard = card;
     show(card, scroll);
     closeB.focus();
   }
@@ -150,11 +153,12 @@
     if (!cur) return;
     const card = cur.card, own = /** @type {HTMLElement | null} */ (card.querySelector('.proofopen'));
     card.removeEventListener('input', refresh); card.classList.remove('proofing');
-    const back = opener && opener.isConnected && (opener.dataset.proof || opener.closest('article.ex') === card) ? opener : (own && own.getClientRects().length ? own : opener);
+    const seen = el => !!el && el.isConnected && el.getClientRects().length > 0;
+    const back = [card === openedCard ? opener : own, card === openedCard ? own : opener].find(seen) || null;
     cur = null;
     keep(back, () => { sheet.hidden = true; scrim.hidden = true; document.body.classList.remove('galley-open'); setModal(); });
-    if (back && back.isConnected) back.focus({ preventScroll: true });
-    opener = null;
+    if (back) back.focus({ preventScroll: true });
+    opener = null; openedCard = null;
   }
 
   function step(dir) {
@@ -190,8 +194,10 @@
   document.addEventListener('keydown', e => {
     if (sheet.hidden || e.defaultPrevented) return;
     const menuOpen = document.querySelector('nav.side.open');
-    if (e.key === 'Escape' && !menuOpen) { close(); return; }
-    const inSheet = sheet.contains(document.activeElement), inRange = document.activeElement instanceof HTMLInputElement;
+    const inSheet = sheet.contains(document.activeElement), act = document.activeElement;
+    const mine = inSheet || act === document.body || (cur && cur.card.contains(act)) || !wide.matches;
+    if (e.key === 'Escape' && !menuOpen && mine) { close(); return; }
+    const inRange = act instanceof HTMLInputElement;
     if (inSheet && !inRange && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1); }
   });
 })();
