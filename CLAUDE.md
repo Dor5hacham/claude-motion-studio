@@ -3,8 +3,8 @@
 A motion-design showcase and tutorial: a code-made reel, one offline page (`index.html`) that teaches motion and runs every technique, and a README that is the tutorial and cheat sheet.
 
 ## Layout
-- `index.html`: the whole site. Learn sections + catalog (with Combos) + make (with the Motion workbench, the Director and the brand motion kit) + reference. Opens from `file://`.
-- `site/`: page code. Developer guide: `site/README.md` (card API, sliders, adding clips). Cards live in `site/catalog/techniques/`, `site/catalog/play/` (Playground toys), `site/catalog/combo/` (combo cards) and `site/catalog/styles/` (art style cards); the card runtime and the clip catalog stay in `site/catalog/`.
+- `index.html`: the whole site. Front page + Learn sections + catalog (with Combos) + make (with the Motion workbench, the Director and the brand motion kit) + reference. It shows one section at a time; `index.html?view=all` shows all sections as one scroll. Opens from `file://`.
+- `site/`: page code. Developer guide: `site/README.md` (card API, sliders, adding clips). Styles in `site/css/` and `site/themes.css`, page wiring in `site/page/` (one file per feature), the galley proof sheet in `site/galley.js`. Cards live in `site/catalog/techniques/`, `site/catalog/play/` (Playground toys), `site/catalog/combo/` (combo cards) and `site/catalog/styles/` (art style cards); the card runtime and the clip catalog stay in `site/catalog/`.
 - `media/`: clips (`clips/`, `engine/`, `tools/`, `edit/`), the page's highlight previews (`highlights/`), the four reels (`reel/`; the masters in `reel/master/` are git-ignored and published as release assets).
 - `readme/`: everything only `README.md` needs, apart from the page's files: art, preview GIFs and posters (`assets/`), the catalog pages, and the tutorial and cheat sheet sources. `index.html` loads nothing from it.
 - `source/`: how every clip was made (`reel/`, `reel2/`, `reel3/`, `reel4/`, `blender/`, `unreal/`, `tools/`, `edit/`, `scratch/`, `libs/`, `styles/` with the art style research and rules, and `common/` with the shared font finder and Cycles GPU picker). Each folder has a README.
@@ -23,16 +23,19 @@ Run from the repository root, in bash or PowerShell. On macOS and Linux, `python
 ```
 npm run check                                   # all of the steps below, in order (scripts/check_all.mjs)
 npm run check:fast                              # the same without the browser site check; CI runs this on every pull request
+npm run check:quick                             # only the site check, without the one-by-one card renders
 ```
 The steps, one by one:
 ```
 python scripts/build_catalog.py                 # fails if a clip is not on the page
-npm i --prefix scripts
+git diff --exit-code -- site/catalog/clips.js   # fails if the build changed clips.js: commit it
 uvx ruff check --select F,E9 --ignore F403,F405 source scripts
 npx -y -p typescript@7 tsc -p site              # settings in site/tsconfig.json
 python scripts/check_links.py                   # every relative link and image in the Markdown files and index.html
+npm i --prefix scripts
 node scripts/check_site.mjs                     # coverage, vendor files, videos, console errors, every card renders
 ```
+`node scripts/check_site.mjs --filter <text>` renders only the cards whose id contains the text, and `--quick` renders none of them one by one; every other site check still runs.
 After catalog or clip changes, regenerate the README with `npm run readme`, which runs in this order: `node scripts/export_catalog.mjs`, `node scripts/make_readme_media.mjs`, `node scripts/make_readme_art.mjs`, `python scripts/build_readme.py`. Then delete `scripts/node_modules/`, `scripts/catalog.json` and `_work/`.
 
 ## Your machine

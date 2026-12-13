@@ -128,7 +128,7 @@
       <div class="reel-cap"><b>Reel 4: recipes</b><span>77 s, 36 combos, each built from its ingredients on the beat.</span></div>
       <details><summary>How it was made and the prompt</summary>
         <p class="dim">Each hero shot opens with its recipe: the names of the cards it is built from appear on the beat and resolve with an "=" into the combo, which then plays full screen. Then walls of nine and all 36 at once, every cut on the beat of a new 124 BPM track in F minor synthesized in Python. The combos run live in <a href="#combo">Combos</a>; how it was made is in <code>source/reel4</code>.</p>
-        <pre><button class="copy">Copy</button>Make a 75 s 1080p30 showreel of my 36 combo cards. Render each card frame by frame in headless Chrome on a virtual clock. For 14 hero cards, open with a 2-beat recipe: the titles of the techniques it combines pop in as Bahnschrift type, one per beat, then an "=" appears and the card grows out of it to full screen for 6 beats, with a lower third that names the combo and its ingredients. Then eight 3x3 walls of 2 beats and a 6x6 wall of all 36 for 16 beats. Cut on the beat of a new 124 BPM track in F minor synthesized in NumPy: a mallet note per ingredient, a bell on the "=", a hit on every cut and a riser into the big wall. Show me contact sheets and a 540p draft before the full render.</pre>
+        <pre class="prompt"><button class="copy">Copy</button>Make a 75 s 1080p30 showreel of my 36 combo cards. Render each card frame by frame in headless Chrome on a virtual clock. For 14 hero cards, open with a 2-beat recipe: the titles of the techniques it combines pop in as Bahnschrift type, one per beat, then an "=" appears and the card grows out of it to full screen for 6 beats, with a lower third that names the combo and its ingredients. Then eight 3x3 walls of 2 beats and a 6x6 wall of all 36 for 16 beats. Cut on the beat of a new 124 BPM track in F minor synthesized in NumPy: a mallet note per ingredient, a bell on the "=", a hit on every cut and a riser into the big wall. Show me contact sheets and a 540p draft before the full render.</pre>
       </details>
     </div>
     <div class="reel-tile">
@@ -136,7 +136,7 @@
       <div class="reel-cap"><b>Reel 3: the Playground</b><span>90 s, 230 toys played by a scripted cursor.</span></div>
       <details><summary>How it was made and the prompt</summary>
         <p class="dim">It has 25 full-screen shots, walls of nine, then every toy at once. A scripted cursor plays each toy and every cut is on the beat of a 120 BPM track synthesized in Python. The toys run live in the <a href="#play">Playground</a>; how it was made is in <code>source/reel3</code>.</p>
-        <pre><button class="copy">Copy</button>Make a 90 s 1080p60 showreel of all 230 Playground toys. Render each toy frame by frame in headless Chrome on a virtual clock with seeded random numbers, and play it with a scripted pointer that has a visible cursor. Show 25 of the best toys full screen, redrawn at three times the resolution, and every toy in 3x3 walls at native pixels, then all 230 at once. Cut on the beat of a new 120 BPM track synthesized in NumPy, with a mallet hit on every cut. Style it like a motion editor: title and end cards with tracks, clip blocks and a playhead on #0b0b10. Show me contact sheets before the full render.</pre>
+        <pre class="prompt"><button class="copy">Copy</button>Make a 90 s 1080p60 showreel of all 230 Playground toys. Render each toy frame by frame in headless Chrome on a virtual clock with seeded random numbers, and play it with a scripted pointer that has a visible cursor. Show 25 of the best toys full screen, redrawn at three times the resolution, and every toy in 3x3 walls at native pixels, then all 230 at once. Cut on the beat of a new 120 BPM track synthesized in NumPy, with a mallet hit on every cut. Style it like a motion editor: title and end cards with tracks, clip blocks and a playhead on #0b0b10. Show me contact sheets before the full render.</pre>
       </details>
     </div>
     <div class="reel-tile">
@@ -144,7 +144,7 @@
       <div class="reel-cap"><b>Reel 2: the second set</b><span>42 s, 29 clips, every cut on a 120 BPM beat.</span></div>
       <details><summary>How it was made and the prompt</summary>
         <p class="dim">Every cut is on the beat of a 120 BPM track synthesized in Python. The clips run in full in the catalog below; how it was cut is in <code>source/reel2</code>.</p>
-        <pre><button class="copy">Copy</button>Make a 42 s 1080p showreel of 29 clips with an original 120 BPM track synthesized in NumPy: kick, clap, hats, bass, a detuned saw pad, an arpeggio, a riser and snare roll before the drop, and an ending hit. Every cut lands on a beat. Use one cut per bar while it builds, one cut per beat after the drop with a white flash and 14% zoom punch on downbeats, and one long shot at the end. Open with a 3 s Bahnschrift title card on #0b0b10 with a coral bar. Close on an end card that fades to black. Scale the clips up with lanczos and render with FFmpeg.</pre>
+        <pre class="prompt"><button class="copy">Copy</button>Make a 42 s 1080p showreel of 29 clips with an original 120 BPM track synthesized in NumPy: kick, clap, hats, bass, a detuned saw pad, an arpeggio, a riser and snare roll before the drop, and an ending hit. Every cut lands on a beat. Use one cut per bar while it builds, one cut per beat after the drop with a white flash and 14% zoom punch on downbeats, and one long shot at the end. Open with a 3 s Bahnschrift title card on #0b0b10 with a coral bar. Close on an end card that fades to black. Scale the clips up with lanczos and render with FFmpeg.</pre>
       </details>
     </div>
     <div class="reel-tile">
@@ -160,10 +160,10 @@
 <section class="sec" id="pipeline">
   <div class="platehead"><h2><span class="n">00</span>How a video gets made</h2><p class="lead">Claude does not paint pixels and does not call an AI video generator. It writes a program or a scene file, a renderer runs it once per frame, and FFmpeg joins the frames and the sound into a video.</p></div>
   <div class="pipeline">
-    <div class="step"><b style="color:var(--coral)">1 · YOU</b>Describe the result: length, look, techniques, timing.</div><div class="arrow">&rarr;</div>
-    <div class="step"><b style="color:var(--amber)">2 · CLAUDE</b>Writes code (shaders, Canvas, React, Python) or builds a scene in Blender.</div><div class="arrow">&rarr;</div>
-    <div class="step"><b style="color:var(--cyan)">3 · RENDERER</b>Draws every frame. 60 seconds at 60 fps is 3,600 pictures.</div><div class="arrow">&rarr;</div>
-    <div class="step"><b style="color:var(--violet)">4 · FFMPEG</b>Joins the frames and the audio into an MP4.</div>
+    <div class="step"><b>1 · YOU</b>Describe the result: length, look, techniques, timing.</div><div class="arrow">&rarr;</div>
+    <div class="step"><b>2 · CLAUDE</b>Writes code (shaders, Canvas, React, Python) or builds a scene in Blender.</div><div class="arrow">&rarr;</div>
+    <div class="step"><b>3 · RENDERER</b>Draws every frame. 60 seconds at 60 fps is 3,600 pictures.</div><div class="arrow">&rarr;</div>
+    <div class="step"><b>4 · FFMPEG</b>Joins the frames and the audio into an MP4.</div>
   </div>
   <div class="demo">
     <div class="head"><h3>Frames and frame rate</h3><p class="dim">A video is a fast sequence of still frames (top). The number of frames per second (fps) changes how smooth the same motion looks (bottom).</p></div>
@@ -203,10 +203,10 @@
     <div class="stage"><canvas id="c-stagger" width="1000" height="300"></canvas></div>
     <div class="foot"><div class="say">Stagger the tiles from the center out, 40 ms apart, each with an ease-out-back pop.</div></div>
   </div>
-  <div class="grid2" style="max-width:1080px">
-    <div class="demo" style="margin:0"><div class="head"><h3>Squash and stretch</h3><p class="dim">Flatten on impact, stretch when moving fast. Makes things feel soft and alive.</p><div class="btns"><button id="sq-toggle" class="on">Squash and stretch: ON</button></div></div>
+  <div class="grid2">
+    <div class="demo"><div class="head"><h3>Squash and stretch</h3><p class="dim">Flatten on impact, stretch when moving fast. Makes things feel soft and alive.</p><div class="btns"><button id="sq-toggle" class="on">Squash and stretch: ON</button></div></div>
       <div class="stage"><canvas id="c-squash" width="480" height="300"></canvas></div><div class="foot"><div class="say">Bouncing ball with squash and stretch, flatten 40% on contact.</div></div></div>
-    <div class="demo" style="margin:0"><div class="head"><h3>Anticipation and overshoot</h3><p class="dim">A small move back before the main move, and a move past the target before settling.</p><div class="btns"><button id="an-toggle" class="on">Anticipation + overshoot: ON</button></div></div>
+    <div class="demo"><div class="head"><h3>Anticipation and overshoot</h3><p class="dim">A small move back before the main move, and a move past the target before settling.</p><div class="btns"><button id="an-toggle" class="on">Anticipation + overshoot: ON</button></div></div>
       <div class="stage"><canvas id="c-antic" width="480" height="300"></canvas></div><div class="foot"><div class="say">The card pulls back slightly, then shoots right and overshoots before settling.</div></div></div>
   </div>
 </section>
@@ -265,7 +265,7 @@
   <div class="platehead"><h2><span class="n">06</span>Your words, live</h2><p class="lead">Click a word in the panel and the shot and its prompt change together. The highlight marks the words you just changed.</p></div>
   <div class="pg">
     <div class="box"><div id="pg-controls"></div><div class="pg-row"><span>Text</span><input type="text" id="pg-text" value="LAUNCH" maxlength="12"></div></div>
-    <div><canvas id="pg-preview" width="640" height="360" style="width:100%;border-radius:12px;border:1px solid var(--line);display:block"></canvas><div id="pg-prompt" style="margin-top:12px"></div></div>
+    <div><canvas id="pg-preview" width="640" height="360" class="stage-frame"></canvas><div class="prompt" id="pg-prompt"></div></div>
   </div>
 </section>
 
@@ -305,15 +305,15 @@
     <div data-part="9"><b>Sound.</b> None, synthesized, or your track with beat-synced cuts.</div>
     <div data-part="10"><b>Checks.</b> Ask for test frames before the full render.</div>
   </div>
-  <div class="annot" id="annot" style="margin-top:16px"><span data-part="1">Make a 20-second 1920x1080 60 fps MP4 on my desktop</span> <span data-part="2">as the opener for my product launch talk.</span>
+  <div class="annot prompt" id="annot"><span data-part="1">Make a 20-second 1920x1080 60 fps MP4 on my desktop</span> <span data-part="2">as the opener for my product launch talk.</span>
 <span data-part="3">Look: dark #0b0b10 background, coral #ff5a36 and cyan #2bc4e6 accents, Bahnschrift type, premium and calm.</span>
 <span data-part="4">Techniques: kinetic typography, then GPU particles in WebGL2 that form the logo.</span>
 <span data-part="5">0-4 s the title rises through a mask; 4-12 s particles swirl and form the logo; 12-20 s logo holds, tagline types on, fade out.</span>
 <span data-part="6">Motion: ease-out-expo, letters staggered 45 ms, generous holds.</span> <span data-part="7">Camera: slow push-in, soft depth of field.</span>
 <span data-part="8">Text: "NOVA" then "Launching March 3".</span> <span data-part="9">Sound: synthesize a calm pad with a hit when the logo forms.</span>
 <span data-part="10">Show me 6 test frames as a contact sheet before the full render.</span></div>
-  <h3 style="margin-top:34px">Mood to motion, live</h3>
-  <p class="dim" style="max-width:1080px">One title, six moods. Each mood is a recipe of timing, easing, stagger, palette, camera and finish.</p>
+  <h3 class="sub">Mood to motion, live</h3>
+  <p class="dim">One title, six moods. Each mood is a recipe of timing, easing, stagger, palette, camera and finish.</p>
   <div class="moods">
     <figure><canvas id="mood-premium" width="480" height="270"></canvas><figcaption><b>Premium, calm</b>Long ease-in-out, blur-in, slow push-in, grain.</figcaption></figure>
     <figure><canvas id="mood-energetic" width="480" height="270"></canvas><figcaption><b>Energetic</b>250 ms expo moves, shake on landing, glitch hit, neon.</figcaption></figure>
@@ -323,7 +323,7 @@
     <figure><canvas id="mood-cinematic" width="480" height="270"></canvas><figcaption><b>Cinematic</b>Mask reveal, push-in, letterbox bars, grain.</figcaption></figure>
   </div>
   <details class="more"><summary>Six habits that save time</summary>
-  <div class="grid3" style="max-width:1080px">
+  <div class="grid3">
     <div class="box"><h3>Ask for test frames</h3><p class="dim">"Render 6 test frames as a contact sheet first." You see problems before a long render.</p></div>
     <div class="box"><h3>Give seconds</h3><p class="dim">"At 3 s the logo lands" beats "then the logo lands".</p></div>
     <div class="box"><h3>Point at a card</h3><p class="dim">"Like the fluid simulation card, but in my brand colors." Every card here has a name and a source file.</p></div>
@@ -392,15 +392,15 @@
       <label>Before the full render</label>
       <div class="chips"><label><input type="checkbox" id="b-test" checked>Show test frames first</label><label><input type="checkbox" id="b-caps">Add captions naming each technique</label></div>
     </div>
-    <div><label>Your prompt <button class="copy" id="b-copy">Copy</button></label><textarea id="b-out" spellcheck="false"></textarea></div>
+    <div><label>Your prompt <button class="copy" id="b-copy">Copy</button></label><textarea class="prompt" id="b-out" spellcheck="false"></textarea></div>
   </div>
 </section>
 
 <section class="sec" id="examples">
   <div class="platehead"><h2><span class="n">23</span>Example prompts</h2><p class="lead">Briefs that worked, ready to adapt. The logo reveal plays live in the page, minus the grain and vignette.</p></div>
   <h3>Logo reveal, 8 seconds</h3>
-  <div class="grid2" style="max-width:1280px;align-items:start">
-    <pre><button class="copy">Copy</button>Make an 8-second 1080p60 logo reveal and save it to my desktop.
+  <div class="grid2 top">
+    <pre class="prompt"><button class="copy">Copy</button>Make an 8-second 1080p60 logo reveal and save it to my desktop.
 Look: dark background #0b0b10, coral #ff5a36 accent, Bahnschrift bold type.
 Technique: shape layers and kinetic typography in Canvas 2D.
 Timeline:
@@ -411,11 +411,11 @@ Timeline:
 6.5-8.0 s  letters exit upward with stagger, fade to black
 Post: light film grain, soft vignette.
 Show me 6 test frames before the full render.</pre>
-    <canvas id="logo-live" width="640" height="360" style="width:100%;border-radius:12px;border:1px solid var(--line);display:block;margin-top:10px"></canvas>
+    <canvas id="logo-live" width="640" height="360" class="stage-frame"></canvas>
   </div>
   <details class="more"><summary>Particle logo, 12 seconds</summary>
   <p class="dim"><a href="#ex-liveparticles">See the technique</a></p>
-  <pre><button class="copy">Copy</button>12-second 1080p60 MP4: GPU particles in WebGL2, 300,000 points.
+  <pre class="prompt"><button class="copy">Copy</button>12-second 1080p60 MP4: GPU particles in WebGL2, 300,000 points.
 0-3 s   particles swirl in a curl-noise flow field
 3-5 s   they fly into the shape of my logo (file: path/to/logo.png), 0.4 s random stagger
 5-7 s   hold with a gentle shimmer, slow push-in
@@ -425,7 +425,7 @@ Additive blending, cyan to violet gradient, bloom. No audio. Test frames first.<
   </details>
   <details class="more"><summary>Blender physics shot, 6 seconds</summary>
   <p class="dim"><a href="#engine">See the clips</a></p>
-  <pre><button class="copy">Copy</button>Use Blender (headless, Python script) to make a 6-second 1080p60 shot.
+  <pre class="prompt"><button class="copy">Copy</button>Use Blender (headless, Python script) to make a 6-second 1080p60 shot.
 A tower of 300 pastel rounded cubes; at 1 s a heavy chrome ball rolls in and knocks it over.
 Rigid-body physics, half-speed slow motion, glossy dark floor with reflections.
 Camera: low angle, slow orbit right, depth of field focused on the impact.
@@ -433,32 +433,32 @@ Render in Eevee with motion blur. Render frame 60 and frame 200 as stills first 
   </details>
   <details class="more"><summary>Looping background, 10 seconds</summary>
   <p class="dim"><a href="#ex-meshgrad">See the technique</a></p>
-  <pre><button class="copy">Copy</button>Make a seamless 10-second loop for a website hero background, 1920x1080, 30 fps, MP4 and WebM.
+  <pre class="prompt"><button class="copy">Copy</button>Make a seamless 10-second loop for a website hero background, 1920x1080, 30 fps, MP4 and WebM.
 Procedural fragment shader: domain-warped fBm noise, slow drift, cosine palette in deep navy, violet and a little orange.
 Low contrast so white text stays readable on top. Prove the loop is seamless by showing the first and last frame side by side.</pre>
   </details>
   <details class="more"><summary>Data video in Remotion</summary>
   <p class="dim"><a href="#ex-clip-remotion">See the clip</a></p>
-  <pre><button class="copy">Copy</button>Use Remotion to make a 15-second vertical (1080x1920) video from my CSV of monthly sales:
+  <pre class="prompt"><button class="copy">Copy</button>Use Remotion to make a 15-second vertical (1080x1920) video from my CSV of monthly sales:
 a bar chart race of the top 8 products, values count up, the month ticks in a corner,
 bars re-sort with spring() motion, brand colors, end card with the winner. Render to MP4.</pre>
   </details>
   <details class="more"><summary>Edit my footage</summary>
   <p class="dim"><a href="#edit">See the tricks</a></p>
-  <pre><button class="copy">Copy</button>Take my clip path/to/clip.mp4: speed ramp into 0.25x optical-flow slow motion at 0:04.2,
+  <pre class="prompt"><button class="copy">Copy</button>Take my clip path/to/clip.mp4: speed ramp into 0.25x optical-flow slow motion at 0:04.2,
 teal-and-orange grade with a LUT, then a boomerang of the last second with a freeze frame and flash.
 Export 1080p30 MP4 and a 720p GIF of the slow-motion part.</pre>
   </details>
   <details class="more"><summary>App micro-interaction</summary>
   <p class="dim"><a href="#ex-like">See the technique</a></p>
-  <pre><button class="copy">Copy</button>In my React app, animate the settings panel with Motion (Framer Motion):
+  <pre class="prompt"><button class="copy">Copy</button>In my React app, animate the settings panel with Motion (Framer Motion):
 open = slide up 24 px and fade in, spring (stiffness 320, damping 28);
 list items stagger in 30 ms apart; close = 150 ms ease-in fade.
 Respect prefers-reduced-motion.</pre>
   </details>
   <details class="more"><summary>The prompt that would make the reel</summary>
   <p class="dim"><a href="#reel">See how it was made</a></p>
-  <pre><button class="copy">Copy</button>Make a 60-second 1920x1080 60 fps motion reel and save it to my desktop.
+  <pre class="prompt"><button class="copy">Copy</button>Make a 60-second 1920x1080 60 fps motion reel and save it to my desktop.
 Use code only: no stock footage and no AI video model. Render web scenes with WebGL2 in headless Chrome on my GPU, use Blender for one physics shot, synthesize the music in Python, assemble with FFmpeg.
 Palette: #0b0b10 background, coral #ff5a36, amber #ffb020, cyan #2bc4e6, violet #7a5cff. Type: Bahnschrift and Cascadia Mono.
 Scenes, each with a lower-third caption that names the technique and the tool:
@@ -475,7 +475,7 @@ Music: 120 BPM, scene changes every 4 bars, impact on the ball hit. Test frames 
   </details>
   <details class="more"><summary>A combo shot, 10 seconds</summary>
   <p class="dim"><a href="#ex-combo-light-caustics">See the combo</a></p>
-  <pre><button class="copy">Copy</button>Make a 10-second 1080p60 title shot for a summer travel brand and save it to my desktop.
+  <pre class="prompt"><button class="copy">Copy</button>Make a 10-second 1080p60 title shot for a summer travel brand and save it to my desktop.
 Recipe: three techniques from the page in one WebGL2 pipeline, connected like this:
 - Ripple tank (the motion): a GPU wave equation on ping-pong float textures is the water surface. Rain drops and one stone hit it.
 - Letterpress (the form): as in the letterpress card, the word SUMMER in Bahnschrift Bold is blurred into a soft height field. Add it to the water surface as a lens.
@@ -491,7 +491,7 @@ Show me test frames at 1, 4, 6 and 8.5 s before the full render.</pre>
   </details>
   <details class="more"><summary>Exact easing from the workbench</summary>
   <p class="dim"><a href="#workbench">See the instruments</a></p>
-  <pre><button class="copy">Copy</button>Animate the toasts in my web app with exact values from the Motion workbench. CSS and the Web Animations API only, no library.
+  <pre class="prompt"><button class="copy">Copy</button>Animate the toasts in my web app with exact values from the Motion workbench. CSS and the Web Animations API only, no library.
 Enter, from the spring designer: each toast rises 48 px from below and fades in over the first 120 ms.
 "Bring the card in with a spring: stiffness 300, damping 22, mass 1. Damping ratio 0.64; it overshoots 7.6% and swings 2 times and settles within 0.1% in 596 ms."
 Sample that spring into a CSS linear() easing and play it over 596 ms.
@@ -719,7 +719,7 @@ Give me a test page with a Replay button and a 0.25x slow-motion switch so I can
     <tr><td>All</td><td>Music</td><td>Synthesis, beat sync</td><td>Python + NumPy + SciPy, <code>audio.py</code></td><td><a href="#compare">beat sync</a></td></tr>
   </table>
   <details class="more"><summary>Render times of the first reel</summary>
-  <div class="grid3" style="max-width:1080px">
+  <div class="grid3">
     <div class="box"><h3>Blender render</h3><p class="dim">480 frames, physics bake plus Eevee render, about 4 minutes.</p></div>
     <div class="box"><h3>Web scenes</h3><p class="dim">3,600 frames with 6 headless Chrome pages, about 300 ms per frame, so roughly 17 to 18 minutes for all frames.</p></div>
     <div class="box"><h3>Music and encode</h3><p class="dim">Soundtrack synthesized in 4 seconds. FFmpeg joined frames and audio into H.264 + AAC.</p></div>
@@ -727,11 +727,11 @@ Give me a test page with a Replay button and a 0.25x slow-motion switch so I can
   </details>
   <details class="more"><summary>How the second, third and fourth reels were made</summary>
   <h3>The fourth reel</h3>
-  <p class="dim" style="max-width:1080px">The fourth reel uses the same capture as the third, with <code>--cat combo</code>: <code>capture.mjs</code> loads the card runtime and the combo files only. <code>source/reel4/make_reel4.py</code> reads the <code>mix</code> list of each combo card to build its recipe beat, then cuts the shots, the walls and the soundtrack on a 124 BPM grid.</p>
+  <p class="dim">The fourth reel uses the same capture as the third, with <code>--cat combo</code>: <code>capture.mjs</code> loads the card runtime and the combo files only. <code>source/reel4/make_reel4.py</code> reads the <code>mix</code> list of each combo card to build its recipe beat, then cuts the shots, the walls and the soundtrack on a 124 BPM grid.</p>
   <h3>The third reel</h3>
-  <p class="dim" style="max-width:1080px">The third reel plays the Playground toys with code. <code>source/reel3/capture.mjs</code> renders each toy on a virtual clock in headless Chrome, so a render repeats exactly, and a gesture file says where the cursor goes. <code>make_reel3.py</code> builds the title card, the shots, the walls and the soundtrack and encodes a 1080p60 master and a 1080p30 web copy.</p>
+  <p class="dim">The third reel plays the Playground toys with code. <code>source/reel3/capture.mjs</code> renders each toy on a virtual clock in headless Chrome, so a render repeats exactly, and a gesture file says where the cursor goes. <code>make_reel3.py</code> builds the title card, the shots, the walls and the soundtrack and encodes a 1080p60 master and a 1080p30 web copy.</p>
   <h3>The second reel</h3>
-  <p class="dim" style="max-width:1080px">The second reel took no new rendering. One Python script (<code>source/reel2/make_reel2.py</code>) synthesizes a 120 BPM track with NumPy, picks short sections of 29 finished clips, places every cut on an exact beat frame, adds title cards, flashes and zoom punches with FFmpeg filters, and encodes 1080p H.264 with AAC. It runs in about 30 seconds on the CPU.</p>
+  <p class="dim">The second reel took no new rendering. One Python script (<code>source/reel2/make_reel2.py</code>) synthesizes a 120 BPM track with NumPy, picks short sections of 29 finished clips, places every cut on an exact beat frame, adds title cards, flashes and zoom punches with FFmpeg filters, and encodes 1080p H.264 with AAC. It runs in about 30 seconds on the CPU.</p>
   </details>
 </section>
 <footer>Created by Dor Shacham (Dor5hacham) with Claude Code (Opus 5.5). Copyright (c) 2026 Dor5hacham. Open source under the MIT License. I maintain this project from time to time, but not always. Source: <a href="https://github.com/Dor5hacham/claude-motion-studio">github.com/Dor5hacham/claude-motion-studio</a>. Works offline: open <code>index.html</code> in Chrome or Edge.<br>An independent project, not affiliated with or endorsed by Anthropic.</footer>

@@ -84,7 +84,7 @@ node scripts/check_site.mjs
 - `build_catalog.py` regenerates `site/catalog/clips.js` and fails if a clip is not on the page. The `git diff` step then fails if `clips.js` changed: commit the regenerated file.
 - `ruff` checks the Python code. `tsc` type-checks the page code with the settings in `site/tsconfig.json` (keep the version 7 in the command).
 - `check_links.py` checks the links in the docs.
-- `check_site.mjs` opens the page in Chrome and fails on any missing file, unloaded script, unused vendor file, duplicate id, broken link, prompt placeholder with no slider, video that does not play or console error. It also checks the layouts at 820 and 390 px. Add `--filter <text>` to render only the cards whose id contains the text. `npm run check:site` runs only this check.
+- `check_site.mjs` opens the page in Chrome and fails on any missing file, unloaded script, unused vendor file, duplicate id, broken link, prompt placeholder with no slider, video that does not play or console error. It also checks the layouts at 820 and 390 px. Add `--filter <text>` to render only the cards whose id contains the text, or `--quick` to skip the one-by-one card renders. `npm run check:site` runs only this check, and `npm run check:quick` runs it with `--quick`.
 
 ## Regenerate the README
 

@@ -492,7 +492,7 @@ Give each technique one job, drive them from one clock, and say how they connect
 
 Every technique Claude made for this project. Click a preview below or a name in the tables to open the card in `index.html` (open the file locally; the link jumps to the card).
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/catalog-overview-dark.svg"><img src="readme/assets/art/catalog-overview-light.svg" width="100%" alt="The 13 catalog sections as bars, sized by technique count"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/catalog-overview-dark.svg"><img src="readme/assets/art/catalog-overview-light.svg" width="100%" alt="The 15 catalog sections as bars, sized by technique count"></picture></p>
 
 <table>
 <tr>
@@ -1496,11 +1496,14 @@ media/
   highlights/           the 16 previews the page shows under Highlights
 site/
   css/, page/           page styles and wiring, one file per area
+  galley.js             the galley proof sheet of a card
+  themes.css, themes.js the page styles of the style picker
   learn/                the Learn section demos and the Motion workbench (wb-*.js)
   catalog/              the card runtime (core.js) and the clip catalog
     techniques/         the live technique demos
     play/               the Playground toys
     combo/              the combo cards
+    styles/             the art style cards
   vendor/               third-party libraries (with their licenses)
 source/
   reel/ ... reel4/      how each reel was made
@@ -1510,6 +1513,8 @@ source/
   edit/                 editing trick scripts
   scratch/              Rust and Go programs written from scratch
   libs/                 source of the bundled Three.js demo
+  styles/               art style research and the rules of every style
+  common/               shared font finder and Cycles GPU picker
 scripts/                catalog build, site check, README generation and art
 ```
 

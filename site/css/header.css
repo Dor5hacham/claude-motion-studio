@@ -22,11 +22,11 @@ body.in-catalog .filters,body.narrowed .filters,.filters:focus-within{display:fl
 .fcount{font:12px var(--mono);color:var(--dim);margin-left:auto}
 article.ex.fold{display:none}
 section.cat.open article.ex.fold{display:flex}
-button.more{display:block;margin:22px 0 0;padding:12px 20px;width:100%;max-width:1304px;border-style:dashed;color:var(--amber);font-size:13px}
+button.more{display:block;margin:22px 0 0;padding:12px 20px;width:100%;max-width:var(--w-content);border-style:dashed;color:var(--amber);font-size:13px}
 button.more:hover{border-color:var(--amber)}
 button.more[hidden]{display:none}
 .empty{color:var(--dim);font:14px var(--mono);margin-top:14px}
-.noresults{max-width:1304px;margin:40px 0 0;padding:22px 24px;border:1px dashed var(--line2);border-radius:var(--r-md);display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.noresults{max-width:var(--w-content);margin:40px 0 0;padding:22px 24px;border:1px dashed var(--line2);border-radius:var(--r-md);display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
 .noresults[hidden]{display:none}
 .noresults p{margin:0;font-size:17px;color:var(--text2)}
 .seg button .n{margin-left:4px;font-weight:400}
