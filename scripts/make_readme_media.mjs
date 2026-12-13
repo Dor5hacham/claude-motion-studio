@@ -98,6 +98,7 @@ const advance = (page, n) => page.evaluate(n => { for (let i = 0; i < n; i++) wi
 async function openIndex(browser, clock) {
   const page = await browser.newPage({ viewport: { width: 1700, height: 1000 } });
   if (clock) await page.addInitScript(virtualClock);
+  await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => document.documentElement.classList.add('capturing')));
   await page.goto(INDEX);
   await page.waitForTimeout(600);
   // Catalog sections show 6 cards until "Show all"; open them all so every card can be scrolled to.

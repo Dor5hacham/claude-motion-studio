@@ -80,7 +80,7 @@ git clone --depth 1 https://github.com/Dor5hacham/claude-motion-studio.git
 | See everything live | Open `index.html` |
 | Watch a reel | `media/reel/` has all four |
 | Learn the words | Read the [tutorial](#tutorial), then the Learn part of `index.html` |
-| Copy a prompt | Find the technique in the [catalog](#catalog) or on the page |
+| Copy a prompt | Find the technique in the [catalog](#catalog) or on the page: press **Copy prompt** on its card, or **Pull a galley proof** to read its notes and the full prompt with every number marked, and tune the marked values first |
 | Cut my own reel from the cards | Open the Director: `index.html#director` |
 | Make a motion identity for a brand | Open the brand motion kit: `index.html#brandkit` |
 | Write my own prompt | Use the [template](#cheat-sheet) or the Prompt builder in `index.html` |
