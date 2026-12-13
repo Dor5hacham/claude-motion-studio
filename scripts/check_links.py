@@ -12,7 +12,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 MAX_FILES = 10000
 MD_LINK = re.compile(r"!?\[(?:[^\[\]]|\[[^\]]*\])*\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
 MD_REF = re.compile(r"^\s*\[[^\]]+\]:\s*<?(\S+?)>?(?:\s+.*)?$", re.M)
-ATTR = re.compile(r"\b(src|href|srcset)\s*=\s*[\"']([^\"']+)[\"']", re.I)
+ATTR = re.compile(r"\b(src|href|srcset|poster)\s*=\s*[\"']([^\"']+)[\"']", re.I)
 FENCE = re.compile(r"^(```|~~~).*?^\1", re.M | re.S)
 INLINE_CODE = re.compile(r"`[^`\n]*`")
 SCRIPT = re.compile(r"<script\b[^>]*>.*?</script>", re.I | re.S)
