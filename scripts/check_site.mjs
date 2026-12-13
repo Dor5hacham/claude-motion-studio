@@ -396,7 +396,11 @@ for (const W of [820, 390]) {
     await p.click('#galley .galley-next'); await p.waitForTimeout(200);
     const nextId = await p.evaluate(id => { const all = [...document.querySelectorAll('article.ex')]; for (let k = all.findIndex(a => a.id === id) + 1; k < all.length; k++) if (all[k].getClientRects().length) return all[k].id; return null; }, folded);
     if ((await sheet()).card !== nextId) gal(`Next from the folded card ${folded} goes to ${(await sheet()).card}, expected ${nextId}`);
-    await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+    await p.focus('#q'); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+    if (!(await sheet()).open) gal('Escape in the search box closes the docked sheet');
+    await p.click('#galley .galley-close'); await p.waitForTimeout(300);
+    const fid = await p.evaluate(() => { const a = document.activeElement.closest('article.ex'); return a && document.activeElement.classList.contains('proofopen') ? a.id : document.activeElement.tagName; });
+    if (fid !== nextId) gal(`Close after index, Next leaves focus on ${fid}, expected the button of ${nextId}`);
   }
   await p.close();
   for (const W of [820, 390]) {
