@@ -168,8 +168,8 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
   };
   EX.mixOf = mixOf;
   EX.fill = fill;
-  // DOM stages are laid out at 640 x 360; --k scales one down to its card width (site.css).
-  const fitDom = new ResizeObserver(es => es.forEach(e => /** @type {HTMLElement} */ (e.target.firstElementChild).style.setProperty('--k', String(Math.min(1, e.contentRect.width / 640)))));
+  // DOM stages are laid out at 640 x 360; --k scales one to its card width (site.css).
+  const fitDom = new ResizeObserver(es => es.forEach(e => /** @type {HTMLElement} */ (e.target.firstElementChild).style.setProperty('--k', String(e.contentRect.width / 640))));
   EX.build = function () {
     for (const d of EX.cards) {
       const host = document.getElementById('cat-' + d.cat); if (!host) continue;
@@ -202,7 +202,7 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
           const row = document.createElement('label'); row.innerHTML = `<span>${q.label}</span><input type="range" min="${q.min}" max="${q.max}" step="${q.step}" value="${q.value}"><b></b>`;
           const inp = row.querySelector('input'), out = row.querySelector('b');
           const show = () => { out.textContent = fill('{' + q.key + '}', d, L.p); };
-          inp.oninput = () => { L.p[q.key] = +inp.value; show(); promptSpan.textContent = fill(d.prompt, d, L.p); if (q.restart && L.started) /** @type {HTMLButtonElement} */ (bar.querySelector('.tb-replay')).click(); };
+          inp.oninput = () => { L.p[q.key] = +inp.value; show(); promptSpan.textContent = fill(d.prompt, d, L.p); card.dispatchEvent(new Event('tweak')); if (q.restart && L.started) /** @type {HTMLButtonElement} */ (bar.querySelector('.tb-replay')).click(); };
           show(); panel.appendChild(row);
         });
         const reset = document.createElement('button'); reset.textContent = 'Reset values'; reset.onclick = () => { panel.querySelectorAll('input').forEach((inp, i) => { inp.value = d.params[i].value; inp.dispatchEvent(new Event('input', { bubbles: true })); }); }; panel.appendChild(reset);

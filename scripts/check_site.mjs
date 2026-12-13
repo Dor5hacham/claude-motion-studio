@@ -148,7 +148,7 @@ for (const W of [820, 390]) {
     // DOM stages: laid out at 640 x 360 and scaled by --k to the card width.
     document.querySelectorAll('.stagewrap > .domstage').forEach(st => {
       const wrap = st.parentElement.getBoundingClientRect(), r = st.getBoundingClientRect(), id = st.closest('article').id;
-      const k = parseFloat(getComputedStyle(st).getPropertyValue('--k')) || 1, want = Math.min(1, wrap.width / 640);
+      const k = parseFloat(getComputedStyle(st).getPropertyValue('--k')) || 1, want = wrap.width / 640;
       if (Math.abs(k - want) > 0.01) out.push(`${id}: DOM stage --k is ${k.toFixed(3)}, card needs ${want.toFixed(3)}`);
       if (r.width > wrap.width + 2 || r.height > wrap.height + 2) out.push(`${id}: DOM stage ${Math.round(r.width)}x${Math.round(r.height)} does not fit its ${Math.round(wrap.width)}x${Math.round(wrap.height)} frame`);
     });
@@ -334,12 +334,34 @@ for (const W of [820, 390]) {
   const p = await open(1700, 'galley 1700 px');
   const btns = await p.evaluate(() => [...document.querySelectorAll('article.ex')].filter(a => a.querySelectorAll('.proofopen').length !== 1 || a.querySelectorAll('.info .copy').length !== 1).map(a => a.id));
   btns.forEach(id => gal(`${id} does not have one Pull a galley proof and one Copy prompt button`));
+  await p.evaluate(() => document.querySelectorAll('section.cat').forEach(x => x.classList.add('open'))); await p.waitForTimeout(600);
+  const kWide = await p.evaluate(() => [...document.querySelectorAll('.stagewrap > .domstage')].map(st => { const w = st.parentElement.getBoundingClientRect().width, k = parseFloat(getComputedStyle(st).getPropertyValue('--k')) || 1; return Math.abs(k - w / 640) > 0.01 ? st.closest('article').id + ' --k ' + k.toFixed(3) + ' for ' + Math.round(w) + ' px' : ''; }).filter(Boolean));
+  kWide.slice(0, 5).forEach(x => gal('1700 px DOM stage does not fill its card: ' + x));
+  await p.evaluate(() => { document.querySelectorAll('section.cat').forEach(x => x.classList.remove('open')); window.scrollTo({ top: 0, behavior: 'instant' }); }); await p.waitForTimeout(300);
+  const mixPair = await p.evaluate(() => { for (const c of EX.cards) { const a = document.getElementById('ex-' + c.id), t = c.mix && document.getElementById('ex-' + c.mix[0]); if (a && t && a.getClientRects().length && t.classList.contains('fold')) return [c.id, c.mix[0]]; } return null; });
+  if (mixPair) {
+    await p.click(`#ex-${mixPair[0]} .proofopen`); await p.waitForTimeout(300);
+    await p.click(`#galley .galley-notes a[href="#ex-${mixPair[1]}"]`); await p.waitForTimeout(500);
+    const shown = await p.evaluate(() => { const a = document.querySelector('article.ex.proofing'); return a && a.id; });
+    if (shown !== 'ex-' + mixPair[1]) gal(`a Built from link to the folded card ${mixPair[1]} leaves the sheet on ${shown}`);
+    await p.click(`#ex-${mixPair[0]} .proofopen`); await p.waitForTimeout(300);
+    if (!await p.evaluate(() => !document.getElementById('galley').hidden && !!document.querySelector('#galley .galley-notes a'))) gal(`the sheet for ${mixPair[0]} shows no Built from link to test the arrow keys from`);
+    else {
+      const nextVis = await p.evaluate(() => { const all = [...document.querySelectorAll('article.ex')], at = all.indexOf(document.querySelector('article.ex.proofing')); for (let k = 1; k <= all.length; k++) { const c = all[(at + k) % all.length]; if (c.getClientRects().length) return c.id; } return null; });
+      await p.focus('#galley .galley-notes a'); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(300);
+      const now = await p.evaluate(() => ({ card: (document.querySelector('article.ex.proofing') || { id: '' }).id, inSheet: document.getElementById('galley').contains(document.activeElement) }));
+      if (now.card !== nextVis) gal(`ArrowRight in the sheet goes to ${now.card}, expected ${nextVis}`);
+      if (!now.inSheet) gal('an arrow key from a Built from link drops focus out of the sheet');
+    }
+    await p.click('#galley .galley-close'); await p.waitForTimeout(200);
+    await p.evaluate(() => { document.querySelectorAll('section.cat').forEach(x => x.classList.remove('open')); window.scrollTo({ top: 0, behavior: 'instant' }); }); await p.waitForTimeout(300);
+  } else gal('no combo card with a folded Built from target to test');
   const edge = () => p.evaluate(() => { const st = getComputedStyle(document.querySelector('article.ex .stagewrap'), '::before'); return { style: document.documentElement.dataset.style, shadow: st.boxShadow, content: st.content }; });
   const rest = await edge();
   await p.evaluate(() => document.documentElement.classList.add('capturing')); const capturing = await edge(); await p.evaluate(() => document.documentElement.classList.remove('capturing'));
   await p.hover('article.ex .stagewrap'); await p.waitForTimeout(700); const hovered = await edge(); await p.mouse.move(0, 0);
   await p.emulateMedia({ reducedMotion: 'reduce' }); const calm = await edge(); await p.emulateMedia({ reducedMotion: 'no-preference' });
-  if (rest.style !== 'proof-reel' || !/rgba\(224, 52, 36, 0\.6\)/.test(rest.shadow)) gal(`Proof Reel stage has no ink edges at rest (${rest.style}: ${rest.shadow})`);
+  if (rest.style !== 'proof-reel' || rest.content === 'none' || !/rgba\(224, 52, 36, 0\.6\)/.test(rest.shadow)) gal(`Proof Reel stage has no ink edges at rest (${rest.style}: ${rest.shadow})`);
   if (/0\.6\)/.test(hovered.shadow)) gal(`ink edges do not come into register on hover (${hovered.shadow})`);
   if (capturing.content !== 'none' || calm.content !== 'none') gal(`ink edges show while capturing (${capturing.content}) or with reduced motion (${calm.content})`);
   const sheet = () => p.evaluate(() => {
@@ -359,9 +381,16 @@ for (const W of [820, 390]) {
       const d = EX.cards.find(c => c.id === id), card = document.getElementById('ex-' + id), inp = /** @type {HTMLInputElement} */ (document.querySelector('#galley .galley-list input[type=range]'));
       const key = [...d.prompt.matchAll(/\{(\w+)\}/g)][0][1], q = d.params.find(x => x.key === key), i = d.params.indexOf(q);
       inp.value = String(q.max); inp.dispatchEvent(new Event('input', { bubbles: true }));
+      const L0 = EX.loops.find(l => l.card === card), viaSheet = L0.p[key] === +q.max && card.querySelector('.say span').textContent === EX.fill(d.prompt, d, L0.p);
       const want = EX.fill('{' + key + '}', d, { [key]: q.max }), panel = /** @type {HTMLInputElement} */ (card.querySelectorAll('.tweakpanel input')[i]);
-      return { panel: +panel.value === +q.max, prompt: card.querySelector('.say span').textContent === EX.fill(d.prompt, d, EX.loops.find(l => l.card === card).p) && EX.loops.find(l => l.card === card).p[key] === +q.max, mark: document.querySelector('#galley .gmark.live').textContent === want || [...document.querySelectorAll('#galley .gmark.live')].some(m => m.textContent === want) };
+      panel.value = String(q.min); panel.oninput();
+      const back = EX.fill('{' + key + '}', d, { [key]: q.min }), gmark = [...document.querySelectorAll('#galley .gmark.live')].some(m => m.textContent === back), ginp = /** @type {HTMLInputElement} */ (document.querySelector('#galley .galley-list input[type=range]'));
+      const cardToSheet = gmark && +ginp.value === +q.min;
+      panel.value = String(q.max); panel.oninput();
+      return { viaSheet, cardToSheet, panel: +panel.value === +q.max, prompt: card.querySelector('.say span').textContent === EX.fill(d.prompt, d, EX.loops.find(l => l.card === card).p) && EX.loops.find(l => l.card === card).p[key] === +q.max, mark: document.querySelector('#galley .gmark.live').textContent === want || [...document.querySelectorAll('#galley .gmark.live')].some(m => m.textContent === want) };
     }, withParams);
+    if (!sync.viaSheet) gal(`${withParams}: a margin slider does not change the card's value and prompt`);
+    if (!sync.cardToSheet) gal(`${withParams}: a change made on the card (no input event) does not reach the sheet`);
     if (!sync.panel || !sync.prompt || !sync.mark) gal(`${withParams}: a margin slider does not reach the card (${JSON.stringify(sync)})`);
   }
   await p.keyboard.press('Escape'); await p.waitForTimeout(200);
@@ -386,6 +415,14 @@ for (const W of [820, 390]) {
   const heads = await p.evaluate(() => [...document.querySelectorAll('#tech-index tr.grp th')].map(th => th.firstChild.textContent));
   const ids = await p.evaluate(() => [...document.querySelectorAll('section.sec')].map(x => x.id));
   heads.filter(h => ids.includes(h) || !h).forEach(h => gal(`technique index group heading reads "${h}"`));
+  const grp = await p.evaluate(() => ({ cats: [...document.querySelectorAll('section.cat')].filter(x => x.querySelector('article.ex')).length, counts: [...document.querySelectorAll('#tech-index tbody')].map(b => [b.rows[0].querySelector('span').textContent, b.rows.length - 1]) }));
+  if (heads.slice(0, 3).join('|') !== 'Learn|Motion workbench|Make' || heads.length !== 3 + grp.cats) gal(`technique index groups are ${heads.join(', ')}, expected Learn, Motion workbench, Make and one per catalog section (${grp.cats})`);
+  grp.counts.filter(([t, n]) => t !== String(n)).forEach(([t, n]) => gal(`technique index group count reads ${t} for ${n} rows`));
+  await p.fill('#q', 'gsap'); await p.waitForTimeout(800);
+  const narrowed = await p.evaluate(() => [...document.querySelectorAll('#tech-index tbody:not(.hide)')].map(b => [b.rows[0].querySelector('span').textContent, [...b.rows].slice(1).filter(r => !r.classList.contains('hide')).length, b.rows.length - 1]));
+  if (!narrowed.length) gal('a search for gsap leaves no technique index group');
+  narrowed.filter(([t, v, n]) => t !== `${v} of ${n}` || !v).forEach(([t, v, n]) => gal(`during a search a technique index group count reads ${t}, ${v} of ${n} rows show`));
+  await p.fill('#q', ''); await p.waitForTimeout(500);
   const folded = await p.evaluate(() => { const a = [...document.querySelectorAll('article.ex.fold')][3]; return a && a.id; });
   if (folded) {
     await p.evaluate(id => { document.querySelector(`#tech-index .proofopen[data-proof="${id}"]`).scrollIntoView({ block: 'center', behavior: 'instant' }); }, folded);
