@@ -156,8 +156,7 @@
 </section>
 
 <section class="sec" id="pipeline">
-  <h2><span class="n">00</span>How a video gets made</h2>
-  <p class="lead">Claude does not paint pixels and does not call an AI video generator. It writes a program or a scene file, a renderer runs it once per frame, and FFmpeg joins the frames and the sound into a video.</p>
+  <div class="platehead"><h2><span class="n">00</span>How a video gets made</h2><p class="lead">Claude does not paint pixels and does not call an AI video generator. It writes a program or a scene file, a renderer runs it once per frame, and FFmpeg joins the frames and the sound into a video.</p></div>
   <div class="pipeline">
     <div class="step"><b style="color:var(--coral)">1 · YOU</b>Describe the result: length, look, techniques, timing.</div><div class="arrow">&rarr;</div>
     <div class="step"><b style="color:var(--amber)">2 · CLAUDE</b>Writes code (shaders, Canvas, React, Python) or builds a scene in Blender.</div><div class="arrow">&rarr;</div>
@@ -185,8 +184,7 @@
 <!-- ======================= LEARN ======================= -->
 <div class="part" id="part-learn" data-grp="LEARN"><span class="pn">PART 2 OF 5</span><b>Learn</b><p>The vocabulary of motion, shown moving. Learn it once and your prompts get shorter and more exact.</p><div class="jump"></div></div>
 <section class="sec" id="vocabulary">
-  <h2><span class="n">01</span>Motion vocabulary</h2>
-  <p class="lead">Write "ease-out-back, 40 ms stagger" instead of "make it bouncy" and you get the same result every time. Each term below runs live.</p>
+  <div class="platehead"><h2><span class="n">01</span>Motion vocabulary</h2><p class="lead">Write "ease-out-back, 40 ms stagger" instead of "make it bouncy" and you get the same result every time. Each term below runs live.</p></div>
   <div class="demo" id="easing">
     <div class="head"><h3>Easing</h3><p class="dim">How speed changes during a move. Nothing real starts or stops at full speed, so motion without easing ("linear") looks robotic. A steep part of the curve means fast, flat means slow.</p><div class="btns" id="ease-btns"></div></div>
     <div class="stage"><canvas id="c-ease" width="1000" height="300"></canvas></div>
@@ -225,8 +223,7 @@
 </section>
 
 <section class="sec" id="camera">
-  <h2><span class="n">03</span>Camera moves</h2>
-  <p class="lead">One scene, filmed with each move. Pick the dolly zoom and watch the background stretch while the subject holds still.</p>
+  <div class="platehead"><h2><span class="n">03</span>Camera moves</h2><p class="lead">One scene, filmed with each move. Pick the dolly zoom and watch the background stretch while the subject holds still.</p></div>
   <div class="demo">
     <div class="head"><div class="btns" id="cam-btns"></div><p class="dim" id="cam-desc"></p></div>
     <div class="stage"><canvas id="cam-rig" width="960" height="420"></canvas></div>
@@ -235,8 +232,7 @@
 </section>
 
 <section class="sec" id="transitions">
-  <h2><span class="n">04</span>Transitions</h2>
-  <p class="lead">How shot A hands over to shot B. The amber stretch of the timeline is the transition itself.</p>
+  <div class="platehead"><h2><span class="n">04</span>Transitions</h2><p class="lead">How shot A hands over to shot B. The amber stretch of the timeline is the transition itself.</p></div>
   <div class="demo">
     <div class="head"><div class="btns" id="tr-btns"></div><p class="dim" id="tr-desc">A growing circle reveals the next shot.</p></div>
     <div class="stage"><canvas id="tr-player" width="960" height="420"></canvas></div>
@@ -245,8 +241,7 @@
 </section>
 
 <section class="sec" id="post">
-  <h2><span class="n">05</span>Post effects</h2>
-  <p class="lead">The finish that goes on after the render. Stack effects on a frame from the reel and use the split to see before and after.</p>
+  <div class="platehead"><h2><span class="n">05</span>Post effects</h2><p class="lead">The finish that goes on after the render. Stack effects on a frame from the reel and use the split to see before and after.</p></div>
   <div class="demo">
     <div class="head"><div class="btns" id="fx-btns"></div></div>
     <div class="stage"><canvas id="fx-stack" width="960" height="540"></canvas></div>
@@ -261,8 +256,7 @@
 </section>
 
 <section class="sec" id="words">
-  <h2><span class="n">06</span>Your words, live</h2>
-  <p class="lead">Click a word in the panel and the shot and its prompt change together. The highlight marks the words you just changed.</p>
+  <div class="platehead"><h2><span class="n">06</span>Your words, live</h2><p class="lead">Click a word in the panel and the shot and its prompt change together. The highlight marks the words you just changed.</p></div>
   <div class="pg">
     <div class="box"><div id="pg-controls"></div><div class="pg-row"><span>Text</span><input type="text" id="pg-text" value="LAUNCH" maxlength="12"></div></div>
     <div><canvas id="pg-preview" width="640" height="360" style="width:100%;border-radius:12px;border:1px solid var(--line);display:block"></canvas><div id="pg-prompt" style="margin-top:12px"></div></div>
@@ -272,28 +266,27 @@
 <!-- ======================= CATALOG ======================= -->
 <div class="part" id="part-catalog" data-grp="CATALOG"><span class="pn">PART 3 OF 5</span><b>Catalog</b><p>Light work runs live in the page; heavy renders play as clips. Filter by what it runs on: CPU, GPU, browser or 3D engine.</p><div class="jump"></div></div>
 <div class="group-head">Play</div>
-<section class="sec cat" id="play"><h2><span class="n">07</span>Playground</h2><p class="lead">Toys to poke, drag, pluck and break. Each one answers your pointer or finger, and its sliders change how it behaves.</p><div class="gal" id="cat-play"></div></section>
-<section class="sec cat" id="combo"><h2><span class="n">08</span>Combos</h2><p class="lead">Two or three techniques on one clock: a simulation that writes type, a shader driven by a beat. Each card lists its ingredients, so you can study each part alone before you ask for the mix.</p><div class="gal" id="cat-combo"></div></section>
-<section class="sec cat" id="style"><h2><span class="n">09</span>Art styles in motion</h2><p class="lead">Art history from cave walls to vaporwave, turned into motion rules: a style's palette, line and rhythm decide how it moves. The last cards cross old styles into new ones.</p><div class="gal" id="cat-style"></div></section>
+<section class="sec cat" id="play"><div class="platehead"><h2><span class="n">07</span>Playground</h2><p class="lead">Toys to poke, drag, pluck and break. Each one answers your pointer or finger, and its sliders change how it behaves.</p></div><div class="gal" id="cat-play"></div></section>
+<section class="sec cat" id="combo"><div class="platehead"><h2><span class="n">08</span>Combos</h2><p class="lead">Two or three techniques on one clock: a simulation that writes type, a shader driven by a beat. Each card lists its ingredients, so you can study each part alone before you ask for the mix.</p></div><div class="gal" id="cat-combo"></div></section>
+<section class="sec cat" id="style"><div class="platehead"><h2><span class="n">09</span>Art styles in motion</h2><p class="lead">Art history from cave walls to vaporwave, turned into motion rules: a style's palette, line and rhythm decide how it moves. The last cards cross old styles into new ones.</p></div><div class="gal" id="cat-style"></div></section>
 <div class="group-head">Techniques</div>
-<section class="sec cat" id="type"><h2><span class="n">10</span>Text in motion</h2><p class="lead">Letters that rise, split, track and glitch. Type is cheap to render, so most title sequences start here.</p><div class="gal" id="cat-type"></div></section>
-<section class="sec cat" id="mg"><h2><span class="n">11</span>2D motion graphics</h2><p class="lead">Shape layers, trim paths, parallax and isometric scenes: the look of explainers and app promos, without After Effects.</p><div class="gal" id="cat-mg"></div></section>
-<section class="sec cat" id="ui"><h2><span class="n">12</span>App and web UI motion</h2><p class="lead">Micro-interactions that ship in your app as code, not as video. Name GSAP or Framer Motion in the prompt if your project already uses one.</p><div class="gal" id="cat-ui"></div></section>
-<section class="sec cat" id="sim"><h2><span class="n">13</span>Simulation and generative art</h2><p class="lead">Motion from rules instead of keyframes. Give a flock three rules and it finds its own shape.</p><div class="gal" id="cat-sim"></div></section>
-<section class="sec cat" id="gpu"><h2><span class="n">14</span>GPU shaders</h2><p class="lead">A <b>shader</b> is a small program that runs on the graphics card for every pixel or point, every frame. A <b>vertex shader</b> places points; a <b>fragment shader</b> colors pixels. <b>GLSL</b> is their language and <b>WebGL2</b> is how a browser reaches the GPU.</p><div class="gal" id="cat-gpu"></div></section>
-<section class="sec cat" id="audio"><h2><span class="n">15</span>Sound and motion</h2><p class="lead">Motion that listens. For a video, Claude finds the beats in your track and cuts to them, or synthesizes the music in Python, as it did for every reel here.</p><div class="gal" id="cat-audio"></div></section>
+<section class="sec cat" id="type"><div class="platehead"><h2><span class="n">10</span>Text in motion</h2><p class="lead">Letters that rise, split, track and glitch. Type is cheap to render, so most title sequences start here.</p></div><div class="gal" id="cat-type"></div></section>
+<section class="sec cat" id="mg"><div class="platehead"><h2><span class="n">11</span>2D motion graphics</h2><p class="lead">Shape layers, trim paths, parallax and isometric scenes: the look of explainers and app promos, without After Effects.</p></div><div class="gal" id="cat-mg"></div></section>
+<section class="sec cat" id="ui"><div class="platehead"><h2><span class="n">12</span>App and web UI motion</h2><p class="lead">Micro-interactions that ship in your app as code, not as video. Name GSAP or Framer Motion in the prompt if your project already uses one.</p></div><div class="gal" id="cat-ui"></div></section>
+<section class="sec cat" id="sim"><div class="platehead"><h2><span class="n">13</span>Simulation and generative art</h2><p class="lead">Motion from rules instead of keyframes. Give a flock three rules and it finds its own shape.</p></div><div class="gal" id="cat-sim"></div></section>
+<section class="sec cat" id="gpu"><div class="platehead"><h2><span class="n">14</span>GPU shaders</h2><p class="lead">A <b>shader</b> is a small program that runs on the graphics card for every pixel or point, every frame. A <b>vertex shader</b> places points; a <b>fragment shader</b> colors pixels. <b>GLSL</b> is their language and <b>WebGL2</b> is how a browser reaches the GPU.</p></div><div class="gal" id="cat-gpu"></div></section>
+<section class="sec cat" id="audio"><div class="platehead"><h2><span class="n">15</span>Sound and motion</h2><p class="lead">Motion that listens. For a video, Claude finds the beats in your track and cuts to them, or synthesizes the music in Python, as it did for every reel here.</p></div><div class="gal" id="cat-audio"></div></section>
 <div class="group-head">Production</div>
-<section class="sec cat" id="libs"><h2><span class="n">16</span>Animation libraries</h2><p class="lead">Familiar motion written with popular libraries. Name one in your prompt when the code has to live in your own project.</p><div class="gal" id="cat-libs"></div></section>
+<section class="sec cat" id="libs"><div class="platehead"><h2><span class="n">16</span>Animation libraries</h2><p class="lead">Familiar motion written with popular libraries. Name one in your prompt when the code has to live in your own project.</p></div><div class="gal" id="cat-libs"></div></section>
 <section class="sec cat" id="engine"><h2><span class="n">17</span>3D engines (Blender, Unreal)</h2><p class="lead">What a browser cannot do well: cloth, liquid, fire, shattering, photoreal light. Each Blender clip is a Python script rendered headless in Blender 5.2 (<code>source/blender</code>). <b>Eevee</b> takes about half a second per frame on the reference machine (Ryzen 9 9950X, Radeon RX 9070 XT); <b>Cycles</b> traces real light for glass and caustics at several seconds per frame, so ask for it when you need photoreal. The Unreal Engine 5.8 clips, such as the <a href="#ex-clip-unreal-niagara">Niagara vortex</a> and the <a href="#ex-clip-unreal-lumen">Lumen time-lapse</a>, were built and rendered by Claude through the editor's MCP server (<code>source/unreal</code>).</p><div class="gal" id="cat-engine"></div></section>
-<section class="sec cat" id="tools"><h2><span class="n">18</span>Code-to-video tools</h2><p class="lead">Frameworks that render code straight to a video file. Pick the one that speaks the language you already write: React, HTML, Python or TypeScript. Sources are in <code>source/tools</code>.</p><div class="gal" id="cat-tools"></div></section>
-<section class="sec cat" id="edit"><h2><span class="n">19</span>Editing and post-production tricks</h2><p class="lead">Your own footage, reworked by script: speed ramps, grades, tracking, stabilization. Scripts are in <code>source/edit</code>.</p><div class="gal" id="cat-edit"></div></section>
-<section class="sec cat" id="scratch"><h2><span class="n">20</span>Built from scratch</h2><p class="lead">No engine and no library: the renderer, the physics or the synth, written from nothing. Read them to see how the engines in other sections work, or ask for one when no tool fits. The clips come from native Rust and Go programs (<code>source/scratch</code>).</p><div class="gal" id="cat-scratch"></div></section>
+<section class="sec cat" id="tools"><div class="platehead"><h2><span class="n">18</span>Code-to-video tools</h2><p class="lead">Frameworks that render code straight to a video file. Pick the one that speaks the language you already write: React, HTML, Python or TypeScript. Sources are in <code>source/tools</code>.</p></div><div class="gal" id="cat-tools"></div></section>
+<section class="sec cat" id="edit"><div class="platehead"><h2><span class="n">19</span>Editing and post-production tricks</h2><p class="lead">Your own footage, reworked by script: speed ramps, grades, tracking, stabilization. Scripts are in <code>source/edit</code>.</p></div><div class="gal" id="cat-edit"></div></section>
+<section class="sec cat" id="scratch"><div class="platehead"><h2><span class="n">20</span>Built from scratch</h2><p class="lead">No engine and no library: the renderer, the physics or the synth, written from nothing. Read them to see how the engines in other sections work, or ask for one when no tool fits. The clips come from native Rust and Go programs (<code>source/scratch</code>).</p></div><div class="gal" id="cat-scratch"></div></section>
 
 <!-- ======================= MAKE ======================= -->
 <div class="part" id="part-make" data-grp="MAKE"><span class="pn">PART 4 OF 5</span><b>Make</b><p>Turn what you saw into a brief or into code. Start with the anatomy of a prompt, then tune exact values in the workbench.</p><div class="jump"></div></div>
 <section class="sec" id="prompting">
-  <h2><span class="n">21</span>How to prompt for motion</h2>
-  <p class="lead">A motion prompt works like a director's brief: ten parts, and the timeline does the most work. Hover a part to find it in the example.</p>
+  <div class="platehead"><h2><span class="n">21</span>How to prompt for motion</h2><p class="lead">A motion prompt works like a director's brief: ten parts, and the timeline does the most work. Hover a part to find it in the example.</p></div>
   <div class="anatomy" id="anatomy">
     <div data-part="1"><b>Deliverable.</b> Length, resolution, fps, format, where to save.</div>
     <div data-part="2"><b>Purpose.</b> Who watches and why.</div>
@@ -335,8 +328,7 @@
 </section>
 
 <section class="sec" id="builder">
-  <h2><span class="n">22</span>Prompt builder</h2>
-  <p class="lead">Every choice rewrites the brief as you go. Copy it into Claude Code as a first draft.</p>
+  <div class="platehead"><h2><span class="n">22</span>Prompt builder</h2><p class="lead">Every choice rewrites the brief as you go. Copy it into Claude Code as a first draft.</p></div>
   <div class="builder box">
     <div>
       <label>What is it for</label><input type="text" id="b-purpose" value="a 20-second opener for my product launch video">
@@ -398,8 +390,7 @@
 </section>
 
 <section class="sec" id="examples">
-  <h2><span class="n">23</span>Example prompts</h2>
-  <p class="lead">Briefs that worked, ready to adapt. The logo reveal plays live in the page, minus the grain and vignette.</p>
+  <div class="platehead"><h2><span class="n">23</span>Example prompts</h2><p class="lead">Briefs that worked, ready to adapt. The logo reveal plays live in the page, minus the grain and vignette.</p></div>
   <h3>Logo reveal, 8 seconds</h3>
   <div class="grid2" style="max-width:1280px;align-items:start">
     <pre><button class="copy">Copy</button>Make an 8-second 1080p60 logo reveal and save it to my desktop.
@@ -488,8 +479,7 @@ Give me a test page with a Replay button and a 0.25x slow-motion switch so I can
 </section>
 
 <section class="sec" id="workbench">
-  <h2><span class="n">24</span>Motion workbench</h2>
-  <p class="lead">Drag a curve, pull a spring, tap a beat until it feels right, then copy the exact numbers as CSS, JavaScript, an FFmpeg command or a prompt.</p>
+  <div class="platehead"><h2><span class="n">24</span>Motion workbench</h2><p class="lead">Drag a curve, pull a spring, tap a beat until it feels right, then copy the exact numbers as CSS, JavaScript, an FFmpeg command or a prompt.</p></div>
   <div class="demo" id="wb-curve"></div>
   <div class="demo" id="wb-spring"></div>
   <div class="demo" id="wb-stagger"></div>
@@ -500,20 +490,17 @@ Give me a test page with a Replay button and a 0.25x slow-motion switch so I can
 </section>
 
 <section class="sec" id="director">
-  <h2><span class="n">25</span>Director</h2>
-  <p class="lead">Pick cards or let the director choose, set a tempo, and every cut lands on the beat. Record the result as a video file, or copy the prompt that renders it in full.</p>
+  <div class="platehead"><h2><span class="n">25</span>Director</h2><p class="lead">Pick cards or let the director choose, set a tempo, and every cut lands on the beat. Record the result as a video file, or copy the prompt that renders it in full.</p></div>
   <div class="demo" id="director-root"></div>
 </section>
 
 <section class="sec" id="brandkit">
-  <h2><span class="n">26</span>Brand motion kit</h2>
-  <p class="lead">A name, three colors and a mood become one set of motion rules, and those rules drive a logo sting, a lower third, a transition and a loop. Record each asset, or copy the rules as design tokens.</p>
+  <div class="platehead"><h2><span class="n">26</span>Brand motion kit</h2><p class="lead">A name, three colors and a mood become one set of motion rules, and those rules drive a logo sting, a lower third, a transition and a loop. Record each asset, or copy the rules as design tokens.</p></div>
   <div class="demo" id="brandkit-root"></div>
 </section>
 
 <section class="sec" id="toolsmap">
-  <h2><span class="n">27</span>Tools and what they produce</h2>
-  <p class="lead">Every tool here except After Effects made something in the catalog; the last column links to it.</p>
+  <div class="platehead"><h2><span class="n">27</span>Tools and what they produce</h2><p class="lead">Every tool here except After Effects made something in the catalog; the last column links to it.</p></div>
   <table>
     <tr><th>Tool</th><th>What it is</th><th>Runs on</th><th>Best for</th><th>Output</th><th>See it</th></tr>
     <tr><td><b>Canvas 2D</b></td><td>Browser 2D drawing</td><td>CPU</td><td>Type, shapes, UI, diagrams, 2D physics</td><td>Live page, frames</td><td><a href="#type">Text</a>, <a href="#sim">Simulation</a></td></tr>
@@ -558,8 +545,7 @@ Give me a test page with a Replay button and a 0.25x slow-motion switch so I can
 <!-- ======================= REFERENCE ======================= -->
 <div class="part" id="part-reference" data-grp="REFERENCE"><span class="pn">PART 5 OF 5</span><b>Reference</b><p>For when you know what you want: every technique in one table, the terms, and the numbers behind the reels.</p><div class="jump"></div></div>
 <section class="sec" id="index">
-  <h2><span class="n">28</span>Technique index</h2>
-  <p class="lead">Built from the catalog when the page loads, so it always matches the cards. The search box filters it.</p>
+  <div class="platehead"><h2><span class="n">28</span>Technique index</h2><p class="lead">Built from the catalog when the page loads, so it always matches the cards. The search box filters it.</p></div>
   <table id="tech-index"><thead><tr><th>Technique</th><th>Section</th><th>Made with</th><th>Runs on</th><th>Type</th></tr></thead><tbody></tbody></table>
 </section>
 
@@ -690,11 +676,10 @@ Give me a test page with a Replay button and a 0.25x slow-motion switch so I can
   </div>
 </section>
 
-<section class="sec cat" id="reelscenes"><h2><span class="n">30</span>The reel, scene by scene</h2><p class="lead">The first reel, split back into its scenes, each with its technique, tool and prompt. Live versions you can tweak are in the catalog.</p><div class="gal" id="cat-reel"></div></section>
+<section class="sec cat" id="reelscenes"><div class="platehead"><h2><span class="n">30</span>The reel, scene by scene</h2><p class="lead">The first reel, split back into its scenes, each with its technique, tool and prompt. Live versions you can tweak are in the catalog.</p></div><div class="gal" id="cat-reel"></div></section>
 
 <section class="sec" id="reel">
-  <h2><span class="n">31</span>How the reels were made</h2>
-  <p class="lead">The first reel's scenes, tools and render times. Source: <code>source/reel</code>. Times are from one run on the reference machine.</p>
+  <div class="platehead"><h2><span class="n">31</span>How the reels were made</h2><p class="lead">The first reel's scenes, tools and render times. Source: <code>source/reel</code>. Times are from one run on the reference machine.</p></div>
   <table>
     <tr><th>Time</th><th>Scene</th><th>Technique</th><th>Tool</th><th>Card</th></tr>
     <tr><td>0-6 s</td><td>Intro</td><td>Kinetic typography</td><td>Canvas 2D in <code>reel.html</code></td><td><a href="#ex-clip-reel-kinetic">open</a></td></tr>
@@ -931,5 +916,6 @@ Give me a test page with a Replay button and a 0.25x slow-motion switch so I can
 <script src="site/catalog/clips.js"></script>
 <script src="site/catalog/engine.js"></script>
 <script src="site/site.js"></script>
+<script src="site/galley.js"></script>
 </body>
 </html>

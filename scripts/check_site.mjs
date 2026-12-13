@@ -327,6 +327,58 @@ for (const W of [820, 390]) {
   await q.close();
 }
 
+// ---------- galley proof sheet ----------
+{
+  const gal = msg => problems.push('galley: ' + msg);
+  const p = await open(1700, 'galley 1700 px');
+  const btns = await p.evaluate(() => [...document.querySelectorAll('article.ex')].filter(a => a.querySelectorAll('.proofopen').length !== 1 || a.querySelectorAll('.info .copy').length !== 1).map(a => a.id));
+  btns.forEach(id => gal(`${id} does not have one Pull a galley proof and one Copy prompt button`));
+  const sheet = () => p.evaluate(() => {
+    const g = document.getElementById('galley'), card = document.querySelector('article.ex.proofing');
+    return { open: !!g && !g.hidden && g.getClientRects().length > 0, body: document.body.classList.contains('galley-open'), title: g ? g.querySelector('.galley-title').textContent : '', card: card ? card.id : '' };
+  });
+  await p.click('article.ex .proofopen'); await p.waitForTimeout(300);
+  let g = await sheet();
+  const first = await p.evaluate(() => { const a = document.querySelector('article.ex'), d = EX.cards.find(c => 'ex-' + c.id === a.id); return { id: a.id, title: a.querySelector('h3').textContent, keys: new Set([...d.prompt.matchAll(/\{(\w+)\}/g)].map(m => m[1])).size, ranges: document.querySelectorAll('#galley .galley-list input[type=range]').length }; });
+  if (!g.open || g.title !== first.title || g.card !== first.id) gal(`Pull a galley proof on ${first.id} shows ${JSON.stringify(g)}`);
+  if (first.ranges !== first.keys) gal(`${first.id}: ${first.ranges} margin sliders for ${first.keys} prompt placeholders`);
+  const withParams = await p.evaluate(() => { const d = EX.cards.find(c => c.params && /\{\w+\}/.test(c.prompt) && document.getElementById('ex-' + c.id)); return d && d.id; });
+  if (withParams) {
+    await p.evaluate(id => { const a = document.getElementById('ex-' + id); a.closest('section.cat').classList.add('open'); a.scrollIntoView({ behavior: 'instant' }); }, withParams);
+    await p.click(`#ex-${withParams} .proofopen`); await p.waitForTimeout(300);
+    const sync = await p.evaluate(id => {
+      const d = EX.cards.find(c => c.id === id), card = document.getElementById('ex-' + id), inp = /** @type {HTMLInputElement} */ (document.querySelector('#galley .galley-list input[type=range]'));
+      const key = [...d.prompt.matchAll(/\{(\w+)\}/g)][0][1], q = d.params.find(x => x.key === key), i = d.params.indexOf(q);
+      inp.value = String(q.max); inp.dispatchEvent(new Event('input', { bubbles: true }));
+      const want = EX.fill('{' + key + '}', d, { [key]: q.max }), panel = /** @type {HTMLInputElement} */ (card.querySelectorAll('.tweakpanel input')[i]);
+      return { panel: +panel.value === +q.max, prompt: card.querySelector('.say span').textContent.includes(want), mark: document.querySelector('#galley .gmark.live').textContent === want || [...document.querySelectorAll('#galley .gmark.live')].some(m => m.textContent === want) };
+    }, withParams);
+    if (!sync.panel || !sync.prompt || !sync.mark) gal(`${withParams}: a margin slider does not reach the card (${JSON.stringify(sync)})`);
+  }
+  await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+  g = await sheet(); if (g.open || g.body) gal(`Escape leaves the sheet open (${JSON.stringify(g)})`);
+  await p.fill('#q', 'gsap'); await p.waitForTimeout(1500);
+  const vis = await p.evaluate(() => [...document.querySelectorAll('article.ex')].filter(a => a.getClientRects().length > 0).map(a => a.id));
+  if (vis.length > 1) {
+    await p.click(`#${vis[0]} .proofopen`); await p.waitForTimeout(200);
+    const seen = [];
+    for (let i = 0; i < vis.length; i++) { await p.click('#galley .galley-next'); await p.waitForTimeout(100); seen.push((await sheet()).card); }
+    if (seen.some(id => !vis.includes(id)) || seen[seen.length - 1] !== vis[0]) gal(`Next during a search leaves the matches: ${seen.join(', ')}`);
+    await p.click('#galley .galley-prev'); await p.waitForTimeout(100);
+    if ((await sheet()).card !== vis[vis.length - 1]) gal('Prev from the first match does not wrap to the last');
+    await p.click('#galley .galley-close'); await p.waitForTimeout(200);
+  }
+  await p.close();
+  for (const W of [820, 390]) {
+    const m = await open(W, `galley ${W} px`);
+    await m.click('article.ex .proofopen'); await m.waitForTimeout(300);
+    const r = await m.evaluate(() => { const g = document.getElementById('galley').getBoundingClientRect(), s = document.querySelector('.galley-scrim'); return { w: Math.round(g.width), scrim: !!s && s.getClientRects().length > 0, wide: document.documentElement.scrollWidth, gw: document.getElementById('galley').scrollWidth > document.getElementById('galley').clientWidth + 1 }; });
+    if (r.w !== Math.min(660, W) || !r.scrim) gal(`${W} px: sheet is ${r.w} px wide, scrim shown=${r.scrim}`);
+    if (r.wide > W + 1 || r.gw) gal(`${W} px: the page or the sheet scrolls sideways`);
+    await m.close();
+  }
+}
+
 // ---------- WebGPU CPU preview ----------
 for (const [mode, init] of /** @type {[string, () => void][]} */ ([
   ['no adapter', () => { if (navigator.gpu) navigator.gpu.requestAdapter = async () => null; }],

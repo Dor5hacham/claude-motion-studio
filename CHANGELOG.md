@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### New
+- **Proof Reel 2 page design**: catalog cards are slimmer (title, one line of description, run tag, tool, stage) and sit in a grid of columns. **Pull a galley proof** opens a side sheet for one card with its notes and the full prompt with every number marked; the values that come from the card's sliders are live controls in the margin and stay in sync with its Tweak panel, and **Copy the proof** copies the prompt with the current values. Prev and Next (or the arrow keys) step through the cards that show. Section headings set their lead text beside the title on wide screens, learning demos get crop marks, and in Proof Reel every stage has misregistered red and cyan ink edges that snap into register on hover.
 - **Front page**: the overview opens with a hero (Play, Learn, Make), the four reels as a grid with poster frames and folded prompts, the Where to go tiles and the highlights.
 - **Grouped catalog**: Play, Techniques and Production, in the sidebar and in the page. The Make part runs from prompting to the tools.
 - **Page copy**: the page's own text is rewritten to be specific and short, without repeated promises and tool lists.
