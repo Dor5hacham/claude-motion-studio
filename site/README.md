@@ -8,14 +8,14 @@
 |---|---|
 | `css/*.css` | The page styles, one file per area, loaded in this order: `base` (tokens, layout, front page, folded parts), `header`, `learn`, `cards`, `responsive`, `make` (workbench, Director, brand kit), `motion` (reduced motion), `galley`, `views` |
 | `globals.d.ts` | Global declarations for the optional TypeScript check; not loaded by the page |
-| `galley.js` | The galley proof sheet: a card's notes, its full prompt with every number marked, and live controls for its tweak values |
+| `galley.js` | The galley proof sheet: a card's notes, its full prompt with every number marked, live controls for its tweak values, Copy the proof, Copy link, Prev and Next, and `?proof=<id>` links that open it |
 | `page/*.js` | The page wiring, one file per feature, loaded in this order and sharing `window.Site`: `core` (builds the cards, sidebar counts, header metrics), `chapters` (header tabs, current section, mobile menu, back to top), `index-table` (technique index), `front` (highlight cards, Motion switch, prompt anatomy), `search` (search, filters, folding, search state in the address), `views` (one section at a time, Previous and Next, `?view=all`), `history` (links to cards, Back, Forward, reload) |
 | `learn/guide-core.js` | Shared helpers (`addLoop`, `addDemo`, `redraw`, `EASES`), easing/stagger/squash/anticipation demos, prompt builder |
 | `learn/live-compare.js` | The with-vs-without comparisons, easing race, frames and fps |
 | `learn/live-scenes.js` | Camera rig, transition player, post-effects stack, moods, "your words, live", logo reveal |
 | `learn/director.js` | The Director: cuts a reel from live cards on a beat grid, with transitions, a synthesized beat and recording to WebM |
 | `learn/brandkit.js` | The brand motion kit: one set of motion rules drives a logo sting, lower third, transition and loop, with tokens, prompt and recording |
-| `learn/wb-*.js` | The Motion workbench instruments: easing curve editor, spring designer, stagger choreographer, motion path maker |
+| `learn/wb-*.js` | The Motion workbench instruments: easing curve editor, spring designer, stagger choreographer, motion path maker, beat and cut planner, shutter and motion blur lab, recipe mixer |
 | `catalog/core.js` | The card runtime: `EX.add`, `EX.tweak`, playback bar, tweak sliders, recipe links (`mix`), shared WebGL context `EX.G` |
 | `catalog/fx-source.js` | The post-effects source frame as a data URI |
 | `catalog/techniques/*.js` | The live technique demos, grouped by file (type, UI, simulation, GPU, sound, libraries, built from scratch) |
@@ -29,7 +29,7 @@
 
 ## One section at a time
 
-The page shows one section at a time (`page/views.js`): each sidebar link is a view with Previous and Next links at its end, a link to any element inside a section (for example `#ex-<id>` or `#easing`) opens that section, and a search shows its matches across all catalog sections. A new section needs its own sidebar link to be reachable. `index.html?view=all`, or the Show all on one page button in the sidebar, shows the whole page as one scroll; `scripts/check_site.mjs` and `scripts/make_readme_media.mjs` use it where they scroll through every card. Secondary parts of a section sit in `<details class="more">` and stay closed until the reader opens them; do not put learning demo canvases inside them, because the site check renders every canvas.
+The page shows one section at a time (`page/views.js`): each sidebar link is a view with Previous and Next links at its end, a link to any element inside a section (for example `#ex-<id>` or `#easing`) opens that section, and a search shows its matches across all catalog sections (on the Technique index view it filters the index instead). A new section needs its own sidebar link to be reachable. `index.html?view=all`, or the Show all on one page button in the sidebar, shows the whole page as one scroll; `scripts/check_site.mjs` and `scripts/make_readme_media.mjs` use it where they scroll through every card. Secondary parts of a section sit in `<details class="more">` and stay closed until the reader opens them; do not put learning demo canvases inside them, because the site check renders every canvas.
 
 ## Add a live demo
 
@@ -51,7 +51,7 @@ EX.add({
 });
 ```
 
-A card shows its title, the first line of `notice`, the run tag, the tool, the stage and its playback bar. The rest (`aka`, the whole `notice`, `use`, `mix` and the prompt) is in its galley proof sheet (`galley.js`), which opens from the card's "Pull a galley proof" button; "Copy prompt" copies the filled prompt. In the sheet every `{key}` placeholder becomes a live control in the margin, in sync with the card's Tweak panel, and every other number is marked as a fixed value. Keep a placeholder for every number worth tuning.
+A card shows its title, the first line of `notice`, the run tag, the tool, its card number, the stage and its playback bar. The rest (`aka`, the whole `notice`, `use`, `mix` and the prompt) is in its galley proof sheet (`galley.js`), which opens from the card's "Pull a galley proof" button; "Copy prompt" copies the filled prompt. In the sheet every `{key}` placeholder becomes a live control in the margin, in sync with the card's Tweak panel, and every other number is marked as a fixed value. Keep a placeholder for every number worth tuning.
 
 Options: `kind: 'dom'` gives a 640x360 `<div>` instead of a canvas. The catalog is a grid of cards whose width is not 640 px, so `core.js` sets `--k` on a DOM stage and the stage is scaled to the card width, so pointer input must be turned into stage pixels: map positions with `(e.clientX - r.left) * 640 / r.width`, and scale drag deltas the same way, `(e.clientX - lastX) * 640 / r.width`, with `r` from the stage's `getBoundingClientRect()`. Raw deltas make the content move slower than the pointer on phones. `w` and `h` change the canvas size from 640x360. A slider in `params` can also take `unit` (text after the value), `dec` (decimal places) and `restart: true` (run `setup` again when it moves). `controls: [{ label, fn: L => ... }]` adds buttons; `stepped: true` marks simulations that advance one step per call. GPU demos share one WebGL2 context through `EX.G` (see `catalog/techniques/gpu.js`): browsers allow only a few contexts per page. `EX.G.prog` does not wait for the shader compiler: where the browser has `KHR_parallel_shader_compile`, the loop starts a card's frame function only when every program its `setup` built is linked, so the page does not stall while the card scrolls in. Set uniforms and draw in the frame function: a `setup` that does either waits for the compiler. Under a virtual clock (the capture scripts replace `performance.now`) `EX.G.prog` waits for the compiler again, so no recorded frame is skipped. `mix: ['boids', 'particletext']` lists the ids of the cards a demo is built from; its galley proof sheet shows them as "Built from" links and search finds the card by those names.
 
@@ -83,7 +83,7 @@ An art style card (`cat: 'style'`, in `catalog/styles/`) shows one art style as 
 
 ## Add a workbench instrument
 
-The Motion workbench (section `#workbench`) has one file per instrument, `learn/wb-<name>.js`, that fills an empty `<div class="demo" id="wb-<name>">` in `index.html`. Each instrument builds its DOM from JS, draws its canvases with `addDemo`, writes its CSS under the `.wb-<name>` prefix in `css/make.css`, and gives every output a Copy button. Add its row to `WORKBENCH` in `page/index-table.js` (technique index) and its canvases to `LEARN` in `scripts/check_site.mjs`.
+The Motion workbench (section `#workbench`) has one file per instrument, `learn/wb-<name>.js`, that fills an empty `<div class="demo" id="wb-<name>">` in `index.html`. Each instrument builds its DOM from JS, starts with an `h3` title, draws its canvases with `addDemo`, writes its CSS under the `.wb-<name>` prefix in `css/make.css`, and gives every output a Copy button. Add its row to `WORKBENCH` in `page/index-table.js` (technique index) and its canvases to `LEARN` in `scripts/check_site.mjs`. The section has `data-tabs`, so it shows one instrument at a time: `page/views.js` puts a tab bar above the instruments and names each tab after the instrument's `h3`.
 
 ## Add a learning demo
 
@@ -121,7 +121,7 @@ npm run check
 4. `python scripts/check_links.py`: every relative link and image path (markdown links, `src`, `href`, `srcset`) in the tracked `.md` files and `index.html` must point to a file.
 5. `npm i --prefix scripts` if `scripts/node_modules` has no `playwright-core`, then `node scripts/check_site.mjs` (also `npm run check:site`).
 
-While you work on one card or on the page code, run a shorter site check: `npm run check:quick` skips the one-by-one card renders (about 3 minutes instead of 8 on the reference machine; every other check still runs), and `node scripts/check_site.mjs --filter <text>` renders only the cards whose id contains `<text>`. Run the full `npm run check` before you open a pull request.
+While you work on one card or on the page code, run a shorter site check: `npm run check:quick` runs only the site check, with `--quick`, which skips the one-by-one card renders (about 3 minutes instead of 8 on the reference machine; every other site check still runs), and `node scripts/check_site.mjs --filter <text>` renders only the cards whose id contains `<text>`. Run the full `npm run check` before you open a pull request.
 
 GitHub Actions runs `npm run check:fast` (every step except the browser site check, which needs a GPU) on every pull request and every push to `main` (`.github/workflows/checks.yml`). Run the full `npm run check` locally before you open a pull request.
 
@@ -129,7 +129,7 @@ The site check needs Chrome. `scripts/chrome.mjs` uses `CHROME_PATH` if it is se
 
 The type check uses TypeScript as a linter, with the settings in `site/tsconfig.json`; `globals.d.ts` declares the shared `window` globals and is never loaded by the page. With TypeScript 7 it reports zero errors (TypeScript 5.9 reports errors on the same code, so keep the version in the command). DOM lookups carry JSDoc casts such as `/** @type {HTMLCanvasElement} */ (document.getElementById('x'))`, and arrays of mixed tuples carry JSDoc types such as `/** @type {[number, string][]} */`. Keep it at zero: treat any new report as a bug or a missing cast.
 
-`check_site.mjs` fails on any unloaded script, unused vendor file, missing file, duplicate id, broken `#link`, prompt `{placeholder}` with no slider, slider unit written twice in a prompt, video that does not play, card without a section, or console error. It renders every card and learning demo at 1700 px, then checks the narrow layouts at 820 and 390 px (DOM stage scaling, stacked split demos, phone designs, the tweak panel, the mobile menu), search, filters, folding, card links, scroll restore, and the WebGPU CPU fallback with no adapter and with no `navigator.gpu`. Add `--shots <dir>` to save a screenshot of every card and learning demo, at every width. `--filter <text>` renders only the cards whose id contains the text; every other check still runs.
+`check_site.mjs` fails on any unloaded script, unused vendor file, missing file, duplicate id, broken `#link`, prompt `{placeholder}` with no slider, slider unit written twice in a prompt, video that does not play, card without a section, or console error. It renders every card and learning demo at 1700 px, then checks the narrow layouts at 820 and 390 px (DOM stage scaling, stacked split demos, phone designs, the tweak panel, the mobile menu), search, filters, folding, card links, scroll restore, and the WebGPU CPU fallback with no adapter and with no `navigator.gpu`. Add `--shots <dir>` to save a screenshot of every card and learning demo, at every width. `--filter <text>` renders only the cards whose id contains the text, and `--quick` renders none of them one by one; every other check still runs.
 
 ## Update the README images and tables
 
