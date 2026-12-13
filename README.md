@@ -81,6 +81,7 @@ git clone --depth 1 https://github.com/Dor5hacham/claude-motion-studio.git
 | Watch a reel | `media/reel/` has all four |
 | Learn the words | Read the [tutorial](#tutorial), then the Learn part of `index.html` |
 | Copy a prompt | Find the technique in the [catalog](#catalog) or on the page: press **Copy prompt** on its card, or **Pull a galley proof** to read its notes and the full prompt with every number marked, and tune the marked values first |
+| Read everything on one page | Press **Show all on one page** in the sidebar, or open `index.html?view=all`. By default the page shows one section at a time |
 | Find or share a technique | Press `/` to search, Esc to clear. The search and the filters stay in the address, so a copied link opens the same view; Copy link in a galley proof gives a link that opens that card's proof (`index.html?proof=<id>`) |
 | Cut my own reel from the cards | Open the Director: `index.html#director` |
 | Make a motion identity for a brand | Open the brand motion kit: `index.html#brandkit` |
@@ -1494,7 +1495,7 @@ media/
   edit/                 FFmpeg editing tricks
   highlights/           the 16 previews the page shows under Highlights
 site/
-  site.css, site.js     page styles and wiring
+  css/, page/           page styles and wiring, one file per area
   learn/                the Learn section demos and the Motion workbench (wb-*.js)
   catalog/              the card runtime (core.js) and the clip catalog
     techniques/         the live technique demos

@@ -61,12 +61,12 @@ for (const m of libsSrc.matchAll(/VENDOR \+ '([^']+)'/g)) if (!fs.existsSync(pat
 
 const browser = await launchChrome(chromium, ['--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required']);
 // Opens index.html in a new page of the given width. Console and page errors become problems, tagged with the label.
-async function open(width, label, init, hash = '') {
+async function open(width, label, init, hash = '', views = false) {
   const page = await browser.newPage({ viewport: { width, height: 1000 } });
   page.on('console', m => { if (m.type() === 'error') problems.push(`console (${label}): ` + m.text().slice(0, 300)); });
   page.on('pageerror', e => problems.push(`pageerror (${label}): ` + e.message));
   if (init) await page.addInitScript(init);
-  await page.goto(URL + hash);
+  await page.goto(URL + (views ? hash : hash.startsWith('?') ? hash + '&view=all' : '?view=all' + hash));
   await page.waitForTimeout(800);
   return page;
 }
@@ -330,6 +330,79 @@ for (const W of [820, 390]) {
   await q.close();
 }
 
+// ---------- one section at a time ----------
+{
+  const vw = msg => problems.push('views: ' + msg);
+  const p = await open(1700, 'views 1700 px', null, '', true);
+  const state = () => p.evaluate(() => ({ on: [...document.querySelectorAll('main > section.sec')].filter(x => x.getClientRects().length).map(x => x.id), hash: location.hash, title: document.title, cur: (document.querySelector('nav.side a.cur') || { getAttribute: () => '' }).getAttribute('href'), foot: document.querySelector('footer').getClientRects().length > 0, h: document.documentElement.scrollHeight, search: location.search }));
+  let st = await state();
+  if (st.on.join() !== 'overview' || !st.foot) vw(`the page opens with ${st.on.join(', ')} (footer shown=${st.foot}), expected only the overview`);
+  await p.click('nav.side a[href="#vocabulary"]'); await p.waitForTimeout(500);
+  st = await state();
+  if (st.on.join() !== 'vocabulary' || st.cur !== '#vocabulary' || !st.title.startsWith('Motion vocabulary')) vw(`a sidebar link shows ${JSON.stringify(st.on)} (current ${st.cur}, title ${st.title})`);
+  await p.click('.pager .next'); await p.waitForTimeout(500);
+  st = await state();
+  if (st.on.join() !== 'compare' || st.hash !== '#compare') vw(`Next shows ${st.on.join(', ')} at ${st.hash}, expected compare`);
+  await p.goBack(); await p.waitForTimeout(600);
+  st = await state();
+  if (st.on.join() !== 'vocabulary') vw(`Back shows ${st.on.join(', ')}, expected vocabulary`);
+  await p.goBack(); await p.waitForTimeout(600);
+  st = await state();
+  if (st.on.join() !== 'overview' || st.hash) vw(`Back to the first page shows ${st.on.join(', ')} at "${st.hash}", expected the overview`);
+  await p.goForward(); await p.waitForTimeout(600);
+  st = await state();
+  if (st.on.join() !== 'vocabulary' || st.hash !== '#vocabulary') vw(`Forward shows ${st.on.join(', ')} at ${st.hash}, expected vocabulary`);
+  await p.click('#chapters a:has-text("Reference")'); await p.waitForTimeout(500);
+  await p.click('#tech-index tbody:nth-of-type(4) .grp-toggle'); await p.waitForTimeout(200);
+  await p.click('#tech-index tbody:nth-of-type(4) .proofopen'); await p.waitForTimeout(300);
+  const c0 = await p.evaluate(() => (document.querySelector('article.ex.proofing') || { id: '' }).id);
+  await p.click('#galley .galley-next'); await p.waitForTimeout(300);
+  const c1 = await p.evaluate(() => (document.querySelector('article.ex.proofing') || { id: '' }).id);
+  if (!c0 || !c1 || c0 === c1) vw(`Next in a proof opened from the technique index stays on ${c0} (now ${c1})`);
+  await p.click('#galley .galley-close'); await p.waitForTimeout(300);
+  await p.fill('#q', 'spring'); await p.waitForTimeout(500);
+  st = await state();
+  const idx = await p.evaluate(() => { const rows = [...document.querySelectorAll('#tech-index tbody tr:not(.grp)')], vis = rows.filter(r => r.getClientRects().length); return { vis: vis.length, all: rows.length, off: vis.filter(r => !r.textContent.toLowerCase().includes('spring') && !(r.dataset.search || '').includes('spring') && !(() => { const a = r.querySelector('a'), card = a && document.getElementById(a.getAttribute('href').slice(1)); return card && (card.dataset.search || '').includes('spring'); })()).length }; });
+  const idxRows = idx.vis;
+  if (!idx.vis || idx.vis >= idx.all || idx.off) vw(`the technique index search shows ${idx.vis} of ${idx.all} rows, ${idx.off} of them without the search word`);
+  if (st.on.join() !== 'index' || !idxRows) vw(`a search on the technique index shows ${st.on.join(', ')} with ${idxRows} rows, expected the filtered index`);
+  await p.focus('#q'); await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+  await p.click('#chapters a:has-text("Catalog")'); await p.waitForTimeout(500);
+  st = await state();
+  if (st.on.join() !== 'play') vw(`the Catalog tab shows ${st.on.join(', ')}, expected play`);
+  await p.fill('#q', 'spring'); await p.waitForTimeout(500);
+  st = await state();
+  const cats = await p.evaluate(() => [...document.querySelectorAll('main > section.sec.cat')].map(x => x.id));
+  if (st.on.length < 2 || st.on.some(id => !cats.includes(id))) vw(`a search shows ${st.on.join(', ')}, expected the catalog sections with matches`);
+  await p.focus('#q'); await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+  st = await state();
+  if (st.on.join() !== 'play') vw(`clearing the search shows ${st.on.join(', ')}, expected play again`);
+  await p.click('.viewpick'); await p.waitForTimeout(400);
+  st = await state();
+  if (st.on.length < 20 || !/view=all/.test(st.search)) vw(`Layout: one page shows ${st.on.length} sections (${st.search})`);
+  await p.click('.viewpick'); await p.waitForTimeout(400);
+  st = await state();
+  if (st.on.length !== 1 || /view=all/.test(st.search)) vw(`Layout: one section shows ${st.on.length} sections (${st.search})`);
+  await p.close();
+  const ph = await open(390, 'views 390 px', null, '#vocabulary', true); await ph.waitForTimeout(600);
+  const phone = await ph.evaluate(() => ({ wide: document.documentElement.scrollWidth, on: [...document.querySelectorAll('main > section.sec')].filter(x => x.getClientRects().length).map(x => x.id).join(), pager: (n => !!n && n.getClientRects().length > 0)(document.querySelector('#vocabulary .pager a.next')) }));
+  if (phone.wide > 391 || phone.on !== 'vocabulary' || !phone.pager) vw(`390 px one-section view: ${JSON.stringify(phone)}`);
+  await ph.click('#menu-btn'); await ph.waitForTimeout(400); await ph.click('#sidenav a[href="#glossary"]'); await ph.waitForTimeout(600);
+  const viaMenu = await ph.evaluate(() => ({ on: [...document.querySelectorAll('main > section.sec')].filter(x => x.getClientRects().length).map(x => x.id).join(), open: document.getElementById('sidenav').classList.contains('open') }));
+  if (viaMenu.on !== 'glossary' || viaMenu.open) vw(`390 px: a drawer link shows ${viaMenu.on} (drawer open=${viaMenu.open})`);
+  await ph.close();
+  const w = await open(1700, 'views tabs', null, '#wb-spring', true); await w.waitForTimeout(800);
+  const tabs = await w.evaluate(() => ({ on: [...document.querySelectorAll('#workbench > .demo')].filter(x => x.getClientRects().length).map(x => x.id), pressed: (document.querySelector('#workbench .tabbar button.on') || { textContent: '' }).textContent }));
+  if (tabs.on.join() !== 'wb-spring') vw(`#wb-spring shows the workbench tools ${tabs.on.join(', ')} (tab ${tabs.pressed}), expected only the spring designer`);
+  await w.click('#workbench .tabbar button:first-child'); await w.waitForTimeout(300);
+  if ((await w.evaluate(() => [...document.querySelectorAll('#workbench > .demo')].filter(x => x.getClientRects().length).map(x => x.id).join())) !== 'wb-curve') vw('the first workbench tab does not show the easing curve editor');
+  await w.close();
+  const h = await open(1700, 'views hash', null, '#ex-l2-d3-globe', true); await h.waitForTimeout(1200);
+  const land = await h.evaluate(() => { const a = document.getElementById('ex-l2-d3-globe'), r = a.getBoundingClientRect(); return { vis: a.getClientRects().length > 0, sec: a.closest('section.sec').classList.contains('on'), top: Math.round(r.top), n: [...document.querySelectorAll('main > section.sec')].filter(x => x.getClientRects().length).length }; });
+  if (!land.vis || !land.sec || land.n !== 1 || land.top < 0 || land.top > 400) vw(`opening #ex-l2-d3-globe: ${JSON.stringify(land)}`);
+  await h.close();
+}
+
 // ---------- search, address and keyboard ----------
 {
   const ux = msg => problems.push('ux: ' + msg);
@@ -488,7 +561,9 @@ for (const W of [820, 390]) {
   await p.fill('#q', ''); await p.waitForTimeout(500);
   const folded = await p.evaluate(() => { const a = [...document.querySelectorAll('article.ex.fold')][3]; return a && a.id; });
   if (folded) {
-    await p.evaluate(id => { document.querySelector(`#tech-index .proofopen[data-proof="${id}"]`).scrollIntoView({ block: 'center', behavior: 'instant' }); }, folded);
+    const closedFirst = await p.evaluate(id => { const b = document.querySelector(`#tech-index .proofopen[data-proof="${id}"]`); return b.closest('tbody').classList.contains('closed') && !b.getClientRects().length; }, folded);
+    if (!closedFirst) gal('technique index groups are not folded at first');
+    await p.evaluate(id => { /** @type {HTMLElement} */ (document.querySelector(`#tech-index .proofopen[data-proof="${id}"]`).closest('tbody').querySelector('.grp-toggle')).click(); document.querySelector(`#tech-index .proofopen[data-proof="${id}"]`).scrollIntoView({ block: 'center', behavior: 'instant' }); }, folded);
     const rowTop = () => p.evaluate(id => Math.round(document.querySelector(`#tech-index .proofopen[data-proof="${id}"]`).getBoundingClientRect().top), folded);
     const y0 = await rowTop(); await p.click(`#tech-index .proofopen[data-proof="${folded}"]`); await p.waitForTimeout(300);
     g = await sheet(); const y1 = await rowTop();

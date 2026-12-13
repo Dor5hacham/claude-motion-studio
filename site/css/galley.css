@@ -1,0 +1,50 @@
+/**
+ * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
+ * SPDX-License-Identifier: MIT
+ */
+
+/* The galley proof sheet (site/galley.js). */
+.galley-scrim{position:fixed;inset:0;z-index:8;background:color-mix(in srgb,var(--bg) 55%,transparent)}
+.galley{position:fixed;top:0;right:0;bottom:0;width:min(660px,100%);z-index:9;container:galley/inline-size;display:flex;flex-direction:column;background:var(--panel);color:var(--text);border-left:1px solid var(--text);box-shadow:-8px 0 0 0 color-mix(in srgb,var(--shadow-color) 14%,transparent)}
+.galley[hidden],.galley-scrim[hidden]{display:none}
+.galley-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 24px;border-bottom:1px solid var(--text);font:600 11.5px var(--mono);letter-spacing:2px;text-transform:uppercase}
+.galley-no{color:var(--accent);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.galley-nav{display:flex;gap:6px;flex:none}
+.galley-nav button{font-size:12px;padding:4px 10px}
+.galley-nav .galley-close{background:var(--text);color:var(--bg);border-color:var(--text)}
+.galley-body{flex:1;min-height:0;overflow:auto;padding:24px 28px 28px}
+.galley-title{font:italic 700 34px/1.05 var(--display)}
+.galley-aka{font:12.5px/1.5 var(--mono);color:var(--dim);margin-top:8px}
+.galley-tags{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0;padding:6px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-family:var(--mono)}
+.galley-tags .tool{font-size:13px;color:var(--text3)}
+.galley-tags .no{display:none}
+.galley-notes p{margin:8px 0;font-size:15px;color:var(--text2)}
+.galley-notes p.use,.galley-notes p.mix{color:var(--dim);font-size:14px}
+.galley-notes b{color:var(--text3);font-weight:600}
+.galley-notes p.mix i{font-style:normal;color:var(--violet);padding:0 2px}
+.galley-proof{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:0 24px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line2)}
+.galley-text{font:14.5px/24px var(--mono);color:var(--pre-ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.galley-text .gmark.live{color:var(--accent);font-weight:600;border-bottom:1.5px dotted var(--accent)}
+.galley-text .gmark.fixed{border-bottom:1px dotted var(--line2)}
+.galley-text sup{font:600 10px var(--mono);color:var(--accent);margin-left:1px}
+.galley-margin{border-left:1px solid var(--line2);padding-left:14px;min-width:0}
+.galley-mh{font:600 10.5px var(--mono);letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+.galley-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.galley-list li{font:12px/1.35 var(--mono);color:var(--text);overflow-wrap:anywhere}
+.galley-list b{color:var(--accent)}
+.galley-list .gm-val{font-weight:600}
+.galley-list input{display:block;width:100%;margin:4px 0 0;accent-color:var(--accent)}
+.galley-list i{display:block;font:italic 500 14px var(--display);color:var(--dim)}
+.galley-foot{display:flex;align-items:center;gap:14px;padding:16px 28px 20px;border-top:1px solid var(--text)}
+.galley-foot .galley-copy{flex:none;height:46px;padding:0 22px;font-size:13px;letter-spacing:1px;background:var(--accent);color:var(--on-accent);border-color:var(--text)}
+.galley-foot span{font:italic 500 16px/1.3 var(--display);color:var(--dim)}
+.galley-pre{white-space:pre}
+@container galley (max-width:440px){.galley-pre{display:none}}
+.galley-keys{display:block;margin-top:4px;font:12px var(--mono);font-style:normal;color:var(--dim)}
+.galley-keys kbd{font-size:11px;padding:0 5px}
+.galley .galley-nav .galley-close:hover{background:var(--text);color:var(--bg);border-color:var(--text)}
+.galley .galley-foot .galley-copy:hover{background:var(--accent);color:var(--on-accent);border-color:var(--text)}
+article.ex.proofing{outline:2px solid var(--accent);outline-offset:3px}
+@media (min-width:1380px){:root{--galley-w:clamp(420px,100vw - 958px,660px)}.galley{top:var(--hdr,62px);width:var(--galley-w)}.galley-scrim{display:none}body.galley-open main{padding-right:calc(var(--galley-w) + 34px)}}
+@container galley (max-width:599px){.galley-proof{grid-template-columns:minmax(0,1fr)}.galley-margin{border-left:0;padding-left:0;border-top:1px solid var(--line2);padding-top:12px;margin-top:16px}.galley-list input{max-width:320px}}
+@media (max-width:700px){.galley-bar{padding:12px 16px;letter-spacing:1px}.galley-body{padding:18px 18px 22px}.galley-title{font-size:28px}.galley-foot{padding:12px 16px 16px;flex-wrap:wrap}.galley-foot span{font-size:14px}}

@@ -99,7 +99,7 @@ async function openIndex(browser, clock) {
   const page = await browser.newPage({ viewport: { width: 1700, height: 1000 } });
   if (clock) await page.addInitScript(virtualClock);
   await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => document.documentElement.classList.add('capturing')));
-  await page.goto(INDEX);
+  await page.goto(INDEX + '?view=all');
   await page.waitForTimeout(600);
   // Catalog sections show 6 cards until "Show all"; open them all so every card can be scrolled to.
   await page.evaluate(() => document.querySelectorAll('section.cat').forEach(s => s.classList.add('open')));
@@ -201,7 +201,7 @@ if (SHOTS.length) {
   for (const [name, opts] of SHOTS) {
     const ctx = await launchChrome(chromium, GPU_ARGS, opts);
     const sp = await ctx.newPage();
-    await sp.goto(INDEX);
+    await sp.goto(INDEX + '#play');
     await sp.waitForTimeout(600);
     await sp.evaluate(() => document.getElementById('play').scrollIntoView({ block: 'start', behavior: 'instant' }));
     await sp.waitForTimeout(3000);

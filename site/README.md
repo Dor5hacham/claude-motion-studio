@@ -6,10 +6,10 @@
 
 | Path | What it holds |
 |---|---|
-| `site.css` | All styles for the page |
+| `css/*.css` | The page styles, one file per area, loaded in this order: `base` (tokens, layout, front page, folded parts), `header`, `learn`, `cards`, `responsive`, `make` (workbench, Director, brand kit), `motion` (reduced motion), `galley`, `views` |
 | `globals.d.ts` | Global declarations for the optional TypeScript check; not loaded by the page |
 | `galley.js` | The galley proof sheet: a card's notes, its full prompt with every number marked, and live controls for its tweak values |
-| `site.js` | Builds the catalog, the technique index, search and catalog filters, folded catalog sections ("Show all"), sidebar counts, chapter tabs and banners, section highlight, mobile menu |
+| `page/*.js` | The page wiring, one file per feature, loaded in this order and sharing `window.Site`: `core` (builds the cards, sidebar counts, header metrics), `chapters` (header tabs, current section, mobile menu, back to top), `index-table` (technique index), `front` (highlight cards, Motion switch, prompt anatomy), `search` (search, filters, folding, search state in the address), `views` (one section at a time, Previous and Next, `?view=all`), `history` (links to cards, Back, Forward, reload) |
 | `learn/guide-core.js` | Shared helpers (`addLoop`, `addDemo`, `redraw`, `EASES`), easing/stagger/squash/anticipation demos, prompt builder |
 | `learn/live-compare.js` | The with-vs-without comparisons, easing race, frames and fps |
 | `learn/live-scenes.js` | Camera rig, transition player, post-effects stack, moods, "your words, live", logo reveal |
@@ -27,9 +27,13 @@
 | `catalog/engine.js` | Turns every entry of `clips.js` into a video card |
 | `catalog/techniques/libs.js`, `catalog/techniques/libs-2.js` + `vendor/` | Demos built on third-party libraries (each library keeps its license file in `vendor/`; a new library also needs an entry in `THIRD_PARTY_NOTICES.md`) |
 
+## One section at a time
+
+The page shows one section at a time (`page/views.js`): each sidebar link is a view with Previous and Next links at its end, a link to any element inside a section (for example `#ex-<id>` or `#easing`) opens that section, and a search shows its matches across all catalog sections. A new section needs its own sidebar link to be reachable. `index.html?view=all`, or the Show all on one page button in the sidebar, shows the whole page as one scroll; `scripts/check_site.mjs` and `scripts/make_readme_media.mjs` use it where they scroll through every card. Secondary parts of a section sit in `<details class="more">` and stay closed until the reader opens them; do not put learning demo canvases inside them, because the site check renders every canvas.
+
 ## Add a live demo
 
-Add an `EX.add({...})` call to a file in `catalog/techniques/`, `catalog/play/`, `catalog/combo/` or `catalog/styles/`, or to a new file there with its own `<script>` tag in `index.html` (after `core.js` and before `site.js`, which builds the cards). A new file starts with the project's license header.
+Add an `EX.add({...})` call to a file in `catalog/techniques/`, `catalog/play/`, `catalog/combo/` or `catalog/styles/`, or to a new file there with its own `<script>` tag in `index.html` (after `catalog/core.js` and before `page/core.js`, which builds the cards). A new file starts with the project's license header.
 
 ```js
 EX.add({
@@ -51,7 +55,7 @@ A card shows its title, the first line of `notice`, the run tag, the tool, the s
 
 Options: `kind: 'dom'` gives a 640x360 `<div>` instead of a canvas. The catalog is a grid of cards whose width is not 640 px, so `core.js` sets `--k` on a DOM stage and the stage is scaled to the card width, so pointer input must be turned into stage pixels: map positions with `(e.clientX - r.left) * 640 / r.width`, and scale drag deltas the same way, `(e.clientX - lastX) * 640 / r.width`, with `r` from the stage's `getBoundingClientRect()`. Raw deltas make the content move slower than the pointer on phones. `w` and `h` change the canvas size from 640x360. A slider in `params` can also take `unit` (text after the value), `dec` (decimal places) and `restart: true` (run `setup` again when it moves). `controls: [{ label, fn: L => ... }]` adds buttons; `stepped: true` marks simulations that advance one step per call. GPU demos share one WebGL2 context through `EX.G` (see `catalog/techniques/gpu.js`): browsers allow only a few contexts per page. `EX.G.prog` does not wait for the shader compiler: where the browser has `KHR_parallel_shader_compile`, the loop starts a card's frame function only when every program its `setup` built is linked, so the page does not stall while the card scrolls in. Set uniforms and draw in the frame function: a `setup` that does either waits for the compiler. Under a virtual clock (the capture scripts replace `performance.now`) `EX.G.prog` waits for the compiler again, so no recorded frame is skipped. `mix: ['boids', 'particletext']` lists the ids of the cards a demo is built from; its galley proof sheet shows them as "Built from" links and search finds the card by those names.
 
-Each catalog section shows its first 6 cards and a "Show all" button (`FOLD` in `site.js`); a search or a filter shows every match. Put the strongest cards of a section first. A link to a card (`#ex-...`) opens its folded section, and clears a search or filter that hides it.
+Each catalog section shows its first 6 cards and a "Show all" button (`FOLD` in `page/search.js`); a search or a filter shows every match. Put the strongest cards of a section first. A link to a card (`#ex-...`) opens its folded section, and clears a search or filter that hides it.
 
 ### Playground toys
 
@@ -79,7 +83,7 @@ An art style card (`cat: 'style'`, in `catalog/styles/`) shows one art style as 
 
 ## Add a workbench instrument
 
-The Motion workbench (section `#workbench`) has one file per instrument, `learn/wb-<name>.js`, that fills an empty `<div class="demo" id="wb-<name>">` in `index.html`. Each instrument builds its DOM from JS, draws its canvases with `addDemo`, writes its CSS under the `.wb-<name>` prefix at the end of `site.css`, and gives every output a Copy button. Add its row to `WORKBENCH` in `site.js` (technique index) and its canvases to `LEARN` in `scripts/check_site.mjs`.
+The Motion workbench (section `#workbench`) has one file per instrument, `learn/wb-<name>.js`, that fills an empty `<div class="demo" id="wb-<name>">` in `index.html`. Each instrument builds its DOM from JS, draws its canvases with `addDemo`, writes its CSS under the `.wb-<name>` prefix in `css/make.css`, and gives every output a Copy button. Add its row to `WORKBENCH` in `page/index-table.js` (technique index) and its canvases to `LEARN` in `scripts/check_site.mjs`.
 
 ## Add a learning demo
 

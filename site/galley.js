@@ -175,15 +175,18 @@
     cur = null; setProof('');
     keep(back, () => { sheet.hidden = true; scrim.hidden = true; document.body.classList.remove('galley-open'); setModal(); });
     if (back) back.focus({ preventScroll: true });
+    else { const sec = /** @type {HTMLElement | null} */ (document.querySelector('main section.sec.on') || document.querySelector('main')); if (sec) { sec.tabIndex = -1; sec.focus({ preventScroll: true }); } }
     opener = null; openedCard = null;
   }
 
   function step(dir) {
     if (!cur) return;
     const all = /** @type {HTMLElement[]} */ ([...document.querySelectorAll('article.ex')]), at = all.indexOf(cur.card), n = all.length;
+    const seen = a => a.getClientRects().length > 0, listed = a => !a.classList.contains('hide') && !a.classList.contains('fold');
+    const fits = all.some(seen) ? seen : listed;
     for (let k = 1; k <= n; k++) {
       const next = all[(at + dir * k + n * k) % n];
-      if (next.getClientRects().length) { show(next); return; }
+      if (fits(next)) { show(next, next.getClientRects().length > 0); return; }
     }
   }
 
@@ -218,7 +221,7 @@
   }
   window.addEventListener('popstate', () => {
     const id = new URLSearchParams(location.search).get('proof'), card = id && document.getElementById('ex-' + id);
-    if (card && (!cur || cur.card !== card)) revealAndOpen(id);
+    if (card && (!cur || cur.card !== card)) open(card, null, false);
     else if (!card && cur) close();
   });
   const linkB = $('.galley-link');

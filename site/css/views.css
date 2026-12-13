@@ -1,0 +1,27 @@
+/**
+ * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
+ * SPDX-License-Identifier: MIT
+ */
+
+/* One section at a time (site/page/views.js): the active section, search results across the catalog, Previous and Next links. */
+body.views main > .part,body.views main > .group-head{display:none}
+body.views:not(.narrowed) main > section.sec:not(.on){display:none}
+body.views.narrowed main > section.sec:not(.cat){display:none}
+body.views.narrowed.on-index main > section.sec.cat{display:none}
+body.views.narrowed.on-index main > #index{display:block}
+body.views main > section.sec.on{padding-top:40px}
+.pager{display:none}
+body.views:not(.narrowed) .pager{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:1304px;margin:72px 0 0;padding-top:20px;border-top:1px solid var(--line2)}
+.pager a{display:flex;flex-direction:column;gap:2px;padding:14px 18px;border:1px solid var(--line);border-radius:var(--r-md);text-decoration:none;color:var(--text);background:var(--panel)}
+.pager a:hover{border-color:var(--accent)}
+.pager .next{text-align:right;grid-column:2}
+.pager small{font:600 11px var(--mono);letter-spacing:1.5px;text-transform:uppercase;color:var(--dim)}
+.pager b{font:700 20px/1.25 var(--display)}
+@media (max-width:700px){body.views:not(.narrowed) .pager{grid-template-columns:1fr}.pager .next{grid-column:1}}
+body.views section[data-tabs] > .demo:not(.tab-on){display:none}
+.tabbar{display:none}
+body.views:not(.narrowed) .tabbar{display:flex;flex-wrap:wrap;gap:6px;max-width:1080px;margin:24px 0 0}
+#tech-index tbody.closed tr:not(.grp){display:none}
+body.narrowed #tech-index tbody.closed tr:not(.grp):not(.hide){display:table-row}
+body.narrowed #tech-index .grp-toggle{display:none}
+#tech-index .grp-toggle{float:right;margin-top:2px;font-size:12px;padding:4px 10px}

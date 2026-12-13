@@ -1,0 +1,11 @@
+/**
+ * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
+ * SPDX-License-Identifier: MIT
+ */
+
+/* Reduced motion: the Motion switch, Play buttons of still demos and calm CSS. */
+.motionpick[aria-pressed=false]{border-color:var(--coral);color:var(--coral)}
+.rm-play{position:absolute;z-index:2;padding:4px 12px;font:600 12px var(--mono)}
+html:not(.motion-off) .rm-play{display:none}
+html.motion-off{scroll-behavior:auto}
+html.motion-off *:not(article.ex.playing .domstage *),html.motion-off *:not(article.ex.playing .domstage *)::before,html.motion-off *:not(article.ex.playing .domstage *)::after{scroll-behavior:auto!important;animation-duration:.001s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001s!important;transition-delay:0s!important}
