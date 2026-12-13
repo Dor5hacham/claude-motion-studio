@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-// Measures the page on its real workloads (open, idle, browse the Playground, type a search) and prints the medians as JSON. Usage: node scripts/bench.mjs [runs] [--out file.json]
+// Measures the page on its real workloads (open, idle, browse the Playground, type a search) and prints the medians as JSON. Usage: node scripts/bench.mjs [runs] [--out file.json] [--budget scripts/bench-budget.json]
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,6 +16,7 @@ const { chromium } = require('playwright-core');
 const args = process.argv.slice(2);
 const RUNS = Number(args.find(a => /^\d+$/.test(a)) || 3);
 const OUT = args.includes('--out') ? args[args.indexOf('--out') + 1] : null;
+const BUDGET = args.includes('--budget') ? args[args.indexOf('--budget') + 1] : null;
 const IDLE_MS = 3000, SETTLE_MS = 1500, FRAMES = 120, WORD = 'spring';
 const URL = pathToFileURL(path.join(ROOT, 'index.html')).href;
 
@@ -58,3 +59,9 @@ await browser.close();
 const out = Object.fromEntries(Object.keys(runs[0]).map(k => [k, Number(median(runs.map(x => x[k])).toFixed(2))]));
 console.log(JSON.stringify(out));
 if (OUT) fs.writeFileSync(OUT, JSON.stringify(out, null, 1) + '\n');
+if (BUDGET) {
+  const budget = JSON.parse(fs.readFileSync(BUDGET, 'utf8'));
+  const over = Object.entries(budget).filter(([k, max]) => k in out && out[k] > max).map(([k, max]) => `${k} ${out[k]} > budget ${max}`);
+  console.log(over.length ? 'OVER BUDGET:\n  ' + over.join('\n  ') : 'ALL WITHIN BUDGET');
+  process.exitCode = over.length ? 1 : 0;
+}
