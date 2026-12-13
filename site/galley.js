@@ -108,18 +108,20 @@
   function show(card, scroll = true) {
     const d = EX.cards.find(c => 'ex-' + c.id === card.id), L = EX.loops.find(l => l.card === card);
     if (!d || !L) return;
-    if (cur) { cur.card.removeEventListener('input', refresh); cur.card.classList.remove('proofing'); }
+    const had = sheet.contains(document.activeElement);
+    if (cur) { cur.card.removeEventListener('tweak', refresh); cur.card.classList.remove('proofing'); }
     $('.galley-no').textContent = 'Galley proof · No. ' + card.dataset.no;
     $('.galley-title').innerHTML = d.title;
     $('.galley-aka').innerHTML = d.aka ? 'Also called: ' + d.aka : '';
     $('.galley-tags').innerHTML = /** @type {HTMLElement} */ (card.querySelector('.info .tags')).innerHTML;
     fillNotes(d);
     cur = { card, d, L, marks: renderProof(d, L) };
-    card.addEventListener('input', refresh); card.classList.add('proofing');
+    card.addEventListener('tweak', refresh); card.classList.add('proofing');
     refresh();
     $('.galley-body').scrollTop = 0; copyB.textContent = 'Copy the proof';
     keep(scroll ? card : opener || card, () => { sheet.hidden = false; scrim.hidden = false; document.body.classList.add('galley-open'); setModal(); });
     if (scroll) bringIntoView(card);
+    if (had && !sheet.contains(document.activeElement)) sheet.focus({ preventScroll: true });
   }
 
   function keep(el, change) {
@@ -143,7 +145,7 @@
 
   function open(card, from, scroll) {
     if (!card) return;
-    if (cur && cur.card === card && !sheet.hidden) { close(); return; }
+    if (cur && cur.card === card && !sheet.hidden) { opener = from; openedCard = card; close(); return; }
     opener = from; openedCard = card;
     show(card, scroll);
     closeB.focus();
@@ -152,7 +154,7 @@
   function close() {
     if (!cur) return;
     const card = cur.card, own = /** @type {HTMLElement | null} */ (card.querySelector('.proofopen'));
-    card.removeEventListener('input', refresh); card.classList.remove('proofing');
+    card.removeEventListener('tweak', refresh); card.classList.remove('proofing');
     const seen = el => !!el && el.isConnected && el.getClientRects().length > 0;
     const back = [card === openedCard ? opener : own, card === openedCard ? own : opener].find(seen) || null;
     cur = null;
