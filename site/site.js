@@ -82,6 +82,10 @@
   const FOLD = 6;
   const q = /** @type {HTMLInputElement} */ (document.getElementById('q')), hint = document.getElementById('qhint'), fcount = document.getElementById('fcount');
   const filt = { kind: '', runs: '' };
+  const noRes = document.createElement('div'); noRes.className = 'noresults'; noRes.id = 'noresults'; noRes.hidden = true;
+  noRes.innerHTML = '<p></p><button type="button"></button>';
+  const announce = document.getElementById('announce'); let sayT = 0;
+  document.getElementById('part-catalog').after(noRes);
   EX.cards.forEach(c => { const a = document.getElementById('ex-' + c.id); if (!a) return; a.dataset.kind = c.kind === 'video' ? 'clip' : 'live'; a.dataset.sliders = c.params ? '1' : ''; a.dataset.runs = c.runs; });
   const cats = /** @type {HTMLElement[]} */ ([...document.querySelectorAll('section.cat')]);
   const heads = /** @type {[HTMLElement, HTMLElement[]][]} */ ([...document.querySelectorAll('.group-head')].map(h => {
@@ -93,6 +97,14 @@
     // Show fewer jumps back to the section top. A smooth scroll would pass, and start, every card below it.
     b.onclick = () => { const open = sec.classList.toggle('open'); view(); if (!open) sec.scrollIntoView({ block: 'start', behavior: 'instant' }); };
   });
+  function segCounts(s) {
+    if (!segs) return;
+    segs.forEach(seg => {
+      const other = segs.find(x => x !== seg), of = other.dataset.f, ov = filt[of];
+      const base = arts.filter(a => (!s || a.dataset.search.includes(s)) && (!ov || fits(a, of, ov)));
+      seg.querySelectorAll('button').forEach(b => { b.querySelector('.n').textContent = String(b.dataset.v ? base.filter(a => fits(a, seg.dataset.f, b.dataset.v)).length : base.length); });
+    });
+  }
   const match = (a, s) => (!s || a.dataset.search.includes(s))
     && (!filt.kind || (filt.kind === 'sliders' ? a.dataset.sliders === '1' : a.dataset.kind === filt.kind))
     && (!filt.runs || a.dataset.runs === filt.runs);
@@ -113,9 +125,14 @@
     counts.forEach(([c, sec, total]) => { const n = narrowed ? sec.querySelectorAll('article.ex:not(.hide)').length : 0; c.textContent = narrowed ? String(n) : total; c.parentElement.classList.toggle('none', narrowed && !n); });
     cardRows.forEach(([tr, a]) => tr.classList.toggle('hide', !a || a.classList.contains('hide')));
     groupsOf.forEach(b => { const rows = [...b.rows].slice(1), n = rows.filter(tr => !tr.classList.contains('hide')).length; b.classList.toggle('hide', !n); b.rows[0].querySelector('span').textContent = narrowed ? n + ' of ' + rows.length : String(rows.length); });
+    noRes.hidden = !(narrowed && !shown);
+    const what = s && filtered ? ['this search and these filters', 'search and filters'] : s ? ['this search', 'search'] : ['these filters', 'filters'];
+    noRes.querySelector('p').textContent = 'No card matches ' + what[0] + '.'; noRes.querySelector('button').textContent = 'Clear ' + what[1];
+    segCounts(s);
     hint.textContent = s ? matches(shown) + (filtered ? ' with the filters' : '') : '';
     fcount.textContent = filtered && !s ? matches(shown) + ' the filters' : '';
     document.body.classList.toggle('narrowed', narrowed);
+    clearTimeout(sayT); sayT = setTimeout(() => { announce.textContent = narrowed ? matches(shown) : ''; }, 700);
     return { s, shown };
   }
 
@@ -138,15 +155,53 @@
     const top = first.getBoundingClientRect().top; if (top >= below() && top < innerHeight) return;
     pad(); window.scrollBy({ top: top - padTop });
   };
-  q.addEventListener('input', () => { const { s, shown } = view(); if (s && shown) toFirst(); });
+  const URL_KEYS = { q: 'q', kind: 'show', runs: 'runs' }, URL_GAP_MS = 100;
+  let urlT = 0;
+  const writeURL = () => {
+    const u = new URL(location.href), v = { q: q.value.trim(), kind: filt.kind, runs: filt.runs };
+    Object.keys(URL_KEYS).forEach(k => { if (v[k]) u.searchParams.set(URL_KEYS[k], v[k]); else u.searchParams.delete(URL_KEYS[k]); });
+    if (u.href !== location.href) history.replaceState(history.state, '', u);
+  };
+  let urlAt = 0;
+  const syncURL = (now = false) => {
+    clearTimeout(urlT);
+    const wait = now ? 0 : urlAt + URL_GAP_MS - performance.now();
+    if (wait <= 0) { urlAt = performance.now(); writeURL(); } else urlT = setTimeout(() => { urlAt = performance.now(); writeURL(); }, wait);
+  };
+  q.addEventListener('input', () => { const { s, shown } = view(); syncURL(); if (s && shown) toFirst(); });
+  q.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    e.preventDefault();
+    if (q.value) { q.value = ''; view(); syncURL(); } else q.blur();
+  });
+  document.addEventListener('keydown', e => {
+    const t = /** @type {HTMLElement} */ (e.target);
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+    if (t.closest('[role="listbox"]') || document.querySelector('nav.side.open')) return;
+    if (document.body.classList.contains('galley-modal')) return;
+    e.preventDefault(); q.focus(); q.select();
+  });
   // A filter change that leaves no card in view (the catalog shrank above it) scrolls to the first match.
   const segs = /** @type {HTMLElement[]} */ ([...document.querySelectorAll('#filters .seg')]);
   const setSeg = (seg, b) => { seg.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }); filt[seg.dataset.f] = b.dataset.v; };
   segs.forEach(seg => setSeg(seg, seg.querySelector('button.on')));
+  const arts = /** @type {HTMLElement[]} */ ([...document.querySelectorAll('article.ex')]);
+  const fits = (a, f, v) => f === 'runs' ? a.dataset.runs === v : v === 'sliders' ? a.dataset.sliders === '1' : a.dataset.kind === v;
+  segs.forEach(seg => seg.querySelectorAll('button').forEach(b => { const n = document.createElement('span'); n.className = 'n'; b.append(' ', n); }));
   segs.forEach(seg => seg.addEventListener('click', e => {
-    const b = /** @type {HTMLElement} */ (e.target); if (b.tagName !== 'BUTTON') return;
-    const saw = cardInView(); setSeg(seg, b); view(); if (saw && !cardInView()) toFirst();
+    const b = e.target instanceof Element ? /** @type {HTMLElement} */ (e.target.closest('button')) : null; if (!b) return;
+    const saw = cardInView(); setSeg(seg, b); view(); syncURL(); if (saw && !cardInView()) toFirst();
   }));
+  noRes.querySelector('button').addEventListener('click', () => {
+    q.value = ''; segs.forEach(seg => setSeg(seg, seg.querySelector('button[data-v=""]'))); view(); syncURL(true);
+    document.getElementById('part-catalog').scrollIntoView({ block: 'start', behavior: 'instant' }); q.focus({ preventScroll: true });
+  });
+  const readURL = () => {
+    const p = new URLSearchParams(location.search);
+    q.value = p.get('q') || '';
+    segs.forEach(seg => { const b = /** @type {HTMLElement} */ ([...seg.querySelectorAll('button')].find(x => x.dataset.v === (p.get(URL_KEYS[seg.dataset.f]) || ''))); if (b) setSeg(seg, b); });
+  };
+  readURL();
   view();
 
   const motionB = document.createElement('button'); motionB.type = 'button'; motionB.className = 'motionpick';
@@ -175,13 +230,13 @@
   // its folded section first, so the browser can scroll to it. Any in-page link closes the mobile menu.
   const reveal = hash => {
     const el = hash.length > 1 ? document.getElementById(hash.slice(1)) : null; const sec = /** @type {HTMLElement} */ (el && el.closest('section.cat')); if (!sec) return;
-    if (el.classList.contains('hide') || sec.style.display === 'none') { q.value = ''; segs.forEach(seg => setSeg(seg, seg.querySelector('button[data-v=""]'))); view(); }
+    if (el.classList.contains('hide') || sec.style.display === 'none') { q.value = ''; segs.forEach(seg => setSeg(seg, seg.querySelector('button[data-v=""]'))); view(); syncURL(true); }
     if (el.classList.contains('fold')) { sec.classList.add('open'); view(); }
   };
   let linkNav = false;
   document.addEventListener('click', e => {
     const t = /** @type {HTMLElement} */ (e.target), a = t.closest('a[href^="#"]');
-    if (a) { mark(); reveal(a.getAttribute('href')); linkNav = true; setTimeout(() => { linkNav = false; }); }
+    if (a) { mark(); reveal(a.getAttribute('href')); syncURL(true); linkNav = true; setTimeout(() => { linkNav = false; }); }
     if (nav.classList.contains('open') && (a || (!nav.contains(t) && t !== menuBtn))) setMenu(false);
   }, true);
   window.addEventListener('hashchange', () => reveal(location.hash));
@@ -204,7 +259,7 @@
   };
   let markT = 0;
   window.addEventListener('scroll', () => { clearTimeout(markT); markT = setTimeout(mark, 150); }, { passive: true });
-  window.addEventListener('popstate', () => { reveal(location.hash); if (linkNav) linkNav = false; else restore(); });
+  window.addEventListener('popstate', () => { clearTimeout(urlT); readURL(); view(); reveal(location.hash); if (linkNav) linkNav = false; else restore(); });
 
   // Current section: sidebar link, chapter tab, header crumb, and the filter row while in the catalog.
   // A chapter banner (.part, data-grp) counts as its chapter, with no current sidebar link.
@@ -235,6 +290,7 @@
   // A reload goes back to its saved spot. Opening a link to a card that is far away: make sure it is visible
   // and outlined, its top below the header.
   if (location.hash.startsWith('#ex-')) reveal(location.hash);
-  if (history.state && history.state.at) setTimeout(() => { pad(); restore(); }, 300);
-  else if (location.hash.startsWith('#ex-')) { setTimeout(() => { const el = document.querySelector(location.hash); if (el) { pad(); el.scrollIntoView({ block: 'start' }); } }, 300); }
+  const proofOnLoad = !!new URLSearchParams(location.search).get('proof');
+  if (!proofOnLoad && history.state && history.state.at) setTimeout(() => { pad(); restore(); }, 300);
+  else if (!proofOnLoad && location.hash.startsWith('#ex-')) { setTimeout(() => { const el = document.querySelector(location.hash); if (el) { pad(); el.scrollIntoView({ block: 'start' }); } }, 300); }
 })();

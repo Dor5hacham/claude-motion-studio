@@ -162,6 +162,13 @@ button.more{display:block;margin:22px 0 0;padding:12px 20px;width:100%;max-width
 button.more:hover{border-color:var(--amber)}
 button.more[hidden]{display:none}
 .empty{color:var(--dim);font:14px var(--mono);margin-top:14px}
+.noresults{max-width:1304px;margin:40px 0 0;padding:22px 24px;border:1px dashed var(--line2);border-radius:var(--r-md);display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.noresults[hidden]{display:none}
+.noresults p{margin:0;font-size:17px;color:var(--text2)}
+.seg button .n{margin-left:4px;font-weight:400}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.skip{position:fixed;left:12px;top:-60px;z-index:20;padding:10px 16px;background:var(--accent);color:var(--on-accent);font:600 14px var(--mono);text-decoration:none;border-radius:var(--r-md)}
+.skip:focus{top:12px}
 /* Back to top sits at the right end of the header row (header.top keeps room for it), so it never covers the page.
    Hidden with visibility, so it also leaves the tab order until .show; visibility switches off after the fade. */
 .totop{position:fixed;top:12px;right:22px;z-index:7;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s;border-radius:999px;padding:7px 12px}
@@ -664,6 +671,10 @@ html.motion-off *:not(article.ex.playing .domstage *),html.motion-off *:not(arti
 .galley-foot{display:flex;align-items:center;gap:14px;padding:16px 28px 20px;border-top:1px solid var(--text)}
 .galley-foot .galley-copy{flex:none;height:46px;padding:0 22px;font-size:13px;letter-spacing:1px;background:var(--accent);color:var(--on-accent);border-color:var(--text)}
 .galley-foot span{font:italic 500 16px/1.3 var(--display);color:var(--dim)}
+.galley-pre{white-space:pre}
+@container galley (max-width:440px){.galley-pre{display:none}}
+.galley-keys{display:block;margin-top:4px;font:12px var(--mono);font-style:normal;color:var(--dim)}
+.galley-keys kbd{font-size:11px;padding:0 5px}
 .galley .galley-nav .galley-close:hover{background:var(--text);color:var(--bg);border-color:var(--text)}
 .galley .galley-foot .galley-copy:hover{background:var(--accent);color:var(--on-accent);border-color:var(--text)}
 article.ex.proofing{outline:2px solid var(--accent);outline-offset:3px}

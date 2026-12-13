@@ -15,8 +15,9 @@
 //    sidebar and banner counts, opening a #ex- link, and the scroll position kept on reload and Back
 //  - the WebGPU card's CPU preview, with no WebGPU adapter and with no navigator.gpu
 //  - optional: saves a screenshot of every card and learning demo, at every width, for reading by eye
-// Usage: node scripts/check_site.mjs [--shots <dir>] [--filter <text>]
+// Usage: node scripts/check_site.mjs [--shots <dir>] [--filter <text>] [--quick]
 // --filter limits the cards rendered one by one to ids containing <text>; every other check still runs.
+// --quick skips the cards rendered one by one (about 3 minutes instead of 8 on the reference machine); every other check still runs.
 import { chromium } from 'playwright-core';
 import { launchChrome } from './chrome.mjs';
 import fs from 'node:fs';
@@ -28,6 +29,7 @@ const URL = pathToFileURL(path.join(ROOT, 'index.html')).href;
 const args = process.argv.slice(2);
 const shots = args.includes('--shots') ? args[args.indexOf('--shots') + 1] : null;
 const filter = args.includes('--filter') ? args[args.indexOf('--filter') + 1] : null;
+const quick = args.includes('--quick');
 const problems = [];
 const FOLD = 6;
 // A scroll target lands this close under the sticky header (and its filter row when shown), at most: --pad0 and --pad put it 14 px below.
@@ -115,7 +117,7 @@ info.prompts.forEach(p => problems.push('prompt: ' + p));
 await page.evaluate(() => document.querySelectorAll('section.cat').forEach(s => s.classList.add('open')));
 let n = 0;
 for (const id of info.cards) {
-  if (filter && !id.includes(filter)) continue;
+  if (quick || (filter && !id.includes(filter))) continue;
   const el = await page.$('#' + id); await el.scrollIntoViewIfNeeded(); await page.waitForTimeout(shots ? 1800 : 400);
   const st = await el.evaluate(a => { const v = a.querySelector('video'); return v ? { video: true, ready: v.readyState, err: v.error ? v.error.code : 0, w: v.videoWidth } : { video: false }; });
   if (st.video && (st.err || st.w === 0)) problems.push(`video not playing in ${id} (readyState ${st.ready}, error ${st.err})`);
@@ -180,7 +182,7 @@ for (const W of [820, 390]) {
   }
   // DOM cards render at this width with no errors.
   for (const id of info.cards) {
-    if (filter && !id.includes(filter)) continue;
+    if (quick || (filter && !id.includes(filter))) continue;
     const el = await p.$(`#${id}:has(.domstage)`); if (!el) continue;
     await el.scrollIntoViewIfNeeded(); await p.waitForTimeout(shots ? 1200 : 300); await shot(el, `w${W}-${id}`);
   }
@@ -328,6 +330,67 @@ for (const W of [820, 390]) {
   await q.close();
 }
 
+// ---------- search, address and keyboard ----------
+{
+  const ux = msg => problems.push('ux: ' + msg);
+  const p = await open(1700, 'ux 1700 px', null, '?q=shader&show=live&runs=GPU');
+  let st = await p.evaluate(() => ({ q: document.getElementById('q').value, on: [...document.querySelectorAll('#filters button.on')].map(b => b.dataset.v), shown: [...document.querySelectorAll('article.ex')].filter(a => a.getClientRects().length).map(a => [a.dataset.search.includes('shader'), a.dataset.runs]) }));
+  if (st.q !== 'shader' || !st.on.includes('GPU') || !st.on.includes('live') || !st.shown.length || st.shown.some(([m, r]) => !m || r !== 'GPU')) ux(`?q=shader&show=live&runs=GPU does not open the same view (${JSON.stringify({ q: st.q, on: st.on, n: st.shown.length })})`);
+  await p.evaluate(() => document.getElementById('type').scrollIntoView({ behavior: 'instant' })); await p.waitForTimeout(300);
+  await p.click('#filters .seg[data-f="runs"] button[data-v=""]'); await p.waitForTimeout(500);
+  let search = await p.evaluate(() => location.search);
+  if (!/q=shader/.test(search) || !/show=live/.test(search) || /runs=/.test(search)) ux(`the address does not follow the filters: ${search}`);
+  const counts = await p.evaluate(() => {
+    const term = document.getElementById('q').value.trim().toLowerCase(), on = { kind: document.querySelector('#filters .seg[data-f="kind"] button.on').dataset.v, runs: document.querySelector('#filters .seg[data-f="runs"] button.on').dataset.v };
+    const cards = EX.cards.filter(c => document.getElementById('ex-' + c.id)).map(c => ({ kind: c.kind === 'video' ? 'clip' : 'live', sliders: !!c.params, runs: c.runs, hit: !term || (c.title + ' ' + c.aka + ' ' + c.tool + ' ' + c.cat + ' ' + (c.mix || []).map(id => (EX.cards.find(x => x.id === id) || { title: '' }).title).join(' ')).toLowerCase().includes(term) }));
+    const ok = (c, f, v) => !v || (f === 'runs' ? c.runs === v : v === 'sliders' ? c.sliders : c.kind === v);
+    return [...document.querySelectorAll('#filters .seg button')].map(b => { const f = b.closest('.seg').dataset.f, o = f === 'runs' ? 'kind' : 'runs', v = b.dataset.v; return [f + '=' + v, b.querySelector('.n').textContent, String(cards.filter(c => c.hit && ok(c, o, on[o]) && ok(c, f, v)).length)]; });
+  });
+  counts.filter(([, got, want]) => got !== want).forEach(([k, got, want]) => ux(`filter ${k} shows the count ${got}, ${want} cards fit`));
+  await p.evaluate(() => /** @type {HTMLElement} */ (document.activeElement).blur()); await p.keyboard.press('/'); await p.waitForTimeout(100);
+  const slash = await p.evaluate(() => ({ focus: document.activeElement.id, q: document.getElementById('q').value }));
+  if (slash.focus !== 'q' || slash.q !== 'shader') ux(`/ does not focus the search box, or types into it (${JSON.stringify(slash)})`);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(500);
+  st = await p.evaluate(() => ({ q: document.getElementById('q').value, search: location.search, focus: document.activeElement.id }));
+  if (st.q || /q=/.test(st.search) || st.focus !== 'q') ux(`Escape in the search box does not clear it (${JSON.stringify(st)})`);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(100);
+  if (await p.evaluate(() => document.activeElement.id) === 'q') ux('Escape in an empty search box does not leave it');
+  await p.click('#filters .seg[data-f="runs"] button[data-v="GPU"]'); await p.fill('#q', 'zzqqxx'); await p.waitForTimeout(400);
+  if (!await p.evaluate(() => { const n = document.getElementById('noresults'); return !!n && !n.hidden && n.getClientRects().length > 0; })) ux('a search with no match shows no message');
+  await p.waitForTimeout(600);
+  const said = await p.evaluate(() => document.getElementById('announce').textContent);
+  if (said !== '0 cards match') ux(`the screen reader announcement reads "${said}" for a search with no match`);
+  await p.click('#noresults button'); await p.waitForTimeout(400);
+  st = await p.evaluate(() => ({ q: document.getElementById('q').value, hidden: document.getElementById('noresults').hidden, on: [...document.querySelectorAll('#filters button.on')].map(b => b.dataset.v).join(','), focus: document.activeElement.id, search: location.search }));
+  if (st.q || !st.hidden || st.on !== ',' || st.focus !== 'q' || /q=|show=|runs=/.test(st.search)) ux(`Clear search and filters leaves ${JSON.stringify(st)}`);
+  await p.close();
+  const k = await open(1700, 'skip link');
+  await k.keyboard.press('Tab'); await k.waitForTimeout(100);
+  const skip = await k.evaluate(() => { const a = document.activeElement; return { cls: a.className, top: Math.round(a.getBoundingClientRect().top) }; });
+  if (skip.cls !== 'skip' || skip.top < 0) ux(`the first Tab does not show the Skip to content link (${JSON.stringify(skip)})`);
+  await k.close();
+  const d = await open(1700, 'proof link', null, '?proof=l2-d3-globe'); await d.waitForTimeout(800);
+  st = await d.evaluate(() => { const g = document.getElementById('galley'), a = document.getElementById('ex-l2-d3-globe'); return { open: !g.hidden, card: (document.querySelector('article.ex.proofing') || { id: '' }).id, vis: a.getClientRects().length > 0 }; });
+  if (!st.open || st.card !== 'ex-l2-d3-globe' || !st.vis) ux(`?proof=l2-d3-globe does not open that card's proof (${JSON.stringify(st)})`);
+  await d.evaluate(() => { navigator.clipboard.writeText = t => { /** @type {any} */ (window).copied = t; return Promise.resolve(); }; });
+  await d.click('#galley .galley-link'); await d.waitForTimeout(200);
+  const link = await d.evaluate(() => /** @type {any} */ (window).copied || '');
+  if (!/[?&]proof=l2-d3-globe(&|$)/.test(link) || link.includes('#') || /style=/.test(link)) ux(`Copy link copies "${link}"`);
+  await d.click('#galley .galley-next'); await d.waitForTimeout(300);
+  search = await d.evaluate(() => location.search);
+  const nowCard = await d.evaluate(() => document.querySelector('article.ex.proofing').id.slice(3));
+  if (!search.includes('proof=' + nowCard)) ux(`the address does not follow the open proof (${search}, card ${nowCard})`);
+  await d.click('#galley .galley-close'); await d.waitForTimeout(300);
+  if (/proof=/.test(await d.evaluate(() => location.search))) ux('closing the proof leaves ?proof= in the address');
+  await d.click(`#ex-${nowCard} .proofopen`); await d.waitForTimeout(300);
+  await d.click('nav.side a[href="#glossary"]'); await d.waitForTimeout(600);
+  await d.click('#galley .galley-close'); await d.waitForTimeout(300);
+  await d.goBack(); await d.waitForTimeout(800);
+  st = await d.evaluate(() => ({ open: !document.getElementById('galley').hidden, card: (document.querySelector('article.ex.proofing') || { id: '' }).id, search: location.search }));
+  if (!st.open || st.card !== 'ex-' + nowCard || !st.search.includes('proof=' + nowCard)) ux(`Back does not return to the open proof with its address (${JSON.stringify(st)})`);
+  await d.close();
+}
+
 // ---------- galley proof sheet ----------
 {
   const gal = msg => problems.push('galley: ' + msg);
@@ -446,9 +509,9 @@ for (const W of [820, 390]) {
     const r = await m.evaluate(() => { const g = document.getElementById('galley').getBoundingClientRect(), s = document.querySelector('.galley-scrim'); return { w: Math.round(g.width), scrim: !!s && s.getClientRects().length > 0, wide: document.documentElement.scrollWidth, gw: document.getElementById('galley').scrollWidth > document.getElementById('galley').clientWidth + 1 }; });
     if (r.w !== Math.min(660, W) || !r.scrim) gal(`${W} px: sheet is ${r.w} px wide, scrim shown=${r.scrim}`);
     if (r.wide > W + 1 || r.gw) gal(`${W} px: the page or the sheet scrolls sideways`);
-    const modal = await m.evaluate(() => ({ aria: document.getElementById('galley').getAttribute('aria-modal'), inert: document.querySelector('main').inert && document.querySelector('header.top').inert }));
+    const modal = await m.evaluate(() => ({ aria: document.getElementById('galley').getAttribute('aria-modal'), inert: document.querySelector('main').inert && document.querySelector('header.top').inert && document.querySelector('.skip').inert }));
     await m.keyboard.press('Escape'); await m.waitForTimeout(200);
-    const freed = await m.evaluate(() => !document.querySelector('main').inert && !document.getElementById('galley').hasAttribute('aria-modal'));
+    const freed = await m.evaluate(() => ['main', 'nav.side', 'header.top', '.totop', '.skip'].every(sel => !document.querySelector(sel).inert) && !document.getElementById('galley').hasAttribute('aria-modal'));
     if (modal.aria !== 'true' || !modal.inert || !freed) gal(`${W} px: the sheet is not modal while open, or the page stays inert after Escape (${JSON.stringify(modal)}, freed=${freed})`);
     await m.close();
   }
@@ -476,6 +539,7 @@ for (const [mode, init] of /** @type {[string, () => void][]} */ ([
   await p.close();
 }
 
+if (filter && !quick && n === 0) problems.push(`--filter ${filter} matches no card`);
 console.log(`cards: ${info.cards.length} (checked ${n}), learning demos: ${learnIds.length}, index rows: ${info.indexRows}`);
 console.log(problems.length ? 'PROBLEMS:\n  ' + [...new Set(problems)].join('\n  ') : 'ALL CHECKS PASSED');
 await browser.close();
