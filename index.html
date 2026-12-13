@@ -31,7 +31,7 @@
   <div class="subgrp">Play</div>
   <a href="#play" data-cat="play">Playground</a>
   <a href="#combo" data-cat="combo">Combos</a>
-  <a href="#style" data-cat="style">Art styles (new)</a>
+  <a href="#style" data-cat="style">Art styles</a>
   <div class="subgrp">Techniques</div>
   <a href="#type" data-cat="type">Text in motion</a>
   <a href="#mg" data-cat="mg">2D motion graphics</a>
@@ -49,9 +49,9 @@
   <a href="#prompting">How to prompt</a>
   <a href="#builder">Prompt builder</a>
   <a href="#examples">Example prompts</a>
-  <a href="#workbench">Motion workbench (new)</a>
-  <a href="#director">Director (new)</a>
-  <a href="#brandkit">Brand motion kit (new)</a>
+  <a href="#workbench">Motion workbench</a>
+  <a href="#director">Director</a>
+  <a href="#brandkit">Brand motion kit</a>
   <a href="#toolsmap">Tools and outputs</a>
   <div class="grp">REFERENCE</div>
   <a href="#index">Technique index</a>
@@ -80,11 +80,36 @@
 <!-- ======================= START ======================= -->
 <section class="sec hero" id="overview">
   <div class="hero-x">
-    <span class="pn hero-eyebrow">PART 1 OF 5: START</span>
     <h1 class="hero-title">Motion with <span>Claude</span></h1>
-    <p class="lead hero-sub">No stock footage and no video model: every frame on this page comes from code Claude wrote. Learn what each move is called, watch it run, and copy the brief that made it.</p>
-    <div class="hero-actions"><a class="btn primary" href="#play">Play</a><a class="btn" href="#part-learn">Learn</a><a class="btn" href="#part-make">Make</a></div>
-    <div class="hero-stats"><span><b id="hub-count">All</b> techniques, live or rendered</span><span><b>4</b> reels made with code</span><span>One HTML file, runs offline</span></div>
+    <p class="lead hero-sub"><b id="hub-count">All</b> motion techniques, each running live in this page or as a rendered clip, each with the prompt that made it. No stock footage and no video model: every frame comes from code Claude wrote. The page is one HTML file and runs offline.</p>
+  </div>
+  <h3>How to use this page</h3>
+  <ol class="steps">
+    <li><b>Learn the words</b><span>Easing, stagger, holds and camera moves, each shown moving, in <a href="#vocabulary">Learn</a>. Change one word of a prompt and watch the shot change in <a href="#words">Your words, live</a>.</span></li>
+    <li><b>Find a technique</b><span>Search or filter the <a href="#play">catalog</a> from the bar at the top. <a href="#combo">Combos</a> put two or three techniques on one clock.</span></li>
+    <li><b>Read its card</b><span>Pause, Replay and Speed run the stage, and Tweak opens its sliders. <i>Pull a galley proof</i> shows the full prompt with every number marked. Copy prompt copies it with your values.</span></li>
+    <li><b>Make your own</b><span>Write a brief in the <a href="#builder">Prompt builder</a>, tune exact values in the <a href="#workbench">workbench</a>, cut a reel with the <a href="#director">Director</a>, or turn a brand into motion rules with the <a href="#brandkit">brand kit</a>.</span></li>
+  </ol>
+  <div class="tags legend"><span class="tag gpu">GPU</span><span class="dim">graphics card</span><span class="tag cpu">CPU</span><span class="dim">processor</span><span class="tag web">WEB</span><span class="dim">browser UI: HTML, CSS, SVG</span><span class="tag engine">ENGINE</span><span class="dim">a 3D program like Blender</span></div>
+  <h3>Highlights</h3>
+  <p class="dim">Sixteen favorites. Open one to play it, tweak it and read its prompt.</p>
+  <div class="hl">
+    <a href="#ex-ui2-glass"><img src="media/highlights/ui2-glass.gif" alt="Liquid glass lens" loading="lazy"><b>Liquid glass lens</b><span>UI</span></a>
+    <a href="#ex-g2-planet"><img src="media/highlights/g2-planet.gif" alt="Living planet" loading="lazy"><b>Living planet</b><span>GPU shader</span></a>
+    <a href="#ex-clip-toon-line-art"><img src="media/highlights/clip-toon-line-art.gif" alt="Anime floating island" loading="lazy"><b>Anime floating island</b><span>Blender</span></a>
+    <a href="#ex-fluid"><img src="media/highlights/fluid.gif" alt="Fluid simulation" loading="lazy"><b>Fluid simulation</b><span>GPU shader</span></a>
+    <a href="#ex-mg2-walk"><img src="media/highlights/mg2-walk.gif" alt="Procedural walk cycle" loading="lazy"><b>Procedural walk cycle</b><span>2D motion</span></a>
+    <a href="#ex-t2-neon"><img src="media/highlights/t2-neon.gif" alt="Neon sign power-on" loading="lazy"><b>Neon sign power-on</b><span>Type</span></a>
+    <a href="#ex-clip-exploded-view"><img src="media/highlights/clip-exploded-view.gif" alt="Exploded product view" loading="lazy"><b>Exploded product view</b><span>Blender</span></a>
+    <a href="#ex-blackhole"><img src="media/highlights/blackhole.gif" alt="Black hole" loading="lazy"><b>Black hole</b><span>GPU shader</span></a>
+    <a href="#ex-x-raster"><img src="media/highlights/x-raster.gif" alt="Software rasterizer" loading="lazy"><b>Software rasterizer</b><span>From scratch</span></a>
+    <a href="#ex-au2-polyrhythm"><img src="media/highlights/au2-polyrhythm.gif" alt="Polyrhythm arcs" loading="lazy"><b>Polyrhythm arcs</b><span>Sound</span></a>
+    <a href="#ex-clip-rust-pathtracer"><img src="media/highlights/clip-rust-pathtracer.gif" alt="Spectral path tracer in Rust" loading="lazy"><b>Spectral path tracer in Rust</b><span>From scratch</span></a>
+    <a href="#ex-clip-liquid"><img src="media/highlights/clip-liquid.gif" alt="Liquid pour" loading="lazy"><b>Liquid pour</b><span>Blender</span></a>
+    <a href="#ex-l2-d3-globe"><img src="media/highlights/l2-d3-globe.gif" alt="Dotted globe with flight arcs" loading="lazy"><b>Dotted globe with flight arcs</b><span>D3</span></a>
+    <a href="#ex-clip-unreal-lumen"><img src="media/highlights/clip-unreal-lumen.gif" alt="Lumen daylight time-lapse" loading="lazy"><b>Lumen daylight time-lapse</b><span>Unreal</span></a>
+    <a href="#ex-clip-taichi-mpm"><img src="media/highlights/clip-taichi-mpm.gif" alt="Taichi: water, jelly and snow" loading="lazy"><b>Taichi: water, jelly and snow</b><span>Taichi</span></a>
+    <a href="#ex-clip-unreal-niagara"><img src="media/highlights/clip-unreal-niagara.gif" alt="Niagara particle vortex" loading="lazy"><b>Niagara particle vortex</b><span>Unreal</span></a>
   </div>
   <h3>Reels</h3>
   <div class="reels">
@@ -120,39 +145,6 @@
       </details>
     </div>
   </div>
-  <h3>Where to go</h3>
-  <div class="hub">
-    <a href="#vocabulary"><b>Learn</b><span>The names for easing, stagger, holds and camera moves, each one moving.</span></a>
-    <a href="#words"><b>Try</b><span>Swap one word in a prompt and watch the shot change.</span></a>
-    <a href="#play"><b>Catalog</b><span>From a CSS button press to a Cycles liquid pour.</span></a>
-    <a href="#combo"><b>Combine</b><span>Two or three techniques on one clock, recipe included.</span></a>
-    <a href="#builder"><b>Ask</b><span>Pick length, mood and techniques; get a brief ready for Claude Code.</span></a>
-    <a href="#workbench"><b>Tune</b><span>Drag a curve or a spring until it feels right, then copy the numbers.</span></a>
-    <a href="#director"><b>Direct</b><span>Cut cards from this page to a beat and record the result.</span></a>
-    <a href="#brandkit"><b>Brand</b><span>A name and three colors in; a sting, lower third, transition and loop out.</span></a>
-  </div>
-  <h3>Highlights</h3>
-  <p class="dim">Sixteen favorites. Click one to open its card.</p>
-  <div class="hl">
-    <a href="#ex-ui2-glass"><img src="media/highlights/ui2-glass.gif" alt="Liquid glass lens" loading="lazy"><b>Liquid glass lens</b><span>UI</span></a>
-    <a href="#ex-g2-planet"><img src="media/highlights/g2-planet.gif" alt="Living planet" loading="lazy"><b>Living planet</b><span>GPU shader</span></a>
-    <a href="#ex-clip-toon-line-art"><img src="media/highlights/clip-toon-line-art.gif" alt="Anime floating island" loading="lazy"><b>Anime floating island</b><span>Blender</span></a>
-    <a href="#ex-fluid"><img src="media/highlights/fluid.gif" alt="Fluid simulation" loading="lazy"><b>Fluid simulation</b><span>GPU shader</span></a>
-    <a href="#ex-mg2-walk"><img src="media/highlights/mg2-walk.gif" alt="Procedural walk cycle" loading="lazy"><b>Procedural walk cycle</b><span>2D motion</span></a>
-    <a href="#ex-t2-neon"><img src="media/highlights/t2-neon.gif" alt="Neon sign power-on" loading="lazy"><b>Neon sign power-on</b><span>Type</span></a>
-    <a href="#ex-clip-exploded-view"><img src="media/highlights/clip-exploded-view.gif" alt="Exploded product view" loading="lazy"><b>Exploded product view</b><span>Blender</span></a>
-    <a href="#ex-blackhole"><img src="media/highlights/blackhole.gif" alt="Black hole" loading="lazy"><b>Black hole</b><span>GPU shader</span></a>
-    <a href="#ex-x-raster"><img src="media/highlights/x-raster.gif" alt="Software rasterizer" loading="lazy"><b>Software rasterizer</b><span>From scratch</span></a>
-    <a href="#ex-au2-polyrhythm"><img src="media/highlights/au2-polyrhythm.gif" alt="Polyrhythm arcs" loading="lazy"><b>Polyrhythm arcs</b><span>Sound</span></a>
-    <a href="#ex-clip-rust-pathtracer"><img src="media/highlights/clip-rust-pathtracer.gif" alt="Spectral path tracer in Rust" loading="lazy"><b>Spectral path tracer in Rust</b><span>From scratch</span></a>
-    <a href="#ex-clip-liquid"><img src="media/highlights/clip-liquid.gif" alt="Liquid pour" loading="lazy"><b>Liquid pour</b><span>Blender</span></a>
-    <a href="#ex-l2-d3-globe"><img src="media/highlights/l2-d3-globe.gif" alt="Dotted globe with flight arcs" loading="lazy"><b>Dotted globe with flight arcs</b><span>D3</span></a>
-    <a href="#ex-clip-unreal-lumen"><img src="media/highlights/clip-unreal-lumen.gif" alt="Lumen daylight time-lapse" loading="lazy"><b>Lumen daylight time-lapse</b><span>Unreal</span></a>
-    <a href="#ex-clip-taichi-mpm"><img src="media/highlights/clip-taichi-mpm.gif" alt="Taichi: water, jelly and snow" loading="lazy"><b>Taichi: water, jelly and snow</b><span>Taichi</span></a>
-    <a href="#ex-clip-unreal-niagara"><img src="media/highlights/clip-unreal-niagara.gif" alt="Niagara particle vortex" loading="lazy"><b>Niagara particle vortex</b><span>Unreal</span></a>
-  </div>
-  <div class="note">Read <b>Learn</b> once, browse the <b>Catalog</b> with the search box and filters at the top, and use <b>Ask</b> when you need a new shot. Every card has Pause, Replay and Speed; a <b>Tweak</b> button opens sliders, and the prompt rewrites itself as you drag.</div>
-  <div class="tags"><span class="tag gpu">GPU</span><span class="dim">graphics card</span><span class="tag cpu">CPU</span><span class="dim">processor</span><span class="tag web">WEB</span><span class="dim">browser UI: HTML, CSS, SVG</span><span class="tag engine">ENGINE</span><span class="dim">a 3D program like Blender</span></div>
 </section>
 
 <section class="sec" id="pipeline">
@@ -208,8 +200,8 @@
 </section>
 
 <section class="sec" id="compare">
-  <h2><span class="n">02</span>With vs without</h2>
-  <p class="lead">Most pairs play one animation twice, WITHOUT the principle and WITH it: the difference is what those words buy you in a prompt. On a phone the halves stack, WITHOUT on top. Four more principles have their own pairs in the catalog: <a href="#ex-p2-staging">staging</a>, <a href="#ex-p2-exaggeration">exaggeration</a>, <a href="#ex-p2-pose-to-pose">pose to pose</a> and <a href="#ex-p2-solid-drawing">solid drawing</a>.</p>
+  <div class="platehead"><h2><span class="n">02</span>With vs without</h2><p class="lead">Each pair plays one animation twice, WITHOUT the principle and WITH it. The difference is what those words buy you in a prompt.</p></div>
+  <p class="note">On a phone the halves stack, WITHOUT on top. Four more principles have their own pairs in the catalog: <a href="#ex-p2-staging">staging</a>, <a href="#ex-p2-exaggeration">exaggeration</a>, <a href="#ex-p2-pose-to-pose">pose to pose</a> and <a href="#ex-p2-solid-drawing">solid drawing</a>.</p>
   <div class="cmpgrid">
     <div class="demo"><div class="head"><h3>Timing</h3><p class="dim">How long a move takes. Short feels snappy, long feels calm or heavy.</p></div><div class="stage"><canvas id="cmp-timing" width="960" height="240"></canvas></div><div class="foot"><div class="say">Snappy timing: 250 ms moves.</div></div></div>
     <div class="demo"><div class="head"><h3>Hold</h3><p class="dim">A pause where nothing moves, so people can read. Text needs about 1 second per 4 to 5 words. The bar shows in, hold and out.</p></div><div class="stage"><canvas id="cmp-hold" width="960" height="240"></canvas></div><div class="foot"><div class="say">Hold the title for 1.5 s before it exits.</div></div></div>
@@ -278,7 +270,7 @@
 <section class="sec cat" id="audio"><div class="platehead"><h2><span class="n">15</span>Sound and motion</h2><p class="lead">Motion that listens. For a video, Claude finds the beats in your track and cuts to them, or synthesizes the music in Python, as it did for every reel here.</p></div><div class="gal" id="cat-audio"></div></section>
 <div class="group-head">Production</div>
 <section class="sec cat" id="libs"><div class="platehead"><h2><span class="n">16</span>Animation libraries</h2><p class="lead">Familiar motion written with popular libraries. Name one in your prompt when the code has to live in your own project.</p></div><div class="gal" id="cat-libs"></div></section>
-<section class="sec cat" id="engine"><h2><span class="n">17</span>3D engines (Blender, Unreal)</h2><p class="lead">What a browser cannot do well: cloth, liquid, fire, shattering, photoreal light. Each Blender clip is a Python script rendered headless in Blender 5.2 (<code>source/blender</code>). <b>Eevee</b> takes about half a second per frame on the reference machine (Ryzen 9 9950X, Radeon RX 9070 XT); <b>Cycles</b> traces real light for glass and caustics at several seconds per frame, so ask for it when you need photoreal. The Unreal Engine 5.8 clips, such as the <a href="#ex-clip-unreal-niagara">Niagara vortex</a> and the <a href="#ex-clip-unreal-lumen">Lumen time-lapse</a>, were built and rendered by Claude through the editor's MCP server (<code>source/unreal</code>).</p><div class="gal" id="cat-engine"></div></section>
+<section class="sec cat" id="engine"><div class="platehead"><h2><span class="n">17</span>3D engines (Blender, Unreal)</h2><p class="lead">What a browser cannot do well: cloth, liquid, fire, shattering, photoreal light.</p></div><p class="note">Each Blender clip is a Python script rendered headless in Blender 5.2 (<code>source/blender</code>). <b>Eevee</b> takes about half a second per frame on the reference machine (Ryzen 9 9950X, Radeon RX 9070 XT); <b>Cycles</b> traces real light for glass and caustics at several seconds per frame, so ask for it when you need photoreal. The Unreal Engine 5.8 clips, such as the <a href="#ex-clip-unreal-niagara">Niagara vortex</a> and the <a href="#ex-clip-unreal-lumen">Lumen time-lapse</a>, were built and rendered by Claude through the editor's MCP server (<code>source/unreal</code>).</p><div class="gal" id="cat-engine"></div></section>
 <section class="sec cat" id="tools"><div class="platehead"><h2><span class="n">18</span>Code-to-video tools</h2><p class="lead">Frameworks that render code straight to a video file. Pick the one that speaks the language you already write: React, HTML, Python or TypeScript. Sources are in <code>source/tools</code>.</p></div><div class="gal" id="cat-tools"></div></section>
 <section class="sec cat" id="edit"><div class="platehead"><h2><span class="n">19</span>Editing and post-production tricks</h2><p class="lead">Your own footage, reworked by script: speed ramps, grades, tracking, stabilization. Scripts are in <code>source/edit</code>.</p></div><div class="gal" id="cat-edit"></div></section>
 <section class="sec cat" id="scratch"><div class="platehead"><h2><span class="n">20</span>Built from scratch</h2><p class="lead">No engine and no library: the renderer, the physics or the synth, written from nothing. Read them to see how the engines in other sections work, or ask for one when no tool fits. The clips come from native Rust and Go programs (<code>source/scratch</code>).</p></div><div class="gal" id="cat-scratch"></div></section>
@@ -546,7 +538,7 @@ Give me a test page with a Replay button and a 0.25x slow-motion switch so I can
 <div class="part" id="part-reference" data-grp="REFERENCE"><span class="pn">PART 5 OF 5</span><b>Reference</b><p>For when you know what you want: every technique in one table, the terms, and the numbers behind the reels.</p><div class="jump"></div></div>
 <section class="sec" id="index">
   <div class="platehead"><h2><span class="n">28</span>Technique index</h2><p class="lead">Built from the catalog when the page loads, so it always matches the cards. The search box filters it.</p></div>
-  <table id="tech-index"><thead><tr><th>Technique</th><th>Section</th><th>Made with</th><th>Runs on</th><th>Type</th></tr></thead><tbody></tbody></table>
+  <table id="tech-index"><thead><tr><th>Technique</th><th>Made with</th><th>Runs on</th><th>Type</th></tr></thead></table>
 </section>
 
 <section class="sec" id="glossary">

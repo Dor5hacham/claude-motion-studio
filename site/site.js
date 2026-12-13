@@ -20,15 +20,37 @@
   const LEARN =[['Easing', 'easing', 'Canvas 2D', 'CPU'], ['Easing race', 'easing', 'Canvas 2D', 'CPU'], ['Stagger', 'stagger', 'Canvas 2D', 'CPU'], ['Squash and stretch', 'vocabulary', 'Canvas 2D', 'CPU'], ['Anticipation and overshoot', 'vocabulary', 'Canvas 2D', 'CPU'],
     ['Timing', 'compare', 'Canvas 2D', 'CPU'], ['Hold', 'compare', 'Canvas 2D', 'CPU'], ['Follow-through and overlap', 'compare', 'Canvas 2D', 'CPU'], ['Secondary motion', 'compare', 'Canvas 2D', 'CPU'], ['Arcs', 'compare', 'Canvas 2D', 'CPU'], ['Rhythm and beat sync', 'compare', 'Canvas 2D + Web Audio', 'CPU'], ['Seamless loop', 'compare', 'Canvas 2D', 'CPU'], ['Parallax (comparison)', 'compare', 'Canvas 2D', 'CPU'],
     ['Frames and frame rate', 'pipeline', 'Canvas 2D', 'CPU'], ['Camera moves (11)', 'camera', 'Canvas 2D 3D projection', 'CPU'], ['Transitions (11)', 'transitions', 'Canvas 2D compositing', 'CPU'], ['Post effects stack', 'post', 'WebGL2 fragment shader', 'GPU'], ['Mood recipes (6)', 'prompting', 'Canvas 2D', 'CPU'], ['Prompt playground', 'words', 'Canvas 2D', 'CPU'], ['Logo reveal, played live', 'examples', 'Canvas 2D', 'CPU']];
-  const tb = document.querySelector('#tech-index tbody');
-  const row = (name, href, sec, tool, runs, type) => { const tr = document.createElement('tr'); tr.innerHTML = `<td><a href="#${href}">${name}</a></td><td>${sec}</td><td>${tool}</td><td><span class="tag ${RUNS[runs] || 'cpu'}">${runs}</span></td><td class="dim">${type}</td>`; tb.appendChild(tr); return tr; };
+  const table = /** @type {HTMLTableElement} */ (document.getElementById('tech-index'));
+  const group = name => { const body = document.createElement('tbody'); body.innerHTML = `<tr class="grp"><th colspan="4">${name}<span></span></th></tr>`; table.appendChild(body); return body; };
+  const row = (body, r) => {
+    const tr = document.createElement('tr'); tr.dataset.runs = r.runs;
+    tr.innerHTML = `<td><a href="#${r.href}">${r.name}</a></td><td>${r.tool}</td><td><span class="tag ${RUNS[r.runs] || 'cpu'}">${r.runs}</span></td><td class="dim">${r.type}${r.proof ? `<button type="button" class="proofopen" data-proof="${r.href}">Galley proof</button>` : ''}</td>`;
+    body.appendChild(tr); return tr;
+  };
   const WORKBENCH = [['Easing curve editor', 'wb-curve'], ['Spring designer', 'wb-spring'], ['Stagger choreographer', 'wb-stagger'], ['Motion path maker', 'wb-path'], ['Beat and cut planner', 'wb-beat'], ['Shutter and motion blur lab', 'wb-shutter'], ['Recipe mixer', 'wb-mixer']];
   const MAKE = [['Director', 'director', 'Canvas 2D + Web Audio + MediaRecorder', 'live tool, records a reel'], ['Brand motion kit', 'brandkit', 'Canvas 2D + MediaRecorder', 'live tool, writes motion tokens']];
-  const learnRows = LEARN.map(([n, h, tool, runs]) => { const tr = row(n, h, 'Learn', tool, runs, 'live lesson'); tr.dataset.search = (n + ' learn ' + tool).toLowerCase(); tr.dataset.runs = runs; return tr; })
-    .concat(WORKBENCH.map(([n, h]) => { const tr = row(n, h, 'Motion workbench', 'Canvas 2D + JS', 'CPU', 'live instrument, writes code'); tr.dataset.search = (n + ' workbench code ' + h).toLowerCase(); tr.dataset.runs = 'CPU'; return tr; }))
-    .concat(MAKE.map(([n, h, tool, type]) => { const tr = row(n, h, 'Make', tool, 'CPU', type); tr.dataset.search = (n + ' make ' + tool).toLowerCase(); tr.dataset.runs = 'CPU'; return tr; }));
-  const cardRows = EX.cards.filter(c => document.getElementById('cat-' + c.cat)).map(c => [row(c.title, 'ex-' + c.id, SECTION[c.cat] || c.cat, c.tool, c.runs, c.kind === 'video' ? 'rendered clip' : (c.params ? 'live, with sliders' : 'live')), document.getElementById('ex-' + c.id)]);
-  const ih = document.querySelector('#index h2'); if (ih) { const s = document.createElement('span'); s.className = 'count'; s.textContent = tb.children.length + ' entries'; ih.appendChild(s); }
+  const learnRow = (body, r) => { const tr = row(body, r); tr.dataset.sec = r.sec; tr.dataset.search = (r.name + ' ' + r.words + ' ' + r.tool).toLowerCase(); return tr; };
+  const gLearn = group('Learn'), gBench = group('Motion workbench'), gMake = group('Make');
+  const learnRows = LEARN.map(([name, href, tool, runs]) => learnRow(gLearn, { sec: 'Learn', name, href, tool, runs, type: 'live lesson', words: 'learn' }))
+    .concat(WORKBENCH.map(([name, href]) => learnRow(gBench, { sec: 'Motion workbench', name, href, tool: 'Canvas 2D + JS', runs: 'CPU', type: 'live instrument, writes code', words: 'workbench code ' + href })))
+    .concat(MAKE.map(([name, href, tool, type]) => learnRow(gMake, { sec: 'Make', name, href, tool, runs: 'CPU', type, words: 'make' })));
+  const cardRows = [];
+  document.querySelectorAll('section.cat').forEach(sec => {
+    const arts = /** @type {HTMLElement[]} */ ([...sec.querySelectorAll('article.ex')]); if (!arts.length) return;
+    const body = group(SECTION[sec.id] || sec.id);
+    arts.forEach(a => { const c = EX.cards.find(x => 'ex-' + x.id === a.id); if (c) cardRows.push([row(body, { name: c.title, href: a.id, tool: c.tool, runs: c.runs, type: c.kind === 'video' ? 'rendered clip' : (c.params ? 'live, with sliders' : 'live'), proof: true }), a]); });
+  });
+  const groupsOf = /** @type {HTMLTableSectionElement[]} */ ([...table.tBodies]);
+  const indexRows = learnRows.length + cardRows.length;
+  const ih = document.querySelector('#index h2'); if (ih) { const s = document.createElement('span'); s.className = 'count'; s.textContent = indexRows + ' entries'; ih.appendChild(s); }
+
+  document.querySelectorAll('div.hl > a[href^="#ex-"]').forEach(a => {
+    const card = document.getElementById(a.getAttribute('href').slice(1)), c = card && EX.cards.find(x => 'ex-' + x.id === card.id), label = a.querySelector('span'), img = a.querySelector('img');
+    if (!c || !label || !img) { console.error('highlight without a card: ' + a.getAttribute('href')); return; }
+    const stage = document.createElement('span'); stage.className = 'hl-stage'; img.replaceWith(stage); stage.appendChild(img);
+    label.className = 'tags'; label.innerHTML = `<span class="tag ${RUNS[c.runs] || 'cpu'}">${c.runs}</span><span class="tool">${label.textContent}</span><span class="no">No. ${card.dataset.no}</span>`;
+    const go = document.createElement('span'); go.className = 'open'; go.textContent = 'Open the card'; a.appendChild(go);
+  });
 
   // Chapters: the sidebar's groups (START, LEARN, ...). Each gets a header tab, and its banner (.part)
   // gets one link per section with the section's card count.
@@ -90,6 +112,7 @@
     learnRows.forEach(tr => tr.classList.toggle('hide', !((!s || tr.dataset.search.includes(s)) && (!filt.kind || filt.kind === 'live') && (!filt.runs || tr.dataset.runs === filt.runs))));
     counts.forEach(([c, sec, total]) => { const n = narrowed ? sec.querySelectorAll('article.ex:not(.hide)').length : 0; c.textContent = narrowed ? String(n) : total; c.parentElement.classList.toggle('none', narrowed && !n); });
     cardRows.forEach(([tr, a]) => tr.classList.toggle('hide', !a || a.classList.contains('hide')));
+    groupsOf.forEach(b => { const rows = [...b.rows].slice(1), n = rows.filter(tr => !tr.classList.contains('hide')).length; b.classList.toggle('hide', !n); b.rows[0].querySelector('span').textContent = narrowed ? n + ' of ' + rows.length : String(rows.length); });
     hint.textContent = s ? matches(shown) + (filtered ? ' with the filters' : '') : '';
     fcount.textContent = filtered && !s ? matches(shown) + ' the filters' : '';
     document.body.classList.toggle('narrowed', narrowed);

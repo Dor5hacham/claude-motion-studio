@@ -103,7 +103,7 @@ const info = await page.evaluate(() => {
     const w = next[1].toLowerCase();
     if ((SAME[u] || [u]).includes(w) || (u.length > 1 && w.startsWith(u))) prompts.push(`${c.id}: unit "${q.unit}" of {${m[1]}} is followed by "${next[1]}" in the prompt`);
   }
-  return { dup, broken: [...new Set(broken)], cards, unplaced, prompts, indexRows: document.querySelectorAll('#tech-index tbody tr').length };
+  return { dup, broken: [...new Set(broken)], cards, unplaced, prompts, indexRows: document.querySelectorAll('#tech-index tbody tr:not(.grp)').length };
 });
 info.dup.forEach(d => problems.push('duplicate id: ' + d));
 info.broken.forEach(b => problems.push('broken link: #' + b));
@@ -214,7 +214,7 @@ for (const W of [820, 390]) {
       return { id: s.id, total: cards.length, shown: cards.filter(vis).length, hidden: !vis(s), more: b && !b.hidden ? b.textContent : null, top: Math.round(s.getBoundingClientRect().top - hb) };
     });
     const shownCards = [...document.querySelectorAll('article.ex')].filter(vis);
-    const rows = [...document.querySelectorAll('#tech-index tbody tr')].filter(vis).map(tr => ({ learn: ['Learn', 'Motion workbench', 'Make'].includes(tr.children[1].textContent), runs: tr.children[3].textContent }));
+    const rows = [...document.querySelectorAll('#tech-index tbody tr:not(.grp)')].filter(vis).map(tr => ({ learn: !!tr.dataset.sec, runs: tr.dataset.runs }));
     const counts = [...document.querySelectorAll('nav.side a[data-cat]')].map(a => {
       const s = document.querySelector(a.getAttribute('href')); return { href: a.getAttribute('href'), c: a.querySelector('.c').textContent, n: [...s.querySelectorAll('article.ex')].filter(vis).length };
     });
