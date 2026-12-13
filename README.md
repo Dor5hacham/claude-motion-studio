@@ -137,7 +137,7 @@ Every card reacts to your pointer or finger, has sliders to tinker with, and com
 <div align="center">
 <table>
 <tr>
-<td align="center"><img src="readme/assets/page-playground.jpg" width="560" alt="The Playground section on a desktop: the sidebar, the section header and two running cards"><br><sub>On a desktop</sub></td>
+<td align="center"><img src="readme/assets/page-playground.jpg" width="560" alt="The Playground section on a desktop: the sidebar, the section header and a grid of running cards"><br><sub>On a desktop</sub></td>
 <td align="center"><img src="readme/assets/page-playground-phone.jpg" width="190" alt="The Playground section on a phone: the section header and the first card"><br><sub>On a phone</sub></td>
 </tr>
 </table>

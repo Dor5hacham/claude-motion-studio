@@ -119,6 +119,7 @@ html[data-style="proof-reel"]{
     .platehead p.lead{font:italic 500 19px/1.4 var(--display);color:var(--dim)}
   }
   .demo,div.hl>a{position:relative;overflow:clip;overflow-clip-margin:12px}
+  .cmpgrid,.grid2{gap:28px}
   div.hl>a::before{content:"";position:absolute;inset:-12px;pointer-events:none;background:var(--crop)}
   div.hl .tags{margin-top:10px}
   .part{background:none;border:0;border-top:2px solid var(--text);box-shadow:none;padding:22px 0 0;overflow:visible}

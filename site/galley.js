@@ -6,8 +6,8 @@
 // The galley proof sheet: one catalog card's notes and its full prompt, every number marked, slider values live.
 (function () {
   const WIDE = '(min-width:1380px)', MAX_FIXED = 6, COPIED_MS = 1200;
-  const NUM = /(?<![\w#.])\d+(?:[.,]\d+)*(?:\s?(?:x\s?\d+(?:\.\d+)?|BPM|fps|px|ms|seconds?|s|degrees|deg|%|k|cm|m|frames))?(?!\w)/g;
-  const KINDS = [{ re: /BPM/, kind: 'tempo' }, { re: /fps/, kind: 'frame rate' }, { re: /x\s?\d/, kind: 'size or count' }, { re: /deg/, kind: 'angle' }, { re: /px|cm|\dm$|\sm$/, kind: 'size' }, { re: /%/, kind: 'amount' }, { re: /(ms|s|seconds?)$/, kind: 'duration' }, { re: /(k|frames)$/, kind: 'count' }];
+  const NUM = /(?<![\w#.])-?\d+(?:[.,]\d+)*(?:\s?(?:x\s?\d+(?:\.\d+)?|BPM|fps|px|ms|seconds?|s|degrees|deg|%|k|cm|m|frames))?(?!\w)/g;
+  const KINDS = [{ re: /BPM/, kind: 'tempo' }, { re: /fps/, kind: 'frame rate' }, { re: /x\s?\d/, kind: 'size or count' }, { re: /deg/, kind: 'angle' }, { re: /px|cm|\dm$|\sm$/, kind: 'size' }, { re: /%/, kind: 'amount' }, { re: /(k|frames)$/, kind: 'count' }, { re: /^\d{4}s$/, kind: 'decade' }, { re: /(ms|seconds?|\ds|\ss)$/, kind: 'duration' }];
   const wide = matchMedia(WIDE);
   /** @type {{ card: HTMLElement, d: any, L: any, marks: { key: string, text: HTMLElement, val: HTMLElement, inp: HTMLInputElement }[] } | null} */
   let cur = null;
@@ -116,8 +116,20 @@
     card.addEventListener('input', refresh); card.classList.add('proofing');
     refresh();
     $('.galley-body').scrollTop = 0; copyB.textContent = 'Copy the proof';
-    sheet.hidden = false; scrim.hidden = false; document.body.classList.add('galley-open');
+    keep(scroll ? card : opener || card, () => { sheet.hidden = false; scrim.hidden = false; document.body.classList.add('galley-open'); setModal(); });
     if (scroll) bringIntoView(card);
+  }
+
+  function keep(el, change) {
+    const before = el && el.getClientRects().length ? el.getBoundingClientRect().top : null;
+    change();
+    if (before !== null) window.scrollBy({ top: el.getBoundingClientRect().top - before, behavior: 'instant' });
+  }
+
+  function setModal() {
+    const modal = !sheet.hidden && !wide.matches;
+    if (modal) sheet.setAttribute('aria-modal', 'true'); else sheet.removeAttribute('aria-modal');
+    document.querySelectorAll('main, nav.side, header.top, .totop').forEach(el => { /** @type {HTMLElement} */ (el).inert = modal; });
   }
 
   function bringIntoView(card) {
@@ -136,18 +148,22 @@
 
   function close() {
     if (!cur) return;
-    cur.card.removeEventListener('input', refresh); cur.card.classList.remove('proofing');
-    cur = null; sheet.hidden = true; scrim.hidden = true; document.body.classList.remove('galley-open');
-    if (opener && opener.isConnected) opener.focus();
+    const card = cur.card, own = /** @type {HTMLElement | null} */ (card.querySelector('.proofopen'));
+    card.removeEventListener('input', refresh); card.classList.remove('proofing');
+    const back = opener && opener.isConnected && (opener.dataset.proof || opener.closest('article.ex') === card) ? opener : (own && own.getClientRects().length ? own : opener);
+    cur = null;
+    keep(back, () => { sheet.hidden = true; scrim.hidden = true; document.body.classList.remove('galley-open'); setModal(); });
+    if (back && back.isConnected) back.focus({ preventScroll: true });
     opener = null;
   }
 
   function step(dir) {
     if (!cur) return;
-    const vis = /** @type {HTMLElement[]} */ ([...document.querySelectorAll('article.ex')]).filter(a => a.getClientRects().length > 0);
-    if (!vis.length) return;
-    const at = vis.indexOf(cur.card), next = vis[((at < 0 ? 0 : at + dir) + vis.length) % vis.length];
-    show(next);
+    const all = /** @type {HTMLElement[]} */ ([...document.querySelectorAll('article.ex')]), at = all.indexOf(cur.card), n = all.length;
+    for (let k = 1; k <= n; k++) {
+      const next = all[(at + dir * k + n * k) % n];
+      if (next.getClientRects().length) { show(next); return; }
+    }
   }
 
   document.addEventListener('click', e => {
@@ -168,10 +184,11 @@
     const a = e.target instanceof Element ? e.target.closest('a[href^="#ex-"]') : null;
     const card = a && document.getElementById(a.getAttribute('href').slice(1));
     if (!card || !card.getClientRects().length) return;
-    e.preventDefault(); e.stopPropagation(); show(card);
+    e.preventDefault(); e.stopPropagation(); show(card); sheet.focus({ preventScroll: true });
   });
+  wide.addEventListener('change', setModal);
   document.addEventListener('keydown', e => {
-    if (sheet.hidden) return;
+    if (sheet.hidden || e.defaultPrevented) return;
     const menuOpen = document.querySelector('nav.side.open');
     if (e.key === 'Escape' && !menuOpen) { close(); return; }
     const inSheet = sheet.contains(document.activeElement), inRange = document.activeElement instanceof HTMLInputElement;

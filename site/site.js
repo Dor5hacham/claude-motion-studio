@@ -37,7 +37,7 @@
   const cardRows = [];
   document.querySelectorAll('section.cat').forEach(sec => {
     const arts = /** @type {HTMLElement[]} */ ([...sec.querySelectorAll('article.ex')]); if (!arts.length) return;
-    const body = group(SECTION[sec.id] || sec.id);
+    const cat = sec.querySelector('.gal').id.slice(4), body = group(SECTION[cat] || cat);
     arts.forEach(a => { const c = EX.cards.find(x => 'ex-' + x.id === a.id); if (c) cardRows.push([row(body, { name: c.title, href: a.id, tool: c.tool, runs: c.runs, type: c.kind === 'video' ? 'rendered clip' : (c.params ? 'live, with sliders' : 'live'), proof: true }), a]); });
   });
   const groupsOf = /** @type {HTMLTableSectionElement[]} */ ([...table.tBodies]);
@@ -47,7 +47,7 @@
   document.querySelectorAll('div.hl > a[href^="#ex-"]').forEach(a => {
     const card = document.getElementById(a.getAttribute('href').slice(1)), c = card && EX.cards.find(x => 'ex-' + x.id === card.id), label = a.querySelector('span'), img = a.querySelector('img');
     if (!c || !label || !img) { console.error('highlight without a card: ' + a.getAttribute('href')); return; }
-    const stage = document.createElement('span'); stage.className = 'hl-stage'; img.replaceWith(stage); stage.appendChild(img);
+    const stage = document.createElement('span'); stage.className = 'hl-stage'; img.replaceWith(stage); stage.appendChild(img); img.alt = '';
     label.className = 'tags'; label.innerHTML = `<span class="tag ${RUNS[c.runs] || 'cpu'}">${c.runs}</span><span class="tool">${label.textContent}</span><span class="no">No. ${card.dataset.no}</span>`;
     const go = document.createElement('span'); go.className = 'open'; go.textContent = 'Open the card'; a.appendChild(go);
   });
