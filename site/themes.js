@@ -74,6 +74,8 @@
     if (id !== get() && !calm && typeof document.startViewTransition === 'function') document.startViewTransition(swap);
     else swap();
     writeStored(id);
+    const u = new URL(window.location.href);
+    if (u.searchParams.has(URL_PARAM)) { u.searchParams.set(URL_PARAM, id); window.history.replaceState(window.history.state, '', u); }
     return true;
   }
 

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-// Runs every check of the project in order and stops at the first failure. Usage: npm run check, or npm run check:fast (--fast) to skip the browser site check
+// Runs every check of the project in order and stops at the first failure. Usage: npm run check, npm run check:fast (--fast) to skip the browser site check, or npm run check:quick (--quick) for only the site check without the one-by-one card renders
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -29,6 +29,7 @@ function siteDeps() {
 }
 
 const FAST = process.argv.includes('--fast');
+const QUICK = process.argv.includes('--quick');
 
 function steps(py) {
   const all = [
@@ -38,8 +39,10 @@ function steps(py) {
     ['typescript', () => run('npx', ['-y', '-p', 'typescript@7', 'tsc', '-p', 'site'])],
     ['links', () => run(py, ['scripts/check_links.py'])],
     ['site dependencies', siteDeps],
-    ['site', () => run('node', ['scripts/check_site.mjs'])],
+    ['site', () => run('node', QUICK ? ['scripts/check_site.mjs', '--quick'] : ['scripts/check_site.mjs'])],
   ];
+  if (QUICK && FAST) throw new Error('--quick runs only the site check and --fast skips it: use one of them.');
+  if (QUICK) return all.filter(([name]) => name.startsWith('site'));
   return FAST ? all.filter(([name]) => !name.startsWith('site')) : all;
 }
 

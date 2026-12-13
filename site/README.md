@@ -117,6 +117,8 @@ npm run check
 4. `python scripts/check_links.py`: every relative link and image path (markdown links, `src`, `href`, `srcset`) in the tracked `.md` files and `index.html` must point to a file.
 5. `npm i --prefix scripts` if `scripts/node_modules` has no `playwright-core`, then `node scripts/check_site.mjs` (also `npm run check:site`).
 
+While you work on one card or on the page code, run a shorter site check: `npm run check:quick` skips the one-by-one card renders (about 3 minutes instead of 8 on the reference machine; every other check still runs), and `node scripts/check_site.mjs --filter <text>` renders only the cards whose id contains `<text>`. Run the full `npm run check` before you open a pull request.
+
 GitHub Actions runs `npm run check:fast` (every step except the browser site check, which needs a GPU) on every pull request and every push to `main` (`.github/workflows/checks.yml`). Run the full `npm run check` locally before you open a pull request.
 
 The site check needs Chrome. `scripts/chrome.mjs` uses `CHROME_PATH` if it is set, else the first browser it finds: Chrome in its usual install folder, else Chromium or Edge. Every script starts Chrome through `scripts/chrome.mjs`, which gives each run a new temporary profile with a seeded `Local State` file and deletes it at the end. On Windows, a new empty profile otherwise counts as a failed logon, and many runs in a short time can lock the account.

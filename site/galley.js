@@ -21,11 +21,11 @@
   scrim.className = 'galley-scrim'; scrim.hidden = true;
   sheet.className = 'galley'; sheet.id = 'galley'; sheet.hidden = true; sheet.tabIndex = -1;
   sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-labelledby', 'galley-title');
-  sheet.innerHTML = `<div class="galley-bar"><span class="galley-no"></span><span class="galley-nav"><button type="button" class="galley-prev" aria-label="Previous card">Prev</button><button type="button" class="galley-next" aria-label="Next card">Next</button><button type="button" class="galley-close">Close</button></span></div>
+  sheet.innerHTML = `<div class="galley-bar"><span class="galley-no"></span><span class="galley-nav"><button type="button" class="galley-prev" aria-label="Previous card">Prev</button><button type="button" class="galley-next" aria-label="Next card">Next</button><button type="button" class="galley-link">Copy link</button><button type="button" class="galley-close">Close</button></span></div>
     <div class="galley-body"><div class="galley-title" id="galley-title" role="heading" aria-level="2"></div><div class="galley-aka"></div><div class="tags galley-tags"></div>
       <div class="galley-notes"></div>
       <div class="galley-proof"><div class="galley-text"></div><div class="galley-margin"><div class="galley-mh">In the margin</div><ol class="galley-list"></ol></div></div></div>
-    <div class="galley-foot"><button type="button" class="galley-copy">Copy the proof</button><span>Change a marked value before you paste it to tune the shot.</span></div>`;
+    <div class="galley-foot"><button type="button" class="galley-copy">Copy the proof</button><span>Change a marked value before you paste it to tune the shot.<small class="galley-keys"><kbd>Left</kbd> <kbd>Right</kbd> step through the cards, <kbd>Esc</kbd> closes</small></span></div>`;
   document.body.append(scrim, sheet);
   const $ = sel => /** @type {HTMLElement} */ (sheet.querySelector(sel));
   const closeB = $('.galley-close'), copyB = $('.galley-copy'), textEl = $('.galley-text'), listEl = $('.galley-list');
@@ -110,7 +110,7 @@
     if (!d || !L) return;
     const had = sheet.contains(document.activeElement);
     if (cur) { cur.card.removeEventListener('tweak', refresh); cur.card.classList.remove('proofing'); }
-    $('.galley-no').textContent = 'Galley proof · No. ' + card.dataset.no;
+    $('.galley-no').innerHTML = '<span class="galley-pre">Galley proof · </span>No. ' + card.dataset.no;
     $('.galley-title').innerHTML = d.title;
     $('.galley-aka').innerHTML = d.aka ? 'Also called: ' + d.aka : '';
     $('.galley-tags').innerHTML = /** @type {HTMLElement} */ (card.querySelector('.info .tags')).innerHTML;
@@ -122,6 +122,20 @@
     keep(scroll ? card : opener || card, () => { sheet.hidden = false; scrim.hidden = false; document.body.classList.add('galley-open'); setModal(); });
     if (scroll) bringIntoView(card);
     if (had && !sheet.contains(document.activeElement)) sheet.focus({ preventScroll: true });
+    setProof(d.id);
+  }
+
+  function setProof(id) {
+    const u = new URL(location.href);
+    if (id) u.searchParams.set('proof', id); else u.searchParams.delete('proof');
+    if (u.href !== location.href) history.replaceState(history.state, '', u);
+  }
+
+  function proofURL() {
+    const u = new URL(location.href), styles = /** @type {any} */ (window).MotionStyle;
+    u.hash = '';
+    if (styles && styles.get() !== styles.list()[0].id) u.searchParams.set('style', styles.get()); else u.searchParams.delete('style');
+    return u.href;
   }
 
   function keep(el, change) {
@@ -133,7 +147,8 @@
   function setModal() {
     const modal = !sheet.hidden && !wide.matches;
     if (modal) sheet.setAttribute('aria-modal', 'true'); else sheet.removeAttribute('aria-modal');
-    document.querySelectorAll('main, nav.side, header.top, .totop').forEach(el => { /** @type {HTMLElement} */ (el).inert = modal; });
+    document.body.classList.toggle('galley-modal', modal);
+    document.querySelectorAll('.skip, main, nav.side, header.top, .totop').forEach(el => { /** @type {HTMLElement} */ (el).inert = modal; });
     if (modal && !sheet.contains(document.activeElement)) closeB.focus({ preventScroll: true });
   }
 
@@ -157,7 +172,7 @@
     card.removeEventListener('tweak', refresh); card.classList.remove('proofing');
     const seen = el => !!el && el.isConnected && el.getClientRects().length > 0;
     const back = [card === openedCard ? opener : own, card === openedCard ? own : opener].find(seen) || null;
-    cur = null;
+    cur = null; setProof('');
     keep(back, () => { sheet.hidden = true; scrim.hidden = true; document.body.classList.remove('galley-open'); setModal(); });
     if (back) back.focus({ preventScroll: true });
     opener = null; openedCard = null;
@@ -193,6 +208,25 @@
     e.preventDefault(); e.stopPropagation(); show(card); sheet.focus({ preventScroll: true });
   });
   wide.addEventListener('change', setModal);
+  function revealAndOpen(id) {
+    const card = document.getElementById('ex-' + id);
+    if (!card) return false;
+    const a = document.createElement('a'); a.href = '#ex-' + id; a.hidden = true; a.addEventListener('click', e => e.preventDefault());
+    document.querySelector('main').appendChild(a); a.click(); a.remove();
+    requestAnimationFrame(() => open(card, null, true));
+    return true;
+  }
+  window.addEventListener('popstate', () => {
+    const id = new URLSearchParams(location.search).get('proof'), card = id && document.getElementById('ex-' + id);
+    if (card && (!cur || cur.card !== card)) revealAndOpen(id);
+    else if (!card && cur) close();
+  });
+  const linkB = $('.galley-link');
+  linkB.addEventListener('click', () => {
+    navigator.clipboard.writeText(proofURL()).then(() => { linkB.textContent = 'Link copied'; setTimeout(() => { linkB.textContent = 'Copy link'; }, COPIED_MS); }, err => console.warn('copy failed', err));
+  });
+  const wanted = new URLSearchParams(location.search).get('proof');
+  if (wanted && !revealAndOpen(wanted)) setProof('');
   document.addEventListener('keydown', e => {
     if (sheet.hidden || e.defaultPrevented) return;
     const menuOpen = document.querySelector('nav.side.open');

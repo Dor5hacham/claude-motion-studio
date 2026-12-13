@@ -14,6 +14,7 @@
 <script src="site/themes.js"></script>
 </head>
 <body>
+<a class="skip" href="#overview">Skip to content</a>
 <nav class="side" id="sidenav">
   <div class="brand">MOTION <b>STUDIO</b></div>
   <div class="sub">The words, the techniques and the prompts behind a reel made only with code.</div>
@@ -63,8 +64,9 @@
   <button class="menu" id="menu-btn" aria-controls="sidenav" aria-expanded="false">Menu</button>
   <span class="crumb" id="crumb">MOTION STUDIO</span>
   <nav class="chapters" id="chapters" aria-label="Chapters"></nav>
-  <input class="search" id="q" type="search" placeholder="Search techniques, tools, words...">
+  <input class="search" id="q" type="search" placeholder="Search techniques, tools, words..." aria-label="Search the catalog" aria-keyshortcuts="/">
   <span class="search-hint" id="qhint"></span>
+  <span class="sr-only" id="announce" role="status" aria-live="polite"></span>
   <div class="filters" id="filters" role="group" aria-label="Catalog filters">
     <span class="fl">Show</span>
     <div class="seg" data-f="kind"><button data-v="" class="on">All</button><button data-v="live">Live</button><button data-v="sliders">With sliders</button><button data-v="clip">Clips</button></div>
