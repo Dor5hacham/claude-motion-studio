@@ -103,7 +103,7 @@
     notes.innerHTML = `<p>${d.notice}</p>${d.use ? `<p class="use"><b>Good for:</b> ${d.use}</p>` : ''}${EX.mixOf(d)}`;
   }
 
-  function show(card) {
+  function show(card, scroll = true) {
     const d = EX.cards.find(c => 'ex-' + c.id === card.id), L = EX.loops.find(l => l.card === card);
     if (!d || !L) return;
     if (cur) { cur.card.removeEventListener('input', refresh); cur.card.classList.remove('proofing'); }
@@ -117,7 +117,7 @@
     refresh();
     $('.galley-body').scrollTop = 0; copyB.textContent = 'Copy the proof';
     sheet.hidden = false; scrim.hidden = false; document.body.classList.add('galley-open');
-    bringIntoView(card);
+    if (scroll) bringIntoView(card);
   }
 
   function bringIntoView(card) {
@@ -126,10 +126,11 @@
     window.scrollBy({ top: r.top - top, behavior: 'instant' });
   }
 
-  function open(card, from) {
+  function open(card, from, scroll) {
+    if (!card) return;
     if (cur && cur.card === card && !sheet.hidden) { close(); return; }
     opener = from;
-    show(card);
+    show(card, scroll);
     closeB.focus();
   }
 
@@ -150,8 +151,10 @@
   }
 
   document.addEventListener('click', e => {
-    const b = e.target instanceof Element ? e.target.closest('article.ex .proofopen') : null;
-    if (b) open(/** @type {HTMLElement} */ (b.closest('article.ex')), /** @type {HTMLElement} */ (b));
+    const b = e.target instanceof Element ? e.target.closest('article.ex .proofopen, .proofopen[data-proof]') : null;
+    if (!(b instanceof HTMLElement)) return;
+    if (b.dataset.proof) open(document.getElementById(b.dataset.proof), b, false);
+    else open(/** @type {HTMLElement} */ (b.closest('article.ex')), b, true);
   });
   closeB.addEventListener('click', close);
   scrim.addEventListener('click', () => { if (!wide.matches) close(); });

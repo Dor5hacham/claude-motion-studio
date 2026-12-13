@@ -26,7 +26,7 @@
 html[data-style]:not([data-style="classic"]){
   ::selection{background:var(--accent);color:var(--on-accent)}
   :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-  :is(.part,.box,.hub a,.demo,article.ex,.moods figure,.pipeline .step,.anatomy div,.hl a,.reelvid){border-radius:var(--r-lg)!important}
+  :is(.part,.box,.demo,article.ex,.moods figure,.pipeline .step,.anatomy div,div.hl>a,.reelvid){border-radius:var(--r-lg)!important}
   :is(button,pre,.say,.annot,select,textarea,input[type=text],input[type=number],code,kbd,[class*="-box"]):not(.domstage *){border-radius:var(--r-md)!important}
   :is(.tag,.search,.seg,.chapters a,.part .jump a,.chips label,.totop){border-radius:var(--r-pill)!important}
   nav.side a{border-radius:var(--r-sm)}
@@ -92,11 +92,9 @@ html[data-style="proof-reel"]{
   .seg button,.seg button:hover,.seg button.on{box-shadow:none}
   .seg button.on{background:var(--text);color:var(--bg)}
   .tag{background:var(--panel)}
-  .box,.moods figure,.pipeline .step,.anatomy div,.hl a,.demo{box-shadow:var(--shadow)}
-  .hub a{box-shadow:inset 0 3px 0 var(--text),var(--shadow);transition:box-shadow var(--dur-fast) var(--ease-out)}
-  .hub a:hover{border-color:var(--text);box-shadow:inset 0 3px 0 var(--accent),4px 4px 0 0 var(--spot)}
-  .hl a:hover{box-shadow:4px 4px 0 0 var(--spot)}
-  .hl img,.reelvid{outline:1px solid var(--text);outline-offset:-1px}
+  .box,.moods figure,.pipeline .step,.anatomy div,div.hl>a,.demo{box-shadow:var(--shadow)}
+  div.hl>a:hover{box-shadow:4px 4px 0 0 var(--spot)}
+  div.hl img,.reelvid{outline:1px solid var(--text);outline-offset:-1px}
   .demo .stage{background:var(--ruled),var(--well);border-color:var(--line2)}
   .demo .stage canvas,.moods canvas{outline:1px solid var(--text);outline-offset:-1px}
   article.ex{position:relative;min-width:0;overflow:clip;overflow-clip-margin:12px;box-shadow:var(--shadow);transition:box-shadow var(--dur-fast) var(--ease-out)}
@@ -120,12 +118,16 @@ html[data-style="proof-reel"]{
     .platehead h2{background:none;padding-bottom:0}
     .platehead p.lead{font:italic 500 19px/1.4 var(--display);color:var(--dim)}
   }
-  .demo{position:relative;overflow:clip;overflow-clip-margin:12px}
+  .demo,div.hl>a{position:relative;overflow:clip;overflow-clip-margin:12px}
+  div.hl>a::before{content:"";position:absolute;inset:-12px;pointer-events:none;background:var(--crop)}
+  div.hl .tags{margin-top:10px}
+  .part{background:none;border:0;border-top:2px solid var(--text);box-shadow:none;padding:22px 0 0;overflow:visible}
+  .part::before,.part::after{display:none}
   .demo>.stage{position:relative}
-  .stagewrap::before,.demo>.stage::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;box-shadow:inset 3px 2px 0 0 rgba(224,52,36,.6),inset -3px -2px 0 0 rgba(0,150,205,.6);transition:box-shadow .45s var(--ease-spring)}
-  article.ex:hover .stagewrap::before,article.ex:focus-within .stagewrap::before,article.ex.proofing .stagewrap::before,.demo:hover>.stage::before,.demo:focus-within>.stage::before{box-shadow:inset 0 0 0 0 rgba(224,52,36,0),inset 0 0 0 0 rgba(0,150,205,0)}
-  &.motion-off,&.capturing{.stagewrap::before,.demo>.stage::before{content:none}}
-  @media (prefers-reduced-motion:reduce){.stagewrap::before,.demo>.stage::before{content:none}}
+  .stagewrap::before,.demo>.stage::before,div.hl .hl-stage::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;box-shadow:inset 3px 2px 0 0 rgba(224,52,36,.6),inset -3px -2px 0 0 rgba(0,150,205,.6);transition:box-shadow .45s var(--ease-spring)}
+  article.ex:hover .stagewrap::before,article.ex:focus-within .stagewrap::before,article.ex.proofing .stagewrap::before,.demo:hover>.stage::before,.demo:focus-within>.stage::before,div.hl>a:hover .hl-stage::before,div.hl>a:focus-visible .hl-stage::before{box-shadow:inset 0 0 0 0 rgba(224,52,36,0),inset 0 0 0 0 rgba(0,150,205,0)}
+  &.motion-off,&.capturing{.stagewrap::before,.demo>.stage::before,div.hl .hl-stage::before{content:none}}
+  @media (prefers-reduced-motion:reduce){.stagewrap::before,.demo>.stage::before,div.hl .hl-stage::before{content:none}}
 }
 
 html[data-style="attic-vase"]{
@@ -164,13 +166,9 @@ html[data-style="attic-vase"]{
   button.on{box-shadow:inset 0 0 0 3px var(--accent),inset 0 0 0 4px var(--on-accent)}
   .seg button,.seg button.on{box-shadow:none}
   .seg button.on{background:var(--accent);color:var(--on-accent)}
-  article.ex,.demo,.reelvid,.hl a,.moods figure{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+  article.ex,.demo,.reelvid,div.hl>a,.moods figure{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
   .stagewrap{box-shadow:0 2px 0 0 var(--accent)}
   .demo .stage{border-color:var(--accent)}
-  .hub a{border-color:var(--line2)}
-  .hub a:hover{background:var(--accent);color:var(--on-accent)}
-  .hub a:hover span{color:var(--on-accent)}
-  .hub a b{text-transform:uppercase;letter-spacing:2px;font-weight:600}
   th{color:var(--accent);border-bottom-color:var(--accent)}
   .say{border-style:solid;box-shadow:inset 3px 0 0 var(--accent)}
 }
@@ -208,9 +206,8 @@ html[data-style="ink-wash"]{
   button{background:var(--panel);font-weight:500}
   button.on{background:var(--accent)}
   .seg button.on{background:var(--accent);color:var(--on-accent)}
-  .box,.demo,article.ex,.hub a,.moods figure,.pipeline .step,.anatomy div,.hl a{border-left-color:transparent;border-right-color:transparent;box-shadow:inset 16px 0 20px -16px var(--line)}
+  .box,.demo,article.ex,.moods figure,.pipeline .step,.anatomy div,div.hl>a{border-left-color:transparent;border-right-color:transparent;box-shadow:inset 16px 0 20px -16px var(--line)}
   article.ex,.demo{box-shadow:var(--shadow)}
-  .hub a b{font-weight:500}
   .say{border-left-color:transparent;border-right-color:transparent}
   th{background:transparent;border-bottom-color:var(--line2)}
   pre,.annot{background:var(--panel)}
@@ -254,8 +251,7 @@ html[data-style="ukiyo-e"]{
   .seg button.on{background:var(--accent);color:var(--on-accent)}
   .tag{background:var(--panel)}
   .search{background:var(--panel);border-color:var(--text)}
-  .box,.demo,article.ex,.hub a,.moods figure,.pipeline .step,.anatomy div,.hl a,.reelvid{border-color:var(--text);box-shadow:0 0 0 1px var(--text)}
-  .hub a:hover{background:var(--panel2);border-color:var(--text)}
+  .box,.demo,article.ex,.moods figure,.pipeline .step,.anatomy div,div.hl>a,.reelvid{border-color:var(--text);box-shadow:0 0 0 1px var(--text)}
   article.ex{position:relative}
   article.ex::after{content:"";position:absolute;right:5px;bottom:5px;width:14px;height:14px;border-right:2px solid var(--text);border-bottom:2px solid var(--text);pointer-events:none}
   article.ex::before{content:"";position:absolute;left:38%;bottom:5px;width:30px;border-bottom:2px solid var(--text);pointer-events:none}
@@ -309,10 +305,7 @@ html[data-style="art-deco"]{
   button:hover{border-color:var(--accent);background-position:-60% 0;transition:background-position 700ms var(--ease-out)}
   button.on{background-color:var(--accent);border-color:var(--amber)}
   .seg button.on{color:var(--on-accent)}
-  .box,.demo,article.ex,.hub a,.moods figure,.pipeline .step,.anatomy div,.hl a,.reelvid{border-color:var(--line2);box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--line)}
-  .hub a{text-align:center}
-  .hub a:hover{border-color:var(--accent);box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--accent)}
-  .hub a b{text-transform:uppercase;letter-spacing:3px;font-weight:400;color:var(--accent)}
+  .box,.demo,article.ex,.moods figure,.pipeline .step,.anatomy div,div.hl>a,.reelvid{border-color:var(--line2);box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--line)}
   .stagewrap{box-shadow:0 1px 0 0 var(--line2)}
   .info h3{letter-spacing:1px}
   th{color:var(--accent);border-bottom-color:var(--line2)}
@@ -365,9 +358,7 @@ html[data-style="swiss-grid"]{
   .seg{border-color:var(--text)}
   .seg button.on{background:var(--text);color:var(--bg)}
   .tag{border-color:currentColor}
-  .box,.demo,article.ex,.hub a,.moods figure,.pipeline .step,.anatomy div,.hl a{border-color:transparent;border-top-color:var(--text);box-shadow:0 -1px 0 0 var(--text)}
-  .hub a:hover{border-color:transparent;border-top-color:var(--accent);box-shadow:0 -1px 0 0 var(--accent)}
-  .hub a b{letter-spacing:-.02em}
+  .box,.demo,article.ex,.moods figure,.pipeline .step,.anatomy div,div.hl>a{border-color:transparent;border-top-color:var(--text);box-shadow:0 -1px 0 0 var(--text)}
   .demo .stage{border-color:transparent}
   .say{border-color:transparent;border-left:6px solid var(--text)}
   th{background:var(--bg);color:var(--text);border-bottom:2px solid var(--text)}
@@ -415,9 +406,8 @@ html[data-style="ansi-terminal"]{
   button:hover{background:var(--line2);color:#000}
   button.on{background:var(--accent);color:#000}
   .box,.demo,article.ex,.moods figure,.pipeline .step,.anatomy div{border-color:var(--line);box-shadow:var(--shadow)}
-  .hub a,.hl a{border-color:var(--line)}
-  .hub a:hover,.hl a:hover{border-color:var(--accent);background:var(--say-bg)}
-  .hub a b{text-transform:uppercase;color:var(--amber)}
+  div.hl>a{border-color:var(--line)}
+  div.hl>a:hover{border-color:var(--accent);background:var(--say-bg)}
   .info h3,.demo .head h3{background:var(--line2);color:#000;padding:3px 18px;text-transform:uppercase}
   .info h3{margin:-14px -18px 10px}
   .demo .head h3{margin:-16px -22px 10px}
@@ -469,9 +459,7 @@ html[data-style="riso-print"]{
   .seg button.on{background:var(--accent);color:var(--on-accent)}
   .search{background:var(--panel);border-color:var(--line2)}
   .tag{background:var(--panel)}
-  .box,.demo,article.ex,.hub a,.moods figure,.pipeline .step,.anatomy div,.hl a,.reelvid{border-color:var(--line2);box-shadow:0 0 0 1px var(--line2),4px 3px 0 1px var(--accent)}
-  .hub a:hover{border-color:var(--line2);background:var(--tone) 0 0/6px 6px,var(--panel)}
-  .hub a b{font-weight:900;color:var(--cyan)}
+  .box,.demo,article.ex,.moods figure,.pipeline .step,.anatomy div,div.hl>a,.reelvid{border-color:var(--line2);box-shadow:0 0 0 1px var(--line2),4px 3px 0 1px var(--accent)}
   .demo .stage{border-color:var(--line2)}
   .stagewrap{box-shadow:0 2px 0 0 var(--line2)}
   .say{box-shadow:3px 2px 0 0 var(--say-line)}
