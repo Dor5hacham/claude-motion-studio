@@ -91,7 +91,7 @@ html[data-style="proof-reel"]{
   .tag{background:var(--panel)}
   .box,.moods figure,.pipeline .step,.anatomy div,div.hl>a,.demo{box-shadow:var(--shadow)}
   div.hl>a:hover{box-shadow:4px 4px 0 0 var(--spot)}
-  div.hl img,.reelvid{outline:1px solid var(--text);outline-offset:-1px}
+  div.hl video,.reelvid{outline:1px solid var(--text);outline-offset:-1px}
   .demo .stage{background:var(--ruled),var(--well);border-color:var(--line2)}
   .demo .stage canvas,.moods canvas,.stage-frame{outline:1px solid var(--text);outline-offset:-1px}
   article.ex{position:relative;min-width:0;overflow:clip;overflow-clip-margin:12px;box-shadow:var(--shadow);transition:box-shadow var(--dur-fast) var(--ease-out)}
