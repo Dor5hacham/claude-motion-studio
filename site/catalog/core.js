@@ -168,7 +168,7 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
   };
   EX.mixOf = mixOf;
   EX.fill = fill;
-  // DOM stages are laid out at 640 x 360; --k scales one down to its card width (site.css, under 1100 px).
+  // DOM stages are laid out at 640 x 360; --k scales one down to its card width (site.css).
   const fitDom = new ResizeObserver(es => es.forEach(e => /** @type {HTMLElement} */ (e.target.firstElementChild).style.setProperty('--k', String(Math.min(1, e.contentRect.width / 640)))));
   EX.build = function () {
     for (const d of EX.cards) {
