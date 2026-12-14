@@ -28,7 +28,7 @@ The full card API is in the [developer guide](site/README.md). The essentials:
    | Combos (combo) | `site/catalog/combo/` |
    | Art styles (style) | `site/catalog/styles/` |
 
-   A new file needs its own classic `<script>` tag in `index.html`, after `site/catalog/core.js` and before `site/page/core.js`.
+   A new file needs no `<script>` tag in `index.html`: add its name to `FILES` in `scripts/build_cards_index.mjs` (the list order is the card order), run `node scripts/build_cards_index.mjs` and commit the rebuilt `site/catalog/cards-index.js`.
 2. Fill in the fields: `cat` (the section), `id` (the card becomes `index.html#ex-<id>`), `title`, `aka`, `tool`, `runs` (CPU, GPU, WEB or ENGINE), `notice` (what you see and how it works, in 2 or 3 plain sentences), `use`, `prompt` and `setup(stage, L)`, which returns the frame function `(t, dt) => {...}`.
 3. Write a `prompt` that someone can copy into Claude Code to make the same thing. If the card has sliders in `params`, put each slider in the prompt as `{key}`: the page replaces it with the current value. The check fails on a `{placeholder}` with no slider.
 4. Start every new file with the license header of the project:
@@ -74,16 +74,21 @@ It stops at the first failure and tells you which check failed. These are the si
 ```
 python scripts/build_catalog.py
 git diff --exit-code -- site/catalog/clips.js
+node scripts/build_cards_index.mjs
+git diff --exit-code -- site/catalog/cards-index.js
 uvx ruff check --select F,E9 --ignore F403,F405 source scripts
 npx -y -p typescript@7 tsc -p site
 python scripts/check_links.py
+node scripts/check_sizes.mjs
 npm i --prefix scripts
 node scripts/check_site.mjs
 ```
 
 - `build_catalog.py` regenerates `site/catalog/clips.js` and fails if a clip is not on the page. The `git diff` step then fails if `clips.js` changed: commit the regenerated file.
+- `build_cards_index.mjs` regenerates `site/catalog/cards-index.js`, the metadata of every live card that the page loads instead of the card files. Its `git diff` step fails the same way: commit the regenerated file.
 - `ruff` checks the Python code. `tsc` type-checks the page code with the settings in `site/tsconfig.json` (keep the version 7 in the command).
 - `check_links.py` checks the links in the docs.
+- `check_sizes.mjs` fails when a media folder grows past its storage budget, a file is too large, or a GIF comes back.
 - `check_site.mjs` opens the page in Chrome and fails on any missing file, unloaded script, unused vendor file, duplicate id, broken link, prompt placeholder with no slider, video that does not play or console error. It also checks the layouts at 820 and 390 px. Add `--filter <text>` to render only the cards whose id contains the text, or `--quick` to skip the one-by-one card renders. `npm run check:site` runs only this check, and `npm run check:quick` runs it with `--quick`.
 
 ## Regenerate the README
@@ -114,7 +119,7 @@ The README build needs FFmpeg and Chrome, and `npm i` in both `scripts/` and `so
 
 ## What CI checks
 
-Each pull request runs `npm run check:fast`: the catalog build and its diff, `ruff`, `tsc` and the link check. The site check needs a GPU, so CI does not run it: run the full `npm run check` on your machine before you open a pull request. A pull request is ready for review when CI passes and you have run the site check.
+Each pull request runs `npm run check:fast`: the catalog build and its diff, the card index build and its diff, `ruff`, `tsc`, the link check and the size check. The site check needs a GPU, so CI does not run it: run the full `npm run check` on your machine before you open a pull request. A pull request is ready for review when CI passes and you have run the site check.
 
 ## Security and conduct
 

@@ -67,7 +67,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 - Copyright: the p5.js contributors and the Processing Foundation
 - Files: `site/vendor/p5.min.js`, `site/vendor/p5.LICENSE.txt` (full LGPL-2.1 text), `site/vendor/p5.SOURCE.txt`
 - Source: https://github.com/processing/p5.js/tree/v2.3.4
-- `p5.min.js` is shipped unmodified and minified, as published in the `p5` npm package (`lib/p5.min.js`). The complete corresponding source code for this version is available at https://github.com/processing/p5.js/tree/v2.3.4. The page loads `p5.min.js` as a separate file with its own `<script>` tag, so it can be replaced with another build of p5.js.
+- `p5.min.js` is shipped unmodified and minified, as published in the `p5` npm package (`lib/p5.min.js`). The complete corresponding source code for this version is available at https://github.com/processing/p5.js/tree/v2.3.4. The page loads `p5.min.js` as a separate file with its own `<script>` element (`site/catalog/vendor.js` adds it when a card needs p5.js), so it can be replaced with another build of p5.js.
 - Bundled inside `p5.min.js`, each under its own license (from the dependencies of p5 2.3.4 and the bundle itself):
   - pako (MIT and Zlib), https://github.com/nodeca/pako
   - libtess (SGI Free Software License B 2.0), https://github.com/brendankenny/libtess.js

@@ -6,7 +6,7 @@
 
 | Path | What it holds |
 |---|---|
-| `css/*.css` | The page styles, one file per area, loaded in this order: `base` (tokens, layout, front page, folded parts), `header`, `learn`, `cards`, `responsive`, `make` (workbench, Director, brand kit), `motion` (reduced motion), `galley`, `views` |
+| `css/*.css` | The page styles, one file per area, loaded in this order: `base` (tokens, layout, front page, folded parts), `header`, `learn`, `cards`, `responsive`, `make` (Motion workbench, Director, brand motion kit), `motion` (reduced motion), `galley`, `views` |
 | `globals.d.ts` | Global declarations for the optional TypeScript check; not loaded by the page |
 | `galley.js` | The galley proof sheet: a card's notes, its full prompt with every number marked, live controls for its tweak values, Copy the proof, Copy link, Prev and Next, and `?proof=<id>` links that open it |
 | `page/*.js` | The page wiring, one file per feature, loaded in this order and sharing `window.Site`: `core` (builds the cards, sidebar counts, header metrics), `chapters` (header tabs, current section, mobile menu, back to top), `index-table` (technique index), `front` (highlight cards, Motion switch, prompt anatomy), `search` (search, filters, folding, search state in the address), `views` (one section at a time, Previous and Next, `?view=all`), `history` (links to cards, Back, Forward, reload) |
@@ -128,7 +128,7 @@ Captions under split demos say WITHOUT and WITH, not left and right, because the
 
 Performance and storage have budgets, so a change that makes the page slower or the repository bigger fails:
 
-- `node scripts/check_sizes.mjs` (a step of `npm run check` and `check:fast`) fails when `readme/assets/`, `media/`, `media/highlights/` or `site/` grows past its budget, when one file is too large, or when a GIF comes back where WebP or video is used.
+- `node scripts/check_sizes.mjs` (a step of `npm run check` and `check:fast`) fails when `readme/assets/`, `readme/assets/stills/`, `media/`, `media/highlights/` or `site/` grows past its budget, when one file is too large, or when a GIF comes back where WebP or video is used.
 - `npm run bench` opens the page in Chrome five times and measures its real workloads: opening (requests, MB read, load time, script and main-thread time, JS heap, DOM nodes), idle CPU, CPU during 3 s of the Playground (with no frame loop of its own, so only the page's own frames count), the frame interval, and the time of one search keystroke. It fails when a median is over `scripts/bench-budget.json`. Run it on a quiet machine; other programs change the numbers.
 - New videos: `node scripts/encode_media.mjs --write <file.mp4>` finds the smallest H.264 encoding whose VMAF against the file stays at 95 or higher (5th percentile 90 or higher) and replaces the file only when it is at least 20% smaller.
 
@@ -146,7 +146,8 @@ npm run check
 3. `uvx ruff check --select F,E9 --ignore F403,F405 source scripts`
 4. `npx -y -p typescript@7 tsc -p site`
 5. `python scripts/check_links.py`: every relative link and image path (markdown links, `src`, `href`, `srcset`) in the tracked `.md` files and `index.html` must point to a file.
-6. `npm i --prefix scripts` if `scripts/node_modules` has no `playwright-core`, then `node scripts/check_site.mjs` (also `npm run check:site`).
+6. `node scripts/check_sizes.mjs`: the storage budgets above.
+7. `npm i --prefix scripts` if `scripts/node_modules` has no `playwright-core`, then `node scripts/check_site.mjs` (also `npm run check:site`).
 
 While you work on one card or on the page code, run a shorter site check: `npm run check:quick` runs only the site check, with `--quick`, which skips the one-by-one card renders (about 3 minutes instead of 8 on the reference machine; every other site check still runs), and `node scripts/check_site.mjs --filter <text>` renders only the cards whose id contains `<text>`. Run the full `npm run check` before you open a pull request.
 

@@ -11,4 +11,4 @@ Everything that only the top-level `README.md` needs is in this folder, apart fr
 | `catalog/`, `CATALOG.md` | One page per catalog section with previews and prompts, and their index | `python scripts/build_readme.py` |
 | `tutorial.md`, `cheat-sheet.md` | The sources of the Tutorial and Cheat sheet chapters; `build_readme.py` copies them into `README.md` | Written by hand |
 
-Edit `tutorial.md` and `cheat-sheet.md` here, not their copies in `README.md`. Everything else in this folder is generated: run the four commands in `CLAUDE.md` after a catalog or clip change. The build leaves its temporary files in `_work/` and `scripts/catalog.json`, which git ignores.
+Edit `tutorial.md` and `cheat-sheet.md` here, not their copies in `README.md`. Everything else in this folder is generated: run `npm run readme` after a catalog or clip change. The build leaves its temporary files in `_work/` and `scripts/catalog.json`, which git ignores.
