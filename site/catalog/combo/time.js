@@ -249,9 +249,9 @@
       const g = cv.getContext('2d'), paper = pencilPaper();
       const P = { fx: 0, fy: 0, rot: 0, len: STICK, sx: 1, sy: 1, bx: 0, by: 0, face: 1, w: -1, bend: 0, sway: 0 };
       const S = { L, x0: new Float32Array(RING), x1: new Float32Array(RING), n: 0, dir: 1, target: -1, still: 0, rnd: EX.rng(23), q: { ...P }, look: null, now: 0 };
-      cv.addEventListener('pointerdown', e => { S.target = clampN(stageXY(cv, e)[0], XMIN, XMAX); S.still = 0; S.n = Math.min(S.n, Math.floor(S.now / HOP) + 1); });
-      cv.addEventListener('pointermove', e => { S.look = stageXY(cv, e); });
-      cv.addEventListener('pointerleave', () => { S.look = null; });
+      cv.onpointerdown = e => { S.target = clampN(stageXY(cv, e)[0], XMIN, XMAX); S.still = 0; S.n = Math.min(S.n, Math.floor(S.now / HOP) + 1); };
+      cv.onpointermove = e => { S.look = stageXY(cv, e); };
+      cv.onpointerleave = () => { S.look = null; };
       return t => {
         S.now = t;
         const step = Math.round(L.p.step), ng = Math.round(L.p.ghosts), F = Math.floor(t * FPS), dd = step / FPS, td = Math.floor(F / step) * dd;
@@ -583,14 +583,14 @@
       const g = cv.getContext('2d'), table = poolTable(), spr = ballSprites(), B = poolState(L);
       const newShot = at => { B.shot++; B.shotStart = at; B.struck = false; poolRack(B); B.power = 1500 + B.rr() * 450; B.off = (B.rr() - 0.5) * 0.06; B.pullFrom = -1; };
       newShot(0);
-      cv.addEventListener('pointermove', e => { B.aimP = stageXY(cv, e); });
-      cv.addEventListener('pointerleave', () => { B.aimP = null; });
-      cv.addEventListener('pointerdown', e => {
+      cv.onpointermove = e => { B.aimP = stageXY(cv, e); };
+      cv.onpointerleave = () => { B.aimP = null; };
+      cv.onpointerdown = e => {
         B.aimP = stageXY(cv, e);
         if (B.struck) { newShot(B.now); return; }
         const a = B.now - B.shotStart;
         if (a < AIM - THR) { B.pullFrom = pullBack(a); B.shotStart = B.now - (AIM - THR); }
-      });
+      };
       return t => {
         B.now = t;
         if (!B.struck && t - B.shotStart >= AIM) { B.angle = aimAngle(B, AIM); B.struck = true; B.playStart = B.shotStart + AIM; poolRun(B); }
@@ -665,17 +665,17 @@ void main(){vec2 d=1./uRes; vec3 c=texture(uP,vUv).rgb,b=vec3(0);
   }
 
   function echoInput(cv, st) {
-    cv.addEventListener('pointerdown', e => { st.drag = true; st.lastX = stageXY(cv, e)[0]; st.lastTs = e.timeStamp; st.dragVel = 0; cv.setPointerCapture(e.pointerId); });
-    cv.addEventListener('pointermove', e => {
+    cv.onpointerdown = e => { st.drag = true; st.lastX = stageXY(cv, e)[0]; st.lastTs = e.timeStamp; st.dragVel = 0; cv.setPointerCapture(e.pointerId); };
+    cv.onpointermove = e => {
       const x = stageXY(cv, e)[0];
       st.hover = true; st.camT = (x / W - 0.5) * 0.9;
       if (!st.drag) return;
       const dtau = (x - st.lastX) / W * 3, dts = Math.max(0.008, (e.timeStamp - st.lastTs) / 1000);
       st.off += dtau; st.dragVel = lerp(st.dragVel, dtau / dts, 0.5); st.lastX = x; st.lastTs = e.timeStamp;
-    });
+    };
     const up = () => { if (!st.drag) return; st.drag = false; st.vel = st.dragVel; };
-    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-    cv.addEventListener('pointerleave', () => { st.hover = false; up(); });
+    cv.onpointerup = up; cv.onpointercancel = up;
+    cv.onpointerleave = () => { st.hover = false; up(); };
   }
 
   function echoHud(g, shutF, en, gap, bl, rate, prog) {

@@ -479,7 +479,7 @@
       { key: 'word', label: 'Word lens', min: 0, max: 2, step: 0.05, value: 1 },
       { key: 'disp', label: 'Dispersion', min: 0, max: 0.25, step: 0.01, value: 0.1 },
     ],
-    prompt: 'Caustic type on a pool floor: a 320x180 GPU wave-equation height field (rain drops at {rain} per second, a pointer wake, a click drops a stone) plus four drifting sine swells, plus a lens made from the blurred word mask (LIGHT, CALM, FOCUS, DRIFT) at {word}x strength that fades in every 10 s so the sunlight focuses into the word. Caustic brightness is 1 / |det(I + {focus} * Hessian of the height)| per color channel with {disp} dispersion; the tiled floor with a navy lane line and a 1.2 M mosaic marker is sampled through the same refraction, then sun glints from the surface normals.',
+    prompt: 'Caustic type on a pool floor: a 320 x 180 GPU wave-equation height field (rain drops at {rain} per second, a pointer wake, a click drops a stone) plus four drifting sine swells, plus a lens made from the blurred word mask (LIGHT, CALM, FOCUS, DRIFT) at {word}x strength that fades in every 10 s so the sunlight focuses into the word. Caustic brightness is 1 / |det(I + {focus} * Hessian of the height)| per color channel with {disp} dispersion; the tiled floor with a navy lane line and a 1.2 M mosaic marker is sampled through the same refraction, then sun glints from the surface normals.',
     setup(stage, L) {
       const G = EX.G; if (!G.gl) return noGL(stage);
       const g = ctx2d(stage), clear = G.prog('void main(){o=vec4(0);}');

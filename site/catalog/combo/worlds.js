@@ -18,17 +18,17 @@
   function pointer(stage, cb) {
     const s = { down: false, x: 0, y: 0, x0: 0, y0: 0, dx: 0, dy: 0, moved: 0 };
     stage.style.touchAction = 'none';
-    stage.addEventListener('pointerdown', e => {
+    stage.onpointerdown = e => {
       const p = toStage(stage, e); s.down = true; s.x = s.x0 = p[0]; s.y = s.y0 = p[1]; s.moved = 0;
       stage.setPointerCapture(e.pointerId); if (cb.down) cb.down(s);
-    });
-    stage.addEventListener('pointermove', e => {
+    };
+    stage.onpointermove = e => {
       const p = toStage(stage, e); s.dx = p[0] - s.x; s.dy = p[1] - s.y; s.x = p[0]; s.y = p[1];
       if (s.down) s.moved += Math.abs(s.dx) + Math.abs(s.dy);
       if (cb.move) cb.move(s);
-    });
+    };
     const up = () => { if (!s.down) return; s.down = false; if (cb.up) cb.up(s); };
-    stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+    stage.onpointerup = up; stage.onpointercancel = up;
     return s;
   }
 
@@ -726,7 +726,7 @@
       { key: 'orbit', label: 'Auto orbit', min: 0, max: 0.6, step: 0.01, value: 0.14, unit: ' rad/s' },
       { key: 'spark', label: 'Spark share', min: 0, max: 0.15, step: 0.005, value: 0.035, dec: 3 },
     ],
-    prompt: 'A strange attractor sculpture (Dadras, Sprott and Chen, morphing every 16 s with a staggered 3 s ease) made of 60,000 points streaming along an RK4 trajectory stored in a float texture (flow {flow}). Render every point as a hexagonal bokeh sprite whose size is the thin-lens circle of confusion at f/{fstop}, additive in a float buffer with exposure tone mapping; {spark} of the points are bright sparks that bloom into bokeh. The camera orbits at {orbit} with inertia when dragged, an automatic focus pull racks between the front and the back every 9 s, and a tap focuses on the filament under the pointer with a camera-style reticle. Colour by speed: violet slow, coral, amber fast. Small camera HUD in Bahnschrift.',
+    prompt: 'A strange attractor sculpture (Dadras, Sprott and Chen, morphing every 16 s with a staggered 3 s ease) made of 60,000 points streaming along an RK4 trajectory stored in a float texture (flow {flow}). Render every point as a hexagonal bokeh sprite whose size is the thin-lens circle of confusion at f/{fstop}, additive in a float buffer with exposure tone mapping; {spark} of the points are bright sparks that bloom into bokeh. The camera orbits at {orbit} with inertia when dragged, an automatic focus pull racks between the front and the back every 9 s, and a tap focuses on the filament under the pointer with a camera-style reticle. Color by speed: violet slow, coral, amber fast. Small camera HUD in Bahnschrift.',
     setup(stage, L) {
       const g = stage.getContext('2d'), G = EX.G, gl = G.gl;
       if (!gl) { noGL(g); return () => {}; }

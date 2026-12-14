@@ -203,8 +203,8 @@
       const S = Object.assign(makeFlock(Math.min(NMAX, Math.round(L.p.count))), { words: flockArt.words });
       stage.style.touchAction = 'none';
       const ptr = e => { const p = toStage(stage, e); S.px = p[0]; S.py = p[1]; S.ptrT = S.time; };
-      stage.addEventListener('pointermove', ptr); stage.addEventListener('pointerdown', ptr);
-      stage.addEventListener('pointerleave', () => { S.ptrT = -99; });
+      stage.onpointermove = ptr; stage.onpointerdown = ptr;
+      stage.onpointerleave = () => { S.ptrT = -99; };
       return (t, dt) => {
         flockStep(S, L.p, t, Math.min(dt, 1 / 30));
         g.drawImage(flockArt.sky, 0, 0);
@@ -298,7 +298,7 @@
 
   EX.add({
     cat: 'combo', id: 'combo-typesim-coral', title: 'A word hidden in animal skin', aka: 'Turing pattern type, reaction-diffusion lettering, zebra and leopard print headline, animal-print reveal, Gray-Scott regimes',
-    tool: 'WebGL2 fragment shaders (Gray-Scott ping-pong in float textures, canvas-drawn letter mask)', runs: 'GPU', mix: ['reaction', 'maskreveal'],
+    tool: 'WebGL2 fragment shaders (Gray-Scott ping-pong in float textures, canvas-drawn letter mask)', runs: 'GPU', stepped: true, mix: ['reaction', 'maskreveal'],
     notice: 'One Gray-Scott reaction-diffusion covers the frame like a hide, but its feed and kill rates come from a mask: outside the letters they settle into stripes, inside into spots, so the word is written by the kind of pattern, with only a faint tint and no outline. The mask is a masked letter reveal: the old word drops out of a slot letter by letter and the new one rises in with a stagger, and wherever a letter passes, the skin is wiped and regrows from fresh seeds in the right pattern, while the palette turns from zebra to leopard to tiger. Drag to scratch new marks into the skin.',
     use: 'fashion and animal-print brands, wildlife and documentary titles, hidden-word posters, slow ambient backgrounds',
     params: [{ key: 'kin', label: 'Kill in letters (spots)', min: 0.059, max: 0.0615, step: 0.0005, value: 0.06, dec: 4 }, { key: 'kout', label: 'Kill outside (stripes)', min: 0.054, max: 0.062, step: 0.0005, value: 0.057, dec: 4 }, { key: 'rate', label: 'Growth speed', min: 4, max: 48, step: 1, value: 28, unit: ' steps/frame' }, { key: 'hold', label: 'Time per word', min: 6, max: 16, step: 1, value: 9, unit: ' s' }],
@@ -310,9 +310,9 @@
       const R = skGL, ptr = [0, 0, 0]; let seeded = false, maskAt = -1;
       stage.style.touchAction = 'none';
       const move = e => { const p = toStage(stage, e); ptr[0] = p[0] * RW / W; ptr[1] = (1 - p[1] / H) * RH; };
-      stage.addEventListener('pointerdown', e => { move(e); ptr[2] = 6; });
-      stage.addEventListener('pointermove', move);
-      const up = () => { ptr[2] = 0; }; stage.addEventListener('pointerup', up); stage.addEventListener('pointerleave', up); stage.addEventListener('pointercancel', up);
+      stage.onpointerdown = e => { move(e); ptr[2] = 6; };
+      stage.onpointermove = move;
+      const up = () => { ptr[2] = 0; }; stage.onpointerup = up; stage.onpointerleave = up; stage.onpointercancel = up;
       return t => {
         const P = L.p, cyc = Math.floor(t / P.hold), ct = t - cyc * P.hold;
         if (!seeded) { G.draw(R.seed, R.pp.write, { uSeed: 7 }); R.pp.swap(); seeded = true; }
@@ -537,15 +537,15 @@ col*=1.+.035*sin(vUv.x*2200.)*sin(vUv.y*1300.); o=vec4(col,1);}`;
 
   function clothPointer(stage, S) {
     stage.style.touchAction = 'none';
-    stage.addEventListener('pointerdown', e => {
+    stage.onpointerdown = e => {
       const q = toStage(stage, e); let best = -1, bd = 34 * 34;
       for (let v = 0; v < CLN; v++) { const s = FOCAL / (FOCAL + S.p[v * 3 + 2]), dx = W / 2 + (S.p[v * 3] - W / 2) * s - q[0], dy = H / 2 + (S.p[v * 3 + 1] - H / 2) * s - q[1], d2 = dx * dx + dy * dy; if (d2 < bd) { bd = d2; best = v; } }
       S.gx = q[0]; S.gy = q[1];
       if (best >= 0) { S.grab = best; S.pin[best] = 2; } else { S.puff[0] = q[0]; S.puff[1] = q[1]; S.puff[2] = 1; }
-    });
-    stage.addEventListener('pointermove', e => { const q = toStage(stage, e); S.gx = q[0]; S.gy = q[1]; });
+    };
+    stage.onpointermove = e => { const q = toStage(stage, e); S.gx = q[0]; S.gy = q[1]; };
     const up = () => { if (S.grab < 0) return; const v = S.grab, k = v / RSTEP; S.pin[v] = v < CLW && v % RSTEP === 0 && S.ringOn[k] ? 1 : 0; S.grab = -1; };
-    stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up); stage.addEventListener('pointerleave', up);
+    stage.onpointerup = up; stage.onpointercancel = up; stage.onpointerleave = up;
   }
 
   EX.add({

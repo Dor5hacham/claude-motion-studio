@@ -265,13 +265,13 @@
       /** @type {[number, string][]} */ ([[0, 'rgba(220,245,255,0)'], [0.4, 'rgba(220,245,255,0.05)'], [0.5, 'rgba(240,252,255,0.85)'], [0.58, 'rgba(220,245,255,0.05)'], [1, 'rgba(220,245,255,0)']]).forEach(([o, c]) => sheen.addColorStop(o, c));
       const D = { x: new Float32Array(DN), y: new Float32Array(DN), vx: new Float32Array(DN), vy: new Float32Array(DN), l: new Float32Array(DN), s: new Float32Array(DN) };
       const S = { k: 0, mode: 0, tt: 0, hold: 0.9, clock: 0, cycle: 0, list: [], ix: 0, iy: 0, mx: 0, my: 0, hover: false, dust: D };
-      stage.addEventListener('pointermove', e => {
+      stage.onpointermove = e => {
         const [x, y] = toStage(stage, e);
         if (S.mode === 1 && S.hover) { const vx = Math.max(-1500, Math.min(1500, (x - S.mx) * 30)), vy = Math.max(-1500, Math.min(1500, (y - S.my) * 30)); glassPush(S, x, y, vx * 0.4, vy * 0.4, 46, 0); }
         S.mx = x; S.my = y; S.hover = true;
-      });
-      stage.addEventListener('pointerleave', () => { S.hover = false; });
-      stage.addEventListener('pointerdown', e => { const [x, y] = toStage(stage, e); S.mx = x; S.my = y; if (S.mode === 0) glassImpact(S, L.p, x, y); else glassPush(S, x, y, 0, -200, 110, 520); });
+      };
+      stage.onpointerleave = () => { S.hover = false; };
+      stage.onpointerdown = e => { const [x, y] = toStage(stage, e); S.mx = x; S.my = y; if (S.mode === 0) glassImpact(S, L.p, x, y); else glassPush(S, x, y, 0, -200, 110, 520); };
       const tick = () => glassTick(S, L.p);
       return t => { advance(S, t, tick); glassDraw(g, S, imgs, sheen); };
     },
@@ -411,10 +411,10 @@ void main(){vec2 uv=vUv, e=vec2(1.5/320.,1.5/180.); vec4 fc=texture(uF,uv); floa
     setup(stage, L) {
       if (!G.gl) return noGL(stage);
       const g = stage.getContext('2d'), R = floodGL(), F = fluidNew();
-      stage.addEventListener('pointermove', e => { const [x, y] = toStage(stage, e); if (F.hover) { F.pvx = F.pvx * 0.5 + (x - F.mx) * 30; F.pvy = F.pvy * 0.5 + (y - F.my) * 30; } F.mx = x; F.my = y; F.hover = true; });
-      stage.addEventListener('pointerleave', () => { F.hover = false; F.down = false; F.pvx = F.pvy = 0; });
-      stage.addEventListener('pointerdown', e => { const [x, y] = toStage(stage, e); F.mx = x; F.my = y; F.down = true; fluidPoke(F, x, y, 100, 7, 0, 0, 0); });
-      stage.addEventListener('pointerup', () => { F.down = false; });
+      stage.onpointermove = e => { const [x, y] = toStage(stage, e); if (F.hover) { F.pvx = F.pvx * 0.5 + (x - F.mx) * 30; F.pvy = F.pvy * 0.5 + (y - F.my) * 30; } F.mx = x; F.my = y; F.hover = true; };
+      stage.onpointerleave = () => { F.hover = false; F.down = false; F.pvx = F.pvy = 0; };
+      stage.onpointerdown = e => { const [x, y] = toStage(stage, e); F.mx = x; F.my = y; F.down = true; fluidPoke(F, x, y, 100, 7, 0, 0, 0); };
+      stage.onpointerup = () => { F.down = false; };
       const tick = () => floodTick(F, L.p);
       return t => { advance(F, t, tick); floodDraw(R, F, L.p, t); G.copy(g, W, H); nozzle(g, F, L.p); };
     },
@@ -609,10 +609,10 @@ void main(){vec2 e=vec2(1.6/320.,1.6/180.); float s=0.;
     setup(stage, L) {
       if (!G.gl) return noGL(stage);
       const g = stage.getContext('2d'), R = curtainGL(), S = curtainNew();
-      stage.addEventListener('pointermove', e => { const [x, y] = toStage(stage, e); S.mx = x; S.my = y; });
-      stage.addEventListener('pointerdown', e => { const [x, y] = toStage(stage, e); S.mx = x; S.my = y; curtainPress(S, x, y); });
-      stage.addEventListener('pointerup', () => curtainUnpress(S));
-      stage.addEventListener('pointerleave', () => curtainUnpress(S));
+      stage.onpointermove = e => { const [x, y] = toStage(stage, e); S.mx = x; S.my = y; };
+      stage.onpointerdown = e => { const [x, y] = toStage(stage, e); S.mx = x; S.my = y; curtainPress(S, x, y); };
+      stage.onpointerup = () => curtainUnpress(S);
+      stage.onpointerleave = () => curtainUnpress(S);
       const tick = () => curtainTick(S, L.p);
       return t => { advance(S, t, tick); curtainDraw(R, S); G.copy(g, W, H); drawRail(g, S); };
     },

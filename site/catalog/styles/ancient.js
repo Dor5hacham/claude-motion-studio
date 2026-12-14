@@ -10,8 +10,8 @@
   const ctx2d = c => /** @type {CanvasRenderingContext2D} */ (c.getContext('2d'));
   const track = stage => {
     const p = { x: W / 2, y: H / 2, on: false, moved: false };
-    stage.addEventListener('pointermove', e => { const r = stage.getBoundingClientRect(); p.x = (e.clientX - r.left) * stage.width / r.width; p.y = (e.clientY - r.top) * stage.height / r.height; p.on = true; p.moved = true; });
-    stage.addEventListener('pointerleave', () => { p.on = false; });
+    stage.onpointermove = e => { const r = stage.getBoundingClientRect(); p.x = (e.clientX - r.left) * stage.width / r.width; p.y = (e.clientY - r.top) * stage.height / r.height; p.on = true; p.moved = true; };
+    stage.onpointerleave = () => { p.on = false; };
     return p;
   };
   const softDot = (rgb, size) => {
@@ -587,7 +587,7 @@ void main(){
       { key: 'swim', label: 'Swim speed', min: 0, max: 2, step: 0.1, value: 1 },
       { key: 'lift', label: 'Pointer lift radius', min: 2, max: 8, step: 1, value: 4, unit: ' tiles' },
     ],
-    prompt: 'STYLE RECIPE, Roman mosaic. Palette: black stone #1E1E1E, white limestone #EFE9DC, red brick #A6452E, yellow stone #D2A44A, blue-grey stone #5E7A8C, green glass #3F7F5F, orange glass #C9793A. Shapes: square tesserae {tile} wide with visible mortar joints; a wave border and a two-colour band around the frame; a round central panel with a dentil ring and curved triangles that swirl around a rosette; dolphins as flat black silhouettes with white inner lines. Texture: matte stone, each tile slightly irregular in shape and tone, stepped edges. Composition: straight-down view, the central panel in plain white tesserae inside nested borders, symmetric about the centre. Motion: quantise everything to one tessera at {rate}; lay the floor in craft order (guide lines, borders around the frame, figure contours, background in straight courses with a short stagger per tile, central panel last as one inserted piece); the borders travel around the frame at constant speed, the swirl turns in steps, and the dolphins swim in circles at speed {swim} and leave a dithered wake; tiles within {lift} of the pointer lift and are laid again. Forbidden: perspective, soft shadows, smooth colour blends, sub-tile motion.',
+    prompt: 'STYLE RECIPE, Roman mosaic. Palette: black stone #1E1E1E, white limestone #EFE9DC, red brick #A6452E, yellow stone #D2A44A, blue-grey stone #5E7A8C, green glass #3F7F5F, orange glass #C9793A. Shapes: square tesserae {tile} wide with visible mortar joints; a wave border and a two-color band around the frame; a round central panel with a dentil ring and curved triangles that swirl around a rosette; dolphins as flat black silhouettes with white inner lines. Texture: matte stone, each tile slightly irregular in shape and tone, stepped edges. Composition: straight-down view, the central panel in plain white tesserae inside nested borders, symmetric about the center. Motion: quantise everything to one tessera at {rate}; lay the floor in craft order (guide lines, borders around the frame, figure contours, background in straight courses with a short stagger per tile, central panel last as one inserted piece); the borders travel around the frame at constant speed, the swirl turns in steps, and the dolphins swim in circles at speed {swim} and leave a dithered wake; tiles within {lift} of the pointer lift and are laid again. Forbidden: perspective, soft shadows, smooth color blends, sub-tile motion.',
     setup(stage, L) {
       const g = ctx2d(stage), m = mosGrid(L.p.tile), bed = mosBed(), ov = mosOverlay(), ptr = track(stage), st = { step: -1 };
       mosSchedule(m);

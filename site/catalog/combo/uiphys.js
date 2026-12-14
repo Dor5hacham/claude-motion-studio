@@ -114,18 +114,18 @@ void main(){vec2 p=vec2(vUv.x,1.-vUv.y)*uRes;
   }
   function bindIsland(stage, st) {
     stage.style.touchAction = 'none';
-    stage.addEventListener('pointerdown', e => {
+    stage.onpointerdown = e => {
       const q = pt(stage, e); st.idle = st.now;
       const n = st.stack.find(m => Math.abs(q.x - m.x.x) < m.w.x && Math.abs(q.y - m.y.x) < m.h.x);
       if (n) { stage.setPointerCapture(e.pointerId); n.mode = 'drag'; st.drag = { n, ox: n.x.x - q.x, oy: n.y.x - q.y, px: q.x, py: q.y, vx: 0, lx: q.x, lt: performance.now() }; return; }
       if (Math.abs(q.x - W / 2) < 110 && q.y < 64) spawn(st);
-    });
-    stage.addEventListener('pointermove', e => {
+    };
+    stage.onpointermove = e => {
       const q = pt(stage, e), d = st.drag; st.light[0] = q.x; st.light[1] = q.y; st.lt = st.now;
       if (!d) return;
       const now = performance.now(), dtm = Math.max(1, now - d.lt) / 1000;
       d.vx = d.vx * 0.5 + 0.5 * (q.x - d.lx) / dtm; d.lx = q.x; d.lt = now; d.px = q.x; d.py = q.y; st.idle = st.now;
-    });
+    };
     const up = () => {
       const d = st.drag; if (!d) return;
       const n = d.n, dx = n.x.x - W / 2; st.drag = null; st.idle = st.now;
@@ -133,7 +133,7 @@ void main(){vec2 p=vec2(vUv.x,1.-vUv.y)*uRes;
       else if (n.y.x < slotY(n.slot) - 40) absorb(st, n);
       else n.mode = 'stack';
     };
-    stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+    stage.onpointerup = up; stage.onpointercancel = up;
   }
   function paintClock(cv, m) {
     const g = cv.getContext('2d'), mins = 41 + m, hh = 9 + Math.floor(mins / 60), mm = mins % 60;
@@ -405,7 +405,7 @@ void main(){vec2 p=vec2(vUv.x,1.-vUv.y)*uRes;
   }
   function bindReceipt(stage, st) {
     stage.style.touchAction = 'none';
-    stage.addEventListener('pointerdown', e => {
+    stage.onpointerdown = e => {
       const q = pt(stage, e), c = st.c; st.user = st.now;
       if (st.auto) { st.auto = false; st.grab = -1; }
       if (st.ph === 'ready' && Math.abs(q.x - 180) < 90 && Math.abs(q.y - 290) < 26) { st.ph = 'press'; st.pt = st.now; return; }
@@ -414,10 +414,10 @@ void main(){vec2 p=vec2(vUv.x,1.-vUv.y)*uRes;
       if (best < 0) return;
       stage.setPointerCapture(e.pointerId); st.grab = best; st.gx = q.x; st.gy = q.y;
       if (st.ph === 'pull') { st.ph = 'hang'; st.pt = st.now; }
-    });
-    stage.addEventListener('pointermove', e => { if (st.grab < 0 || st.auto) return; const q = pt(stage, e); st.gx = q.x; st.gy = q.y; st.user = st.now; });
+    };
+    stage.onpointermove = e => { if (st.grab < 0 || st.auto) return; const q = pt(stage, e); st.gx = q.x; st.gy = q.y; st.user = st.now; };
     const up = () => { if (!st.auto) st.grab = -1; st.user = st.now; };
-    stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+    stage.onpointerup = up; stage.onpointercancel = up;
   }
   function receiptSetup(stage, L) {
     const g = stage.getContext('2d'), tex = document.createElement('canvas');
@@ -585,19 +585,19 @@ void main(){vec2 p=vec2(vUv.x,1.-vUv.y)*uRes;
   }
   function bindSand(stage, s, L) {
     stage.style.touchAction = 'none';
-    stage.addEventListener('pointerdown', e => {
+    stage.onpointerdown = e => {
       const q = pt(stage, e), c = catAt(s, q); s.user = s.now;
       if (c && !CATS[c - 1][2]) { clearCat(s, c, s.now, L.p); s.warn = -1; return; }
       stage.setPointerCapture(e.pointerId); s.drag = { y: q.y, t0: s.tiltT === undefined ? L.p.tilt : s.tiltT };
-    });
-    stage.addEventListener('pointermove', e => {
+    };
+    stage.onpointermove = e => {
       const q = pt(stage, e); s.hl = catAt(s, q);
       if (!s.drag) return;
       s.tiltT = clamp(s.drag.t0 + (q.y - s.drag.y) / 90, -1.4, 1.4); s.user = s.now;
-    });
+    };
     const up = () => { s.drag = null; s.user = s.now; };
-    stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
-    stage.addEventListener('pointerleave', () => { s.hl = 0; });
+    stage.onpointerup = up; stage.onpointercancel = up;
+    stage.onpointerleave = () => { s.hl = 0; };
   }
   function sandSetup(stage, L) {
     const g = stage.getContext('2d'), s = sandState();
