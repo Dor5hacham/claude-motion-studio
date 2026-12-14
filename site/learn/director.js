@@ -30,7 +30,7 @@
   };
   const BASS = [55, 43.65, 65.41, 49], PENTA = [440, 523.25, 587.33, 659.25, 783.99, 880];
   const DISPLAY = 'Bahnschrift, "Segoe UI", sans-serif', MONO = '"Cascadia Mono", Consolas, monospace';
-  const S = /** @type {any} */ ({ bpm: 120, bars: 16, style: 'mixed', title: 'MOTION', seed: FIRST_SEED, auto: true, filter: 'all', picks: [], E: null, mode: 'preview', pos: 0, vis: false, ac: null, master: null, out: null, noise: null, t0: 0, next: 0, timer: 0, rec: null, chunks: [], dest: null, stream: null, url: '', frameNo: 0, drag: false });
+  const S = /** @type {any} */ ({ bpm: 120, bars: 16, style: 'mixed', title: 'MOTION', seed: FIRST_SEED, auto: true, filter: 'all', picks: [], E: null, mode: 'preview', pos: 0, vis: false, ac: null, master: null, out: null, noise: null, t0: 0, next: 0, timer: 0, rec: null, chunks: [], dest: null, url: '', frameNo: 0, drag: false });
   const BAD = new Set(), cache = new Map(), TL = { W: 1280, H: 132, narrow: false };
   const UI = /** @type {any} */ ({});
   let CARDS = new Map(), ENERGY = new Map(), BY = [], BH = [], BT = [], VIG = null, GRAIN = null;
@@ -484,7 +484,7 @@
     S.mode = 'rec'; fitProgram();
     const stream = UI.cvP.captureStream(60); S.dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
     const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: REC_BPS });
-    S.chunks = []; S.stream = stream; S.rec = rec;
+    S.chunks = []; S.rec = rec;
     rec.ondataavailable = e => { if (e.data && e.data.size) S.chunks.push(e.data); };
     rec.onstop = () => saved(mime, stream);
     rec.start(500);

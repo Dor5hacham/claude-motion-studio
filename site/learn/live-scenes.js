@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: MIT
  */
 
-// Live scene demos for the Motion Guide: camera rig, transition player, post-FX stack,
-// mood previews, the prompt playground and the live logo-reveal example.
+// Live scene demos for the Learn sections: camera rig, transition player, post-effects stack,
+// mood previews, "your words, live" and the live logo-reveal example.
 // Uses addLoop, addDemo, redraw, EASES, clamp01, lerp from learn/guide-core.js.
 (function () {
   const CORAL = '#ff5a36', AMBER = '#ffb020', CYAN = '#2bc4e6', VIOLET = '#7a5cff', CREAM = '#ece7de', DIM = '#6d6a76', NAVY = '#1d1b3a';
@@ -13,7 +13,7 @@
   const E = k => EASES[k][0];
   // mount(id, draw, narrow) runs a scene through addDemo in design units: the canvas attributes, or narrow [W, H] on phones.
   // Blur, shadow and canvas-copy sizes are in bitmap pixels, so scenes multiply them by g.getTransform().a.
-  function mount(id, draw, narrow) { const cv = /** @type {HTMLCanvasElement} */ (document.getElementById(id)); if (!cv) return; const W = cv.width, H = cv.height; addDemo(cv, n => (n && narrow ? narrow : [W, H]), draw); }
+  function mount(id, draw, narrow) { const cv = /** @type {HTMLCanvasElement} */ (document.getElementById(id)); if (!cv) return null; const W = cv.width, H = cv.height; return addDemo(cv, n => (n && narrow ? narrow : [W, H]), draw); }
   function buttons(hostId, items, onPick, initial) {
     const host = document.getElementById(hostId); if (!host) return;
     items.forEach(([key, label]) => { const b = document.createElement('button'); b.textContent = label; b.dataset.k = key; if (key === initial) b.classList.add('on'); b.onclick = () => { host.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); onPick(key); }; host.appendChild(b); });
@@ -34,15 +34,14 @@
     dolly: ['Dolly zoom', 'Camera moves back while zooming in: the background stretches. The "Vertigo" effect.', 'dolly zoom on the hero'],
   };
   let camMove = 'orbit';
-  buttons('cam-btns', Object.entries(CAM).map(([k, v]) => [k, v[0]]), k => { camMove = k; camT0 = performance.now(); sayCam(); }, camMove);
-  let camT0 = performance.now();
+  buttons('cam-btns', Object.entries(CAM).map(([k, v]) => [k, v[0]]), k => { camMove = k; if (camL) camL.t0 = performance.now(); sayCam(); }, camMove);
   function sayCam() { const d = document.getElementById('cam-desc'), s = document.getElementById('cam-say'); if (d) d.textContent = CAM[camMove][1]; if (s) s.textContent = CAM[camMove][2]; }
   sayCam();
   // Scene: a grid floor, pillars, and a hero sphere at the origin. Painter's algorithm, simple 3D projection.
   const objs = []; for (let i = -3; i <= 3; i++) for (let j = -2; j <= 4; j++) { if (i === 0 && j === 0) continue; if ((i * 7 + j * 3) % 3 === 0) objs.push({ x: i * 2.2, z: j * 2.2, h: 0.8 + ((i * i + j) % 4) * 0.5, c: [CORAL, AMBER, CYAN, VIOLET][(i + j + 8) % 4] }); }
   objs.push({ x: -1.4, z: -2.6, h: 1.2, c: CREAM, near: true });
-  mount('cam-rig', (g, _t, W, H) => {
-    const res = g.getTransform().a, t = ((performance.now() - camT0) / 1000) % 4.5, k = E('ease-in-out')(seg(t, 0.4, 3.6));
+  const camL = mount('cam-rig', (g, tt, W, H) => {
+    const res = g.getTransform().a, t = tt % 4.5, k = E('ease-in-out')(seg(t, 0.4, 3.6));
     let eye = [0, 2.2, -9], look = [0, 0.8, 0], fov = 1.0, blurNear = 0, blurFar = 0, shake = [0, 0], whip = 0;
     if (camMove === 'push') eye = [0, 2, lerp(-12, -4.5, k)];
     if (camMove === 'pull') eye = [0, lerp(1.6, 4, k), lerp(-4.5, -14, k)];
@@ -59,16 +58,16 @@
     const fw = norm(sub(look, eye)), rt = norm(cross([0, 1, 0], fw)), up = cross(fw, rt), f = (H / 2) / Math.tan(fov / 2);
     const proj = p => { const d = sub(p, eye), z = dot(d, fw); return z < 0.1 ? null : [W / 2 + dot(d, rt) * f / z + shake[0], H / 2 - dot(d, up) * f / z + shake[1], z]; };
     const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#120f22'); sky.addColorStop(1, '#2a1830'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
-    const draws = (pass) => {
+    const draws = () => {
       g.strokeStyle = 'rgba(122,92,255,0.25)'; g.lineWidth = 1;
       for (let i = -12; i <= 12; i++) { const a = proj([i, 0, -12]), b = proj([i, 0, 12]), c = proj([-12, 0, i]), d = proj([12, 0, i]); if (a && b) { g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); } if (c && d) { g.beginPath(); g.moveTo(c[0], c[1]); g.lineTo(d[0], d[1]); g.stroke(); } }
       const all = objs.map(o => ({ o, p: proj([o.x, o.h / 2, o.z]) })).filter(e => e.p).sort((a, b) => b.p[2] - a.p[2]);
       const hero = proj([0, 1, 0]);
       const items = [...all.map(e => ({ z: e.p[2], fn: () => { const o = e.o, top = proj([o.x, o.h, o.z]), bot = proj([o.x, 0, o.z]); if (!top || !bot) return; const w = 0.7 * f / e.p[2]; g.filter = o.near ? `blur(${blurNear * res}px)` : (Math.abs(e.p[2] - (hero ? hero[2] : 9)) > 3 ? `blur(${blurFar * 0.6 * res}px)` : 'none'); g.fillStyle = o.c; g.fillRect(top[0] - w / 2, top[1], w, bot[1] - top[1]); g.filter = 'none'; } })),
         ...(hero ? [{ z: hero[2], fn: () => { const r = 1 * f / hero[2]; const gr = g.createRadialGradient(hero[0] - r * 0.3, hero[1] - r * 0.3, r * 0.1, hero[0], hero[1], r); gr.addColorStop(0, '#fff'); gr.addColorStop(0.4, CORAL); gr.addColorStop(1, '#5a1a10'); g.fillStyle = gr; g.beginPath(); g.arc(hero[0], hero[1], r, 0, 7); g.fill(); } }] : [])].sort((a, b) => b.z - a.z);
-      items.forEach(i => i.fn()); void pass;
+      items.forEach(i => i.fn());
     };
-    if (whip > 0.05) { for (let s = 0; s < 6; s++) { g.globalAlpha = 0.22; g.save(); g.translate((s - 3) * whip * 40, 0); draws(s); g.restore(); } g.globalAlpha = 1; } else draws(0);
+    if (whip > 0.05) { for (let s = 0; s < 6; s++) { g.globalAlpha = 0.22; g.save(); g.translate((s - 3) * whip * 40, 0); draws(); g.restore(); } g.globalAlpha = 1; } else draws();
     g.font = `600 ${W < 900 ? 15 : 13}px Consolas`; g.fillStyle = CREAM; g.fillText(CAM[camMove][0].toUpperCase(), 16, 24);
   }, [480, 420]);
 
@@ -79,18 +78,18 @@
     zoom: ['Zoom through', 'Scale into the shot until it becomes the next one.'], whip: ['Whip pan', 'Fast blurred slide; energy and speed.'], glitch: ['Glitch', 'Sliced, shifted, RGB-split frames for a digital break.'],
     blinds: ['Blinds', 'Bars wipe in one after another.'], match: ['Match cut', 'A shape in shot A becomes a shape in shot B, so the eye carries over.'],
   };
-  let trKind = 'iris', trT0 = performance.now();
-  buttons('tr-btns', Object.entries(TR).map(([k, v]) => [k, v[0]]), k => { trKind = k; trT0 = performance.now(); const d = document.getElementById('tr-desc'); if (d) d.textContent = TR[k][1]; const s = document.getElementById('tr-say'); if (s) s.textContent = `${TR[k][0].toLowerCase()} from scene A to scene B, 0.6 s`; }, trKind);
+  let trKind = 'iris';
+  buttons('tr-btns', Object.entries(TR).map(([k, v]) => [k, v[0]]), k => { trKind = k; if (trL) trL.t0 = performance.now(); const d = document.getElementById('tr-desc'); if (d) d.textContent = TR[k][1]; const s = document.getElementById('tr-say'); if (s) s.textContent = `${TR[k][0].toLowerCase()} from scene A to scene B, 0.6 s`; }, trKind);
   const sceneA = (g, W, H, t) => { g.fillStyle = '#2a0f0a'; g.fillRect(0, 0, W, H); g.fillStyle = CORAL; g.beginPath(); g.arc(W * 0.3, H / 2, 70 + 6 * Math.sin(t * 3), 0, 7); g.fill(); g.font = '700 54px Bahnschrift'; g.fillStyle = CREAM; g.fillText('SCENE A', W * 0.48, H / 2 + 18); };
   const sceneB = (g, W, H, t) => { g.fillStyle = '#0d1430'; g.fillRect(0, 0, W, H); for (let i = 0; i < 5; i++) { g.fillStyle = [CYAN, VIOLET][i % 2]; g.fillRect(W * (0.58 + i * 0.048), H / 2 - 30 + Math.sin(t * 3 + i) * 20, W * 0.035, 60); } g.fillStyle = CYAN; g.beginPath(); g.arc(W * 0.3, H / 2, 70, 0, 7); g.fill(); g.font = '700 54px Bahnschrift'; g.fillStyle = CREAM; g.fillText('SCENE B', W * 0.06, 70); };
   const off = document.createElement('canvas'), off2 = document.createElement('canvas');
-  mount('tr-player', (g, _t, W, H) => {
+  const trL = mount('tr-player', (g, tt, W, H) => {
     // The two scenes render off screen at the bitmap resolution; put() draws a part of one (design units) at x, y.
     const res = g.getTransform().a, bw = Math.round(W * res), bh = Math.round(H * res);
     if (off.width !== bw || off.height !== bh) { off.width = off2.width = bw; off.height = off2.height = bh; }
     const a = off.getContext('2d'), b = off2.getContext('2d'); a.setTransform(res, 0, 0, res, 0, 0); b.setTransform(res, 0, 0, res, 0, 0);
     const put = (c, x = 0, y = 0, sx = 0, sy = 0, sw = W, sh = H) => g.drawImage(c, sx * res, sy * res, sw * res, sh * res, x, y, sw, sh);
-    const t = ((performance.now() - trT0) / 1000) % 4, raw = seg(t, 1.4, 2.0), p = E('ease-in-out')(raw);
+    const t = tt % 4, raw = seg(t, 1.4, 2.0), p = E('ease-in-out')(raw);
     sceneA(a, W, H, t); sceneB(b, W, H, t);
     const both = (alphaB) => { put(off); g.globalAlpha = alphaB; put(off2); g.globalAlpha = 1; };
     if (t > 3.4) { put(off2); }
@@ -135,7 +134,7 @@ void main(){vec2 u=v; vec3 c;
     const on = { Bloom: true, Grain: true, Vig: true }; let split = false;
     const host = document.getElementById('fx-btns'), say = document.getElementById('fx-say');
     const upd = () => { const w = FX.filter(([k]) => on[k]).map(([, s]) => s); say.textContent = w.length ? 'Post: ' + w.join(', ') + '.' : 'No post effects.'; };
-    FX.forEach(([k, s]) => { const b = document.createElement('button'); b.textContent = { Bloom: 'Bloom', Grain: 'Film grain', Vig: 'Vignette', CA: 'Chromatic aberration', Grade: 'Color grade', DOF: 'Depth of field', Letter: 'Letterbox', Scan: 'Scanlines' }[k]; b.classList.toggle('on', !!on[k]); b.onclick = () => { on[k] = !on[k]; b.classList.toggle('on', on[k]); upd(); }; host.appendChild(b); void s; });
+    FX.forEach(([k]) => { const b = document.createElement('button'); b.textContent = { Bloom: 'Bloom', Grain: 'Film grain', Vig: 'Vignette', CA: 'Chromatic aberration', Grade: 'Color grade', DOF: 'Depth of field', Letter: 'Letterbox', Scan: 'Scanlines' }[k]; b.classList.toggle('on', !!on[k]); b.onclick = () => { on[k] = !on[k]; b.classList.toggle('on', on[k]); upd(); }; host.appendChild(b); });
     const sb = document.createElement('button'); sb.textContent = 'Before / after split'; sb.style.marginLeft = '12px'; sb.onclick = () => { split = !split; sb.classList.toggle('on', split); }; host.appendChild(sb); upd();
     /** @type {WebGL2RenderingContext | null | undefined} */ let gl; /** @type {WebGLProgram} */ let P; /** @type {WebGLTexture} */ let tex; /** @type {WebGLVertexArrayObject} */ let vao; let ready = false;
     function start() {
@@ -153,7 +152,7 @@ void main(){vec2 u=v; vec3 c;
   })();
 
   // =============== Shared title scene, used by moods, playground and logo reveal ===============
-  // cfg: dur (s per move), ease (EASES key), stagger (s), pattern, entrance, camera, palette, grain, glow, glitch, text
+  // cfg: dur (s per move), ease (EASES key), stagger (s), pattern, entrance, camera, palette, grain, glow, glitch, loop (s), text
   function titleScene(g, W, H, t, cfg) {
     const pal = PALS[cfg.palette] || PALS.warm, cyc = t % cfg.loop, inStart = 0.3, res = g.getTransform().a;
     let sx = 0, sy = 0, sc = 1, rot = 0;
@@ -189,7 +188,6 @@ void main(){vec2 u=v; vec3 c;
     if (cfg.glitch) { const gk = Math.exp(-Math.abs(cyc - landT) * 10); for (let i = 0; i < 8 * gk; i++) { const y = Math.random() * H, hh = 3 + Math.random() * 14; g.drawImage(g.canvas, 0, y * res, W * res, hh * res, (Math.random() - 0.5) * 50 * gk, y, W, hh); } }
     if (cfg.grain) { g.globalAlpha = 0.06; for (let i = 0; i < 300; i++) { g.fillStyle = Math.random() < 0.5 ? '#fff' : '#000'; g.fillRect(Math.random() * W, Math.random() * H, 2, 2); } g.globalAlpha = 1; }
   }
-  window.MG_titleScene = titleScene;
 
   // =============== Mood previews ===============
   const MOODS = {
@@ -253,5 +251,4 @@ void main(){vec2 u=v; vec3 c;
     marks.forEach(([m, lab], i) => { const xx = 16 + m / 8 * (W - 32); g.fillStyle = T >= m && (i === marks.length - 1 || T < marks[i + 1][0]) ? AMBER : DIM; g.fillText(lab, xx, rows ? H - 52 + (i % 3) * 20 : H - 14); g.fillRect(xx, H - bar + 4, 2, 8); });
     g.fillStyle = '#fff'; g.fillRect(16 + Math.min(T, 8) / 8 * (W - 32) - 1, H - bar, 2, 14);
   });
-  void VIOLET; void NAVY;
 })();

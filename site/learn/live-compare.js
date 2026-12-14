@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: MIT
  */
 
-// Live "without vs with" comparisons for the Motion Guide vocabulary, plus the easing race
-// and the frames/fps demo. Uses addLoop, EASES, clamp01, lerp from the guide's inline script.
+// Live "without vs with" comparisons for the Learn sections, plus the easing race
+// and the frames/fps demo. Uses addDemo, EASES, clamp01, lerp from learn/guide-core.js.
 (function () {
   const CORAL = '#ff5a36', AMBER = '#ffb020', CYAN = '#2bc4e6', VIOLET = '#7a5cff', CREAM = '#ece7de', DIM = '#6d6a76';
   const seg = (t, a, b) => clamp01((t - a) / (b - a));
@@ -210,7 +210,7 @@
   // ---- Frames and fps ----
   live('fps-demo', (g, t, W, H, narrow) => {
     const LANE = narrow ? 150 : 230;
-    const pos = tt => { const u = (tt % 2) / 2; const b = Math.abs(Math.sin(u * Math.PI * 2)); return [lerp(LANE + 10, W - 60, 0.5 - 0.5 * Math.cos(u * Math.PI * 2)), b]; };
+    const pos = tt => { const u = (tt % 2) / 2; return lerp(LANE + 10, W - 60, 0.5 - 0.5 * Math.cos(u * Math.PI * 2)); };
     // filmstrip: 12 stills of one bounce
     g.font = `600 ${px(13)}px Consolas`; g.fillStyle = DIM; g.fillText('12 FRAMES OF ONE SECOND, SHOWN FAST ONE AFTER ANOTHER', 16, 20);
     // One row of 12 stills, or two rows of 6 in the phone layout.
@@ -222,10 +222,10 @@
       g.font = px(10) + 'px Consolas'; g.fillStyle = DIM; g.fillText(String(i + 1), x + 4, y + 12);
     }
     /** @type {[number, string][]} */ ([[12, 'choppy: stop-motion, anime'], [24, 'film look'], [30, 'web video'], [60, 'smooth: games, UI, sports']]).forEach(([fps, lab], i) => {
-      const y = 140 + (rows - 1) * 80 + i * 40, tq = Math.floor(t * fps) / fps, [x, b] = pos(tq);
+      const y = 140 + (rows - 1) * 80 + i * 40, tq = Math.floor(t * fps) / fps, x = pos(tq);
       g.font = `700 ${px(15)}px Consolas`; g.fillStyle = [CORAL, AMBER, CYAN, VIOLET][i]; g.fillText(fps + ' fps', 16, y + 5); g.font = px(12) + 'px Segoe UI'; g.fillStyle = DIM; g.fillText(lab, 16, y + 20);
       g.strokeStyle = '#1e1e2a'; g.lineWidth = 2; g.beginPath(); g.moveTo(LANE, y); g.lineTo(W - 40, y); g.stroke();
-      ball(g, x, y - b * 0, 11, [CORAL, AMBER, CYAN, VIOLET][i]);
+      ball(g, x, y, 11, [CORAL, AMBER, CYAN, VIOLET][i]);
     });
   }, [480, 380]);
 })();
