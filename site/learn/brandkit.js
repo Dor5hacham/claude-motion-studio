@@ -547,7 +547,7 @@ whenShown(document.getElementById('brandkit-root'), () => {
   function cssText(o) {
     return [':root {', `  --brand-color-base: ${o.color.base};`, `  --brand-color-primary: ${o.color.primary};`, `  --brand-color-accent: ${o.color.accent};`,
       `  --brand-color-on-base: ${o.color.onBase};`, `  --brand-color-on-primary: ${o.color.onPrimary};`, `  --brand-font: ${o.font.family};`, `  --brand-font-tagline: ${o.font.taglineFamily};`,
-      `  --brand-duration-fast: ${o.duration.fast}ms;`, `  --brand-duration-base: ${o.duration.base}ms;`, `  --brand-duration-slow: ${o.duration.slow}ms;`, `  --brand-duration-hold: ${o.duration.hold}ms;`,
+      `  --brand-duration-fast: ${o.duration.fast}ms;`, `  --brand-duration-base: ${o.duration.base}ms;`, `  --brand-duration-slow: ${o.duration.slow}ms;`, `  --brand-hold: ${o.duration.hold}ms;`,
       `  --brand-ease-enter: ${o.easing.enter};`, `  --brand-ease-exit: ${o.easing.exit};`, `  --brand-stagger: ${o.stagger.elements}ms;`, `  --brand-stagger-letters: ${o.stagger.letters}ms;`,
       `  --brand-overshoot: ${o.overshoot};`, `  --brand-texture: ${o.texture};`, '}', '',
       '.brand-enter {', '  transition: transform var(--brand-duration-base) var(--brand-ease-enter), opacity var(--brand-duration-base) var(--brand-ease-enter);',
@@ -615,7 +615,7 @@ whenShown(document.getElementById('brandkit-root'), () => {
     const blob = new Blob(chunks, { type: 'video/webm' }), old = link.getAttribute('href');
     if (old) URL.revokeObjectURL(old);
     link.href = URL.createObjectURL(blob); link.download = `${slug()}-${a.id}.webm`;
-    link.textContent = `Download WebM, ${(blob.size / 1e6).toFixed(1)} MB`; link.hidden = false;
+    link.textContent = `Download WebM, ${(blob.size / 1048576).toFixed(1)} MB`; link.hidden = false;
     rec.busy = false; btn.textContent = 'Record'; btn.classList.remove('on'); recBtns.forEach(b => { b.disabled = false; });
   }
   function warm(MR, mime, a, go) {
