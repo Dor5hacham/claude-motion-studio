@@ -126,7 +126,7 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
   }
 
   // ---------- motion preference ----------
-  const MOTION_KEY = 'motion-studio-motion', STILL_T = 1.5, STILL_DT = 1 / 60;
+  const MOTION_KEY = 'motion-studio-motion', STILL_T = 1.5, STILL_DT = 1 / 60, STEP_HZ = 60, MAX_STEPS = 8, CARD_FRAME_MS = 1000 / 60;
   const osReduce = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   const motionSubs = [];
   function storedMotion() { try { return localStorage.getItem(MOTION_KEY); } catch (err) { return null; } }
@@ -236,6 +236,11 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
     /** @type {HTMLButtonElement} */ (info.querySelector('.copy')).onclick = e => { navigator.clipboard.writeText(say.textContent); /** @type {HTMLElement} */ (e.target).textContent = 'Copied'; setTimeout(() => /** @type {HTMLElement} */ (e.target).textContent = 'Copy prompt', 1200); };
     return info;
   }
+  function watchHot(L) {
+    const on = () => { L.hot = true; }, off = () => { L.hot = false; };
+    L.card.addEventListener('pointerenter', on); L.card.addEventListener('pointerleave', off);
+    L.card.addEventListener('focusin', on); L.card.addEventListener('focusout', off);
+  }
   EX.ensure = function (card) {
     if (!card) return null;
     const had = built.get(card); if (had) return had;
@@ -251,7 +256,7 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
     if (d.controls) card.appendChild(makeControls(L));
     card.appendChild(info);
     built.set(card, L); EX.loops.push(L);
-    io.observe(stage);
+    io.observe(stage); watchHot(L);
     return L;
   };
   EX.loops = [];
@@ -268,14 +273,17 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
   let last = performance.now();
   // Demos marked stepped advance one simulation step per call, so speed changes how many calls run per frame.
   function tick(now) {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now; let stills = 1;
+    const frameMs = now - last, dt = Math.min(0.05, frameMs / 1000); last = now; let stills = 1;
     for (const L of EX.loops) {
       while (L.wait.length && gl.getProgramParameter(L.wait[0].p, KHR.COMPLETION_STATUS_KHR)) check(L.wait.shift());
       if (L.wait.length || !L.vis || !L.frame) continue;
       if (L.paused) { if (L.still && stills-- > 0) drawStill(L); continue; }
+      L.pend = (L.pend || 0) + dt;
+      if (realClock && !L.hot && now - (L.drawnAt || 0) + frameMs / 2 < CARD_FRAME_MS) continue;
+      const step = Math.min(0.05, L.pend); L.pend = 0; L.drawnAt = now;
       try {
-        if (L.d.stepped) { L.acc += L.speed; while (L.acc >= 1) { L.acc -= 1; L.t += dt; L.frame(L.t, dt); } }
-        else { L.t += dt * L.speed; L.frame(L.t, dt * L.speed); }
+        if (L.d.stepped) { L.acc += L.speed * step * STEP_HZ; for (let k = 0; L.acc >= 1 && k < MAX_STEPS; k++) { L.acc -= 1; L.t += 1 / STEP_HZ; L.frame(L.t, 1 / STEP_HZ); } L.acc = Math.min(L.acc, 1); }
+        else { L.t += step * L.speed; L.frame(L.t, step * L.speed); }
       } catch (err) { console.error(L.d.id, err); L.frame = null; }
     }
     requestAnimationFrame(tick);
