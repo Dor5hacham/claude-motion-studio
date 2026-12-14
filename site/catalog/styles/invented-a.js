@@ -20,9 +20,9 @@
   const track = stage => {
     const p = { x: W / 2, y: H / 2, on: false, moved: false, click: false };
     const at = e => { const r = stage.getBoundingClientRect(); p.x = (e.clientX - r.left) * W / r.width; p.y = (e.clientY - r.top) * H / r.height; };
-    stage.addEventListener('pointermove', e => { at(e); p.on = true; p.moved = true; });
-    stage.addEventListener('pointerdown', e => { at(e); p.click = true; });
-    stage.addEventListener('pointerleave', () => { p.on = false; });
+    stage.onpointermove = e => { at(e); p.on = true; p.moved = true; };
+    stage.onpointerdown = e => { at(e); p.click = true; };
+    stage.onpointerleave = () => { p.on = false; };
     return p;
   };
 
@@ -491,7 +491,7 @@
   }
 
   EX.add({
-    cat: 'style', id: 'style-new-phase-frieze', title: 'Phase Frieze: nine key pattern bands and a travelling swell',
+    cat: 'style', id: 'style-new-phase-frieze', title: 'Phase Frieze: nine key pattern bands and a traveling swell',
     aka: 'invented here: Greek Geometric pottery x Op Art x De Stijl (Neo-Plasticism)',
     tool: 'Canvas 2D (one continuous path per band, unit widths from a phase function)', runs: 'CPU',
     notice: 'One key pattern, drawn as a single path, fills every band, and the only event is a change of its phase. The style takes the stacked bands and the key pattern from Greek Geometric pottery, the swelling progression of unit widths from Op Art, and the strict horizontal and vertical strokes with one red or blue rest bar from De Stijl. Every band scrolls at a constant speed against its neighbors, a swell of wider units passes up through the bands, and a band changes only by a straight wipe or a hard color cut. Pointer X sets the center of the swell, pointer Y selects the rest band, and a click draws all bands again from the bottom up.',

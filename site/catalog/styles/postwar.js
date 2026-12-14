@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-// Art style cards for the postwar era: a Memphis totem that stacks itself, cut-paper film titles on a beat, and a psychedelic poster with liquid lettering.
+// Art style cards for the postwar era: Memphis totems that stack themselves, cut-paper film titles on a beat, and a psychedelic poster with liquid lettering.
 (function () {
   const W = 640, H = 360, TAU = Math.PI * 2, FONT = 'Bahnschrift, "Segoe UI", "Helvetica Neue", Arial, sans-serif';
   const canvas2d = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -20,9 +20,9 @@
   function pointer(stage) {
     const p = { x: W / 2, y: H / 2, on: false, down: 0 };
     const at = e => { const r = stage.getBoundingClientRect(); p.x = (e.clientX - r.left) * stage.width / r.width; p.y = (e.clientY - r.top) * stage.height / r.height; p.on = true; };
-    stage.addEventListener('pointermove', at);
-    stage.addEventListener('pointerdown', e => { at(e); p.down++; });
-    stage.addEventListener('pointerleave', () => { p.on = false; });
+    stage.onpointermove = at;
+    stage.onpointerdown = e => { at(e); p.down++; };
+    stage.onpointerleave = () => { p.on = false; };
     return p;
   }
 
@@ -178,7 +178,7 @@
 
   EX.add({
     cat: 'style', id: 'style-postwar-memphis', title: 'Memphis design: totems that stack themselves', aka: 'Memphis Group, Memphis Milano, 1981 to about 1988, Milan, Italy; postmodern furniture, laminate patterns', tool: 'Canvas 2D (clipped pattern fills, a different easing for each part)', runs: 'CPU',
-    notice: 'Memphis was a Milan collective of the 1980s that made furniture in bright plastic laminate, with loud printed patterns and stacked parts that do not match on purpose. Here each block drops, pops, slides or steps into two totems with its own easing and off the beat, while its pattern scrolls like a laminate skin and its colour swaps with a hard cut. Move the pointer to push the blocks, and press to swap every colour.',
+    notice: 'Memphis was a Milan collective of the 1980s that made furniture in bright plastic laminate, with loud printed patterns and stacked parts that do not match on purpose. Here each block drops, pops, slides or steps into two totems with its own easing and off the beat, while its pattern scrolls like a laminate skin and its color swaps with a hard cut. Move the pointer to push the blocks, and press to swap every color.',
     use: 'playful brand idents, event and festival graphics, retail displays, sticker sets, loading screens with attitude',
     params: [
       { key: 'parts', label: 'Parts', min: 3, max: 9, step: 1, value: 8 },
@@ -186,7 +186,7 @@
       { key: 'scroll', label: 'Pattern scroll', min: 0, max: 80, step: 1, value: 22 },
       { key: 'tilt', label: 'Tilt', min: 0, max: 60, step: 30, value: 30, unit: ' deg' },
     ],
-    prompt: 'STYLE RECIPE, Memphis design (Milan, 1981 to about 1988). Palette: tomato red #E63B2E, yellow #F6D21A, green #2FA05A, blue #2B6CD4, pink #F39BBF, black #111111, white #FFFFFF, all flat laminate colours. Shapes: {parts} solid blocks (slabs, columns, balls, triangles, half discs, wedges) stacked into two uneven totems on a striped floor, some slabs tilted by {tilt}. Texture: flat wipe-clean laminate with a hard flat offset shadow; every block has a different printed pattern (diagonal stripes, dots, grid, confetti marks, zigzag) in black or white; a wall of scattered confetti marks. Composition: asymmetric, nothing matches, pattern covers every surface. Motion: each part arrives one by one with a different rule (drop and bounce, pop with overshoot, elastic slide, spin, held steps), bounce amount {bounce}, staggered off the beat; patterns scroll inside the shapes at {scroll} px per second, independent of the shapes; colours and patterns swap with hard cuts. No gradients, no fades, no realistic materials, no single easing for all parts. Draw new patterns and forms, do not copy a named design.',
+    prompt: 'STYLE RECIPE, Memphis design (Milan, 1981 to about 1988). Palette: tomato red #E63B2E, yellow #F6D21A, green #2FA05A, blue #2B6CD4, pink #F39BBF, black #111111, white #FFFFFF, all flat laminate colors. Shapes: {parts} solid blocks (slabs, columns, balls, triangles, half discs, wedges) stacked into two uneven totems on a striped floor, some slabs tilted by {tilt}. Texture: flat wipe-clean laminate with a hard flat offset shadow; every block has a different printed pattern (diagonal stripes, dots, grid, confetti marks, zigzag) in black or white; a wall of scattered confetti marks. Composition: asymmetric, nothing matches, pattern covers every surface. Motion: each part arrives one by one with a different rule (drop and bounce, pop with overshoot, elastic slide, spin, held steps), bounce amount {bounce}, staggered off the beat; patterns scroll inside the shapes at {scroll} px per second, independent of the shapes; colors and patterns swap with hard cuts. No gradients, no fades, no realistic materials, no single easing for all parts. Draw new patterns and forms, do not copy a named design.',
     setup(stage, L) {
       const g = ctx2d(stage), st = { key: -1, parts: [], wall: 4, ptr: pointer(stage), tex: memPatterns(g), grain: grain(11, 2600, 0.1, 0.06) }, o = { x: 0, y: 0, r: 0, s: 1, on: false };
       return (t, dt) => {
@@ -289,7 +289,7 @@
       { key: 'fps', label: 'Frame rate', min: 6, max: 60, step: 6, value: 12, unit: ' fps' },
       { key: 'rough', label: 'Cut roughness', min: 0, max: 3, step: 0.1, value: 1.2 },
     ],
-    prompt: 'STYLE RECIPE, graphic film titles in the Saul Bass tradition (Hollywood, 1955 to 1966), as an influence only. Palette: black #000000, white #FFFFFF, grey #8C8C8C, red-orange #E03A1E, orange #F28C28; one flat ground, one bar colour and one accent for each sequence. Shapes: {bars} cut-paper bars in horizontal lanes, edges straight but not perfect and a little off-axis (roughness {rough}); one accent piece. Texture: flat paper with fibre grain, film dust and a small gate weave; no gradients, no blur, no 3D depth. Composition: few elements, bars never cross, credits in bold sans serif capitals next to the symbol, set off-kilter. Motion: design to the beat at {bpm}; each move starts on a beat, runs at linear speed for half a beat and stops dead; bars slide only along their own lane; time is held at {fps} like paper shot under a camera; abstract fragments first, then one new symbol, then the credits arrive in slices that race together; hard cut to the next ground. One idea in each sequence. Invent a new symbol, do not copy an existing title or poster.',
+    prompt: 'STYLE RECIPE, graphic film titles in the Saul Bass tradition (Hollywood, 1955 to 1966), as an influence only. Palette: black #000000, white #FFFFFF, grey #8C8C8C, red-orange #E03A1E, orange #F28C28; one flat ground, one bar color and one accent for each sequence. Shapes: {bars} cut-paper bars in horizontal lanes, edges straight but not perfect and a little off-axis (roughness {rough}); one accent piece. Texture: flat paper with fiber grain, film dust and a small gate weave; no gradients, no blur, no 3D depth. Composition: few elements, bars never cross, credits in bold sans serif capitals next to the symbol, set off-kilter. Motion: design to the beat at {bpm}; each move starts on a beat, runs at linear speed for half a beat and stops dead; bars slide only along their own lane; time is held at {fps} like paper shot under a camera; abstract fragments first, then one new symbol, then the credits arrive in slices that race together; hard cut to the next ground. One idea in each sequence. Invent a new symbol, do not copy an existing title or poster.',
     setup(stage, L) {
       const g = ctx2d(stage), mk = () => ({ c: 0, len: 0, rot: 0, acc: false });
       const st = { ptr: pointer(stage), a: mk(), b: mk(), text: [ttlText(0), ttlText(1), ttlText(2)], grain: grain(23, 5200, 0.09, 0.12), skip: 0, pos: 0, seen: 0 };
@@ -371,8 +371,8 @@ void main(){
 }`;
 
   EX.add({
-    cat: 'style', id: 'style-postwar-psychedelic', title: 'Psychedelic poster: lettering that swells and swaps colour', aka: '1960s psychedelic poster art, rock dance poster, San Francisco Bay Area, 1965 to about 1971; slow poster, vibrating colours', tool: 'WebGL2 fragment shader (warped lettering texture, contour bands)', runs: 'GPU',
-    notice: 'The psychedelic concert posters of San Francisco in the late 1960s gave up legibility on purpose: hand-drawn letters swell to fill a shape, and colours of equal value make the edges vibrate. Here three words stretch to fill a breathing egg inside flowing bands, and the only transition is a slow colour swap that floods across the sheet, so that figure and ground change places. Move the pointer to swell the letters under it.',
+    cat: 'style', id: 'style-postwar-psychedelic', title: 'Psychedelic poster: lettering that swells and swaps color', aka: '1960s psychedelic poster art, rock dance poster, San Francisco Bay Area, 1965 to about 1971; slow poster, vibrating colors', tool: 'WebGL2 fragment shader (warped lettering texture, contour bands)', runs: 'GPU',
+    notice: 'The psychedelic concert posters of San Francisco in the late 1960s gave up legibility on purpose: hand-drawn letters swell to fill a shape, and colors of equal value make the edges vibrate. Here three words stretch to fill a breathing egg inside flowing bands, and the only transition is a slow color swap that floods across the sheet, so that figure and ground change places. Move the pointer to swell the letters under it.',
     use: 'music and festival posters, album loops, stage visuals, slow ambient screens where reading may take time',
     params: [
       { key: 'swell', label: 'Swell', min: 0, max: 2, step: 0.05, value: 1 },
@@ -380,7 +380,7 @@ void main(){
       { key: 'rings', label: 'Band density', min: 4, max: 20, step: 1, value: 11 },
       { key: 'shimmer', label: 'Edge shimmer', min: 0, max: 1, step: 0.05, value: 0.5 },
     ],
-    prompt: 'STYLE RECIPE, 1960s psychedelic poster art (San Francisco Bay Area, 1965 to about 1971). Palette: red #E3242B, green #1FA24A, pink #F25CA8, blue #1F5FBF, orange #FF7A1A on off-white tag paper #F3EEDD; pair colours of equal value (red with green, pink with blue) so that the edges vibrate. Shapes: heavy hand-drawn lettering that stretches and swells to fill an egg shape with no space between the lines (swell {swell}); a thin orange echo line around the letters; undulating bands like smoke or hair around the shape (density {rings}); an orange and pink border. Texture: flat offset ink with hard edges, a little mottling and missed specks of paper; no gradients. Composition: the full sheet is filled, the lettering is the image, legibility comes second. Motion: slow, continuous and liquid at flow speed {flow}, sine waves only, no hard stop; the main transition is a figure and ground colour swap that floods across the sheet and then holds for a long time; letter edges shimmer by {shimmer}, well below 3 flashes per second. No grid, no hard cuts, no white space, no band names or portraits, do not trace an existing poster.',
+    prompt: 'STYLE RECIPE, 1960s psychedelic poster art (San Francisco Bay Area, 1965 to about 1971). Palette: red #E3242B, green #1FA24A, pink #F25CA8, blue #1F5FBF, orange #FF7A1A on off-white tag paper #F3EEDD; pair colors of equal value (red with green, pink with blue) so that the edges vibrate. Shapes: heavy hand-drawn lettering that stretches and swells to fill an egg shape with no space between the lines (swell {swell}); a thin orange echo line around the letters; undulating bands like smoke or hair around the shape (density {rings}); an orange and pink border. Texture: flat offset ink with hard edges, a little mottling and missed specks of paper; no gradients. Composition: the full sheet is filled, the lettering is the image, legibility comes second. Motion: slow, continuous and liquid at flow speed {flow}, sine waves only, no hard stop; the main transition is a figure and ground color swap that floods across the sheet and then holds for a long time; letter edges shimmer by {shimmer}, well below 3 flashes per second. No grid, no hard cuts, no white space, no band names or portraits, do not trace an existing poster.',
     setup(stage, L) {
       const g = ctx2d(stage), G = EX.G;
       if (!G.gl) { g.fillStyle = '#F3EEDD'; g.fillRect(0, 0, W, H); g.fillStyle = '#1F5FBF'; g.font = `600 16px ${FONT}`; g.textAlign = 'center'; g.fillText('This card needs WebGL2.', W / 2, H / 2); return () => {}; }

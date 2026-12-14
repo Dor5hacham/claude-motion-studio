@@ -14,11 +14,11 @@
     const p = { x: W / 2, y: H / 2, on: false, held: false, down: 0, last: -1e9 };
     const at = e => { const r = stage.getBoundingClientRect(); p.x = (e.clientX - r.left) * stage.width / r.width; p.y = (e.clientY - r.top) * stage.height / r.height; p.on = true; p.last = performance.now(); };
     const up = () => { p.held = false; };
-    stage.addEventListener('pointermove', at);
-    stage.addEventListener('pointerdown', e => { at(e); p.held = true; p.down++; });
-    stage.addEventListener('pointerup', up);
-    stage.addEventListener('pointercancel', up);
-    stage.addEventListener('pointerleave', () => { p.on = false; p.held = false; });
+    stage.onpointermove = at;
+    stage.onpointerdown = e => { at(e); p.held = true; p.down++; };
+    stage.onpointerup = up;
+    stage.onpointercancel = up;
+    stage.onpointerleave = () => { p.on = false; p.held = false; };
     return p;
   }
 
@@ -95,7 +95,7 @@ void main(){
       { key: 'bolt', label: 'Lightning every', min: 2, max: 20, step: 0.5, value: 7, unit: ' s' },
       { key: 'grain', label: 'Film grain', min: 0, max: 0.15, step: 0.01, value: 0.06 },
     ],
-    prompt: 'STYLE RECIPE, moody cinematic fly-through (trending on X, 2026). Palette: near-black #0E1116, night blue #1F2A36, teal fog #3C5A6E, cold haze #A9C1CF, one warm sodium light #E8B05A with a cream core #F4E3C1. Subject: one small lone ship far out on a dark sea at night, its single warm window light the only warm colour; reflections streak and break up on the wet water. Texture: volumetric fog at density {fog} that thickens near the horizon, strong depth haze, drifting spray specks, film grain {grain}, dark vignette. Composition: wide 16:9, low horizon, the subject small and off-centre in a huge empty space. Motion: one continuous camera move with no cuts, a slow ease in and out push-in to {push} zoom over {cycle} and back; fog and specks drift all the time; a lightning bolt every {bolt} flashes the whole scene cold blue for a moment. Calm, slow, no fast motion except the strike.',
+    prompt: 'STYLE RECIPE, moody cinematic fly-through (trending on X, 2026). Palette: near-black #0E1116, night blue #1F2A36, teal fog #3C5A6E, cold haze #A9C1CF, one warm sodium light #E8B05A with a cream core #F4E3C1. Subject: one small lone ship far out on a dark sea at night, its single warm window light the only warm color; reflections streak and break up on the wet water. Texture: volumetric fog at density {fog} that thickens near the horizon, strong depth haze, drifting spray specks, film grain {grain}, dark vignette. Composition: wide 16:9, low horizon, the subject small and off-center in a huge empty space. Motion: one continuous camera move with no cuts, a slow ease in and out push-in to {push} zoom over {cycle} and back; fog and specks drift all the time; a lightning bolt every {bolt} flashes the whole scene cold blue for a moment. Calm, slow, no fast motion except the strike.',
     setup(stage, L) {
       const ctx = ctx2d(stage), prog = EX.G.prog(FOG_FS), st = { ptr: pointer(stage), z: 1, cx: 0, cy: 0.02, bolt: -9, n: 0, seen: 0, bx: 0, seed: 0, flash: 0, ba: 0 };
       const u = { uT: 0, uZ: 1, uC: [0, 0], uFlash: 0, uBoltX: 0, uBoltSeed: 0, uBoltA: 0, uFog: 1, uGrain: 0 };
@@ -204,7 +204,7 @@ void main(){
       { key: 'parallax', label: 'Set parallax', min: 0, max: 2, step: 0.1, value: 0.8 },
       { key: 'caption', label: 'Caption size', min: 18, max: 36, step: 1, value: 28, unit: ' px' },
     ],
-    prompt: 'STYLE RECIPE, 2D characters in a 3D toon world, vertical "what if" explainer (trending on X, 2026). Palette: sky blue #8ECAE6, sun yellow #FFD166, hot pink #EF476F, mint #06D6A0, ink #2B2D42, white #FFFFFF. Look: a bright saturated toon 3D set (a room, a street or a living X-ray of a body) in real perspective with bold ink outlines; flat-shaded 2D cartoon characters on top, simple readable shapes, big eyes. Format: 9:16, everything inside the safe area. Captions: big, centred, heavy sans serif in white with a thick ink stroke, {caption} high, timed word by word, the newest word in yellow. Motion: the first frame starts in the middle of the action; a hard cut or a fast swipe every {cut}; characters and captions pop in with overshoot {pop}; the 3D set drifts slowly with parallax {parallax} behind fast 2D acting. Narrative, not built to loop. Invent new characters, no existing shows or brands.',
+    prompt: 'STYLE RECIPE, 2D characters in a 3D toon world, vertical "what if" explainer (trending on X, 2026). Palette: sky blue #8ECAE6, sun yellow #FFD166, hot pink #EF476F, mint #06D6A0, ink #2B2D42, white #FFFFFF. Look: a bright saturated toon 3D set (a room, a street or a living X-ray of a body) in real perspective with bold ink outlines; flat-shaded 2D cartoon characters on top, simple readable shapes, big eyes. Format: 9:16, everything inside the safe area. Captions: big, centered, heavy sans serif in white with a thick ink stroke, {caption} high, timed word by word, the newest word in yellow. Motion: the first frame starts in the middle of the action; a hard cut or a fast swipe every {cut}; characters and captions pop in with overshoot {pop}; the 3D set drifts slowly with parallax {parallax} behind fast 2D acting. Narrative, not built to loop. Invent new characters, no existing shows or brands.',
     setup(stage, L) {
       const g = ctx2d(stage), V = canvas2d(TOON.VW, TOON.VH), v = ctx2d(V), B = canvas2d(18, 32), b = ctx2d(B);
       const st = { ptr: pointer(stage), seen: 0, skip: 0, px: 0 }, PX = (W - TOON.VW * H / TOON.VH) / 2, PW = TOON.VW * H / TOON.VH;

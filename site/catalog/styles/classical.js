@@ -15,11 +15,11 @@
   };
   function pointer(stage) {
     const p = { x: W / 2, y: H / 2, inside: false, on: 0 };
-    stage.addEventListener('pointermove', e => {
+    stage.onpointermove = e => {
       const r = stage.getBoundingClientRect();
       p.x = (e.clientX - r.left) * stage.width / r.width; p.y = (e.clientY - r.top) * stage.height / r.height; p.inside = true;
-    });
-    stage.addEventListener('pointerleave', () => { p.inside = false; });
+    };
+    stage.onpointerleave = () => { p.inside = false; };
     return p;
   }
   const settle = (p, dt) => { p.on += ((p.inside ? 1 : 0) - p.on) * Math.min(1, dt * 4); };
@@ -137,7 +137,7 @@ void main(){
   EX.add({
     cat: 'style', id: 'style-classical-tenebrism', title: 'Baroque tenebrism: one light opens on a still life',
     aka: 'about 1595 to 1670, Italy, Spain, the Netherlands, Flanders and France; chiaroscuro, candlelight painting',
-    tool: 'WebGL2 fragment shader (raymarched still life, one gated light) + Canvas 2D canvas weave', runs: 'GPU',
+    tool: 'WebGL2 fragment shader (ray-marched still life, one gated light) + Canvas 2D canvas weave', runs: 'GPU',
     notice: 'Tenebrism is the extreme form of chiaroscuro that painters in Rome, Naples, Spain and Utrecht used in the 17th century: darkness fills most of the frame and one hidden, hard-edged light picks fragments out of it. Here every shot starts in black, a shutter of light opens with a fast attack and a slow settle, the scene holds still, then dips to black before the light comes from a new side. The warm red-brown ground supplies the narrow midtone. Move the pointer to aim the light.',
     use: 'dramatic product reveals, title cards for drama and true crime, moody food and object shots, any reveal where the light is the event',
     params: [
@@ -263,7 +263,7 @@ void main(){
     cat: 'style', id: 'style-classical-divisionism', title: 'Divisionism: dots pull back into a river',
     aka: 'about 1884 to 1906, France, then Italy; Neo-Impressionism, pointillism (the popular name), optical mixture',
     tool: 'WebGL2 fragment shader (fixed dab lattice, pure pigment per dab) on a white ground', runs: 'GPU',
-    notice: 'Divisionism is the method of the Neo-Impressionists in Paris from about 1884: small separate dabs of unmixed colour on a white ground, with complementary colours side by side, which the eye mixes at a distance. The dabs here stay on a fixed lattice and never travel. The view starts close on abstract dabs and pulls back in even steps until the river resolves; after that the light, the ripples and the sailboat move only as ordered waves of dab state. Move the pointer to step closer to one spot.',
+    notice: 'Divisionism is the method of the Neo-Impressionists in Paris from about 1884: small separate dabs of unmixed color on a white ground, with complementary colors side by side, which the eye mixes at a distance. The dabs here stay on a fixed lattice and never travel. The view starts close on abstract dabs and pulls back in even steps until the river resolves; after that the light, the ripples and the sailboat move only as ordered waves of dab state. Move the pointer to step closer to one spot.',
     use: 'reveals that go from abstract to clear, calm brand loops, data-driven mosaics, title backgrounds with a print or fabric feel',
     params: [
       { key: 'dot', label: 'Dab size', min: 3, max: 8, step: 0.5, value: 5, unit: ' px' },
@@ -456,7 +456,7 @@ void main(){
       { key: 'weight', label: 'Line weight', min: 0.6, max: 1.8, step: 0.1, value: 1 },
       { key: 'grow', label: 'Growth speed', min: 0.5, max: 2, step: 0.1, value: 1, unit: 'x' },
     ],
-    prompt: 'STYLE RECIPE, Art Nouveau poster. Palette: cream paper #F1E3C5, pastel peach #E5B8A1, sage green #9CAA7B, muted blue-green #6F9A95, gold ochre #C69A3C, aubergine #5C3B5F, dark brown key line #3A2A22. Shapes: asymmetrical S-curves (whiplash) that end in a coil, at every scale: stems, ribbons, tendrils; long leaves, a lily, small blossoms; a round mosaic halo behind the centre; zigzag gold bands at top and bottom. Line: one continuous dark contour with changing weight (weight {weight}) around flat pastel colour, no shading, no perspective. Composition: one flower on the centre axis in front of the halo, flat space, the border is part of the design. Texture: colour lithograph on cream paper with fine grain. Motion: every line grows from its root, slow at the root, faster through the bend, with a quick flick at the tip that overshoots a little and settles (flick {whip}); growth speed {grow}. A child part starts only when its parent stem reaches it and follows with a delay. At rest a slow sine wave travels along each curve (sway {wave}). The halo draws on as an arc and turns slowly. No straight slides, no hard cuts, no mechanical symmetric timing.',
+    prompt: 'STYLE RECIPE, Art Nouveau poster. Palette: cream paper #F1E3C5, pastel peach #E5B8A1, sage green #9CAA7B, muted blue-green #6F9A95, gold ochre #C69A3C, aubergine #5C3B5F, dark brown key line #3A2A22. Shapes: asymmetrical S-curves (whiplash) that end in a coil, at every scale: stems, ribbons, tendrils; long leaves, a lily, small blossoms; a round mosaic halo behind the center; zigzag gold bands at top and bottom. Line: one continuous dark contour with changing weight (weight {weight}) around flat pastel color, no shading, no perspective. Composition: one flower on the center axis in front of the halo, flat space, the border is part of the design. Texture: color lithograph on cream paper with fine grain. Motion: every line grows from its root, slow at the root, faster through the bend, with a quick flick at the tip that overshoots a little and settles (flick {whip}); growth speed {grow}. A child part starts only when its parent stem reaches it and follows with a delay. At rest a slow sine wave travels along each curve (sway {wave}). The halo draws on as an arc and turns slowly. No straight slides, no hard cuts, no mechanical symmetric timing.',
     setup(stage, L) {
       const g = ctx2d(stage), r = EX.rng(77), list = [], ptr = pointer(stage), sway = [0, 0, 0];
       anRibbons(list, r); anStems(list, r); anLily(list);

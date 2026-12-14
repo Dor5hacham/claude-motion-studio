@@ -15,9 +15,9 @@
   function pointer(stage) {
     const p = { x: W / 2, y: H / 2, on: false, down: 0 };
     const at = e => { const r = stage.getBoundingClientRect(); p.x = (e.clientX - r.left) * stage.width / r.width; p.y = (e.clientY - r.top) * stage.height / r.height; p.on = true; };
-    stage.addEventListener('pointermove', at);
-    stage.addEventListener('pointerdown', e => { at(e); p.down++; });
-    stage.addEventListener('pointerleave', () => { p.on = false; });
+    stage.onpointermove = at;
+    stage.onpointerdown = e => { at(e); p.down++; };
+    stage.onpointerleave = () => { p.on = false; };
     return p;
   }
 

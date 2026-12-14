@@ -112,16 +112,16 @@ void main(){vec3 c=texture(uS,vUv).rgb;vec2 px=vUv*uRes;float perp=uAx.x>.5?1.-v
 
   function sortPointer(stage) {
     const ptr = { x: 0, y: 0, on: false, down: false, sx: 0, sy: 0, dir: -1 };
-    stage.addEventListener('pointermove', e => {
+    stage.onpointermove = e => {
       const [x, y] = stageXY(stage, e); ptr.x = x; ptr.y = y; ptr.on = true;
       if (!ptr.down) return;
       const dx = x - ptr.sx, dy = y - ptr.sy;
       if (Math.hypot(dx, dy) < 24) return;
       ptr.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 0 : 2); ptr.sx = x; ptr.sy = y;
-    });
-    stage.addEventListener('pointerdown', e => { [ptr.sx, ptr.sy] = stageXY(stage, e); ptr.down = true; });
-    stage.addEventListener('pointerup', () => { ptr.down = false; });
-    stage.addEventListener('pointerleave', () => { ptr.on = false; ptr.down = false; });
+    };
+    stage.onpointerdown = e => { [ptr.sx, ptr.sy] = stageXY(stage, e); ptr.down = true; };
+    stage.onpointerup = () => { ptr.down = false; };
+    stage.onpointerleave = () => { ptr.on = false; ptr.down = false; };
     return ptr;
   }
 
@@ -240,12 +240,12 @@ void main(){vec3 c=texture(uM,vUv).rgb;c+=vec3(1.,.36,.21)*uFlash*.18;vec2 q=vUv
 
   function moshPointer(stage) {
     const ptr = { x: 0.5, y: 0.5, dx: 0, dy: 0, on: false, last: null };
-    stage.addEventListener('pointermove', e => {
+    stage.onpointermove = e => {
       const [x, y] = stageXY(stage, e), u = x / stage.width, v = 1 - y / stage.height;
       if (ptr.last) { ptr.dx += (u - ptr.last[0]) * 16 / 9; ptr.dy += v - ptr.last[1]; }
       ptr.last = [u, v]; ptr.x = u; ptr.y = v; ptr.on = true;
-    });
-    stage.addEventListener('pointerleave', () => { ptr.on = false; ptr.last = null; });
+    };
+    stage.onpointerleave = () => { ptr.on = false; ptr.last = null; };
     return ptr;
   }
 
@@ -383,12 +383,12 @@ void main(){vec2 px=1./vec2(${RW}.,${RH}.);
   function slitPointer(stage) {
     const ptr = { x: 0, y: 0, amp: 0, last: null };
     const at = (e, a) => { const [x, y] = stageXY(stage, e); ptr.x = x / stage.width; ptr.y = 1 - y / stage.height; ptr.amp = Math.max(ptr.amp, a); return [x, y]; };
-    stage.addEventListener('pointermove', e => {
+    stage.onpointermove = e => {
       const prev = ptr.last; ptr.last = at(e, 0);
       if (prev) ptr.amp = Math.min(1.2, ptr.amp + Math.hypot(ptr.last[0] - prev[0], ptr.last[1] - prev[1]) * 0.03);
-    });
-    stage.addEventListener('pointerdown', e => { at(e, 2.4); });
-    stage.addEventListener('pointerleave', () => { ptr.last = null; });
+    };
+    stage.onpointerdown = e => { at(e, 2.4); };
+    stage.onpointerleave = () => { ptr.last = null; };
     return ptr;
   }
 

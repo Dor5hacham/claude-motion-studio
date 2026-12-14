@@ -141,8 +141,8 @@ void main(){
     const st = (L.state = L.state || {}); st.tint = st.tint || PHOSPHOR.P1;
     const ptr = { x: W / 2, y: H / 2, last: -99, down: -99 }, cam = { yaw: 0, pitch: 0.34 };
     const view = { tex: R.scene.tex, fb: R.scene.fb, w: 1, h: 1 }, HUD = { d: R.hudData, rows: 1, cols: 1 };
-    cv.addEventListener('pointermove', e => { const p = toStage(cv, e); ptr.x = p[0]; ptr.y = p[1]; ptr.last = L.t; });
-    cv.addEventListener('pointerdown', e => { const p = toStage(cv, e); ptr.x = p[0]; ptr.y = p[1]; ptr.last = L.t; ptr.down = L.t; });
+    cv.onpointermove = e => { const p = toStage(cv, e); ptr.x = p[0]; ptr.y = p[1]; ptr.last = L.t; };
+    cv.onpointerdown = e => { const p = toStage(cv, e); ptr.x = p[0]; ptr.y = p[1]; ptr.last = L.t; ptr.down = L.t; };
     return (t, dt) => {
       const cw = L.p.cell, ch = Math.round(cw * 1.7), hold = L.p.hold;
       const cols = Math.min(MAXC, Math.ceil(W / cw)), rows = Math.min(MAXR, Math.ceil(H / ch));
@@ -276,13 +276,13 @@ void main(){vec2 f=gl_FragCoord.xy/uPs;ivec2 b=ivec2(f),mx=ivec2(uGs)-1;vec2 l=f
     const gl = G.gl, ctx = cv.getContext('2d'), R = smokeRes(); let word = -1;
     const st = (L.state = L.state || {}); if (st.pal === undefined) st.pal = -1;
     const ptr = { x: 0.5, y: 0.5, vx: 0, vy: 0, has: false, puff: 0, mv: false, down: false };
-    cv.addEventListener('pointermove', e => {
+    cv.onpointermove = e => {
       const p = toStage(cv, e), x = p[0] / W, y = 1 - p[1] / H;
       if (ptr.has) { ptr.vx += (x - ptr.x) * 6000; ptr.vy += (y - ptr.y) * 6000; ptr.mv = true; }
       ptr.x = x; ptr.y = y; ptr.has = true;
-    });
-    cv.addEventListener('pointerdown', e => { const p = toStage(cv, e); ptr.x = p[0] / W; ptr.y = 1 - p[1] / H; ptr.has = true; ptr.down = true; });
-    cv.addEventListener('pointerleave', () => { ptr.has = false; });
+    };
+    cv.onpointerdown = e => { const p = toStage(cv, e); ptr.x = p[0] / W; ptr.y = 1 - p[1] / H; ptr.has = true; ptr.down = true; };
+    cv.onpointerleave = () => { ptr.has = false; };
     return (t, dt) => {
       const h = Math.min(dt, 1 / 30), ph = smokePhase(t, L.p.cycle), ps = L.p.ps;
       if (ph.wi !== word) { word = ph.wi; drawWord(gl, R, WORDS[word % WORDS.length]); }
@@ -575,8 +575,8 @@ void main(){vec2 f=gl_FragCoord.xy/uPs;ivec2 b=ivec2(f),mx=ivec2(uGs)-1;vec2 l=f
     };
     const ptr = { x: W / 2, y: H / 2, last: -99, fire: false };
     cv.style.cursor = 'none';
-    cv.addEventListener('pointermove', e => { const p = toStage(cv, e); ptr.x = p[0]; ptr.y = p[1]; ptr.last = L.t; });
-    cv.addEventListener('pointerdown', e => { const p = toStage(cv, e); ptr.x = p[0]; ptr.y = p[1]; ptr.last = L.t; ptr.fire = true; });
+    cv.onpointermove = e => { const p = toStage(cv, e); ptr.x = p[0]; ptr.y = p[1]; ptr.last = L.t; };
+    cv.onpointerdown = e => { const p = toStage(cv, e); ptr.x = p[0]; ptr.y = p[1]; ptr.last = L.t; ptr.fire = true; };
     return (t, dt) => {
       camBasis(S.cam, t * 9 * L.p.speed);
       for (let i = 0; i < 4; i++) { S.lines[i] = new Path2D(); S.dots[i] = new Path2D(); }
