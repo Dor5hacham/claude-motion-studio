@@ -14,6 +14,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(path.join(ROOT, 'scripts', 'package.json'));
 const { chromium } = require('playwright-core');
 const args = process.argv.slice(2);
+for (const flag of ['--out', '--budget']) {
+  const v = args.includes(flag) ? args[args.indexOf(flag) + 1] : '';
+  if (args.includes(flag) && (!v || v.startsWith('--'))) { console.error(`${flag} needs a file. Usage: node scripts/bench.mjs [runs] [--out file.json] [--budget scripts/bench-budget.json]`); process.exit(2); }
+}
 const RUNS = Number(args.find(a => /^\d+$/.test(a)) || 3);
 const OUT = args.includes('--out') ? args[args.indexOf('--out') + 1] : null;
 const BUDGET = args.includes('--budget') ? args[args.indexOf('--budget') + 1] : null;

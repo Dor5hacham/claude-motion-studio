@@ -28,11 +28,16 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const URL = pathToFileURL(path.join(ROOT, 'index.html')).href;
 const args = process.argv.slice(2);
-const shots = args.includes('--shots') ? args[args.indexOf('--shots') + 1] : null;
+for (const flag of ['--shots', '--filter']) {
+  const v = args.includes(flag) ? args[args.indexOf(flag) + 1] : '';
+  if (args.includes(flag) && (!v || v.startsWith('--'))) { console.error(`${flag} needs a value. Usage: node scripts/check_site.mjs [--shots <dir>] [--filter <text>] [--quick]`); process.exit(2); }
+}
+const shots =args.includes('--shots') ? args[args.indexOf('--shots') + 1] : null;
 const filter = args.includes('--filter') ? args[args.indexOf('--filter') + 1] : null;
 const quick = args.includes('--quick');
 const problems = [];
 const FOLD = 6;
+const EVALUATE_MS = 120000;
 // A scroll target lands this close under the sticky header (and its filter row when shown), at most: --pad0 and --pad put it 14 px below.
 const NEAR = 24;
 // Learning demos that must exist, and the design [W, H] each one switches to on a phone (addDemo narrow).
@@ -68,6 +73,12 @@ const browser = await launchChrome(chromium, ['--enable-gpu', '--ignore-gpu-bloc
 let lazy = false;
 async function open(width, label, init, hash = '', views = false) {
   const page = await browser.newPage({ viewport: { width, height: 1000 } });
+  const evaluate = page.evaluate.bind(page);
+  page.evaluate = (fn, arg) => {
+    let timer;
+    const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`page.evaluate on the ${label} page did not return in ${EVALUATE_MS / 1000} s: the page hangs`)), EVALUATE_MS); });
+    return Promise.race([evaluate(fn, arg), late]).finally(() => clearTimeout(timer));
+  };
   page.on('console', m => { if (m.type() === 'error') problems.push(`console (${label}): ` + m.text().slice(0, 300)); });
   page.on('pageerror', e => problems.push(`pageerror (${label}): ` + e.message));
   if (init) await page.addInitScript(init);
@@ -125,7 +136,7 @@ let n = 0;
 for (const id of info.cards) {
   if (quick || (filter && !id.includes(filter))) continue;
   const el = await page.$('#' + id); await el.scrollIntoViewIfNeeded(); await page.waitForTimeout(shots ? 1800 : 400);
-  const st = await el.evaluate(a => { const v = a.querySelector('video'), built = !!a.querySelector('.stagewrap > *') && !!a.querySelector('.info h3'); return v ? { built, video: true, ready: v.readyState, err: v.error ? v.error.code : 0, w: v.videoWidth } : { built, video: false }; });
+  const st = await page.evaluate(a => { const v = a.querySelector('video'), built = !!a.querySelector('.stagewrap > *') && !!a.querySelector('.info h3'); return v ? { built, video: true, ready: v.readyState, err: v.error ? v.error.code : 0, w: v.videoWidth } : { built, video: false }; }, el);
   if (!st.built) problems.push(`${id} has no body after it scrolled into view`);
   if (st.video && (st.err || st.w === 0)) problems.push(`video not playing in ${id} (readyState ${st.ready}, error ${st.err})`);
   await shot(el, id);

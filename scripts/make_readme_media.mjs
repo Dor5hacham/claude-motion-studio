@@ -12,7 +12,7 @@
 //  - learn-*.webp: the learning demos, and hero-reel*.webp: short loops of the reels
 //  - one poster per catalog section: a labeled grid of every card
 //  - page shots of the Playground section as a visitor sees it, on a desktop and on a phone
-// Usage: node scripts/make_readme_media.mjs [--only name1,name2] [--jobs 8]   (needs ffmpeg on PATH)
+// Usage: node scripts/make_readme_media.mjs [--only name1,name2] [--live] [--jobs 8]   (needs ffmpeg on PATH)
 // --only rebuilds just the named outputs, e.g. --only fluid,poster-ui,hero-reel
 // --live records only the live demos and learning demos again
 import { chromium } from 'playwright-core';
@@ -39,6 +39,7 @@ const ONLY = arg('only') ? arg('only').split(',') : null;
 const LIVE_ONLY = process.argv.includes('--live');
 const want = name => !ONLY || ONLY.includes(name);
 const JOBS = +(arg('jobs') || 8);
+if (!Number.isInteger(JOBS) || JOBS < 1 || (process.argv.includes('--only') && !ONLY)) { console.error('Usage: node scripts/make_readme_media.mjs [--only name1,name2] [--live] [--jobs n], with n a whole number of 1 or more'); process.exit(2); }
 const FFJOBS = Math.min(16, os.cpus().length);
 const webpVf = width => `scale=${width}:-2:flags=lanczos,hqdn3d=3:3:6:6`;
 const CARD_VF = webpVf(360);
@@ -157,7 +158,7 @@ const live = [
 ];
 const still = [];
 async function record(page, item) {
-  const el = await page.$('#' + item.el); if (!el) { console.log('skip, not found:', item.el); return; }
+  const el = await page.$('#' + item.el); if (!el) throw new Error(`#${item.el} is not on the page`);
   const target = item.card ? await el.$('.stagewrap') : el;
   await target.scrollIntoViewIfNeeded();
   await page.waitForTimeout(250); // real time, so the visibility observers start the demo
