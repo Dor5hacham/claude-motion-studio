@@ -29,17 +29,15 @@ LEVEL_OBJ = LEVEL + ".Atrium"
 SEQUENCE = "/Game/Cine/LS_Lumen.LS_Lumen"
 FPS, FRAMES = 30, 240
 SMC = "/Script/Engine.StaticMeshComponent"
-PREFIX = "LT_"          # label prefix of every actor this script spawns (cleanup on reruns)
+PREFIX = "LT_"
 
-# Room interior: x -600..600, y -400..400, z 0..500 (cm). The screen wall stands at y -420..-400.
 SCREEN_Y = (-420.0, -400.0)
-OPEN, BAR = 60.0, 20.0                  # square openings and the concrete bars between them
+OPEN, BAR = 60.0, 20.0
 COLS, ROWS = 11, 5
-SCREEN_X0 = -(COLS * OPEN + (COLS + 1) * BAR) / 2       # -450
-SILL = 80.0                                              # top of the solid sill
+SCREEN_X0 = -(COLS * OPEN + (COLS + 1) * BAR) / 2
+SILL = 80.0
 
 
-# ---------------------------------------------------------------- sun and camera paths
 def sun_rotation(f):
     """Directional light (pitch, yaw) at frame f: dawn in the east, high at midday, dusk in the
     west. Yaw 90 shines straight through the screen into the room (+Y)."""
@@ -61,7 +59,6 @@ def camera_keys():
     return keys
 
 
-# ---------------------------------------------------------------- level
 def find(name="", cls=None):
     """Actors whose label contains name, optionally only of one class (refs as dicts)."""
     args = {"name": name, "tag": "", "collision_channels": []}
@@ -85,7 +82,6 @@ def stage_level():
     call(ASSET, "save_assets", asset_paths=[LEVEL])
 
 
-# ---------------------------------------------------------------- materials
 def concrete(name, dark, light, rough):
     """World-space mottled concrete: fractal noise blends two greys, so scaled cubes need no UVs."""
     g = Graph("/Game/Materials", name)
@@ -115,7 +111,6 @@ def stage_materials():
     flat("M_CoralPaint", (0.78, 0.22, 0.09), 0.7)
 
 
-# ---------------------------------------------------------------- actors
 def box(name, x0, x1, y0, y1, z0, z1, mat="M_Concrete", prefix=PREFIX):
     """A 100 cm engine cube scaled to fill the box x0..x1, y0..y1, z0..z1 (cm), labeled prefix + name."""
     loc = ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)
@@ -128,17 +123,15 @@ def box(name, x0, x1, y0, y1, z0, z1, mat="M_Concrete", prefix=PREFIX):
 def stage_actors():
     for a in find(PREFIX):
         call(SCENE, "remove_from_scene", actor=a)
-    # shell: floor (also the ground outside), ceiling, three solid walls
     box("Floor", -2500, 2500, -2500, 2500, -20, 0, "M_ConcreteFloor")
     box("Ceiling", -640, 640, -440, 440, 500, 540)
     box("WallN", -640, 640, 400, 440, 0, 500)
     box("WallW", -640, -600, -420, 420, 0, 500)
     box("WallE", 600, 640, -420, 420, 0, 500)
-    # perforated screen wall: solid ends, sill, head, then a grid of bars
     y0, y1 = SCREEN_Y
     x0 = SCREEN_X0
     x1 = -x0
-    top = SILL + ROWS * OPEN + (ROWS - 1) * BAR + BAR      # 460: bottom of the solid head
+    top = SILL + ROWS * OPEN + (ROWS - 1) * BAR + BAR
     box("ScreenL", -640, x0, y0, y1, 0, 500)
     box("ScreenR", x1, 640, y0, y1, 0, 500)
     box("Sill", x0, x1, y0, y1, 0, SILL)
@@ -149,31 +142,25 @@ def stage_actors():
     for c in range(COLS + 1):
         x = x0 + c * (OPEN + BAR)
         box(f"Bar{c:02d}", x, x + BAR, y0, y1, SILL, top - BAR)
-    # coral panel on the far wall (the evening sun lands on it), a low bench, a plaster sphere
     box("Coral", 594, 600, -40, 260, 0, 380, "M_CoralPaint")
     box("Bench", -380, 140, 320, 400, 0, 45)
-    # the engine's smoothest sphere mesh (3968 triangles), scaled from its bounds to 160 cm across
     sphere = spawn_asset("/Engine/EditorMeshes/EditorSphere", PREFIX + "Sphere", (40, -120, 80))
     b = call(ACTOR, "get_actor_bounds", actor=ref(sphere))
     k = 160.0 / (b["max"]["x"] - b["min"]["x"])
     call(ACTOR, "set_actor_transform", actor=ref(sphere), xform=bs.xform((40, -120, 80), scale=(k, k, k)))
     setp(component(sphere, SMC), OverrideMaterials=[ref("/Game/Materials/M_Plaster.M_Plaster")])
-    # sun: movable so the sequence can turn it; sharper shadows, brighter beams in the fog
     sun = find(cls="/Script/Engine.DirectionalLight")[0]
     p, y = sun_rotation(0)
     call(ACTOR, "set_actor_transform", actor=sun, xform=bs.xform((0, 0, 600), (p, y, 0)))
     setp(component(sun["refPath"], "/Script/Engine.DirectionalLightComponent"), Mobility="Movable",
          LightSourceAngle=0.35, VolumetricScatteringIntensity=4.0, bAtmosphereSunLight=True)
-    # brighter sky light: the 55 openings then fill the room with soft daylight
     sky = find(cls="/Script/Engine.SkyLight")[0]
     setp(component(sky["refPath"], "/Script/Engine.SkyLightComponent"), Intensity=2.0)
-    # height fog at floor level with volumetric fog, so the sun draws beams through the openings
     fog = find(cls="/Script/Engine.ExponentialHeightFog")[0]
     call(ACTOR, "set_actor_transform", actor=fog, xform=bs.xform((0, 0, 0)))
     setp(component(fog["refPath"], "/Script/Engine.ExponentialHeightFogComponent"), FogDensity=0.06,
          FogHeightFalloff=0.2, FogInscatteringLuminance={"r": 0.02, "g": 0.025, "b": 0.035, "a": 1.0},
          bEnableVolumetricFog=True, VolumetricFogScatteringDistribution=0.6, VolumetricFogExtinctionScale=1.0)
-    # post process: histogram exposure like a time-lapse camera, fast Lumen updates for the moving sun
     ppv = spawn_class("/Script/Engine.PostProcessVolume", PREFIX + "Grade", (0, 0, 0))
     setp(ppv, bUnbound=True, Settings={
         "bOverride_AutoExposureMethod": True, "AutoExposureMethod": "AEM_Histogram",
@@ -191,7 +178,6 @@ def stage_actors():
         "bOverride_LumenFinalGatherLightingUpdateSpeed": True, "LumenFinalGatherLightingUpdateSpeed": 4.0})
 
 
-# ---------------------------------------------------------------- sequence
 def transform_section(binding, end=FRAMES):
     """The binding's transform section over frames 0..end (adds the track when missing)."""
     tracks = [t for t in call(SEQ, "get_tracks_on_binding", binding=binding) if "3DTransformTrack" in t["refPath"]]
@@ -227,7 +213,6 @@ def stage_sequence():
         for ch, v in zip(("Location.X", "Location.Y", "Location.Z", "Rotation.X", "Rotation.Y", "Rotation.Z"),
                          (*loc, rot[2], rot[0], rot[1])):
             key(sec, ch, f, v)
-    # the sun: pitch and yaw keyed every 10 frames along the day arc
     sec = transform_section(sun_b)
     for f in range(0, FRAMES + 1, 10):
         p, y = sun_rotation(f)
@@ -251,7 +236,6 @@ STAGES = {"level": stage_level, "materials": stage_materials, "actors": stage_ac
           "sequence": stage_sequence, "save": stage_save}
 
 
-# ---------------------------------------------------------------- render
 def render(frames_dir, out_mp4, start=-1, end=-1, temporal=8, sequence=SEQUENCE, level=LEVEL_OBJ):
     """Movie Render Queue through the project toolset; encodes the MP4 after a full render."""
     frames_dir = os.path.abspath(frames_dir)

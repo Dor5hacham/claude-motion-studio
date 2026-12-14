@@ -18,12 +18,11 @@ TEST = [int(x) for x in argv[1].split(",")] if len(argv) > 1 else None
 FPS, FRAMES = 30, 240
 SR = 44100
 BPM = 180
-STEP = 60 / BPM / 4            # one 16th note: 1/12 s, so a beat is exactly 10 frames
-BARS = 6                       # 6 bars of 16 steps = 8.0 s
+STEP = 60 / BPM / 4
+BARS = 6
 rng = np.random.default_rng(3)
 random.seed(3)
 
-# ---------------- 1. The music ----------------
 N = int(SR * BARS * 16 * STEP)
 t_all = np.arange(N) / SR
 mix_l = np.zeros(N); mix_r = np.zeros(N)
@@ -81,7 +80,6 @@ for bar in range(BARS):
     if bar == 4:
         place(crash(), bar * 16 * STEP, 1.0, pan=-0.3); hits["crash"].append((bar * 16 * STEP, 1.0))
 
-# Reese-style sub bass: a sine plus two detuned saws through a swept one-pole low-pass
 roots = [41.2, 41.2, 32.7, 36.7, 41.2, 49.0]
 freq = np.repeat(roots, len(t_all) // BARS + 1)[:N]
 ph = 2 * np.pi * np.cumsum(freq) / SR
@@ -104,17 +102,14 @@ with wave.open(OUT + "/beat.wav", "wb") as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
     w.writeframes((st * 32767).astype("<i2").tobytes())
 
-# ---------------- 2. Analysis: per-frame FFT bands and hit envelopes ----------------
 mono = st.mean(1)
 NB, WIN = 24, 2048
-# Log-spaced band edges in FFT bins (about 43 Hz to 15 kHz), at least one bin per band
 edges = np.round(np.geomspace(2, 700, NB + 1)).astype(int)
 for k in range(1, NB + 1):
     edges[k] = max(edges[k], edges[k - 1] + 1)
 han = np.hanning(WIN)
 bands = np.zeros((FRAMES, NB))
 for f in range(FRAMES):
-    # Window ends one frame after the frame time: a hit shows on its own frame, never before
     i = int((f + 1.0) / FPS * SR) - WIN
     seg = np.zeros(WIN)
     a, b = max(i, 0), min(i + WIN, N)
@@ -142,7 +137,6 @@ def envelope(kind, tau):
 snare_env = envelope("snare", 0.07)
 hat_env = envelope("hat", 0.03)
 
-# ---------------- 3. Scene ----------------
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 sc.render.fps = FPS
@@ -187,7 +181,6 @@ def pbr(name, hexcol, rough, metal=0.0, coat=0.0):
 
 
 def lathe(name, profile, mat, seg=96, smooth=True):
-    # profile: list of (r, z); spun 360 degrees around Z
     bm = bmesh.new()
     vs = [bm.verts.new((r, 0, z)) for r, z in profile]
     es = [bm.edges.new((a, b)) for a, b in zip(vs, vs[1:])]
@@ -208,14 +201,12 @@ METAL = pbr("Basket", "#3a3d45", 0.28, metal=1.0)
 RUBBER = pbr("Surround", "#101014", 0.55)
 PAPER = pbr("Cone", "#1b1c22", 0.5)
 CAP = pbr("DustCap", "#ff5a36", 0.18, coat=1.0)
-# Fine concentric ridges on the cone paper
 pn = PAPER.node_tree.nodes
 wv = pn.new("ShaderNodeTexWave"); wv.wave_type = "RINGS"; wv.inputs["Scale"].default_value = 18
 bump = pn.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.15
 PAPER.node_tree.links.new(wv.outputs["Fac"], bump.inputs["Height"])
 PAPER.node_tree.links.new(bump.outputs["Normal"], pn["Principled BSDF"].inputs["Normal"])
 
-# Cabinet top: a wide annulus around a 2.05 hole, plus a dark wall inside the hole
 bm = bmesh.new()
 inner = [bm.verts.new((2.05 * math.cos(a), 2.05 * math.sin(a), 0)) for a in np.linspace(0, 2 * math.pi, 129)[:-1]]
 outer = [bm.verts.new((60 * math.cos(a), 60 * math.sin(a), 0)) for a in np.linspace(0, 2 * math.pi, 129)[:-1]]
@@ -225,7 +216,6 @@ me = bpy.data.meshes.new("Top"); bm.to_mesh(me); bm.free(); me.materials.append(
 sc.collection.objects.link(bpy.data.objects.new("Top", me))
 lathe("Well", [(2.05, 0.0), (2.0, -0.1), (1.95, -1.2)], RUBBER)
 lathe("Basket", [(2.02, -0.04), (2.02, 0.03), (2.08, 0.06), (2.32, 0.06), (2.38, 0.02), (2.4, -0.01)], METAL)
-# Bolts on the basket ring
 for k in range(8):
     a = k / 8 * 2 * math.pi + 0.2
     bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=0.045, depth=0.03, location=(2.2 * math.cos(a), 2.2 * math.sin(a), 0.075))
@@ -239,7 +229,6 @@ cone = lathe("Cone", cone_prof, PAPER)
 cap = lathe("Cap", [(R0 + 0.02, Z0 - 0.01)] + [(R0 * math.cos(u), Z0 + 0.34 * math.sin(u)) for u in np.linspace(0, math.pi / 2, 14)], CAP)
 
 
-# Excursion: kick pushes the cone up with a damped wobble, bass adds a small tremor
 exc = np.zeros(FRAMES)
 for f in range(FRAMES):
     tf = f / FPS
@@ -250,7 +239,6 @@ for f in range(FRAMES):
             v += 0.11 * s * math.exp(-tau / 0.07) * math.cos(2 * math.pi * tau * 4.0)
     exc[f] = v + 0.012 * lvl[f, 1] + 0.004 * hat_env[f]
 
-# ---------------- 4. Beads: ballistic hops simulated at 240 Hz ----------------
 BEAD_MATS = [pbr("Cream", "#f4efe6", 0.2, coat=0.5), pbr("Coral", "#ff5a36", 0.2, coat=0.5),
              pbr("Cyan", "#2ec8de", 0.2, coat=0.5), pbr("Amber", "#ffb020", 0.2, coat=0.5)]
 sph = bpy.data.meshes.new("BeadMesh")
@@ -263,10 +251,8 @@ bmesh.ops.bevel(bm, geom=bm.edges[:], offset=0.35, segments=4, affect="EDGES")
 bm.to_mesh(die); bm.free()
 for p in die.polygons:
     p.use_smooth = True
-# One material slot per mesh; each bead overrides it with its own color at object level
 sph.materials.append(BEAD_MATS[0]); die.materials.append(BEAD_MATS[0])
 
-# Random non-overlapping rest spots on the cone (about a third of the ring is covered)
 pts = []
 while len(pts) < 120:
     r = math.sqrt(random.uniform(0.76 ** 2, 1.58 ** 2)); a = random.uniform(0, 2 * math.pi)
@@ -279,7 +265,6 @@ is_die = np.arange(NBEAD) % 5 == 0
 rad = np.where(is_die, 0.065, rng.uniform(0.05, 0.07, NBEAD))
 G, SUB = 15.0, 8
 dt = 1 / (FPS * SUB)
-# Kicks launch the resting beads hard, snares softer; beads still in the air ignore a hit
 events = sorted([(at, v, 3.9) for at, v in hits["kick"]] + [(at, v, 2.1) for at, v in hits["snare"]])
 h = np.zeros(NBEAD); vz = np.zeros(NBEAD); vxy = np.zeros((NBEAD, 2))
 spin = np.zeros((NBEAD, 3)); rot = rng.uniform(0, 6.28, (NBEAD, 3))
@@ -308,7 +293,6 @@ for f in range(FRAMES):
         bounce = landed & (vz < -0.6)
         vz[landed & ~bounce] = 0; vz[bounce] *= -0.32
         vxy[landed] *= 0.5; spin[landed] *= 0.4
-    # Keep beads apart and on the cone between the dust cap and the surround
     d = P[:, None, :] - P[None, :, :]
     dist = np.hypot(d[..., 0], d[..., 1]) + eye
     over = np.clip((rad[:, None] + rad[None, :]) * 1.08 - dist, 0, None) * (1 - eye)
@@ -327,7 +311,6 @@ for bi in range(NBEAD):
     beads.append((ob, loc[:, bi], rots[:, bi]))
 
 
-# ---------------- 5. LED ring: 48 flat radial bars, one per mirrored FFT band ----------------
 def led_material():
     m = bpy.data.materials.new("LED"); m.use_nodes = True
     nt = m.node_tree; n = nt.nodes
@@ -383,7 +366,6 @@ for i in range(NBAR):
     bright = 0.08 + 0.92 * lvl[:, k]
     bars.append((ob, length, np.array([[c * b for c in col] + [1.0] for b in bright])))
 
-# ---------------- 6. Lights and camera ----------------
 def area(name, loc, rot, color, power, size):
     d = bpy.data.lights.new(name, "AREA"); d.color = color; d.energy = power; d.size = size
     o = bpy.data.objects.new(name, d); sc.collection.objects.link(o)
@@ -406,7 +388,6 @@ cam.parent = pivot
 tc = cam.constraints.new("TRACK_TO"); tc.target = target; tc.track_axis = "TRACK_NEGATIVE_Z"; tc.up_axis = "UP_Y"
 
 
-# ---------------- 7. Bake everything to keyframes ----------------
 def fcurves(id_):
     act = id_.animation_data.action
     fcs = list(getattr(act, "fcurves", []) or [])
@@ -418,7 +399,6 @@ def fcurves(id_):
 
 
 def bake(id_, path, values, interp=1):
-    # values: array (FRAMES, n) or (FRAMES,), written to frames 1..FRAMES with linear interpolation
     values = np.asarray(values, dtype=float)
     if values.ndim == 1:
         values = values[:, None]

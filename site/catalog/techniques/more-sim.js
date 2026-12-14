@@ -27,12 +27,11 @@
         for (let i = 0; i < N; i++) {
           const x = ax[i], y = ay[i], a = aa[i];
           const f = sense(x, y, a), l = sense(x, y, a - L.p.sa), rr = sense(x, y, a + L.p.sa);
-          const turn = L.p.ra * (0.5 + r()); if (f >= l && f >= rr) { /* strongest ahead: keep going */ } else if (f < l && f < rr) aa[i] += (r() - 0.5) * 2 * turn; else if (l > rr) aa[i] -= turn; else aa[i] += turn;
+          const turn = L.p.ra * (0.5 + r()); if (f >= l && f >= rr) { } else if (f < l && f < rr) aa[i] += (r() - 0.5) * 2 * turn; else if (l > rr) aa[i] -= turn; else aa[i] += turn;
           let nx = x + Math.cos(aa[i]), ny = y + Math.sin(aa[i]);
           nx = (nx + SW) % SW; ny = (ny + SH) % SH;
           ax[i] = nx; ay[i] = ny; const ti = (ny | 0) * SW + (nx | 0); trail[ti] = Math.min(1, trail[ti] + 0.35);
         }
-        // blur and fade every cell, wrapping at the edges (skipping edge cells lets scent pile up there forever)
         for (let y = 0; y < SH; y++) {
           const yu = ((y + SH - 1) % SH) * SW, yc = y * SW, yd = ((y + 1) % SH) * SW;
           for (let x = 0; x < SW; x++) {

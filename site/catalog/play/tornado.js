@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '19px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, 30); g.globalAlpha = 1; };
 
@@ -43,10 +43,8 @@
       };
       L.scatter = scatter;
       scatter();
-      // Funnel radius at height h in 0..1, with a wide dust skirt at the ground.
       const funnelR = (h, w) => w * (0.2 + 0.8 * Math.pow(h, 1.4)) + w * 1.1 * Math.max(0, 0.1 - h) / 0.1;
       const axisX = h => baseX + (topX - baseX) * Math.pow(h, 0.7) + Math.sin(time * 1.4 + h * 5) * 10 * h;
-      // Rankine angular speed: solid body inside the core, 1/r outside.
       const omega = (r, rc, v) => (r < rc ? v / rc : v * rc / (r * r));
       stage.addEventListener('pointerdown', e => { const [x] = at(stage, e); dragging = true; targetX = x; stage.setPointerCapture(e.pointerId); });
       stage.addEventListener('pointermove', e => { if (!dragging) return; const [x] = at(stage, e); targetX = Math.max(20, Math.min(W - 20, x)); lastDrag = time; });
@@ -62,17 +60,14 @@
         baseX += (targetX - baseX) * Math.min(1, d * (dragging ? 6 : 1.5));
         baseV = (baseX - prevX) / Math.max(d, 1e-4);
         topX += (baseX - topX) * Math.min(1, d * 0.6);
-        // Sky and ground.
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.fillStyle = C.navy; g.globalAlpha = 0.55; g.fillRect(0, GY, W, H - GY); g.globalAlpha = 1;
-        // Storm cloud.
         g.fillStyle = C.navy;
         for (let i = 0; i < 9; i++) {
           const cx = topX + (i - 4) * 62 + Math.sin(time * 0.4 + i * 1.7) * 14;
           g.globalAlpha = 0.85; g.beginPath(); g.ellipse(cx, TOP - 22 + Math.sin(i * 2.3) * 8, 70, 30, 0, 0, 6.283); g.fill();
         }
         g.globalAlpha = 1;
-        // Grass: blades lean toward the base (inflow) and whip harder near the core.
         g.strokeStyle = C.green; g.lineWidth = 1.6; g.beginPath();
         for (let i = 0; i < NG; i++) {
           const ox = gx[i] - baseX, r = Math.abs(ox) + 1, rc = w * 0.9;
@@ -84,7 +79,6 @@
           g.quadraticCurveTo(gx[i] + b * l * 0.3, GY - l * 0.6, gx[i] + Math.sin(b) * l, GY + 2 - Math.cos(b) * l);
         }
         g.stroke();
-        // Dust: back half first (dim), then front half (bright).
         const span = GY - TOP;
         for (let i = 0; i < nP; i++) {
           const h = ph[i], R = funnelR(h, w), r = pr[i] * R;
@@ -105,7 +99,6 @@
           }
         }
         g.globalAlpha = 1;
-        // Debris: on the ground, riding the funnel, or flying free.
         for (let k = 0; k < nD; k++) {
           if (dst[k] === 0) {
             const ox = dx[k] - baseX;
@@ -137,7 +130,6 @@
           else { g.fillStyle = C.coral; g.fillRect(-3, -5, 6, 10); }
           g.restore();
         }
-        // Ground ring under the base.
         g.strokeStyle = C.cyan; g.globalAlpha = dragging ? 0.6 : 0.25; g.lineWidth = 1.5;
         g.beginPath(); g.ellipse(baseX, GY + 6, w * 0.9, 7, 0, 0, 6.283); g.stroke(); g.globalAlpha = 1;
         hint(g, 'drag to steer the tornado');
@@ -175,7 +167,6 @@
       for (let i = 0; i < MP; i++) { px[i] = X0 + rnd() * (X1 - X0); py[i] = Y0 + rnd() * (Y1 - Y0); }
       for (let k = 0; k < ND; k++) { ux[k] = 80 + k * 140; uy[k] = 70 + (k % 2) * 220; us[k] = 1; }
       L.plug = () => { boost = 4; };
-      // Flow at a point: Rankine swirl around the drain plus an inward sink.
       const RC = 26;
       let fx = 0, fy = 0;
       const flow = (x, y, V, S) => {
@@ -201,21 +192,17 @@
         boost = Math.max(0, boost - d);
         const V = 260 * L.p.spin * (1 + boost * 0.35), S = L.p.sink * (1 + boost * 0.8), n = Math.min(MP, L.p.foam | 0);
         const stir = down && mode === 0;
-        // Tub and water.
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.fillStyle = C.navy; g.beginPath(); g.roundRect(X0 - 12, Y0 - 12, X1 - X0 + 24, Y1 - Y0 + 24, 40); g.fill();
-        // Dimple rings around the drain.
         g.strokeStyle = C.cyan; g.lineWidth = 1.2;
         for (let k = 1; k <= 5; k++) {
           const rr = k * 14 + ((time * 30 * L.p.spin) % 14);
           g.globalAlpha = 0.25 * (1 - k / 6); g.beginPath(); g.arc(cx, cy, rr, 0, 6.283); g.stroke();
         }
         g.globalAlpha = 1;
-        // Foam streaks.
         g.strokeStyle = C.cream; g.globalAlpha = 0.7; g.lineWidth = 1.3; g.beginPath();
         const decay = 1 - Math.min(1, d * 1.8);
         for (let i = 0; i < n; i++) {
-          // Midpoint step along the flow so specks spiral in instead of drifting out; vx, vy hold the stir wake.
           flow(px[i], py[i], V, S);
           const hx = px[i] + fx * d * 0.5, hy = py[i] + fy * d * 0.5;
           flow(hx, hy, V, S);
@@ -230,19 +217,16 @@
           if (Math.hypot(px[i] - cx, py[i] - cy) < 9) spawn(i, 1);
         }
         g.stroke(); g.globalAlpha = 1;
-        // Drain grate.
         g.fillStyle = C.bg; g.beginPath(); g.arc(cx, cy, 13, 0, 6.283); g.fill();
         g.strokeStyle = C.cream; g.globalAlpha = 0.7; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, 13, 0, 6.283); g.stroke();
         g.lineWidth = 1.5; g.beginPath();
         for (let k = 0; k < 3; k++) { const a = time * V / RC * 0.2 + k * 1.047; g.moveTo(cx - Math.cos(a) * 11, cy - Math.sin(a) * 11); g.lineTo(cx + Math.cos(a) * 11, cy + Math.sin(a) * 11); }
         g.stroke(); g.globalAlpha = 1;
-        // Rubber ducks ride the same flow, heavier, and shrink as they go down.
         for (let k = 0; k < ND; k++) {
           const dd = Math.hypot(ux[k] - cx, uy[k] - cy);
           if (dd < 12 || us[k] < 1) { us[k] -= d * 1.5; if (us[k] <= 0) spawn(k, 0); }
           flow(ux[k], uy[k], V, S);
           uvx[k] += (fx * 0.8 - uvx[k]) * Math.min(1, d * 1.2); uvy[k] += (fy * 0.8 - uvy[k]) * Math.min(1, d * 1.2);
-          // The rim pushes ducks back so they float clear of the wall and the hint text.
           uvx[k] += (ux[k] < X0 + 36 ? 1 : ux[k] > X1 - 36 ? -1 : 0) * 120 * d; uvy[k] += (uy[k] < Y0 + 40 ? 1 : uy[k] > Y1 - 36 ? -1 : 0) * 120 * d;
           if (stir) { const ox = ux[k] - mx, oy = uy[k] - my, q = ox * ox + oy * oy; if (q < 3600) { const f = (1 - q / 3600) * Math.min(1, d * 6); uvx[k] += (fvx - uvx[k]) * f; uvy[k] += (fvy - uvy[k]) * f; } }
           ux[k] = Math.max(X0 + 10, Math.min(X1 - 10, ux[k] + uvx[k] * d)); uy[k] = Math.max(Y0 + 10, Math.min(Y1 - 10, uy[k] + uvy[k] * d));

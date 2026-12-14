@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '19px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 14); g.globalAlpha = 1; };
 
@@ -40,7 +40,6 @@
         tx[i] = dx[i] * 18 * lk[i]; ty[i] = dy[i] * 18 * lk[i];
         const q = rnd(); col[i] = q < 0.55 ? 0 : q < 0.8 ? 1 : 2;
       }
-      // Draw back to front so the lower strands overlap the upper ones like real fur.
       const order = Array.from({ length: MAX }, (_, i) => i).sort((a, b) => ry[a] - ry[b]);
       const COLS = [C.violet, C.coral, C.cream];
       let mx = 320, my = 120, pvx = 0, pvy = 0, down = false, moved = 0, time = 0, shake = 0, blink = 0, nextBlink = 2, squash = 0;
@@ -70,7 +69,6 @@
         shake = Math.max(0, shake - d * 1.4); squash = Math.max(0, squash - d * 2);
         const breath = 1 + Math.sin(time * 1.7) * 0.025 + Math.sin(time * 18) * squash * 0.04;
         cx = 320 + Math.sin(time * 0.9) * 10 + Math.sin(time * 50) * shake * 5; cy = 175 + Math.sin(time * 1.8) * 5;
-        // Comb in the local frame of the critter.
         const lx = mx - cx, ly = my - cy, sp = Math.hypot(pvx, pvy), CR = 46;
         const ux = sp > 0.01 ? pvx / sp : 0, uy = sp > 0.01 ? pvy / sp : 0;
         for (let i = 0; i < n; i++) {
@@ -95,12 +93,10 @@
         pvx *= 0.8; pvy *= 0.8;
 
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // Shadow and feet.
         g.fillStyle = 'rgba(0,0,0,0.45)'; g.beginPath(); g.ellipse(cx, 300, 120, 16, 0, 0, Math.PI * 2); g.fill();
         g.fillStyle = C.amber;
         for (const fx of [-50, 50]) { g.beginPath(); g.ellipse(cx + fx, cy + RY * breath + 12, 24, 11, 0, 0, Math.PI * 2); g.fill(); }
         g.fillStyle = C.navy; g.beginPath(); g.ellipse(cx, cy, RX * breath + 4, RY * breath + 4, 0, 0, Math.PI * 2); g.fill();
-        // Strands in three color passes, each one batched path.
         g.lineCap = 'round';
         for (let pass = 0; pass < 3; pass++) {
           g.strokeStyle = COLS[pass]; g.lineWidth = pass === 2 ? 1.2 : 1.7; g.globalAlpha = pass === 2 ? 0.85 : 0.95;
@@ -115,7 +111,6 @@
           g.stroke();
         }
         g.globalAlpha = 1;
-        // Eyes that follow the pointer and blink.
         nextBlink -= d; if (nextBlink < 0) { blink = 1; nextBlink = 2 + Math.random() * 3; }
         blink = Math.max(0, blink - d * 6);
         const open = 1 - Math.sin(blink * Math.PI);
@@ -128,11 +123,9 @@
             g.fillStyle = C.cream; g.beginPath(); g.arc(ox + ax / al * r - 3, oy + ay / al * r * open - 3, 2.2, 0, Math.PI * 2); g.fill();
           }
         }
-        // Mouth: a smile, or an open "o" while shivering or being combed.
         g.strokeStyle = C.bg; g.fillStyle = C.bg; g.lineWidth = 4;
         if (shake > 0.05 || (down && sp > 2)) { g.beginPath(); g.ellipse(cx, cy + 22, 9, 7 + shake * 5, 0, 0, Math.PI * 2); g.fill(); }
         else { g.beginPath(); g.arc(cx, cy + 14, 13, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke(); }
-        // Comb cursor.
         if (down) {
           g.strokeStyle = C.amber; g.globalAlpha = 0.5; g.lineWidth = 1.5;
           g.beginPath(); g.arc(mx, my, CR, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1;
@@ -184,14 +177,12 @@
       return (t, dt) => {
         acc = Math.min(acc + Math.min(dt, 0.05), 0.05);
         const n = Math.min(S, L.p.locks | 0);
-        // Fixed 60 Hz physics steps so the hair feels the same at any frame rate.
         while (acc >= STEP) { acc -= STEP; step(STEP, n); }
         draw(n);
       };
       function step(d, n) {
         time += d; bangT = Math.max(0, bangT - d);
         const seg = L.p.len / (P - 1), bend = L.p.bend, gr = L.p.grav;
-        // Head motion: follow the pointer while grabbed, else spring toward a gently swaying home.
         const homeX = 320 + Math.sin(time * 0.8) * 40, homeY = 118 + Math.abs(Math.sin(time * 2.2)) * -10 + (bangT > 0 ? Math.sin(bangT * 22) * 40 : 0);
         if (grab) {
           const nx = Math.max(R, Math.min(W - R, gx + gox)), ny = Math.max(R, Math.min(H - R, gy + goy));
@@ -214,7 +205,6 @@
             for (let i = 1; i < P; i++) {
               const k = b + i, ex = x[k] - x[k - 1], ey = y[k] - y[k - 1], l = Math.hypot(ex, ey) || 1, f = (l - ls) / l;
               if (i === 1) {
-                // The first segment leaves the scalp along its normal so the hair has volume.
                 const nxr = Math.cos(a), nyr = Math.sin(a);
                 x[k] += (x[b] + nxr * ls - x[k]) * 0.3; y[k] += (y[b] + nyr * ls - y[k]) * 0.3;
               } else { x[k] -= ex * f * 0.5; y[k] -= ey * f * 0.5; x[k - 1] += ex * f * 0.5; y[k - 1] += ey * f * 0.5; }
@@ -231,10 +221,8 @@
       function draw(n) {
 
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // Neck and head.
         g.fillStyle = C.navy; g.beginPath(); g.moveTo(hx - 18, hy + 30); g.lineTo(hx + 18, hy + 30); g.lineTo(320 + 30, H); g.lineTo(320 - 30, H); g.fill();
         g.fillStyle = C.cream; g.beginPath(); g.arc(hx, hy, R, 0, Math.PI * 2); g.fill();
-        // Face, turned with the tilt.
         g.save(); g.translate(hx, hy); g.rotate(tilt);
         const dizzy = Math.min(1, Math.hypot(hvx, hvy) / 900);
         g.fillStyle = C.bg;
@@ -244,7 +232,6 @@
         }
         g.fillStyle = C.coral; g.beginPath(); g.ellipse(0, 32, 9 + dizzy * 4, 3 + dizzy * 8, 0, 0, Math.PI * 2); g.fill();
         g.restore();
-        // Hair in two batched color passes, smoothed through segment midpoints.
         g.lineCap = 'round'; g.lineJoin = 'round';
         for (let pass = 0; pass < 2; pass++) {
           g.strokeStyle = pass ? C.coral : C.amber; g.lineWidth = pass ? 2.4 : 3.2;

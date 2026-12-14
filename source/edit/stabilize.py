@@ -39,8 +39,8 @@ import fonts
 OUT = "../../media/edit/stabilize.mp4"
 SHOTS = [("../../media/engine/softbody.mp4", 0.0, 5.0), ("../../media/engine/3d-logo.mp4", 1.0, 4.0)]
 W, H, FPS = 1280, 720, 30
-PW, PH = 624, 351                       # panel size
-SMOOTH = 15                             # moving-average radius in frames
+PW, PH = 624, 351
+SMOOTH = 15
 ZOOM = 1.15
 rng = np.random.default_rng(21)
 
@@ -71,7 +71,6 @@ for path, start, dur in SHOTS:
     sy = smooth_noise(n, 2) * 10 + smooth_noise(n, 10) * 14
     sa = np.radians(smooth_noise(n, 4) * 1.0)
     shot = [warp(f, sx[i], sy[i], sa[i]) for i, f in enumerate(frames)]
-    # Frame-to-frame motion from tracked corners.
     motion = [(0.0, 0.0, 0.0)]
     gray = [cv2.cvtColor(f, cv2.COLOR_RGB2GRAY) for f in shot]
     for i in range(1, n):

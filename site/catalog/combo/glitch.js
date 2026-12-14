@@ -51,7 +51,6 @@ mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
     g.globalAlpha = 0.72; g.font = `500 11px ${DISP}`; g.fillText(sub, x + 14, y + 32); g.globalAlpha = 1;
   }
 
-  // ---------------- live pixel sort ----------------
   const SORT_SCENE = `${PAL}uniform sampler2D uWord;
 float sdBox(vec2 p,vec2 b){vec2 d=abs(p)-b;return length(max(d,0.))+min(max(d.x,d.y),0.);}
 float sdTri(vec2 p,float r){const float k=1.7320508;p.x=abs(p.x)-r;p.y+=r/k;if(p.x+k*p.y>0.)p=vec2(p.x-k*p.y,-k*p.x-p.y)*.5;p.x-=clamp(p.x,-2.*r,0.);return -length(p)*sign(p.y);}
@@ -176,7 +175,6 @@ void main(){vec3 c=texture(uS,vUv).rgb;vec2 px=vUv*uRes;float perp=uAx.x>.5?1.-v
     setup: sortSetup,
   });
 
-  // ---------------- datamosh on the beat ----------------
   const MOSH_LIB = `${PAL}uniform sampler2D uWord;
 float bandOf(float y){return clamp(floor((y+.5)*6.),0.,5.);}
 float bandV(float b){return (mod(b,2.)<.5?1.:-1.)*(.2+.06*b);}
@@ -309,7 +307,6 @@ void main(){vec3 c=texture(uM,vUv).rgb;c+=vec3(1.,.36,.21)*uFlash*.18;vec2 q=vUv
     setup: moshSetup,
   });
 
-  // ---------------- slit-scan through a ripple tank ----------------
   const RING = 64, SW = 512, SH = 288, RW = 160, RH = 90;
   const SLIT_SCENE = `${PAL}
 float sdTorus(vec3 p,vec2 t){return length(vec2(length(p.xz)-t.x,p.y))-t.y;}

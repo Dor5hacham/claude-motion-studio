@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '19px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 14); g.globalAlpha = 1; };
 
@@ -31,7 +31,6 @@
       const sx = new Float32Array(MS), sy = new Float32Array(MS), svx = new Float32Array(MS), svy = new Float32Array(MS), sl = new Float32Array(MS);
       const X0 = 90, X1 = 550, DY = 236, TH = 62, GR = 260;
       let ref = 1e-6, nn = 0, nm = 0, N = 0, bN = 0, time = 0, built = 0, lastBreak = -1, hover = -1, si = 0;
-      // truck state: on deck (fall = 0) or falling free
       let tx = -60, ty = DY, tvx = 0, tvy = 0, tang = 0, fall = 0, wait = 0;
       const addM = (a, b, deck) => { ma[nm] = a; mb[nm] = b; ml[nm] = Math.hypot(px[b] - px[a], py[b] - py[a]); mOn[nm] = 1; mDeck[nm] = deck; mS[nm] = 0; nm++; };
       const build = () => {
@@ -68,14 +67,12 @@
       stage.addEventListener('pointerup', up);
       stage.addEventListener('pointercancel', up);
       stage.addEventListener('pointerleave', () => { hover = -1; });
-      // which deck member the truck sits on, or -1 when off the bridge
       const deckAt = (x) => { if (x < X0 || x > X1) return -2; const i = Math.min(N - 1, Math.floor((x - X0) / ((X1 - X0) / N))); return i; };
       return (t, dt) => {
         const d = Math.min(dt, 0.05);
         time += d;
         if ((L.p.panels | 0) !== bN) L.rebuild();
         if (lastBreak >= 0 && time - lastBreak > 7 && !down && (fall || tx < X0 - 20 || tx > X1)) L.rebuild();
-        // truck motion
         if (!fall) {
           tx += L.p.speed * d;
           if (tx > W + 60) { tx = -60; }
@@ -109,8 +106,6 @@
           }
           for (let i = 0; i < nn; i++) if (py[i] > H + 200) { py[i] = H + 200; oy[i] = py[i]; }
         }
-        // stress and failure
-        // ref is the peak strain of the intact bridge; after a cut, members that go well past it snap
         let peak = 0, alive = 0;
         for (let m = 0; m < nm; m++) if (mOn[m]) { alive++; const a = ma[m], b = mb[m]; peak = Math.max(peak, Math.abs(Math.hypot(px[b] - px[a], py[b] - py[a]) - ml[m]) / ml[m]); }
         if (alive === nm && time - built > 0.6) ref = Math.max(peak, ref * (1 - d * 0.4), 1e-6);
@@ -120,7 +115,6 @@
           mS[m] += (strain / ref - mS[m]) * Math.min(1, d * 12);
           if (alive < nm && time - built > 0.6 && Math.abs(strain) > ref * (1 + L.p.strength)) kill(m);
         }
-        // truck pose
         if (!fall) {
           if (onDeck >= 0) {
             const a = onDeck, b = onDeck + 1;
@@ -130,7 +124,6 @@
           tvy += 600 * d; tx += tvx * d; ty += tvy * d; tang += d * 1.4;
           if (ty > H + 80) { wait += d; if (wait > 1.2 && lastBreak < 0) { fall = 0; wait = 0; tx = -60; } }
         }
-        // draw
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.fillStyle = C.navy;
         g.beginPath(); g.moveTo(0, DY); g.lineTo(X0, DY); g.lineTo(X0 + 10, DY + 30); g.lineTo(X0 - 4, H); g.lineTo(0, H); g.fill();
@@ -149,7 +142,6 @@
         }
         g.globalAlpha = 1; g.fillStyle = C.cream;
         for (let i = 0; i < nn; i++) { g.beginPath(); g.arc(px[i], py[i], inv[i] ? 3.5 : 6, 0, 6.283); g.fill(); }
-        // truck
         g.save(); g.translate(tx, ty); g.rotate(tang);
         const sc = 0.8 + L.p.load * 0.05;
         g.scale(sc, sc);
@@ -159,7 +151,6 @@
         g.fillStyle = C.bg; g.strokeStyle = C.cream; g.lineWidth = 2;
         for (const wx of [-20, 2, 22]) { g.beginPath(); g.arc(wx, -5, 5, 0, 6.283); g.fill(); g.stroke(); }
         g.restore();
-        // sparks
         g.fillStyle = C.amber;
         for (let k = 0; k < MS; k++) {
           if (sl[k] <= 0) continue;

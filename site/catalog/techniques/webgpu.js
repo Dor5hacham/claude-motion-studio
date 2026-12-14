@@ -8,8 +8,6 @@
 (function () {
   const SW = 640, SH = 360;
 
-  // Shared WGSL: uniforms, buffers, hashing, the atomic splat, the trail resolve pass and the display shader.
-  // Each card appends its own pal(), and its compute entry points.
   const COMMON = `
 struct U { t: f32, dt: f32, fade: f32, gain: f32, n: u32, frame: u32, p0: f32, p1: f32, p2: f32, p3: f32, q0: f32, q1: f32 };
 @group(0) @binding(0) var<uniform> u: U;
@@ -45,19 +43,13 @@ fn tr(x: i32, y: i32) -> vec2f { return trail[u32(clamp(y, 0, 359)) * SW + u32(c
 }
 `;
 
-  // Asks for the default adapter, then for each power preference in turn; Chrome can refuse one and accept another.
-  // The default comes first because Chrome on Windows warns in the console whenever powerPreference is set.
   async function getAdapter(gpu) {
     for (const opt of [{}, { powerPreference: 'high-performance' }, { powerPreference: 'low-power' }]) {
-      try { const a = await gpu.requestAdapter(opt); if (a) return a; } catch (e) { /* try the next option */ }
+      try { const a = await gpu.requestAdapter(opt); if (a) return a; } catch (e) { }
     }
     return null;
   }
 
-  // Starts a WebGPU card. make(dev, ctx, fmt) builds buffers and pipelines once and returns { reset(), frame(t, dt) };
-  // the result is kept on L.wg, so Replay only resets the simulation instead of creating a second device.
-  // A lost device is rebuilt up to 3 times, one rebuild at a time. With no WebGPU, fallback(stage, L, why) returns
-  // a CPU frame function with a reset() method that shows the same motion with fewer particles and a note that says why.
   function boot(stage, L, make, fallback) {
     if (L.cpu) { L.cpu.reset(); return L.cpu; }
     if (L.wg) L.wg.reset();
@@ -86,21 +78,15 @@ fn tr(x: i32, y: i32) -> vec2f { return trail[u32(clamp(y, 0, 359)) * SW + u32(c
     return (t, dt) => { if (L.wg) L.wg.frame(t, dt); };
   }
 
-  // CPU preview of the flow card: the same curl-noise field and trail resolve in plain JavaScript,
-  // with 4% of the particles (40,000 at the default million), drawn into an ImageData buffer. A note on the stage says why.
-  // The returned frame(t, dt) has reset(), which Replay calls to respawn the particles and clear the trails.
   function flowFallback(stage, L, why) {
     let g = /** @type {CanvasRenderingContext2D} */ (stage.getContext('2d'));
-    // After a lost device the stage keeps its 'webgpu' context and cannot give a 2D one, so draw on a 2D canvas laid over it.
     if (!g) {
       const over = document.createElement('canvas'); over.width = SW; over.height = SH; over.style.cssText = 'position:absolute;left:0;top:0';
       stage.after(over); g = /** @type {CanvasRenderingContext2D} */ (over.getContext('2d'));
     }
     const img = g.createImageData(SW, SH), px = img.data, cnt = new Float32Array(SW * SH), hue = new Float32Array(SW * SH);
     const MAX = 40000, P = new Float32Array(MAX * 4);
-    // Frame budget: cap shrinks while a frame averages over 6 ms and grows back under 4 ms, so slow machines stay responsive.
     let cap = MAX, cost = 0;
-    // Palette channels in hue order, with the first color repeated at the end so hue 1 wraps to hue 0.
     const PR = [255, 255, 82, 148, 255], PG = [89, 189, 209, 107, 89], PB = [54, 82, 242, 255, 54];
     const EXP = new Float32Array(4097); for (let i = 0; i <= 4096; i++) EXP[i] = 1 - Math.exp(-i / 512);
     const spawn = (i, first) => { P[i * 4] = Math.random() * 680 - 20; P[i * 4 + 1] = Math.random() * 400 - 20; P[i * 4 + 2] = first ? Math.random() * 5.5 : 1.5 + Math.random() * 4; };
@@ -110,8 +96,6 @@ fn tr(x: i32, y: i32) -> vec2f { return trail[u32(clamp(y, 0, 359)) * SW + u32(c
     const frame = (t, dt) => {
       dt = Math.min(dt, 1 / 20);
       const t0 = performance.now(), n = Math.min(cap, Math.round(L.p.n * 40000)), s = L.p.scale, ga = L.p.gather, v = L.p.speed * 26, z = t * 0.09, u = s / 360;
-      // The potential is 0.5 sin(A) cos(B) + 0.25 sin(C) cos(D), with A..D linear in the pixel position.
-      // Its exact gradient needs cos(A)cos(B), sin(A)sin(B) and the same for C, D: four cosines of sums and differences.
       const ax = 1.5 * u, a0 = 2 * z, by = 1.3 * u, b0 = -1.3 * z, cx = 2.32 * u, cy = 2.9 * u, c0 = 3.1 * z + 1.7, ex = 2.3 * u, ey = -1.38 * u, e0 = -2.2 * z;
       for (let i = 0; i < n; i++) {
         const o = i * 4; if (P[o + 2] <= 0) spawn(i, false);
@@ -123,7 +107,6 @@ fn tr(x: i32, y: i32) -> vec2f { return trail[u32(clamp(y, 0, 359)) * SW + u32(c
         const X = P[o] | 0, Y = P[o + 1] | 0;
         if (X >= 0 && Y >= 0 && X < SW && Y < SH) { const k = Y * SW + X; cnt[k] += 1; hue[k] += Math.atan2(vy, vx) / 6.2831853 + 0.5; }
       }
-      // One pass shades each pixel and fades its trail for the next frame. Pixels too faint to show get the background.
       const gain = 0.02 * Math.sqrt(1e6 / Math.max(n, 1)), faint = 0.002 / gain, g512 = gain * 512;
       for (let i = 0, j = 0; i < SW * SH; i++, j += 4) {
         const c = cnt[i], hs = hue[i]; cnt[i] = c * 0.9; hue[i] = hs * 0.9;
@@ -144,8 +127,6 @@ fn tr(x: i32, y: i32) -> vec2f { return trail[u32(clamp(y, 0, 359)) * SW + u32(c
     return frame;
   }
 
-  // Builds the compute rasterizer around a particle buffer of `bytes` bytes and the card's WGSL `code`.
-  // run(v, passes) writes the uniforms, dispatches each [entry, threads] pair, resolves trails and presents.
   function rig(dev, ctx, fmt, bytes, code, entries) {
     const UB = dev.createBuffer({ size: 48, usage: 0x40 | 0x8 });
     const PB = dev.createBuffer({ size: bytes, usage: 0x80 | 0x8 });
@@ -171,7 +152,6 @@ fn tr(x: i32, y: i32) -> vec2f { return trail[u32(clamp(y, 0, 359)) * SW + u32(c
     };
   }
 
-  // ---------------- curl-noise flow, up to one million particles ----------------
   const FLOW = `
 fn pal(h: f32) -> vec3f {
   var C = array<vec3f, 4>(vec3f(1., .35, .21), vec3f(1., .74, .32), vec3f(.32, .82, .95), vec3f(.58, .42, 1.));

@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360, TAU = Math.PI * 2;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
 
   EX.add({
@@ -101,19 +101,16 @@
         bounce = Math.max(0, bounce - d * 3);
 
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // stars that stretch into streaks with camera speed
         g.strokeStyle = C.cream; g.lineCap = 'round';
         for (let i = 0; i < NS; i++) {
           const px = ((sx[i] - cam * sd[i]) % W + W) % W, len = 1 + Math.abs(camV) * sd[i] * 0.05;
           g.globalAlpha = 0.15 + sd[i] * 0.7; g.lineWidth = 1 + sd[i] * 1.6;
           g.beginPath(); g.moveTo(px, sy[i]); g.lineTo(px + len, sy[i]); g.stroke();
         }
-        // cloud floor
         g.globalAlpha = 1; g.fillStyle = C.navy; g.strokeStyle = C.violet; g.lineWidth = 2 + bounce * 3;
         g.beginPath(); g.moveTo(0, H);
         for (let px = 0; px <= W; px += 16) g.lineTo(px, FLOOR + 14 + Math.sin((px + cam) * 0.03) * 5 + Math.sin((px + cam) * 0.011 + time) * 4);
         g.lineTo(W, H); g.closePath(); g.fill(); g.stroke();
-        // anchors
         for (let i = 0; i < NA; i++) {
           const px = ax[i] - cam; if (px < -40 || px > W + 40) continue;
           g.globalAlpha = 1; g.strokeStyle = i === att ? C.amber : C.cyan; g.lineWidth = 2.5;
@@ -122,7 +119,6 @@
           if (i === hov && !held) { g.globalAlpha = 0.45; g.strokeStyle = C.cream; g.lineWidth = 1.5; g.beginPath(); g.arc(px, ay[i], 13 + Math.sin(time * 6) * 1.5, 0, TAU); g.stroke(); }
           if (pulse[i] > 0) { g.globalAlpha = pulse[i]; g.strokeStyle = C.amber; g.lineWidth = 2; g.beginPath(); g.arc(px, ay[i], 7 + (1 - pulse[i]) * 28, 0, TAU); g.stroke(); }
         }
-        // motion trail
         g.strokeStyle = C.cyan;
         for (let i = 1; i < NT; i++) {
           const k = 1 - i / NT;
@@ -130,13 +126,11 @@
           g.beginPath(); g.moveTo(tx[i - 1] - cam, ty[i - 1]); g.lineTo(tx[i] - cam, ty[i]); g.stroke();
         }
         const cx = x - cam, sp = Math.hypot(vx, vy), ang = Math.atan2(vy, vx), st = Math.min(sp / 900, 1), co = Math.cos(ang), si = Math.sin(ang);
-        // rope, with sag when it is slack
         if (att >= 0) {
           const bx = ax[att] - cam, by = ay[att], slack = Math.max(0, rope - Math.hypot(bx - cx, by - y));
           g.globalAlpha = 0.95; g.strokeStyle = C.cream; g.lineWidth = 2;
           g.beginPath(); g.moveTo(cx, y); g.quadraticCurveTo((cx + bx) / 2, (y + by) / 2 + slack * 0.6, bx, by); g.stroke();
         }
-        // speed lines behind the character
         g.strokeStyle = C.cream; g.lineWidth = 1.5;
         for (let k = 0; k < 8; k++) {
           const ph = (time * 2.6 + k * 0.37) % 1, o = (k - 3.5) * 8, back = 22 + ph * 70, len = sp * 0.07;
@@ -144,17 +138,14 @@
           g.globalAlpha = st * st * (1 - ph) * 0.7;
           g.beginPath(); g.moveTo(lx, ly); g.lineTo(lx - co * len, ly - si * len); g.stroke();
         }
-        // scarf
         g.globalAlpha = 1; g.strokeStyle = C.amber; g.lineWidth = 4; g.lineJoin = 'round';
         g.beginPath(); g.moveTo(cx - co * 6, y - si * 6 - 3);
         g.quadraticCurveTo(tx[4] - cam, ty[4] - 6 + Math.sin(time * 14) * 3, tx[9] - cam, ty[9] - 2 + Math.sin(time * 14 + 1.5) * 4); g.stroke();
-        // body with squash and stretch along the velocity
         g.save(); g.translate(cx, y); g.rotate(ang); g.scale(1 + st * 0.3, 1 - st * 0.2);
         g.fillStyle = C.coral; g.beginPath(); g.arc(0, 0, 11, 0, TAU); g.fill();
         g.restore();
         g.fillStyle = C.cream; g.beginPath(); g.arc(cx + co * 4, y + si * 4 - 2, 4.4, 0, TAU); g.fill();
         g.fillStyle = C.bg; g.beginPath(); g.arc(cx + co * 5.8, y + si * 5.8 - 2, 2.1, 0, TAU); g.fill();
-        // labels
         g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '19px system-ui, sans-serif'; g.textBaseline = 'alphabetic';
         g.textAlign = 'left'; g.fillText('press near a ring to rope it, let go to fly', 14, H - 12);
         g.textAlign = 'right'; g.fillText(Math.max(0, Math.round(x / 40)) + ' m', W - 14, 28);

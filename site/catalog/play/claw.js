@@ -66,7 +66,6 @@
             if (armed && Math.abs(tx - aim) < 3 && Math.abs(tvx) < 30) { drop(); autoT = 0.7; }
           }
         }
-        // trolley and pendulum
         const tgt = state >= 4 ? CHUTE : aim, sp = L.p.speed;
         const want = Math.max(-sp, Math.min(sp, (tgt - tx) * 7));
         const dv = Math.max(-sp * 6 * d, Math.min(sp * 6 * d, want - tvx));
@@ -83,7 +82,6 @@
         const nhx = tx + sn * len, nhy = RAIL + cs * len;
         hvx = (nhx - hx) / d; hvy = (nhy - hy) / d; hx = nhx; hy = nhy;
         const gx = hx + sn * 30, gy = hy + cs * 30;
-        // claw states: 0 idle, 1 going down, 2 closing, 3 lifting, 4 carrying, 5 releasing
         let ot = 1;
         if (state === 1) {
           let touch = gy + 8 >= FLOOR;
@@ -114,7 +112,6 @@
         }
         open += (ot - open) * Math.min(1, 14 * d);
         if (held >= 0) { const k = Math.min(1, 22 * d); x[held] += (gx - x[held]) * k; y[held] += (gy - y[held]) * k; }
-        // prizes
         const SUB = 2, h = d / SUB;
         for (let s = 0; s < SUB; s++) {
           for (let i = 0; i < N; i++) {
@@ -154,7 +151,6 @@
           else if (i !== held && x[i] < DIV && y[i] > FLOOR - r[i] - 3) { gone[i] = 0.001; won++; say('you won one'); }
         }
 
-        // draw
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.fillStyle = C.navy; g.globalAlpha = 0.28; g.fillRect(LEFT, TOP, RIGHT - LEFT, FLOOR - TOP); g.globalAlpha = 1;
         g.fillRect(LEFT - 6, FLOOR, RIGHT - LEFT + 12, 10);

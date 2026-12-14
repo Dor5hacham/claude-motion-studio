@@ -13,9 +13,8 @@
   const drawStars = (g, a, t) => { g.fillStyle = C.cream; for (let i = 0; i < a.length; i += 3) { g.globalAlpha = 0.1 + 0.3 * a[i + 2] * (0.6 + 0.4 * Math.sin(t * 1.3 + i)); g.fillRect(a[i], a[i + 1], 1.5, 1.5); } g.globalAlpha = 1; };
   const glow = (g, x, y, r, col) => { g.fillStyle = col; for (let k = 4; k >= 1; k--) { g.globalAlpha = 0.07 * (5 - k); g.beginPath(); g.arc(x, y, r * (1 + k * 0.55), 0, 7); g.fill(); } g.globalAlpha = 1; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
   const COLS = [C.cyan, C.amber, C.green, C.violet, C.coral, C.cream];
-  const capture = (stage, e) => { try { stage.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ } };
+  const capture = (stage, e) => { try { stage.setPointerCapture(e.pointerId); } catch (err) { } };
 
-  // 1. Fling a planet around a sun with a live trajectory preview.
   EX.add({
     cat: 'play', id: 'orbit-fling', title: 'Planet fling into orbit', aka: 'Kepler orbit sandbox, orbit prediction, launch into orbit, escape velocity, velocity Verlet', tool: 'Canvas 2D + velocity Verlet integration', runs: 'CPU',
     notice: 'A sun pulls on every planet with inverse-square gravity, and each planet is stepped with velocity Verlet, so its orbit closes on itself instead of drifting. While you aim, the same integrator runs ahead and draws the dotted path the planet will take. Drag back from any point and let go to fling a planet; a short tap gives a perfect circular orbit.',
@@ -46,7 +45,6 @@
       };
       const circ = (x, y, f) => { const dx = x - SX, dy = y - SY, r = Math.hypot(dx, dy) || 1, v = Math.sqrt(L.p.mass * 1e6 / r) * f; return [-dy / r * v, dx / r * v]; };
       L.state = { clear() { for (const b of ps) b.on = false; } };
-      // aiming: (x0, y0) is the planet, (cx, cy) the pulled-back pointer
       let aiming = false, user = false, x0 = 0, y0 = 0, cx = 0, cy = 0, idle = 1.5, autoT = 0, pullX = 0, pullY = 0;
       const pv = new Float32Array(2 * 8 * 60 + 4); let pn = 0, hit = false;
       const tmp = { x: 0, y: 0, vx: 0, vy: 0, ax: 0, ay: 0 };
@@ -72,7 +70,6 @@
       return (t, dt) => {
         const d = Math.min(dt, 0.05);
         idle += d;
-        // demo aim when nobody touches the card
         if (!user) {
           if (!aiming && idle > 2.2) {
             const a = Math.random() * Math.PI * 2, r = 105 + Math.random() * 60;
@@ -96,7 +93,6 @@
         }
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         drawStars(g, stars, t);
-        // trails
         g.lineWidth = 2; g.lineCap = 'round';
         for (const b of ps) {
           if (!b.on || b.tn < 2) continue;
@@ -133,7 +129,6 @@
     },
   });
 
-  // 2. A binary star; dropped planets wander, get thrown out or swallowed.
   EX.add({
     cat: 'play', id: 'orbit-binary', title: 'Binary star planet drop', aka: 'circumbinary planet, three-body chaos, Tatooine orbit, gravitational slingshot ejection', tool: 'Canvas 2D + velocity Verlet integration', runs: 'CPU',
     notice: 'Two stars circle their shared center of mass, and every planet you drop starts on the circular speed it would have around one star of their total mass. Far out the orbits stay calm; close in, the planets are tossed between the stars until they are swallowed or thrown out. Click or drag across the stage to drop planets, and watch the counts of kept, ejected and eaten worlds.',
@@ -190,7 +185,7 @@
         const q = L.p.ratio, om = Math.sqrt(K * (1 + q) / Math.pow(L.p.sep, 3));
         const n = Math.max(1, Math.round(d * HZ)), h = d / n;
         for (let s = 0; s < n; s++) {
-          place(phi + om * h); // star positions at the end of this substep
+          place(phi + om * h);
           for (const b of ps) {
             if (!b.on) continue;
             b.vx += b.ax * h * 0.5; b.vy += b.ay * h * 0.5; b.x += b.vx * h; b.y += b.vy * h;
@@ -240,9 +235,6 @@
     },
   });
 
-  // 3. A comet whose ion tail points away from the sun and whose dust tail curves.
-
-  // 4. A ring of moons pumped by an outer shepherd moon at a period resonance.
   EX.add({
     cat: 'play', id: 'orbit-moons', title: 'Moon ring kicked into resonance', aka: 'orbital resonance, Lindblad resonance, shepherd moon, ring density waves, 2:1 resonance', tool: 'Canvas 2D + velocity Verlet integration', runs: 'CPU',
     notice: 'A ring of small moons circles a planet, and a violet shepherd moon orbits farther out with a period set by the ratio slider; near whole-number ratios such as 2:1 or 3:2 its tugs arrive in step and pump the ring into a wave. Ring friction slowly calms each moon back toward a circle, so the wave settles into a shape; set it to zero for pure velocity Verlet chaos. Hold or drag anywhere to add a gravity well that stirs the ring, or press a kick button.',
@@ -293,7 +285,6 @@
         const d = Math.min(dt, 0.05);
         if (Math.round(L.p.count) !== n) reset();
         idle += d;
-        // with no input, the ring kicks itself now and then, alternating 2 and 3 lobes
         if (!held && idle > 7) { idle = 0; L.state.kick(autoM); autoM = autoM === 2 ? 3 : 2; }
         well += ((held ? 1 : 0) - well) * Math.min(1, d * 6);
         const rs = R0 * Math.pow(L.p.ratio, 2 / 3), ws = Math.sqrt(GM / (rs * rs * rs));
@@ -305,7 +296,6 @@
             acc(mx[i], my[i]); max_[i] = A[0]; may[i] = A[1]; mvx[i] += max_[i] * h * 0.5; mvy[i] += may[i] * h * 0.5;
           }
         }
-        // ring friction: each moon slowly loses its non-circular motion, as if it bumped into ring dust
         const damp = Math.exp(-L.p.fric * d);
         for (let i = 0; i < n; i++) {
           const dx = mx[i] - CX, dy = my[i] - CY, r = Math.hypot(dx, dy);
@@ -319,12 +309,10 @@
         g.strokeStyle = C.cream; g.lineWidth = 1; g.globalAlpha = 0.18; g.setLineDash([3, 6]);
         g.beginPath(); g.arc(CX, CY, R0, 0, 7); g.stroke();
         g.strokeStyle = C.violet; g.globalAlpha = 0.35; g.beginPath(); g.arc(CX, CY, rs, 0, 7); g.stroke(); g.setLineDash([]);
-        // ring polyline
         g.globalAlpha = 0.45; g.strokeStyle = C.cream; g.lineWidth = 1.5; g.beginPath();
         for (let i = 0; i <= n; i++) { const j = i % n, p = (i + n - 1) % n; if (i && Math.abs(mx[j] - mx[p]) + Math.abs(my[j] - my[p]) < 60) g.lineTo(mx[j], my[j]); else g.moveTo(mx[j], my[j]); }
         g.stroke();
         g.globalAlpha = 1;
-        // planet
         g.fillStyle = C.navy; g.beginPath(); g.arc(CX, CY, 24, 0, 7); g.fill();
         g.save(); g.beginPath(); g.arc(CX, CY, 24, 0, 7); g.clip();
         g.fillStyle = C.violet; g.globalAlpha = 0.5;

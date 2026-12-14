@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
 
   EX.add({
@@ -95,7 +95,6 @@
         time += d; st += d; msgT -= d;
         const n = Math.max(1, Math.min(MF, L.p.fish | 0));
         const hx = bx + (fx[0] < bx ? -18 : 18), hy = WY + 36;
-        // state machine
         if (state === 'idle') {
           ex = TX + 4 + Math.sin(time * 1.7) * 5; ey = TY + 46;
           if (st > 1.1 && !down) autoCast();
@@ -137,7 +136,6 @@
         const bendTo = state === 'bite' ? 9 : (state === 'reel' || state === 'show') && hooked ? 14 : 0;
         bend += (bendTo - bend) * Math.min(1, 8 * d);
         const tipX = TX + bend * 0.5, tipY = TY + bend;
-        // fish
         for (let i = 0; i < n; i++) {
           if (i === 0 && hooked) continue;
           if (i === 0 && state === 'bite') { fx[0] = hx + Math.sin(time * 30) * 2; fy[0] = hy + 8; fdir[0] = fx[0] < bx ? 1 : -1; continue; }
@@ -154,7 +152,6 @@
           }
           fy[i] = Math.max(WY + 28, Math.min(H - 40, fy[i]));
         }
-        // line
         const ldamp = Math.pow(0.97, d * 240), slack = state === 'fly' ? 1.05 : state === 'float' || state === 'bite' ? 1.1 : 1.03;
         const rest = Math.hypot(ex - tipX, ey - tipY) * slack / (N - 1), wet = state === 'fly' || state === 'float' || state === 'bite';
         for (let i = 1; i < N - 1; i++) {
@@ -172,7 +169,6 @@
         }
         if (wet) for (let i = 1; i < N - 1; i++) { const s = surf(lx[i]); if (ly[i] > s) ly[i] = s; }
 
-        // draw
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.globalAlpha = 0.16; g.fillStyle = C.cream; g.beginPath(); g.arc(548, 58, 26, 0, 6.2832); g.fill(); g.globalAlpha = 1;
         if (state === 'float' || state === 'bite') drawBobber(ex, ey);
@@ -190,7 +186,6 @@
         if (state === 'float' || state === 'bite') {
           g.strokeStyle = C.cream; g.globalAlpha = 0.3; g.lineWidth = 1; g.beginPath(); g.moveTo(ex, ey + 6); g.lineTo(bx, hy); g.stroke(); g.globalAlpha = 1;
         }
-        // ripples
         g.lineWidth = 1.5; g.strokeStyle = C.cream;
         for (let i = 0; i < MR; i++) {
           if (ra[i] > 1.6) continue;
@@ -199,7 +194,6 @@
           g.globalAlpha = (1 - u) * 0.7; g.beginPath(); g.ellipse(rx[i], surf(rx[i]), r, r * 0.2, 0, 0, 6.2832); g.stroke();
         }
         g.globalAlpha = 1;
-        // dock and angler
         g.fillStyle = C.amber; g.fillRect(0, 176, 150, 8);
         g.globalAlpha = 0.7; g.fillRect(28, 184, 7, 60); g.fillRect(128, 184, 7, 60); g.globalAlpha = 1;
         g.strokeStyle = C.violet; g.lineWidth = 9; g.lineCap = 'round';
@@ -209,13 +203,11 @@
         g.fillStyle = C.coral; g.beginPath(); g.moveTo(70, 123); g.lineTo(102, 123); g.lineTo(92, 112); g.lineTo(78, 112); g.fill();
         g.strokeStyle = C.cream; g.lineWidth = 5; g.beginPath(); g.moveTo(90, 148); g.lineTo(100, 156); g.stroke();
         g.strokeStyle = C.amber; g.lineWidth = 3; g.beginPath(); g.moveTo(94, 162); g.quadraticCurveTo(118, 112 - bend, tipX, tipY); g.stroke();
-        // line
         g.strokeStyle = C.cream; g.lineWidth = 1.2; g.globalAlpha = 0.9; g.beginPath(); g.moveTo(lx[0], ly[0]);
         for (let i = 1; i < N; i++) g.lineTo(lx[i], ly[i]);
         g.stroke(); g.globalAlpha = 1;
         if (hooked && (state === 'reel' || state === 'show')) drawFish(ex, ey + 12 * fsz[0], 1, fsz[0] * 1.25, COL[fcol[0]], -Math.PI / 2 + Math.sin(time * 18) * 0.3, Math.sin(time * 22) * 4);
         else if (state !== 'float' && state !== 'bite') drawBobber(ex, ey);
-        // droplets
         g.fillStyle = C.cyan;
         for (let i = 0; i < MD; i++) {
           if (pl[i] <= 0) continue;
@@ -280,7 +272,6 @@
           mx += (320 + Math.sin(time * 0.4) * 210 - mx) * k; my += (190 + Math.sin(time * 0.9) * 80 - my) * k;
           autoJ -= d; if (autoJ <= 0) { autoJ = 5 + rnd() * 3; jerk(); }
         }
-        // line: Verlet points, pinned at the hole, lure at the free end
         const damp = Math.pow(0.92, d * 60);
         for (let i = 1; i < N; i++) {
           const vx = (lx[i] - lox[i]) * damp, vy = (ly[i] - loy[i]) * damp;
@@ -301,7 +292,6 @@
         sps += (Math.hypot(ux - lox[E], uy - loy[E]) / Math.max(d, 0.004) - sps) * Math.min(1, 12 * d);
         const scare = force || (sps > L.p.jerk && cool <= 0);
         if (scare) { cool = 0.5; flash = 0.35; force = false; }
-        // fish
         const n = Math.max(1, Math.min(MF, L.p.fish | 0)), reach = L.p.reach;
         let near = 0;
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
@@ -334,7 +324,6 @@
           g.fillStyle = C.bg; g.beginPath(); g.arc(7, -1.5, 1.6, 0, 6.2832); g.fill();
           g.restore();
         }
-        // line and lure
         g.globalAlpha = 0.9; g.strokeStyle = C.cream; g.lineWidth = 1.2; g.beginPath(); g.moveTo(lx[0], 0); g.lineTo(lx[0], ly[0]);
         for (let i = 1; i < N; i++) g.lineTo(lx[i], ly[i]);
         g.stroke();

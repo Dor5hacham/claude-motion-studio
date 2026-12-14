@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
 
   EX.add({
@@ -117,13 +117,11 @@
         const n = Math.max(1, Math.min(MAXF, L.p.fish | 0)), turb = 1 - L.p.calm, wamp = 1 + 8 * turb;
         if (idle > 6) { idle = 0; sprinkle(80 + rnd() * 480, 6); }
 
-        // flakes sink and sway, then rest on the sand and fade
         for (let k = 0; k < MAXK; k++) {
           if (!kon[k]) continue;
           if (ky[k] < SAND - 4) { ky[k] += (18 + (k % 5) * 3) * d; kx[k] += Math.sin(time * 2 + kp[k]) * (10 + 40 * turb) * d; }
           else { kl[k] -= d; if (kl[k] <= 0) kon[k] = 0; }
         }
-        // bubbles
         bacc += L.p.bubbles * d;
         while (bacc >= 1) {
           bacc -= 1;
@@ -135,7 +133,6 @@
           bx[q] += (EX.noise(bx[q] * 0.01, by[q] * 0.01, time * 0.4) - 0.5) * turb * 70 * d;
           if (by[q] < surfY(bx[q], wamp) + br[q]) bon[q] = 0;
         }
-        // fish
         for (let i = 0; i < n; i++) {
           const f = fish[i];
           f.panic = Math.max(0, f.panic - d); f.fat -= f.fat * d * 0.06;
@@ -173,13 +170,11 @@
           f.ph += d * (5 + f.spd * 0.14);
         }
 
-        // draw
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.fillStyle = grad; g.beginPath(); g.moveTo(0, H); g.lineTo(0, surfY(0, wamp));
         for (let x = 16; x <= W; x += 16) g.lineTo(x, surfY(x, wamp));
         g.lineTo(W, H); g.fill();
         g.fillStyle = C.cyan; g.globalAlpha = 0.1; g.fill(); g.globalAlpha = 1;
-        // light shafts
         g.fillStyle = C.cyan;
         for (let i = 0; i < 4; i++) {
           const x0 = 70 + i * 150 + Math.sin(time * 0.3 + i * 2) * 26;
@@ -187,7 +182,6 @@
           g.beginPath(); g.moveTo(x0, SURF); g.lineTo(x0 + 46, SURF); g.lineTo(x0 - 30, SAND); g.lineTo(x0 - 110, SAND); g.fill();
         }
         g.globalAlpha = 1;
-        // plants
         g.strokeStyle = C.green; g.lineCap = 'round';
         for (let p = 0; p < plants.length; p++) {
           const px = plants[p][0], ph = plants[p][1];
@@ -198,9 +192,7 @@
           }
         }
         g.globalAlpha = 1;
-        // air stone
         g.fillStyle = C.violet; g.globalAlpha = 0.45; g.beginPath(); g.ellipse(STX, SAND - 4, 24, 11, 0, 0, 6.2832); g.fill(); g.globalAlpha = 1;
-        // bubbles
         g.strokeStyle = C.cream; g.lineWidth = 1.2;
         for (let q = 0; q < MAXB; q++) {
           if (!bon[q]) continue;
@@ -208,7 +200,6 @@
           g.globalAlpha = 0.6; g.beginPath(); g.ellipse(bx[q] + wob, by[q], br[q] * (1 + 0.15 * Math.sin(time * 9 + bp[q])), br[q] * (1 - 0.15 * Math.sin(time * 9 + bp[q])), 0, 0, 6.2832); g.stroke();
         }
         g.globalAlpha = 1;
-        // flakes
         for (let k = 0; k < MAXK; k++) {
           if (!kon[k]) continue;
           g.globalAlpha = Math.min(1, kl[k]); g.fillStyle = k % 3 ? C.amber : C.coral;
@@ -217,15 +208,12 @@
         }
         g.globalAlpha = 1;
         for (let i = 0; i < n; i++) drawFish(fish[i]);
-        // sand
         g.fillStyle = C.bg; g.beginPath(); g.moveTo(0, H);
         for (let x = 0; x <= W; x += 20) g.lineTo(x, SAND + 3 + Math.sin(x * 0.021) * 4 + Math.sin(x * 0.057 + 1) * 2);
         g.lineTo(W, H); g.fill(); g.fillStyle = C.amber; g.globalAlpha = 0.28; g.fill(); g.globalAlpha = 1;
-        // surface line
         g.strokeStyle = C.cyan; g.globalAlpha = 0.8; g.lineWidth = 2; g.beginPath(); g.moveTo(0, surfY(0, wamp));
         for (let x = 8; x <= W; x += 8) g.lineTo(x, surfY(x, wamp));
         g.stroke(); g.globalAlpha = 1;
-        // knock rings on the glass
         g.strokeStyle = C.cream;
         for (let q = 0; q < MAXR; q++) {
           if (rt[q] > 0.8) continue;
@@ -235,7 +223,6 @@
           g.beginPath(); g.arc(rx[q], ry[q], 8 + EX.ease.out(u) * 70, 0, 6.2832); g.stroke();
           g.beginPath(); g.arc(rx[q], ry[q], 4 + EX.ease.out(u) * 34, 0, 6.2832); g.stroke();
         }
-        // feeding strip marker, glass frame and hint
         g.globalAlpha = hov && my < SURF + 26 ? 0.5 : 0.22; g.fillStyle = C.amber;
         for (let x = 20; x < W; x += 24) g.fillRect(x, 22, 10, 2);
         g.globalAlpha = 0.5; g.strokeStyle = C.cream; g.lineWidth = 3; g.strokeRect(1.5, 1.5, W - 3, H - 3);

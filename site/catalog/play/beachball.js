@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   /** @param {string} h @returns {number[]} */
   const rgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
@@ -28,7 +28,6 @@
       stage.style.touchAction = 'none';
       const rnd = Math.random;
 
-      // Static background: sky, floodlight cones and the distant upper tier, drawn once.
       const bgc = document.createElement('canvas'); bgc.width = W; bgc.height = H;
       const bg = bgc.getContext('2d');
       const sky = bg.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, C.bg); sky.addColorStop(1, C.navy);
@@ -46,7 +45,6 @@
       }
       bg.globalAlpha = 0.5; bg.fillStyle = C.amber; bg.fillRect(0, 238, W, 2); bg.globalAlpha = 1;
 
-      // Fans in three rows, drawn back to front.
       const ROWS = [[258, 0.8, 25, 0.6], [291, 0.92, 29, 0.8], [327, 1.06, 33, 1]];
       const MF = 90;
       const fx = new Float32Array(MF), fy = new Float32Array(MF), fs = new Float32Array(MF), fa = new Float32Array(MF), fc = new Uint8Array(MF);
@@ -60,7 +58,6 @@
       const handX = (i, side) => { const s = fs[i], ang = (1 - fr[i]) * 2.2 + 0.25; return fx[i] + side * (9 * s + Math.sin(ang) * 22 * s); };
       const handY = i => { const s = fs[i], ang = (1 - fr[i]) * 2.2 + 0.25; return fy[i] + fj[i] + 2 * s - Math.cos(ang) * 22 * s; };
 
-      // Ball texture: one small canvas, shaded per pixel for each ball in turn.
       const S = 96, HS = S / 2;
       const tex = document.createElement('canvas'); tex.width = S; tex.height = S;
       const tg = tex.getContext('2d');
@@ -78,7 +75,6 @@
       }
       const GORE = [C.coral, C.cream, C.cyan, C.amber, C.cream, C.green].map(rgb), CAP = rgb(C.cream);
 
-      // Balls: position, velocity, 3x3 rotation matrix, spin, squash spring.
       const MB = 4;
       const bx = new Float32Array(MB), by = new Float32Array(MB), vx = new Float32Array(MB), vy = new Float32Array(MB), on = new Uint8Array(MB), cool = new Float32Array(MB);
       const M = new Float64Array(MB * 9), wx = new Float32Array(MB), wy = new Float32Array(MB), wz = new Float32Array(MB);
@@ -101,7 +97,6 @@
           const a0 = M[o + col], a1 = M[o + 3 + col], a2 = M[o + 6 + col];
           M[o + col] = r00 * a0 + r01 * a1 + r02 * a2; M[o + 3 + col] = r10 * a0 + r11 * a1 + r12 * a2; M[o + 6 + col] = r20 * a0 + r21 * a1 + r22 * a2;
         }
-        // Gram-Schmidt on the columns keeps the matrix a clean rotation.
         let n = Math.hypot(M[o], M[o + 3], M[o + 6]); M[o] /= n; M[o + 3] /= n; M[o + 6] /= n;
         const dp = M[o] * M[o + 1] + M[o + 3] * M[o + 4] + M[o + 6] * M[o + 7];
         M[o + 1] -= dp * M[o]; M[o + 4] -= dp * M[o + 3]; M[o + 7] -= dp * M[o + 6];
@@ -122,7 +117,6 @@
         tg.putImageData(img, 0, 0);
       };
 
-      // Pops, pointer and score.
       const MP = 16, ppx = new Float32Array(MP), ppy = new Float32Array(MP), ppa = new Float32Array(MP).fill(9);
       let pop = 0, you = 0, crowd = 0, mx = -99, my = -99, lx = 0, ly = 0, down = false, hover = false, handT = 0, time = 0;
       const addPop = (x, y) => { ppx[pop] = x; ppy[pop] = y; ppa[pop] = 0; pop = (pop + 1) % MP; };
@@ -171,7 +165,6 @@
         time += d; handT = Math.max(0, handT - d);
         for (let k = 0; k < MB; k++) if (k >= nb) on[k] = 0; else if (!on[k]) spawn(k);
 
-        // Ball motion, walls and ball to ball bumps.
         for (let k = 0; k < nb; k++) {
           const R = ballR(k);
           vy[k] += G * d; vx[k] *= 1 - 0.25 * d; vy[k] *= 1 - 0.12 * d;
@@ -192,7 +185,6 @@
           if (rel < 0) { const j = -rel * 0.95; vx[a] -= nx * j; vy[a] -= ny * j; vx[b] += nx * j; vy[b] += ny * j; sqv[a] += 3; sqv[b] += 3; sqa[a] = sqa[b] = Math.atan2(ny, nx); }
         }
 
-        // Fans raise their hands toward where each ball will come down.
         for (let i = 0; i < nf; i++) {
           let want = 0.14 + 0.1 * Math.sin(time * 3 + fph[i]);
           for (let k = 0; k < nb; k++) {
@@ -210,7 +202,6 @@
           fl[i] = Math.max(0, fl[i] - d * 3);
         }
 
-        // Hands bat any ball that comes down onto them.
         for (let k = 0; k < nb; k++) {
           if (cool[k] > 0 || vy[k] < -40) continue;
           const R = ballR(k);
@@ -231,7 +222,6 @@
           fl[hitBy] = 1; fjv[hitBy] -= 90; addPop(hx, hy); crowd++;
         }
 
-        // Draw.
         g.drawImage(bgc, 0, 0);
         g.fillStyle = C.cream;
         for (let f = 0; f < 3; f++) { const n = EX.noise(time * 7 + f * 13.1, f); if (n > 0.8) { g.globalAlpha = (n - 0.8) * 4; g.beginPath(); g.arc((f * 233 + Math.floor(time * 0.7 + f) * 157) % W, 158 + ((f * 37 + Math.floor(time * 0.7 + f) * 23) % 70), 2.5, 0, 6.283); g.fill(); } }

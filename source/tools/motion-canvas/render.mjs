@@ -60,7 +60,6 @@ try {
   page.on('pageerror', e => console.log('[pageerror]', e.message));
   await page.goto(`http://localhost:${PORT}/`, {waitUntil: 'networkidle0', timeout: 120000});
 
-  // Find the editor's RENDER button and click it.
   const findButton = label =>
     page.evaluateHandle(lbl => {
       return [...document.querySelectorAll('button')].find(b => b.textContent.trim().toUpperCase() === lbl) ?? null;
@@ -80,7 +79,6 @@ try {
   await btn.asElement().click();
   console.log('Clicked RENDER');
 
-  // While rendering, the button reads ABORT; it returns to RENDER when done.
   let sawAbort = false;
   for (;;) {
     await sleep(500);
@@ -90,7 +88,6 @@ try {
     if (!sawAbort && Date.now() - t0 > 20000) throw new Error('Render never started');
     if (Date.now() - t0 > 540000) throw new Error('Render timed out');
   }
-  // Give the FFmpeg server process a moment to finalize the file.
   let last = -1;
   for (let i = 0; i < 40; i++) {
     const size = fs.existsSync(OUT) ? fs.statSync(OUT).size : 0;

@@ -37,7 +37,7 @@ import fonts
 SRC = "../../media/tools/threejs.mp4"
 OUT = "../../media/edit/slit-scan.mp4"
 W, H, FPS = 1280, 720, 30
-DMAX = 60.0                    # deepest delay in frames (2 s)
+DMAX = 60.0
 
 dec = subprocess.run([
     "ffmpeg", "-nostdin", "-v", "error", "-i", SRC,
@@ -70,7 +70,6 @@ def delay_map(t):
     k2 = smooth(4.8, 5.3, t)
     m = ROWS * (1 - k1) + RAD * k1
     m = m * (1 - k2) + waves * k2
-    # Eased so the delay never reaches back before the first frame.
     strength = DMAX * smooth(0.4, 2.3, t) * (1 - smooth(6.1, 6.95, t))
     return m * strength, (1 - k1, k1 * (1 - k2), k2)
 
@@ -108,7 +107,6 @@ for n in range(N):
     im = Image.fromarray(out.astype(np.uint8))
     dr = ImageDraw.Draw(im, "RGBA")
 
-    # Inset: the live delay map, white = now, dark = DMAX frames ago.
     inset = (255 - np.clip(d[np.ix_(ys, xs)] / DMAX, 0, 1) * 215).astype(np.uint8)
     dr.rectangle((IX - 3, IY - 3, IX + IW + 2, IY + IH + 30), fill=(11, 11, 16, 200))
     im.paste(Image.fromarray(inset).convert("RGB"), (IX, IY))

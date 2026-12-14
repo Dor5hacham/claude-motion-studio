@@ -6,13 +6,11 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360, TAU = Math.PI * 2;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '19px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 14); g.globalAlpha = 1; };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-  // Pose channels: 0 hip shift, 1 spine lean, 2 head tilt, 3 left upper arm, 4 left forearm, 5 right upper arm, 6 right forearm,
-  // 7 left thigh, 8 left shin, 9 right thigh, 10 right shin, 11 jump. Limb angles are absolute: 0 points down, positive swings to screen right.
   const NEUTRAL = [0, 0, 0, -0.25, -0.15, 0.25, 0.15, -0.08, -0.04, 0.08, 0.04, 0];
   const MOVES = [
     { name: 'Disco point', poses: [
@@ -35,9 +33,7 @@
       [0, 0.1, 0, -1.2, -1.9, 1.2, 1.9, -1.3, -1.2, 0, 0, 0.1],
       [0, 0, 0, -0.5, -1.0, 0.5, 1.0, -0.1, 0.1, 0.05, -0.1, 0]] },
   ];
-  // How late each channel runs, as a share of the lag slider. Forearms and head trail the most (overlap).
   const LAGW = [0, 0.2, 1, 0.4, 1, 0.4, 1, 0, 0.3, 0, 0.3, 0];
-  /** Fills out with the pose at beat b. The pose is hit on the beat and the move from one pose to the next uses an ease with overshoot. */
   const pose = (out, b, en, lag, cur, prev, chg) => {
     const amp = 0.45 + 0.55 * en, c1 = 1.7 * en;
     for (let j = 0; j < 12; j++) {
@@ -51,9 +47,7 @@
     const pulse = 0.5 + 0.5 * Math.cos(TAU * b), kb = 0.22 * en * pulse * pulse;
     out[7] -= kb; out[8] += kb * 1.2; out[9] += kb; out[10] -= kb * 1.2;
   };
-  // Positions that the last fig call produced: left hand, right hand, head.
   const FO = new Float32Array(6);
-  /** Draws a stick figure from a pose. The lower foot always stands on the ground line. */
   const fig = (g, x, ground, s, p, col, lw) => {
     const sn = Math.sin, cs = Math.cos;
     const lkx = -7 * s + 30 * s * sn(p[7]), lky = 30 * s * cs(p[7]), lfx = lkx + 30 * s * sn(p[8]), lfy = lky + 30 * s * cs(p[8]);
@@ -107,11 +101,9 @@
         first = false;
         const f = b - Math.floor(b), beat = Math.floor(b) % 4, GY = 300, FX = 270;
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // Floor and beat ring.
         g.strokeStyle = C.cream; g.globalAlpha = 0.25; g.lineWidth = 2; g.beginPath(); g.moveTo(30, GY); g.lineTo(610, GY); g.stroke();
         g.globalAlpha = 0.35 * (1 - f); g.strokeStyle = C.amber; g.lineWidth = 3;
         g.beginPath(); g.ellipse(FX, GY + 4, 30 + f * 150, 4 + f * 14, 0, 0, TAU); g.stroke();
-        // Metronome.
         const MX = 540, ang = 0.5 * Math.cos(Math.PI * b), ax = MX + 124 * Math.sin(ang), ay = 284 - 124 * Math.cos(ang);
         g.globalAlpha = 0.45; g.strokeStyle = C.cream; g.lineWidth = 3; g.lineJoin = 'round';
         g.beginPath(); g.moveTo(MX - 40, GY); g.lineTo(MX + 40, GY); g.lineTo(MX + 13, 150); g.lineTo(MX - 13, 150); g.closePath(); g.stroke();
@@ -126,7 +118,6 @@
           g.beginPath(); g.arc(MX - 36 + i * 24, 126, on ? 6 + 3 * tick : 5, 0, TAU); g.fill();
         }
         g.globalAlpha = 1;
-        // Shadow, figure and hand trails.
         g.fillStyle = C.navy; g.globalAlpha = 0.9; g.beginPath(); g.ellipse(FX + cur[0] * 58, GY + 5, 52 - 14 * Math.max(0, cur[11]), 6, 0, 0, TAU); g.fill(); g.globalAlpha = 1;
         fig(g, FX, GY, 1.45, cur, C.cream, 7);
         trail[ti * 4] = FO[0]; trail[ti * 4 + 1] = FO[1]; trail[ti * 4 + 2] = FO[2]; trail[ti * 4 + 3] = FO[3];
@@ -220,7 +211,6 @@
       const hx = [250, 390], hy = [200, 200], vx = [0, 0], vy = [0, 0], gx = [250, 390], gy = [200, 200], hold = [0, 0], gid = [-1, -1], dx = [250, 390], dy = [200, 200];
       const IK = new Float32Array(4), GY = 318, LEG = 54;
       let b = 0, bodyX = 320, lean = 0, ex = 0, ey = 0;
-      /** Two-bone IK: writes the middle joint and the reachable end point into IK. */
       const ik = (sx, sy, tx, ty, a, c, sign) => {
         const ddx = tx - sx, ddy = ty - sy, dist = Math.hypot(ddx, ddy) || 1e-4, dd = clamp(dist, Math.abs(a - c) + 0.5, a + c - 0.5);
         const base = Math.atan2(ddy, ddx), A = Math.acos(clamp((a * a + dd * dd - c * c) / (2 * a * dd), -1, 1));
@@ -256,7 +246,6 @@
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.strokeStyle = C.cream; g.globalAlpha = 0.25; g.lineWidth = 2; g.beginPath(); g.moveTo(60, GY); g.lineTo(580, GY); g.stroke();
         g.fillStyle = C.navy; g.globalAlpha = 0.9; g.beginPath(); g.ellipse(bodyX, GY + 6, 70 - pulse * 8 * bn, 7, 0, 0, TAU); g.fill(); g.globalAlpha = 1;
-        // Hands: grabbed, held for a moment after release, or dancing by themselves. The spring gives the follow-through.
         for (let k = 0; k < 2; k++) {
           const sg = k ? 1 : -1, sx = nx + sg * qx, sy = ny + sg * qy;
           let tx = gx[k], ty = gy[k];
@@ -272,19 +261,15 @@
           hx[k] += vx[k] * d; hy[k] += vy[k] * d;
           ik(sx, sy, hx[k], hy[k], A, A, sg);
           dx[k] = IK[2]; dy[k] = IK[3];
-          // String from the bar to the hand.
           g.strokeStyle = C.cream; g.globalAlpha = 0.22; g.lineWidth = 1.5; g.beginPath(); g.moveTo(dx[k], 16); g.lineTo(dx[k], dy[k]); g.stroke();
           g.globalAlpha = 1; g.lineWidth = 8; g.lineCap = 'round'; g.lineJoin = 'round';
           g.beginPath(); g.moveTo(sx, sy); g.lineTo(IK[0], IK[1]); g.lineTo(dx[k], dy[k]); g.stroke();
-          // Leg: the foot stays on the floor and the knee is solved.
           const fx = 320 + sg * 30, px = bodyX + sg * 11;
           ik(px, hipY, fx, GY, LEG, LEG, -sg);
           g.beginPath(); g.moveTo(px, hipY); g.lineTo(IK[0], IK[1]); g.lineTo(IK[2], IK[3]); g.lineTo(IK[2] + sg * 13, IK[3]); g.stroke();
         }
-        // Torso, shoulders and hips.
         g.strokeStyle = C.cream; g.lineWidth = 8;
         g.beginPath(); g.moveTo(bodyX - 11, hipY); g.lineTo(bodyX + 11, hipY); g.moveTo(bodyX, hipY); g.lineTo(nx, ny); g.moveTo(nx - qx, ny - qy); g.lineTo(nx + qx, ny + qy); g.stroke();
-        // Head with eyes that follow the grabbed hand.
         const hdx = nx + 27 * Math.sin(lean * 1.5), hdy = ny - 27 * Math.cos(lean * 1.5);
         const fk = gid[0] >= 0 ? 0 : gid[1] >= 0 ? 1 : dy[0] < dy[1] ? 0 : 1, lx = dx[fk] - hdx, ly = dy[fk] - hdy, ll = Math.hypot(lx, ly) || 1;
         ex += (lx / ll * 4.5 - ex) * Math.min(1, d * 10); ey += (ly / ll * 4.5 - ey) * Math.min(1, d * 10);
@@ -292,7 +277,6 @@
         g.fillStyle = C.cream; g.beginPath(); g.arc(hdx, hdy, 18, 0, TAU); g.fill();
         g.fillStyle = C.bg; g.beginPath(); g.arc(hdx - 6.5 + ex, hdy - 2 + ey, 3, 0, TAU); g.arc(hdx + 6.5 + ex, hdy - 2 + ey, 3, 0, TAU); g.fill();
         g.strokeStyle = C.bg; g.lineWidth = 2.2; g.beginPath(); g.arc(hdx + ex * 0.6, hdy + 4 + ey * 0.5, 6, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
-        // Wooden bar and hands.
         const x0 = Math.min(dx[0], dx[1], hdx) - 14, x1 = Math.max(dx[0], dx[1], hdx) + 14;
         g.strokeStyle = C.amber; g.globalAlpha = 0.8; g.lineWidth = 6; g.beginPath(); g.moveTo(x0, 16); g.lineTo(x1, 16); g.stroke(); g.globalAlpha = 1;
         for (let k = 0; k < 2; k++) {

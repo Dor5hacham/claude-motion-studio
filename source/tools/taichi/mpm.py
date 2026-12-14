@@ -38,11 +38,11 @@ OUT = "../../../media/tools/taichi-mpm.mp4"
 TEST_DIR = "../../../_work/clips"
 W, H, FPS = 1280, 720, 30
 NF = 9 * FPS
-S = H                                   # pixels per simulation unit
-NX, NY = 320, 230                       # grid cells; the screen shows the lower 180 rows
+S = H
+NX, NY = 320, 230
 dx = 1.0 / 180
 inv_dx = 180.0
-SUB = 64                                # substeps per video frame
+SUB = 64
 dt = 4e-3 / SUB
 p_vol = (dx * 0.5) ** 2
 p_mass = p_vol
@@ -51,7 +51,6 @@ mu_0, la_0 = E / (2 * (1 + nu)), E * nu / ((1 + nu) * (1 - 2 * nu))
 GRAVITY = 30.0
 WATER, JELLY, SNOW = 0, 1, 2
 
-# ---- scene: bodies are (material, shape, params, spawn frame, velocity, label) ----
 BODIES = [
     (WATER, "box", (0.04, 0.03, 0.46, 0.64), 0, (0.0, 0.0), "WATER"),
     (JELLY, "rbox", (0.98, 0.03, 1.26, 0.31), 0, (0.0, 0.0), "JELLY"),
@@ -97,7 +96,6 @@ for bi, (mat, shape, prm, f0, vel, _) in enumerate(BODIES):
         k = rng.random(n)[:, None]
         col = np.array([0.10, 0.50, 0.95]) * (1 - k * 0.12) + np.array([0.17, 0.77, 0.90]) * k * 0.12
     elif mat == JELLY:
-        # Checker in rest space: the squares show how the jelly deforms.
         chk = ((np.floor(pts[:, 0] / 0.035) + np.floor(pts[:, 1] / 0.035)) % 2)[:, None]
         col = np.array([1.0, 0.353, 0.212]) * (1 - chk) + np.array([1.0, 0.62, 0.45]) * chk
     else:
@@ -238,7 +236,6 @@ def render(frame: ti.i32):
                     wt = ti.exp(-d2 / (2 * sg * sg)) * (4.0 / (6.2832 * sg * sg))
                     dens[m, ix, iy] += wt
                     dcol[m, ix, iy] += wt * c
-    # Separable Gaussian blur of the density: smooth outlines and normals.
     for m, i, j in tmp:
         acc = 0.0
         for o in ti.static(range(-6, 7)):
@@ -253,7 +250,6 @@ def render(frame: ti.i32):
         u, t = px / W, py / H
         c = ti.Vector([0.043, 0.043, 0.063]) * (1 - t) + ti.Vector([0.075, 0.08, 0.13]) * t
         c *= 1.0 - 0.35 * ((u - 0.5) ** 2 + (t - 0.55) ** 2)
-        # Faint MPM grid lines every 8 cells.
         if (px % 32 == 0 or py % 32 == 0):
             c += 0.012
         L = ti.Vector([-0.45, 0.65, 0.62]).normalized()
@@ -278,7 +274,6 @@ def render(frame: ti.i32):
                 x0, x1 = ti.max(px - 2, 0), ti.min(px + 2, W - 1)
                 y0, y1 = ti.max(py - 2, 0), ti.min(py + 2, H - 1)
                 edge = 1.0 - smooth(0.35, 0.95, d)
-                # Interior normals are flattened so particle noise does not sparkle.
                 flat = 0.3 + 0.7 * edge
                 gx = (dsm[k, x1, py] - dsm[k, x0, py]) * sl * flat
                 gy = (dsm[k, px, y1] - dsm[k, px, y0]) * sl * flat
@@ -292,7 +287,6 @@ def render(frame: ti.i32):
                 elif ti.static(k == JELLY):
                     sh += edge * 0.18 * ti.Vector([1.0, 0.85, 0.7])
                 c = c * (1 - a * op) + sh * a * op
-        # Container walls drawn over the material (particles stop 2 cells from them).
         if px < 12 or px > W - 13 or py < 12:
             c = ti.Vector([0.06, 0.06, 0.085])
         elif px < 14 or px > W - 15 or py < 14:
@@ -322,7 +316,6 @@ def overlay(frame_rgb, f, xs):
     dr.text((54, 30), "MATERIAL POINT METHOD", font=BOLD, fill=CREAM)
     dr.text((56, 72), f"Taichi on Vulkan  |  {NP:,} particles  |  {NX}x{NY} grid  |  {SUB} substeps/frame",
             font=MONO, fill=(170, 168, 185))
-    # Body labels follow each body's centroid for 2 s after it appears.
     for bi, (m, _, _, f0, _, name) in enumerate(BODIES):
         age = (f - f0) / FPS
         if age < 0 or age > 2.2:

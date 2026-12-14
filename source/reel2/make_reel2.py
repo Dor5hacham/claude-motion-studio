@@ -21,13 +21,10 @@ import fonts
 OUT = ROOT / "media" / "reel" / "claude-motion-reel-2.mp4"
 FONT = fonts.drawtext_font("display")
 BG, CORAL, CREAM = "0x0b0b10", "0xff5a36", "0xf4efe6"
-FPS, BEAT = 30, 0.5  # 120 BPM: one beat is 0.5 s, one bar is 2 s
+FPS, BEAT = 30, 0.5
 
 TITLE_LEN, END_LEN = 3.0, 3.5
-# (clip file under media/, in-point s, length in beats, lower-left label, punch on a downbeat)
-# Clips that already show their own title get no label.
 SHOTS = [
-    # build: one cut per bar
     ("tools/rust-spectrogram-word.mp4", 5.0, 4, "A word hidden in sound", False),
     ("engine/toon-line-art.mp4", 3.0, 4, "Anime floating island", False),
     ("engine/unreal-neon.mp4", 4.5, 4, "Neon light installation", False),
@@ -36,7 +33,6 @@ SHOTS = [
     ("engine/unreal-lumen.mp4", 5.5, 4, "Lumen daylight time-lapse", False),
     ("tools/go-flip-hourglass.mp4", 1.0, 4, "Liquid hourglass (FLIP solver in Go)", False),
     ("edit/vfx-comp.mp4", 4.0, 4, None, False),
-    # drop: one cut per beat, flash and zoom punch on each downbeat
     ("engine/unreal-ribbons.mp4", 6.0, 1, None, True),
     ("tools/rust-pathtracer.mp4", 3.0, 1, None, False),
     ("engine/beat-speaker.mp4", 4.0, 1, None, False),
@@ -53,15 +49,13 @@ SHOTS = [
     ("edit/photomosaic.mp4", 5.5, 1, None, False),
     ("tools/matplotlib.mp4", 3.0, 1, None, False),
     ("tools/ffmpeg-graph.mp4", 1.5, 1, None, False),
-    # after the drop: one cut per bar again
     ("tools/pyvista.mp4", 4.0, 4, None, False),
     ("engine/exploded-view.mp4", 5.0, 4, "Exploded product view", False),
     ("tools/rust-font-rasterizer.mp4", 4.5, 4, "How a font becomes pixels", False),
     ("edit/super8.mp4", 3.0, 4, None, False),
-    # slowdown: one shot for two bars
     ("engine/skipping-stone.mp4", 1.0, 8, "Skipping stone at dusk", False),
 ]
-GROOVE = TITLE_LEN  # first kick lands where the first shot starts
+GROOVE = TITLE_LEN
 END_AT = GROOVE + sum(s[2] for s in SHOTS) * BEAT
 DUR = END_AT + END_LEN
 
@@ -75,7 +69,6 @@ def timeline():
     return out
 
 
-# ---------------- soundtrack ----------------
 SR = 48000
 N = int(SR * DUR)
 rng = np.random.default_rng(7)
@@ -217,7 +210,7 @@ def impact(t):
     crash(t, 1.3)
 
 
-CHORDS = [[57, 60, 64], [53, 57, 60], [55, 60, 64], [55, 59, 62]]  # Am F C G
+CHORDS = [[57, 60, 64], [53, 57, 60], [55, 60, 64], [55, 59, 62]]
 ROOTS = [45, 41, 36, 43]
 
 
@@ -301,7 +294,6 @@ def soundtrack(path):
     wavfile.write(str(path), SR, (mix.T * 32767).astype(np.int16))
 
 
-# ---------------- picture ----------------
 def ff(args, cwd):
     subprocess.run(["ffmpeg", "-v", "error", "-y", *args], cwd=cwd, check=True)
 

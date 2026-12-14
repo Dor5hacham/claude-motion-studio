@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '19px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 14); g.globalAlpha = 1; };
 
@@ -52,7 +52,6 @@
         if (down && !fallen) {
           const [qx, qy] = topScreen();
           if (Math.hypot(sx - qx, sy - qy) < 55) {
-            // Swipe across the top: tangential speed becomes spin, and the push shoves the tip.
             w = Math.min(160, w + Math.abs(pvx) * 0.004);
             vx += pvx * 0.01; vy += pvy * 0.02;
             theta = Math.min(0.9, theta + 0.004);
@@ -74,7 +73,6 @@
         const d = Math.min(dt, 0.05);
         time += d;
         const h = L.p.height;
-        // Moving the launch spin slider sets the spin of the top that is running now.
         if (L.p.spin !== ls) { ls = L.p.spin; if (!fallen) w = ls; }
         if (!fallen) {
           w = Math.max(0, w - L.p.fric * d * (1 + theta * 2));
@@ -82,13 +80,11 @@
           phi += prec * d;
           nut += (w * 0.35 + 6) * d;
           spinA += w * d;
-          // Slow spin cannot hold the axis up: the lean grows, faster as the spin fades.
           const crit = 26;
           theta += d * (w < crit ? (crit - w) * 0.03 + theta * 0.4 : -0.01 * theta + 0.002);
           theta = Math.max(0.05, theta);
           const lean = theta + Math.sin(nut) * Math.min(0.25, 2.4 / Math.max(6, w)) * theta;
           theta = Math.max(0.05, theta);
-          // Tip rolls sideways along the lean, tracing loops on the table.
           vx += (-Math.sin(phi) * lean * w * 0.9 - vx * 1.2) * d;
           vy += (Math.cos(phi) * lean * w * 0.9 - vy * 1.2) * d;
           if (lean > 1.35) { fallen = 1; theta = 1.45; }
@@ -108,13 +104,11 @@
         const h = L.p.height, rr = h * 0.78;
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.fillStyle = C.navy; g.beginPath(); g.ellipse(CX, CY, TRX, TRY * SQ, 0, 0, Math.PI * 2); g.fill();
-        // Axis frame.
         const ax = Math.sin(lean) * Math.cos(phi), ay = Math.sin(lean) * Math.sin(phi), az = Math.cos(lean);
         const ux = -Math.sin(phi), uy = Math.cos(phi), uz = 0;
         const vxx = ay * uz - az * uy, vyy = az * ux - ax * uz, vzz = ax * uy - ay * ux;
         const dh = h * 0.6;
         const [sx0, sy0] = toScreen(x, y, 0);
-        // Shadow.
         g.fillStyle = '#000'; g.globalAlpha = 0.35; g.beginPath(); g.ellipse(sx0 + ax * dh, sy0 + ay * dh * SQ, rr, rr * SQ, 0, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
         for (let i = 0; i <= NS; i++) {
           const a = spinA + i * Math.PI * 2 / NS, c = Math.cos(a), s = Math.sin(a);
@@ -122,14 +116,12 @@
           const p = toScreen(X, Y, Z); rx[i] = p[0]; ry[i] = p[1];
         }
         const [cx2, cy2] = toScreen(x + ax * dh, y + ay * dh, az * dh);
-        // Cone from the tip to the rim, then the striped disk.
         g.fillStyle = C.amber;
         for (let i = 0; i < NS; i++) { g.beginPath(); g.moveTo(sx0, sy0); g.lineTo(rx[i], ry[i]); g.lineTo(rx[i + 1], ry[i + 1]); g.fill(); }
         for (let i = 0; i < NS; i++) {
           g.fillStyle = i % 4 === 0 ? C.coral : i % 2 ? C.cyan : C.violet;
           g.beginPath(); g.moveTo(cx2, cy2); g.lineTo(rx[i], ry[i]); g.lineTo(rx[i + 1], ry[i + 1]); g.closePath(); g.fill();
         }
-        // Stem.
         const [sx1, sy1] = toScreen(x + ax * h * 1.05, y + ay * h * 1.05, az * h * 1.05);
         g.strokeStyle = C.cream; g.lineWidth = 6; g.lineCap = 'round';
         g.beginPath(); g.moveTo(cx2, cy2); g.lineTo(sx1, sy1); g.stroke();

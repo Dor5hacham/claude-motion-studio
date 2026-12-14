@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '18px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 14); g.globalAlpha = 1; };
   const felt = g => {
@@ -16,11 +16,10 @@
     g.fillStyle = gr; g.fillRect(0, 0, W, H);
   };
 
-  // pip layouts in face coordinates (-1..1)
   const PIPS = [[], [[0, 0]], [[-0.5, -0.5], [0.5, 0.5]], [[-0.5, -0.5], [0, 0], [0.5, 0.5]],
     [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]], [[-0.5, -0.5], [0.5, -0.5], [0, 0], [-0.5, 0.5], [0.5, 0.5]],
     [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0], [0.5, 0], [-0.5, 0.5], [0.5, 0.5]]];
-  const FACE = [1, 6, 2, 5, 3, 4]; // +x,-x,+y,-y,+z,-z
+  const FACE = [1, 6, 2, 5, 3, 4];
 
   EX.add({
     cat: 'play', id: 'w4table-dice-tumble', title: 'Dice you scoop, shake and throw', aka: 'dice roll, tumbling cube, pseudo 3D dice, rotation matrix, settle on a face, craps table toy', tool: 'Canvas 2D + rotation matrices', runs: 'CPU',
@@ -89,7 +88,6 @@
         Q[6] = kz * kx * t - ky * s; Q[7] = kz * ky * t + kx * s; Q[8] = c + kz * kz * t;
         const o = i * 9;
         for (let r = 0; r < 3; r++) for (let cc = 0; cc < 3; cc++) T[r * 3 + cc] = Q[r * 3] * R[o + cc] + Q[r * 3 + 1] * R[o + 3 + cc] + Q[r * 3 + 2] * R[o + 6 + cc];
-        // Gram-Schmidt on columns
         let ax = T[0], ay = T[3], az = T[6], l = Math.hypot(ax, ay, az); ax /= l; ay /= l; az /= l;
         let bx = T[1], by = T[4], bz = T[7]; const dp = ax * bx + ay * by + az * bz; bx -= dp * ax; by -= dp * ay; bz -= dp * az;
         l = Math.hypot(bx, by, bz); bx /= l; by /= l; bz /= l;
@@ -132,7 +130,6 @@
           rotate(i, d);
           if (h[i] > 0 || Math.hypot(vx[i], vy[i]) > 8 || Math.hypot(wx[i], wy[i], wz[i]) > 0.4) moving = true;
         }
-        // die vs die
         for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
           if (Math.abs(h[i] - h[j]) > s * 2) continue;
           const dx = x[j] - x[i], dy = y[j] - y[i], dd = Math.hypot(dx, dy) || 1, m = s * 2.3;
@@ -160,7 +157,6 @@
         }
         for (let i = 0; i < n; i++) order[i] = i;
         const ord = order.slice(0, n).sort((a, b) => y[a] - y[b]);
-        // shadows
         for (let k = 0; k < n; k++) {
           const i = ord[k]; g.globalAlpha = Math.max(0.08, 0.4 - h[i] * 0.003); g.fillStyle = '#000';
           g.beginPath(); g.ellipse(x[i] + h[i] * 0.25, y[i] * CE + s * 0.5, s * 1.5, s * 1.1, 0, 0, 6.283); g.fill();

@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
 
 
@@ -76,14 +76,12 @@
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.fillStyle = C.paper; g.fillRect(PX0, PY0, PX1 - PX0, PY1 - PY0);
         g.drawImage(ink, 0, 0, W, H);
-        // queued ghost path
         if (tail - head > 1) {
           g.strokeStyle = 'rgba(255,90,54,0.35)'; g.lineWidth = 2; g.setLineDash([3, 4]); g.beginPath();
           g.moveTo(penX, penY);
           for (let s = head; s < tail; s++) { const i = s % Q; if (qd[i]) g.lineTo(qx[i], qy[i]); else g.moveTo(qx[i], qy[i]); }
           g.stroke(); g.setLineDash([]);
         }
-        // gantry: rails top and bottom, a bridge that moves in x, a carriage that moves in y
         g.fillStyle = C.navy; g.fillRect(PX0 - 30, PY0 - 22, PX1 - PX0 + 60, 12); g.fillRect(PX0 - 30, PY1 + 10, PX1 - PX0 + 60, 12);
         g.fillStyle = 'rgba(42,40,80,0.6)'; g.fillRect(penX - 9, PY0 - 26, 18, PY1 - PY0 + 52);
         g.fillStyle = '#3a3870'; g.fillRect(penX - 16, PY0 - 30, 32, 20); g.fillRect(penX - 16, PY1 + 6, 32, 20);
@@ -92,7 +90,6 @@
         g.fillStyle = C.amber; g.fillRect(penX - 15, penY - 15 - sh, 30, 30);
         g.fillStyle = INKS[color]; g.beginPath(); g.arc(penX, penY - sh, 6 + lift * 2, 0, Math.PI * 2); g.fill();
         g.strokeStyle = C.cream; g.lineWidth = 2; g.stroke();
-        // labels
         g.textBaseline = 'alphabetic'; g.textAlign = 'right'; g.fillStyle = C.cream; g.font = '600 17px system-ui, sans-serif';
         g.globalAlpha = 0.75; g.fillText('queue ' + (tail - head), W - 10, 32);
         g.textAlign = 'left'; g.fillText(penDown && lift < 0.2 ? 'pen down' : 'pen up', 10, 32);

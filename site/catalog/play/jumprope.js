@@ -34,7 +34,6 @@
       const dust = (x, n) => {
         for (let i = 0; i < n; i++) { dx[di] = x + (Math.random() - 0.5) * 70; dy[di] = GY - 2; dvx[di] = (Math.random() - 0.5) * 90; dvy[di] = -20 - Math.random() * 50; dl[di] = 1; di = (di + 1) % DN; }
       };
-      /** Draws one round figure with its feet at (x, y). */
       const fig = (x, y, col, sx, sy, rot, dir, tuck, hlx, hly, hrx, hry, dizzy) => {
         g.save(); g.translate(x, y); g.rotate(rot); g.scale(sx, sy);
         g.strokeStyle = col; g.lineWidth = 5; g.lineCap = 'round'; g.lineJoin = 'round';
@@ -72,7 +71,6 @@
         g.fill(); g.globalAlpha = 1;
       };
       return (t, dt) => {
-        // small fixed steps keep the jump arc and the trip test the same at any frame rate
         const dd = Math.min(dt, 0.05), ns = Math.ceil(dd / 0.009), lag = 0.45;
         for (let si = 0; si < ns; si++) {
           const d = dd / ns;
@@ -85,7 +83,6 @@
             om += (target - om) * Math.min(1, d * 2.2); limp = Math.max(0, limp - d * 2.2); tilt += (0 - tilt) * Math.min(1, d * 10);
           }
           a += om * d;
-          // jumper
           const air = 2 * Math.sqrt(2 * L.p.jump / G);
           const am = a - lag;
           if (!trip && !manual && hgt <= 0 && om > 0.5) {
@@ -104,7 +101,6 @@
           }
           pop = Math.max(0, pop - d * 4); shake = Math.max(0, shake - d * 3);
         }
-        // hands and rope
         const wob = trip ? Math.sin(tripT * 26) * 5 * Math.exp(-tripT * 3) : 0;
         const droop = limp * 26;
         const hlx = LX + 26 + Math.cos(a) * 5, hly = HY + Math.sin(a) * 11 * (1 - limp) + droop;
@@ -117,7 +113,6 @@
           const ly = Math.min(GY - 2, by + 130 * s) + Math.sin(u * 15 + time * 11) * 7 * s * Math.exp(-tripT * 2.5);
           rx[i] = bx + Math.cos(au) * 6 * s * (1 - limp); ry[i] = cy + (ly - cy) * limp; rz[i] = limp > 0.5 ? 1 : Math.cos(au);
         }
-        // draw
         g.setTransform(1, 0, 0, 1, 0, 0);
         const kx = stage.width / W, ky = stage.height / H;
         g.setTransform(kx, 0, 0, ky, 0, 0);
@@ -137,7 +132,6 @@
         const up = hgt > 0 ? 1 : 0, armY = trip ? -70 : -32 - up * 34;
         fig(JX + tilt * 14, GY - hgt - tilt * 6, C.green, 2 - sq, sq, tilt, 0, trip ? 0.6 : Math.min(1, hgt / 18), -20 - up * 4, armY, 20 + up * 4, armY, trip);
         ropePass(true);
-        // dust
         g.fillStyle = C.cream;
         for (let i = 0; i < DN; i++) {
           if (dl[i] <= 0) continue;
@@ -145,7 +139,6 @@
           g.globalAlpha = Math.max(0, dl[i]) * 0.45; g.beginPath(); g.arc(dx[i], dy[i], 2 + (1 - dl[i]) * 3, 0, TAU); g.fill();
         }
         g.globalAlpha = 1;
-        // stars over the fallen jumper
         if (trip && tripT > 0.25) {
           g.fillStyle = C.amber;
           for (let i = 0; i < 3; i++) {
@@ -155,7 +148,6 @@
             g.fill();
           }
         }
-        // score and hint
         g.setTransform(kx, 0, 0, ky, 0, 0);
         g.textBaseline = 'alphabetic'; g.textAlign = 'center';
         g.fillStyle = trip ? C.coral : C.cream; g.globalAlpha = 0.9;

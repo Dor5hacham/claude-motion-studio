@@ -6,11 +6,10 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '19px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 14); g.globalAlpha = 1; };
 
-  /** Returns true when segment a-b crosses segment c-d. */
   const cross = (ax, ay, bx, by, cx, cy, dx, dy) => {
     const d1 = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
     const d2 = (bx - ax) * (dy - ay) - (by - ay) * (dx - ax);
@@ -60,7 +59,6 @@
       };
       let boost = 0;
       L.regrowAll = () => { for (let i = 1; i < n; i++) grow[i] = 0; boost = 10; };
-      // falling pieces: each piece is a set of segments in local coordinates
       const MP = 24;
       const pieces = [];
       let gust = 0, gustDir = 1;
@@ -88,7 +86,7 @@
       const trail = [];
       stage.addEventListener('pointerdown', e => {
         down = true; [lx, ly] = at(stage, e); cuts = 0; trail.length = 0;
-        try { stage.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+        try { stage.setPointerCapture(e.pointerId); } catch (err) { }
       });
       stage.addEventListener('pointermove', e => {
         if (!down) return;
@@ -118,7 +116,6 @@
           const pg = grow[par[i]];
           if (pg > 0.85 && grow[i] < 1) grow[i] = Math.min(1, grow[i] + d * rate * (1 + dep[i] * 0.2));
         }
-        // layout
         const wind = L.p.wind;
         for (let i = 0; i < n; i++) {
           const w = (Math.sin(t * 1.3 + ph[i]) * 0.5 + Math.sin(t * 0.7) * 0.8) * wind * 0.04 * dep[i] + gust * gustDir * 0.09 * dep[i] * (0.6 + 0.4 * Math.sin(t * 9 + ph[i]));
@@ -130,10 +127,8 @@
           absA[i] = a;
         }
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // pot
         g.fillStyle = C.coral; g.beginPath(); g.moveTo(230, 292); g.lineTo(410, 292); g.lineTo(392, 334); g.lineTo(248, 334); g.closePath(); g.fill();
         g.fillStyle = C.navy; g.fillRect(222, 286, 196, 8);
-        // branches
         g.lineCap = 'round'; g.strokeStyle = C.cream;
         const D = builtDepth;
         for (let i = 0; i < n; i++) {
@@ -141,7 +136,6 @@
           g.globalAlpha = 0.9; g.lineWidth = Math.max(1, (D + 1 - dep[i]) * 1.6);
           g.beginPath(); g.moveTo(x0[i], y0[i]); g.lineTo(x1[i], y1[i]); g.stroke();
         }
-        // leaf clusters at tips that are grown
         g.fillStyle = C.green;
         for (let i = 0; i < n; i++) {
           if (dep[i] < D - 1 || grow[i] < 0.5) continue;
@@ -149,7 +143,6 @@
           g.globalAlpha = 0.75; g.beginPath(); g.arc(x1[i], y1[i], r, 0, 6.283); g.fill();
         }
         g.globalAlpha = 1;
-        // falling pieces
         for (let k = pieces.length - 1; k >= 0; k--) {
           const P = pieces[k];
           P.vy += 420 * d; P.x += P.vx * d; P.y += P.vy * d; P.a += P.va * d; P.life -= d;
@@ -164,7 +157,6 @@
           }
           g.restore();
         }
-        // blade trail
         g.strokeStyle = C.cyan; g.lineWidth = 3;
         for (let q = 0; q + 5 < trail.length; q += 3) {
           trail[q + 2] -= d;
@@ -248,10 +240,8 @@
           fo[i] += (target - fo[i]) * Math.min(1, k * d);
           g.strokeStyle = C.green; g.globalAlpha = 0.7; g.lineWidth = 2.5;
           g.beginPath(); g.moveTo(bxs, bys); g.quadraticCurveTo(bxs, bys - fh[i] * 0.5, tx, ty); g.stroke();
-          // leaf
           g.fillStyle = C.green; g.globalAlpha = 0.5;
           g.beginPath(); g.ellipse(bxs + 7 + sway * 0.2, bys - fh[i] * 0.3, 8, 3, -0.6, 0, 6.283); g.fill();
-          // petals
           const o = EX.ease.back(Math.min(1, Math.max(0, fo[i])));
           const s = fsz[i];
           g.fillStyle = fcol[i]; g.globalAlpha = 0.95;
@@ -264,7 +254,6 @@
           if (fo[i] > 0.3) { g.fillStyle = C.amber; g.globalAlpha = Math.min(1, (fo[i] - 0.3) * 2); g.beginPath(); g.arc(tx, ty, s * 0.28, 0, 6.283); g.fill(); }
           if (fo[i] > 0.9 && Math.random() < d * 0.8) puff(tx, ty, 2);
         }
-        // pollen
         g.fillStyle = C.amber;
         for (let j = 0; j < MPOL; j++) {
           if (pl[j] <= 0) continue;
@@ -272,7 +261,6 @@
           px[j] += pvx[j] * d; py[j] += pvy[j] * d;
           g.globalAlpha = Math.max(0, Math.min(1, pl[j])) * 0.8; g.fillRect(px[j] - 1.5, py[j] - 1.5, 3, 3);
         }
-        // bee
         g.globalAlpha = 1;
         g.fillStyle = C.amber; g.beginPath(); g.ellipse(bx, by, 7, 5, 0, 0, 6.283); g.fill();
         g.fillStyle = C.bg; g.fillRect(bx - 1.5, by - 5, 3, 10);

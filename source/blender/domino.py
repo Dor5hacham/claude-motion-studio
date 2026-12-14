@@ -17,12 +17,12 @@ ARG = argv[1] if len(argv) > 1 else ""
 BAKE_ONLY = ARG == "bake"
 TESTS = [int(x) for x in ARG.split(",")] if ARG and not BAKE_ONLY else []
 FPS, FRAMES = 30, 300
-H, W, T = 1.0, 0.5, 0.16       # domino height, width, thickness
-STEP = 0.52                    # spacing along the path (centre to centre)
-R_OUT, R_IN, PITCH = 8.2, 2.4, 1.55   # spiral outer and inner radius, gap between arms
-TIME_SCALE = 3.3               # rigid body speed-up so the wave crosses the spiral in about 8 s
-NUDGE = 4                      # frame the first domino starts to tip
-REVEAL = (205, 258)            # frames over which the camera cranes up to the top view
+H, W, T = 1.0, 0.5, 0.16
+STEP = 0.52
+R_OUT, R_IN, PITCH = 8.2, 2.4, 1.55
+TIME_SCALE = 3.3
+NUDGE = 4
+REVEAL = (205, 258)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
@@ -49,7 +49,6 @@ sc.world = world
 world.use_nodes = True
 world.node_tree.nodes["Background"].inputs[0].default_value = (0.012, 0.014, 0.03, 1)
 
-# ---- Spiral path: points at equal arc length, from the outer end inward ----
 b = PITCH / (2 * math.pi)
 pts, tans = [], []
 th = 0.0
@@ -64,7 +63,6 @@ while True:
 N = len(pts)
 print("dominoes:", N)
 
-# ---- Materials: one lacquer shared by all, colour from each object's colour ----
 mat = bpy.data.materials.new("Lacquer")
 mat.use_nodes = True
 nt = mat.node_tree
@@ -90,7 +88,6 @@ def palette(t):
     a, c = PALETTE[i], PALETTE[i + 1]
     return tuple(a[k] + (c[k] - a[k]) * f for k in range(3)) + (1.0,)
 
-# ---- Dominoes: one shared mesh, beveled for rendering; physics uses the plain box ----
 bm = bmesh.new()
 bmesh.ops.create_cube(bm, size=1.0)
 for v in bm.verts:
@@ -111,13 +108,11 @@ for i, (p, tng) in enumerate(zip(pts, tans)):
 for poly in dmesh.polygons:
     poly.use_smooth = True
 
-# ---- Floor ----
 bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, -0.25))
 floor = bpy.context.object
 floor.scale = (80, 80, 0.5)
 floor.data.materials.append(floor_mat)
 
-# ---- Rigid bodies ----
 bpy.ops.rigidbody.world_add()
 rbw = sc.rigidbody_world
 rbw.time_scale = TIME_SCALE
@@ -144,7 +139,6 @@ for i, ob in enumerate(dominoes):
     rb.use_deactivation = True
     rb.use_start_deactivated = i > 0
 
-# The nudge: domino 0 is kinematic and tips forward about its bottom front edge, then is released
 d0 = dominoes[0]
 rot0 = d0.rotation_euler.copy()
 pivot = pts[0] + tans[0] * (T / 2)
@@ -162,12 +156,10 @@ d0.keyframe_insert("rigid_body.kinematic", frame=NUDGE + TIP)
 d0.rigid_body.kinematic = False
 d0.keyframe_insert("rigid_body.kinematic", frame=NUDGE + TIP + 1)
 
-# ---- Bake ----
 t0 = time.time()
 bpy.ops.ptcache.bake_all(bake=True)
 print(f"Bake done in {time.time() - t0:.1f}s")
 
-# ---- Read the wave front from the bake: highest index tilted past 25 degrees ----
 front = []
 cos_t = math.cos(math.radians(25))
 last = 0
@@ -176,7 +168,6 @@ for f in range(1, FRAMES + 1):
     j = last
     while j < N and (dominoes[j].matrix_world.to_3x3() @ Vector((0, 0, 1))).z < cos_t:
         j += 1
-    # scan a little further in case one domino stalls without blocking the wave
     k = j
     for m in range(j, min(N, j + 4)):
         if (dominoes[m].matrix_world.to_3x3() @ Vector((0, 0, 1))).z < cos_t:
@@ -209,8 +200,6 @@ def along(s):
 
 fs = smooth(front, 0.06)
 print("wave front every 30 frames:", [round(fs[i]) for i in range(0, FRAMES, 30)])
-# Opening: low behind the first domino, easing back and up while the first ones fall.
-# Middle: a slow high three-quarter orbit around the spiral, aimed between the centre and the wave front.
 p0, t0v = pts[0], tans[0]
 out0 = Vector((p0.x, p0.y, 0)).normalized()
 LOW_C = p0 - t0v * 3.4 + out0 * 0.9 + Vector((0, 0, 1.75))
@@ -250,7 +239,6 @@ for f in range(FRAMES):
     cam_d.dof.aperture_fstop = 5.6 + 10 * u
     cam_d.dof.keyframe_insert("aperture_fstop", frame=f + 1)
 
-# ---- Lights: low warm key for long shadows, cool rim, soft top fill ----
 def sun(name, rot, color, strength, angle):
     d = bpy.data.lights.new(name, "SUN"); d.color = color; d.energy = strength; d.angle = math.radians(angle)
     o = bpy.data.objects.new(name, d); sc.collection.objects.link(o)
@@ -261,7 +249,6 @@ sun("Rim", (70, 0, 60), (0.45, 0.65, 1.0), 1.6, 8)
 fill = bpy.data.lights.new("Fill", "AREA"); fill.size = 20; fill.energy = 900; fill.color = (0.7, 0.75, 1.0)
 fo = bpy.data.objects.new("Fill", fill); sc.collection.objects.link(fo); fo.location = (0, 0, 14)
 
-# ---- Render ----
 if TESTS:
     for f in TESTS:
         sc.frame_set(f)

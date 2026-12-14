@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const cl = x => x < 0 ? 0 : x > 1 ? 1 : x;
   const sm = x => { x = cl(x); return x * x * (3 - 2 * x); };
@@ -44,7 +44,6 @@
         if (sh > 0) { g.globalAlpha = Math.min(0.8, sh); g.fillStyle = C.bg; g.fill(); }
         g.globalAlpha = 0.55; g.strokeStyle = C.bg; g.stroke(); g.globalAlpha = 1;
       };
-      /** Turns the polygon q about the line (x0,y0)-(x1,y1) by e half turns and draws it. */
       const flap = (q, x0, y0, x1, y1, e, cf, cb, sb) => {
         const th = cl(e) * Math.PI, co = Math.cos(th), si = Math.sin(th);
         const dx = x1 - x0, dy = y1 - y0, ln = Math.hypot(dx, dy), ux = dx / ln, uy = dy / ln;
@@ -54,7 +53,6 @@
         }
         poly(tmp, q.length, co > 0 ? cf : cb, co > 0 ? 0.45 * (1 - co) : sb + (0.45 - sb) * (1 + co));
       };
-      /** Draws a triangle that moves from a to b. */
       const morph = (a, b, e, col, sh) => { for (let i = 0; i < 6; i++) tmp[i] = a[i] + (b[i] - a[i]) * e; poly(tmp, 6, col, sh); };
       const TRI_BASE = [-1, 0, 1, 0, 0, 1], TRI_TOP = [-1, 0, 0, -1, 1, 0];
       const DIA = [0, 0, 0.5, 0.5, 0, 1, -0.5, 0.5], F2L = [0, 0, -1, 0, -0.5, 0.5], F2R = [0, 0, 1, 0, 0.5, 0.5];
@@ -130,7 +128,6 @@
         const a = L.p.size, sc = key(SCL, p), e5 = sm(p - 4);
         const lift = flapT < 1.6 ? Math.sin(Math.PI * flapT / 1.6) * 0.16 * e5 : 0;
         const bob = Math.sin(time * 1.8) * 0.02 * e5 + Math.sin(time * 1.3) * 0.008;
-        // ground shadow
         g.globalAlpha = 0.35 - lift; g.fillStyle = '#000';
         g.beginPath(); g.ellipse(320, CY + 1.12 * a + 8, a * (0.9 - 0.3 * sm(p - 0.5) - lift), 7, 0, 0, 6.2832); g.fill(); g.globalAlpha = 1;
         g.save();
@@ -139,7 +136,6 @@
         g.lineWidth = 1.2 / (a * sc); g.lineJoin = 'round';
         drawPaper(tint);
         g.restore();
-        // scrubber
         const kx = TX0 + (TX1 - TX0) * p / STEPS;
         g.lineCap = 'round'; g.lineWidth = 4;
         g.globalAlpha = 0.25; g.strokeStyle = C.cream; g.beginPath(); g.moveTo(TX0, TY); g.lineTo(TX1, TY); g.stroke();
@@ -151,7 +147,6 @@
         }
         g.globalAlpha = 1; g.fillStyle = C.cream; g.beginPath(); g.arc(kx, TY, drag ? 12 : 10, 0, 6.2832); g.fill();
         g.fillStyle = C.bg; g.beginPath(); g.arc(kx, TY, 3.5, 0, 6.2832); g.fill();
-        // labels
         const done = p >= STEPS - 0.02, k = p <= 0.001 ? 0 : Math.min(STEPS, Math.ceil(p - 0.001));
         g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.font = '600 20px system-ui, sans-serif';
         g.globalAlpha = 0.9; g.fillStyle = tint; g.fillText(k + ' / ' + STEPS, 14, 30);

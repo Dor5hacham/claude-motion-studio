@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '19px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 14); g.globalAlpha = 1; };
 
@@ -41,20 +41,17 @@
       stage.addEventListener('pointercancel', up);
       return (t, dt) => {
         const d = Math.min(dt, 0.05); time += d;
-        // after a drag the handle glides back to its idle path instead of jumping there
         if (!down) { const e = Math.min(1, d * 1.5); hx += (130 + Math.sin(time * 0.5) * 50 - hx) * e; hy += (318 + Math.sin(time * 0.9) * 6 - hy) * e; }
         const hvx = d > 0 ? cap((hx - phx) / d) : 0, hvy = d > 0 ? cap((hy - phy) / d) : 0; phx = hx; phy = hy;
         const gust = L.p.gust * (Math.sin(time * 1.3) * 0.6 + Math.sin(time * 3.7 + 1) * 0.4) * (0.5 + 0.5 * Math.sin(time * 0.31));
         gustV = gust;
         const wind = 40 + L.p.wind * 260 * (1 + gust);
-        // air speed seen by the kite
         const ax = wind - vx, ay = -vy;
         const aspd = Math.hypot(ax, ay);
         vx += ax * 1.6 * d; vy += ay * 1.6 * d;
-        vy -= aspd * 2.1 * d;   // lift grows with air speed
-        vy += 160 * d;          // gravity
+        vy -= aspd * 2.1 * d;
+        vy += 160 * d;
         kx += vx * d; ky += vy * d;
-        // line constraint
         const len = L.p.line;
         let dx = kx - hx, dy = ky - hy, dist = Math.hypot(dx, dy) || 1;
         let taut = 0;
@@ -63,7 +60,6 @@
           kx = hx + nx * len; ky = hy + ny * len;
           const rv = (vx - hvx) * nx + (vy - hvy) * ny;
           if (rv > 0) { vx -= rv * nx; vy -= rv * ny; }
-          // pulling the handle away gives a burst of air speed, which turns into climb
           const pull = -((hvx) * nx + (hvy) * ny);
           if (pull > 0 && kx > hx + 10) vy -= Math.min(pull, 900) * 0.9 * d * 4;
           taut = 1; dx = kx - hx; dy = ky - hy; dist = len;
@@ -74,14 +70,12 @@
         if (kx > W - 18) { kx = W - 18; vx = -Math.abs(vx) * 0.3; }
         const target = (Math.atan2(dy, dx) + Math.PI / 2) * 0.6 + Math.sin(time * 6) * 0.08 * (0.3 + L.p.gust);
         ang += (target - ang) * Math.min(1, d * 6);
-        // tail Verlet
         const n = L.p.tail | 0;
         const ca = Math.cos(ang), sa = Math.sin(ang);
         const bx = kx - sa * 28, by = ky + ca * 28;
         tx[0] = bx; ty[0] = by;
         const seg = 9;
         for (let i = 1; i <= n; i++) {
-          // air drag pulls each node toward the wind velocity, plus a travelling flutter wave
           const awy = Math.sin(time * 8 - i * 0.6) * wind * 0.45;
           tvx[i] += (wind - tvx[i]) * 5 * d; tvy[i] += ((awy - tvy[i]) * 5 + 120) * d;
           tox[i] = tx[i]; toy[i] = ty[i]; tx[i] += tvx[i] * d; ty[i] += tvy[i] * d;
@@ -94,9 +88,7 @@
           }
         }
         if (d > 0) for (let i = 1; i <= n; i++) { tvx[i] = (tx[i] - tox[i]) / d; tvy[i] = (ty[i] - toy[i]) / d; }
-        // unused nodes wait at the tail end, so a longer tail grows out smoothly
         for (let i = n + 1; i < MT; i++) { tx[i] = tx[n]; ty[i] = ty[n]; tvx[i] = tvx[n]; tvy[i] = tvy[n]; }
-        // draw
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.strokeStyle = C.cyan; g.lineWidth = 1.5;
         for (let i = 0; i < SN; i++) {
@@ -106,14 +98,11 @@
           g.beginPath(); g.moveTo(sx[i], sy[i]); g.lineTo(sx[i] + sl[i] * (0.6 + L.p.wind), sy[i]); g.stroke();
         }
         g.globalAlpha = 1;
-        // ground
         g.fillStyle = C.navy; g.fillRect(0, H - 8, W, 8);
-        // line with sag when slack
         const slack = Math.max(0, 1 - dist / len);
         const mx = (hx + kx) / 2, my = (hy + ky) / 2 + (taut ? 6 : 6 + slack * 120);
         g.strokeStyle = C.cream; g.globalAlpha = 0.8; g.lineWidth = 1.4;
         g.beginPath(); g.moveTo(hx, hy); g.quadraticCurveTo(mx, my, kx, ky); g.stroke(); g.globalAlpha = 1;
-        // tail
         g.strokeStyle = C.amber; g.lineWidth = 2;
         g.beginPath(); g.moveTo(tx[0], ty[0]); for (let i = 1; i <= n; i++) g.lineTo(tx[i], ty[i]); g.stroke();
         for (let i = 2; i <= n; i += 2) {
@@ -122,13 +111,11 @@
           g.beginPath(); g.moveTo(0, 0); g.lineTo(-4, -6); g.lineTo(4, -6); g.closePath(); g.moveTo(0, 0); g.lineTo(-4, 6); g.lineTo(4, 6); g.closePath(); g.fill();
           g.restore();
         }
-        // kite
         g.save(); g.translate(kx, ky); g.rotate(ang);
         g.fillStyle = C.coral; g.beginPath(); g.moveTo(0, -30); g.lineTo(22, -6); g.lineTo(0, 28); g.closePath(); g.fill();
         g.fillStyle = C.amber; g.beginPath(); g.moveTo(0, -30); g.lineTo(-22, -6); g.lineTo(0, 28); g.closePath(); g.fill();
         g.strokeStyle = C.navy; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -30); g.lineTo(0, 28); g.moveTo(-22, -6); g.lineTo(22, -6); g.stroke();
         g.restore();
-        // handle
         g.fillStyle = C.cream; g.beginPath(); g.arc(hx, hy, down ? 9 : 7, 0, Math.PI * 2); g.fill();
         g.strokeStyle = C.coral; g.lineWidth = 2; g.beginPath(); g.arc(hx, hy, 13, 0, Math.PI * 2); g.stroke();
         hint(g, 'drag the handle to fly the kite');
@@ -272,7 +259,6 @@
       stage.addEventListener('pointerleave', () => { lx = -1; });
       return (t, dt) => {
         const d = Math.min(dt, 0.05); time += d;
-        // spread and fade the wind grid
         const fade = Math.exp(-d * 2.2);
         for (let y = 0; y < GY; y++) for (let x = 0; x < GX; x++) {
           const k = y * GX + x;

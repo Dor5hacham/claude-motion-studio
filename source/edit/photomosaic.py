@@ -69,10 +69,9 @@ mid = [decode(p, (256, 144)) for p in paths]
 low = [np.stack([cv2.resize(f, (64, 36), interpolation=cv2.INTER_AREA) for f in m]) for m in mid]
 print("library", len(paths), "clips,", sum(len(m) for m in mid), "frames")
 
-# ---- matching on 3x3 average colors ----
 feat, keys = [], []
 for ci, lo in enumerate(low):
-    for fi in range(0, len(lo) - 60, 2):         # leave 2 s so a tile can keep playing
+    for fi in range(0, len(lo) - 60, 2):
         feat.append(cv2.resize(lo[fi], (3, 3), interpolation=cv2.INTER_AREA).astype(np.float32).ravel())
         keys.append((ci, fi))
 feat = np.array(feat)
@@ -80,8 +79,6 @@ target = decode(TARGET[0], (W, H), TARGET[1], 1)[0]
 cells = cv2.resize(target, (GX * 3, GY * 3), interpolation=cv2.INTER_AREA).astype(np.float32)
 cellf = cells.reshape(GY, 3, GX, 3, 3).transpose(0, 2, 1, 3, 4).reshape(GY * GX, 27)
 d = (cellf ** 2).sum(1)[:, None] - 2 * cellf @ feat.T + (feat ** 2).sum(1)[None, :]
-# Greedy pick in random cell order; each use of a clip makes it a little more
-# expensive, so the whole library shows up instead of a few best matches.
 clip_of = np.array([k[0] for k in keys])
 use = np.zeros(len(paths))
 pen = 0.05 * np.median(d)
@@ -90,7 +87,7 @@ for c in rng.permutation(len(cellf)):
     pick[c] = int(np.argmin(d[c] + pen * use[clip_of]))
     use[clip_of[pick[c]]] += 1
 print("tiles per clip:", sorted(use.astype(int).tolist()))
-assign = [keys[k] for k in pick]                 # per cell: (clip, start frame)
+assign = [keys[k] for k in pick]
 cellmean = cellf.reshape(-1, 9, 3).mean(1)
 tilemean = feat[pick].reshape(-1, 9, 3).mean(1)
 offset = ((cellmean - tilemean) * 0.7).reshape(GY, GX, 3)
@@ -125,7 +122,7 @@ def ease(a, b, x):
 BOLD = fonts.pil_font("display", 34)
 SMALL = fonts.pil_font("display", 20)
 CREAM = (244, 239, 230)
-FULL_C = np.array([GX * TW / 2, GY * TH / 2])                  # mosaic center in mosaic px
+FULL_C = np.array([GX * TW / 2, GY * TH / 2])
 FOC_C = np.array([(FOCUS[0] + 0.5) * TW, (FOCUS[1] + 0.5) * TH])
 
 enc = subprocess.Popen([
@@ -139,10 +136,10 @@ enc_in = enc.stdin
 for f in range(NOUT):
     t = f / FPS
     p = ease(1.0, 5.6, t)
-    z = 40 ** (1 - p)                                          # scale: mosaic px -> screen px
-    center = FOC_C + (FULL_C - FOC_C) * p                      # mosaic point at the screen center
+    z = 40 ** (1 - p)
+    center = FOC_C + (FULL_C - FOC_C) * p
     frame = np.zeros((H, W, 3), np.float32)
-    x0m, y0m = center[0] - W / 2 / z, center[1] - H / 2 / z    # visible mosaic rectangle
+    x0m, y0m = center[0] - W / 2 / z, center[1] - H / 2 / z
     x1m, y1m = center[0] + W / 2 / z, center[1] + H / 2 / z
     for cy in range(max(0, int(y0m // TH)), min(GY, int(y1m // TH) + 1)):
         for cx in range(max(0, int(x0m // TW)), min(GX, int(x1m // TW) + 1)):
@@ -157,7 +154,7 @@ for f in range(NOUT):
             ax1, ay1 = min(sx1, W), min(sy1, H)
             if ax1 > ax0 and ay1 > ay0:
                 frame[ay0:ay1, ax0:ax1] = img[ay0 - sy0:ay1 - sy0, ax0 - sx0:ax1 - sx0]
-            if z > 3:                                          # thin seams while tiles are big
+            if z > 3:
                 g = max(1, int(z / 12))
                 frame[max(sy0, 0):min(sy1, H), max(sx0, 0):max(sx0, 0) + g] *= 0.25
                 frame[max(sy0, 0):max(sy0, 0) + g, max(sx0, 0):min(sx1, W)] *= 0.25

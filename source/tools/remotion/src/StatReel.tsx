@@ -28,7 +28,6 @@ const MONO = '"Cascadia Mono", Consolas, monospace';
 
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 
-// Slow drifting colour blobs behind everything.
 const Background: React.FC = () => {
   const frame = useCurrentFrame();
   const blob = (color: string, x: number, y: number, r: number, phase: number) => {
@@ -64,7 +63,6 @@ const Background: React.FC = () => {
   );
 };
 
-// One word that springs up from behind a mask.
 const Word: React.FC<{ text: string; delay: number; color?: string }> = ({ text, delay, color = C.cream }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();

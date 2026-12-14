@@ -6,9 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Pointer position in stage design pixels. */
   const pos = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
-  /** Squared distance from point (px, py) to the segment (ax, ay)-(bx, by). */
   const segD2 = (px, py, ax, ay, bx, by) => {
     const ex = bx - ax, ey = by - ay, l = ex * ex + ey * ey || 1;
     let s = ((px - ax) * ex + (py - ay) * ey) / l; s = s < 0 ? 0 : s > 1 ? 1 : s;
@@ -37,7 +35,6 @@
       const scramble = () => { for (const m of mirrors) { m.a = R() * Math.PI; m.w = (R() < 0.5 ? -1 : 1) * (0.25 + R() * 0.35); } };
       scramble();
       L.scramble = scramble;
-      // each crystal sits on a path between two mirrors, so all three can be lit at once
       const targets = [{ x: 300, y: 75, lit: 0, hit: false }, { x: 488, y: 152, lit: 0, hit: false }, { x: 398, y: 264, lit: 0, hit: false }];
       const src = { x: 34, y: 120 };
       let aim = 0.3, idle = 9, drag = null, hover = null, cheer = 0;
@@ -79,8 +76,7 @@
       return (t, dt) => {
         const d = Math.min(dt, 0.05);
         idle += d;
-        if (idle > 5 && cheer < 0.01) for (const m of mirrors) m.a += m.w * L.p.spin * d; // drift when idle, hold a solved puzzle
-        // trace the beam
+        if (idle > 5 && cheer < 0.01) for (const m of mirrors) m.a += m.w * L.p.spin * d;
         const B = L.p.bounces | 0;
         let x = src.x + Math.cos(aim) * 18, y = src.y + Math.sin(aim) * 18, dx = Math.cos(aim), dy = Math.sin(aim), last = null;
         px[0] = x; py[0] = y; np = 1;
@@ -116,14 +112,12 @@
         }
         cheer = litN === 3 ? Math.min(1, cheer + d * 2) : Math.max(0, cheer - d * 2);
 
-        // room
         g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.strokeStyle = C.violet; g.globalAlpha = 0.09; g.lineWidth = 1; g.beginPath();
         for (let i = 40; i < W; i += 40) { g.moveTo(i, 0); g.lineTo(i, H); }
         for (let j = 40; j < H; j += 40) { g.moveTo(0, j); g.lineTo(W, j); }
         g.stroke(); g.globalAlpha = 1;
-        // dust motes glow where the beam passes
         g.fillStyle = C.cream;
         for (let i = 0; i < ND; i++) {
           qx[i] += Math.sin(t * 0.4 + qp[i]) * d * 7; qy[i] += d * (3 + (i % 5));
@@ -134,7 +128,6 @@
           g.globalAlpha = 0.07 + a * 0.9; const s = 1.2 + a * 1.6; g.fillRect(qx[i] - s / 2, qy[i] - s / 2, s, s);
         }
         g.globalAlpha = 1;
-        // crystals
         for (const tg of targets) {
           const s = 12 + tg.lit * 4 + cheer * 3 * Math.sin(t * 8);
           if (tg.lit > 0.02) {
@@ -146,7 +139,6 @@
           g.fillStyle = tg.lit > 0.5 ? C.green : C.navy; g.fill();
           g.strokeStyle = tg.lit > 0.5 ? C.cream : C.violet; g.lineWidth = 2; g.stroke();
         }
-        // mirrors
         g.lineCap = 'round';
         for (const m of mirrors) {
           const hx = Math.cos(m.a) * m.len / 2, hy = Math.sin(m.a) * m.len / 2;
@@ -158,12 +150,10 @@
           g.strokeStyle = C.cream; g.lineWidth = 4; g.stroke();
           g.fillStyle = C.cyan; g.beginPath(); g.arc(m.x, m.y, 3.5, 0, 7); g.fill();
         }
-        // emitter
         g.save(); g.translate(src.x, src.y); g.rotate(aim);
         g.fillStyle = C.navy; g.strokeStyle = C.violet; g.lineWidth = 2; g.fillRect(-18, -10, 32, 20); g.strokeRect(-18, -10, 32, 20);
         g.fillStyle = C.coral; g.fillRect(12, -5, 7, 10);
         g.restore();
-        // beam
         g.globalCompositeOperation = 'lighter'; g.lineJoin = 'round';
         g.beginPath(); g.moveTo(px[0], py[0]); for (let i = 1; i < np; i++) g.lineTo(px[i], py[i]);
         const gw = L.p.glow * (1 + 0.06 * Math.sin(t * 47));
@@ -180,7 +170,6 @@
           g.globalAlpha = Math.min(1, sl[i] * 3); g.fillRect(sx[i] - 1, sy[i] - 1, 2.2, 2.2);
         }
         g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-        // score
         g.font = '600 16px system-ui, sans-serif'; g.textAlign = 'right'; g.textBaseline = 'top';
         g.fillStyle = litN === 3 ? C.green : C.cream; g.globalAlpha = litN === 3 ? 1 : 0.75;
         g.fillText(litN === 3 ? 'all three crystals lit' : 'crystals lit ' + litN + ' / 3', W - 40, 12);
@@ -209,17 +198,14 @@
       const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
       const scene = mk(), lit = mk(), mask = mk();
       const sg = scene.getContext('2d'), lg = lit.getContext('2d'), mg = mask.getContext('2d');
-      const GY = 262; // ground line
-      // paint the hidden forest once
+      const GY = 262;
       {
         const sky = sg.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, C.navy); sky.addColorStop(1, C.violet);
         sg.fillStyle = sky; sg.fillRect(0, 0, W, H); sg.fillStyle = C.navy; sg.globalAlpha = 0.78; sg.fillRect(0, 0, W, H); sg.globalAlpha = 1;
         sg.fillStyle = C.cream; for (let i = 0; i < 90; i++) { sg.globalAlpha = 0.3 + R() * 0.6; sg.fillRect(R() * W, R() * 200, 1.5, 1.5); }
         sg.globalAlpha = 1;
-        // far hills
         sg.fillStyle = C.violet; sg.globalAlpha = 0.35; sg.beginPath(); sg.moveTo(0, H);
         for (let x = 0; x <= W; x += 16) sg.lineTo(x, 190 - EX.noise(x * 0.008, 4) * 70); sg.lineTo(W, H); sg.fill(); sg.globalAlpha = 1;
-        // trees
         const trees = [[40, 26], [150, 20], [285, 30], [410, 22], [515, 28], [615, 20]];
         for (const [tx, tw] of trees) {
           sg.fillStyle = C.navy; sg.fillRect(tx - tw / 2, 60, tw, GY - 50); sg.fillStyle = C.amber; sg.globalAlpha = 0.3; sg.fillRect(tx - tw / 2, 60, tw, GY - 50); sg.globalAlpha = 1;
@@ -231,14 +217,12 @@
           }
           sg.globalAlpha = 1;
         }
-        // ground
         sg.fillStyle = C.navy; sg.beginPath(); sg.moveTo(0, H);
         for (let x = 0; x <= W; x += 10) sg.lineTo(x, GY + (EX.noise(x * 0.02, 1) - 0.5) * 18); sg.lineTo(W, H); sg.fill();
         sg.fillStyle = C.green; sg.globalAlpha = 0.22; sg.fill(); sg.globalAlpha = 1;
         sg.strokeStyle = C.green; sg.lineWidth = 1.5;
         for (let i = 0; i < 260; i++) { const x = R() * W, y = GY + 4 + R() * (H - GY); sg.globalAlpha = 0.4 + R() * 0.4; sg.beginPath(); sg.moveTo(x, y); sg.lineTo(x + (R() - 0.5) * 6, y - 6 - R() * 8); sg.stroke(); }
         sg.globalAlpha = 1;
-        // mushrooms, flowers, rocks
         for (let i = 0; i < 9; i++) {
           const x = 20 + R() * 600, y = GY + 20 + R() * 70, s = 5 + R() * 6;
           sg.fillStyle = C.cream; sg.fillRect(x - s * 0.25, y - s, s * 0.5, s);
@@ -247,7 +231,6 @@
         }
         for (let i = 0; i < 14; i++) { const x = R() * W, y = GY + 10 + R() * 85; sg.fillStyle = i % 2 ? C.cyan : C.amber; sg.beginPath(); sg.arc(x, y, 2.6, 0, 7); sg.fill(); }
         for (let i = 0; i < 6; i++) { const x = R() * W, y = GY + 30 + R() * 60; sg.fillStyle = C.cream; sg.globalAlpha = 0.28; sg.beginPath(); sg.ellipse(x, y, 16 + R() * 12, 8 + R() * 5, 0, Math.PI, 0); sg.fill(); sg.globalAlpha = 1; }
-        // a small tent with a sign
         sg.fillStyle = C.amber; sg.beginPath(); sg.moveTo(470, 300); sg.lineTo(505, 245); sg.lineTo(540, 300); sg.fill();
         sg.fillStyle = C.navy; sg.beginPath(); sg.moveTo(497, 300); sg.lineTo(505, 270); sg.lineTo(513, 300); sg.fill();
         sg.fillStyle = C.navy; sg.fillRect(196, 262, 4, 34); sg.fillRect(176, 252, 46, 18);
@@ -297,7 +280,6 @@
         let f = 1 - bat * (0.35 + 0.15 * Math.sin(t * 33));
         if (EX.noise(t * 5, 2.5) > 0.7 - bat * 0.12) f *= 1 - bat * 0.85;
         f = Math.max(0.04, f);
-        // critters react to the beam
         let found = 0;
         const sa = Math.sin(aim), ca = Math.cos(aim);
         for (let i = 0; i < n; i++) {
@@ -321,20 +303,16 @@
         }
         allT = found === n ? allT + d : 0;
         if (allT > 4) { reset(); allT = 0; }
-        // light mask: three soft cones added together, fading with distance
         mg.globalCompositeOperation = 'source-over'; mg.clearRect(0, 0, W, H);
         mg.globalCompositeOperation = 'lighter'; mg.fillStyle = fall;
         for (const k of [1.25, 1, 0.78]) { mg.globalAlpha = 0.34 * f; cone(mg, half * k); }
         mg.globalAlpha = 1; mg.globalCompositeOperation = 'source-over';
-        // lit layer: scene plus critters, cut by the mask
         lg.globalCompositeOperation = 'source-over'; lg.drawImage(scene, 0, 0);
         for (let i = 0; i < n; i++) drawCritter(lg, crit[i], t);
         lg.globalCompositeOperation = 'destination-in'; lg.drawImage(mask, 0, 0); lg.globalCompositeOperation = 'source-over';
-        // the dark
         g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.globalAlpha = 0.05; g.drawImage(scene, 0, 0); g.globalAlpha = 1;
-        // eyes in the dark
         for (let i = 0; i < n; i++) {
           const c = crit[i];
           if (Math.sin(t * 1.3 + c.ph * 3) > 0.93) continue;
@@ -347,7 +325,6 @@
         }
         g.globalAlpha = 1;
         g.drawImage(lit, 0, 0);
-        // warm haze and dust in the beam
         g.globalCompositeOperation = 'lighter';
         g.fillStyle = haze; g.globalAlpha = f; cone(g, half);
         g.fillStyle = C.cream;
@@ -358,13 +335,11 @@
           g.globalAlpha = 0.5 * f; g.fillRect(mx[i], my[i], 1.6, 1.6);
         }
         g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-        // the flashlight
         g.save(); g.translate(O.x, O.y); g.rotate(aim);
         g.fillStyle = C.navy; g.strokeStyle = C.violet; g.lineWidth = 2;
         g.fillRect(-10, -9, 40, 18); g.strokeRect(-10, -9, 40, 18);
         g.fillStyle = C.amber; g.globalAlpha = 0.5 + 0.5 * f; g.fillRect(30, -11, 6, 22);
         g.restore(); g.globalAlpha = 1;
-        // score
         g.font = '600 16px system-ui, sans-serif'; g.textAlign = 'right'; g.textBaseline = 'top';
         g.fillStyle = found === n ? C.green : C.cream; g.globalAlpha = 0.85;
         g.fillText(found === n ? 'all ' + n + ' critters spotted' : 'spotted ' + found + ' of ' + n, W - 14, 12);
@@ -388,7 +363,7 @@
     setup(stage, L) {
       const g = stage.getContext('2d');
       stage.style.touchAction = 'none';
-      const AX = 190, AP = 104; // optical axis and lens half height
+      const AX = 190, AP = 104;
       let ox = 110, lx = 330, idle = 9, drag = 0;
       const drawCandle = (ctx, h, flick) => {
         ctx.fillStyle = C.cream; ctx.fillRect(-7, -h * 0.62, 14, h * 0.62);
@@ -418,12 +393,11 @@
           lx += (tx - lx) * Math.min(1, d * 2);
         }
         const flick = Math.sin(t * 13) * 1.2 + Math.sin(t * 29) * 0.8;
-        const fy = AX - hO - flick * 0.5; // flame tip, where the rays start
+        const fy = AX - hO - flick * 0.5;
         const u = lx - ox, v = Math.abs(u - f) < 0.5 ? 1e6 : 1 / (1 / f - 1 / u), m = -v / u;
 
         g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // bench and focal marks
         g.strokeStyle = C.violet; g.globalAlpha = 0.5; g.lineWidth = 1; g.setLineDash([6, 6]);
         g.beginPath(); g.moveTo(0, AX); g.lineTo(W, AX); g.stroke(); g.setLineDash([]);
         g.fillStyle = C.violet; g.globalAlpha = 0.9; g.font = '600 13px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'top';
@@ -432,7 +406,6 @@
           g.fillRect(x - 1, AX - 6, 2, 12); g.fillText(lab, x, AX + 9);
         }
         g.globalAlpha = 1;
-        // rays: one fan from the flame tip, bent at the lens
         g.globalCompositeOperation = 'lighter';
         g.beginPath();
         for (let i = 0; i < n; i++) {
@@ -443,7 +416,6 @@
         g.strokeStyle = C.amber; g.globalAlpha = 0.16; g.lineWidth = 5; g.stroke();
         g.globalAlpha = 0.55; g.lineWidth = 1.4; g.stroke();
         g.setLineDash([2, 20]); g.lineDashOffset = -t * 140; g.strokeStyle = C.cream; g.globalAlpha = 0.9; g.lineWidth = 2.6; g.stroke(); g.setLineDash([]);
-        // virtual image: dashed back extensions
         if (v < 0 && v > -2000) {
           g.beginPath();
           for (let i = 0; i < n; i++) {
@@ -454,12 +426,10 @@
           g.setLineDash([4, 6]); g.strokeStyle = C.cyan; g.globalAlpha = 0.3; g.lineWidth = 1; g.stroke(); g.setLineDash([]);
         }
         g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-        // candle glow and the candle itself
         g.globalCompositeOperation = 'lighter'; g.fillStyle = C.amber; g.globalAlpha = 0.12 + 0.03 * Math.sin(t * 17);
         g.beginPath(); g.arc(ox, fy + hO * 0.15, 26, 0, 7); g.fill();
         g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
         g.save(); g.translate(ox, AX); drawCandle(g, hO, flick); g.restore();
-        // the image
         const ix = lx + v, sm = Math.max(-6, Math.min(6, m));
         let label;
         if (Math.abs(v) > 3000) label = 'image at infinity: candle sits on the focal point';
@@ -470,14 +440,12 @@
           label = (v > 0 ? 'real image, upside down, ' : 'virtual image, upright, ') + Math.abs(m).toFixed(1) + 'x';
           if (ix < 0 || ix > W) label += ' (off screen)';
         }
-        // the lens
         const bulge = Math.max(4, Math.min(18, 1500 / f));
         g.beginPath(); g.moveTo(lx, AX - AP);
         g.quadraticCurveTo(lx + bulge * 2, AX, lx, AX + AP); g.quadraticCurveTo(lx - bulge * 2, AX, lx, AX - AP);
         g.fillStyle = C.cyan; g.globalAlpha = drag === 1 ? 0.4 : 0.25; g.fill();
         g.globalAlpha = 1; g.strokeStyle = C.cyan; g.lineWidth = 2; g.stroke();
         g.fillStyle = C.cyan; g.fillRect(lx - 1, AX + AP + 4, 2, H - AX - AP - 34);
-        // readout
         g.font = '600 16px system-ui, sans-serif'; g.textAlign = 'right'; g.textBaseline = 'top';
         g.fillStyle = v > 0 ? C.amber : C.cyan; g.globalAlpha = 0.9;
         g.fillText(label, W - 14, 12);

@@ -7,20 +7,15 @@
   const { C } = EX;
   const W = 640, H = 360;
 
-  /** Hex color to [r, g, b]. */
   const rgb = hex => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
 
-  /**
-   * Drag-to-spin state shared by every card: yaw and pitch with inertia, friction and a slow idle drift.
-   * onTap(x, y, shift) runs when the pointer goes down and up without moving.
-   */
   const spinner = (stage, onTap) => {
     const s = { yaw: 0.6, pitch: 0.45, vy: 0.5, vp: 0, down: false, idle: 0.35, rest: 0.45 };
     let lx = 0, ly = 0, sx = 0, sy = 0, lt = 0, moved = 0;
     const pos = e => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
     stage.addEventListener('pointerdown', e => {
       const [x, y] = pos(e); lx = sx = x; ly = sy = y; lt = performance.now(); moved = 0; s.down = true; s.vy = 0; s.vp = 0;
-      try { stage.setPointerCapture(e.pointerId); } catch (err) { /* capture is optional */ }
+      try { stage.setPointerCapture(e.pointerId); } catch (err) { }
     });
     stage.addEventListener('pointermove', e => {
       if (!s.down) return;
@@ -48,10 +43,6 @@
     return s;
   };
 
-  /**
-   * Tiny flat-shaded renderer. Push vertices with v(), close a face with face(); flush() rotates,
-   * culls back faces, sorts far to near and fills each face with lambert plus specular light.
-   */
   const renderer = cap => {
     const vx = new Float32Array(cap * 4), vy = new Float32Array(cap * 4), vz = new Float32Array(cap * 4);
     const fs = new Int32Array(cap + 1), fn = new Float32Array(cap * 3), fc = new Float32Array(cap * 3), ftag = new Int32Array(cap);
@@ -61,7 +52,6 @@
     const byDepth = (a, b) => dep[a] - dep[b];
     R.begin = () => { R.nv = 0; R.nf = 0; fs[0] = 0; };
     R.v = (x, y, z) => { vx[R.nv] = x; vy[R.nv] = y; vz[R.nv] = z; R.nv++; };
-    /** Closes a face from the vertices pushed since the last face; (nx, ny, nz) is its outward normal. */
     R.face = (nx, ny, nz, r, g, b, tag) => {
       const i = R.nf; fn[i * 3] = nx; fn[i * 3 + 1] = ny; fn[i * 3 + 2] = nz; fc[i * 3] = r; fc[i * 3 + 1] = g; fc[i * 3 + 2] = b; ftag[i] = tag; R.nf++; fs[R.nf] = R.nv;
     };
@@ -107,7 +97,6 @@
       }
       R.drawn = m;
     };
-    /** Face index (drawn order) under a screen point, or -1. */
     R.pick = (x, y) => {
       for (let o = R.drawn - 1; o >= 0; o--) {
         let inside = false;
@@ -128,7 +117,6 @@
     g.fillStyle = C.cream; g.globalAlpha = 0.45; g.fillText(text, 14, H - 14); g.globalAlpha = 1;
   };
 
-  // ---------------------------------------------------------------- 1. Voxel island
   EX.add({
     cat: 'play', id: 'spin-island', title: 'Pocket voxel island', aka: 'voxel terrain, floating island, turntable diorama, block world, height map',
     tool: 'Canvas 2D + own 3D projection', runs: 'CPU',
@@ -162,10 +150,9 @@
         if (tag >= 0) extra[tag] = Math.min(6, extra[tag] + 1);
       });
       S.pitch = 0.6; S.rest = 0.6; S.idle = 0.3;
-      const U = 0.42, HH = 0.32; // block width and height in world units
+      const U = 0.42, HH = 0.32;
       const cWater = rgb(C.cyan), cDeep = [24, 96, 140], cSand = [226, 196, 128], cGrass = rgb(C.green), cDirt = [120, 82, 56], cRock = [140, 134, 150], cSnow = rgb(C.cream);
       const colFor = (k, h) => (k >= 6 ? cSnow : k >= 4 ? cRock : k <= L.p.sea + 0.6 ? cSand : k === h - 1 ? cGrass : cDirt);
-      // pushes a vertical side quad on cell (x, z), direction (dx, dz), from y0 to y1 (in blocks)
       const side = (x, z, dx, dz, y0, y1, c, tag) => {
         const cx = (x - N / 2 + 0.5) * U, cz = (z - N / 2 + 0.5) * U, h = U / 2, a = y0 * HH, b = y1 * HH;
         if (dx !== 0) { const px = cx + dx * h; R.v(px, a, cz - h); R.v(px, b, cz - h); R.v(px, b, cz + h); R.v(px, a, cz + h); }
@@ -188,10 +175,9 @@
         g.fillStyle = sky; g.fillRect(0, 0, W, H);
         R.lx = -0.6; R.ly = 0.9; R.lz = 0.4; R.amb = 0.35; R.dif = 0.75; R.spec = 0.15; R.pow = 12; R.D = 10; R.f = 450; R.cy = H / 2 + 6;
         R.begin();
-        const yc = -1.6 * HH; // drop the whole island a little so it sits in the frame
+        const yc = -1.6 * HH;
         for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) {
           const i = z * N + x, h = hgt[i] + extra[i], wet = h <= sea, tp = top[i];
-          // top face
           const cx = (x - N / 2 + 0.5) * U, cz = (z - N / 2 + 0.5) * U, hu = U / 2, y = tp * HH + yc;
           R.v(cx - hu, y, cz - hu); R.v(cx + hu, y, cz - hu); R.v(cx + hu, y, cz + hu); R.v(cx - hu, y, cz + hu);
           const ct = wet ? (sea - h > 1.2 ? cDeep : cWater) : colFor(h - 1, h);
@@ -212,7 +198,6 @@
     },
   });
 
-  // ---------------------------------------------------------------- 2. Twisty cube
   EX.add({
     cat: 'play', id: 'spin-twisty', title: 'Twisty cube toy', aka: 'cube puzzle, layer twist, 3x3 puzzle cube, scramble and solve, quarter turns',
     tool: 'Canvas 2D + own 3D projection', runs: 'CPU',
@@ -238,11 +223,9 @@
       for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) {
         if (!x && !y && !z) continue;
         const p = [x, y, z];
-        // local face f = axis * 2 + (sign < 0 ? 1 : 0); sticker color if that face is outside
         const col = [0, 1, 2, 3, 4, 5].map(f => (p[f >> 1] === (f & 1 ? -1 : 1) ? f : -1));
         cubies.push({ p, m: [1, 0, 0, 0, 1, 0, 0, 0, 1], col });
       }
-      /** Rotates vector v (3 numbers, in place) about axis a by angle th. */
       const rot = (v, a, th) => {
         const c = Math.cos(th), s = Math.sin(th);
         if (a === 0) { const y = v[1] * c - v[2] * s, z = v[1] * s + v[2] * c; v[1] = y; v[2] = z; }
@@ -259,10 +242,9 @@
       L.scramble = () => { for (let i = 0; i < 18; i++) queue.push(randMove()); };
       L.solve = () => {
         queue.length = 0;
-        // the twist in progress still finishes, so undo it first
         if (cur && cur.rec) { cur.rec = false; queue.push({ a: cur.a, l: cur.l, dir: -cur.dir, rec: false }); }
         for (let i = hist.length - 1; i >= 0; i--) queue.push({ a: hist[i].a, l: hist[i].l, dir: -hist[i].dir, rec: false });
-        hist.length = 0; idleT = 0; pause = 3; // hold the solved cube for a moment before idle twists resume
+        hist.length = 0; idleT = 0; pause = 3;
       };
       const finish = mv => {
         const v = [0, 0, 0];
@@ -276,7 +258,6 @@
           }
         }
         if (mv.rec) {
-          // a move followed by its inverse cancels out of the history
           const last = hist[hist.length - 1];
           if (last && last.a === mv.a && last.l === mv.l && last.dir === -mv.dir) hist.pop(); else hist.push({ a: mv.a, l: mv.l, dir: mv.dir });
         }
@@ -285,7 +266,6 @@
         const tag = R.pick(x, y);
         if (tag < 0) return;
         const c = cubies[(tag / 6) | 0], f = tag % 6, a = f >> 1, sg = f & 1 ? -1 : 1;
-        // the face normal in cube space is column a of the orientation matrix times sg
         const n = [c.m[a] * sg, c.m[3 + a] * sg, c.m[6 + a] * sg];
         const wa = Math.abs(n[0]) > 0.5 ? 0 : Math.abs(n[1]) > 0.5 ? 1 : 2, ws = n[wa] > 0 ? 1 : -1;
         if (queue.length < 6) queue.push({ a: wa, l: c.p[wa], dir: -ws * (shift ? -1 : 1), rec: true });
@@ -302,7 +282,6 @@
         }
         let ang = 0;
         if (cur) {
-          // a long solve speeds up so it never takes more than a few seconds
           prog += d * L.p.speed * (cur.rec ? 1 : Math.max(1, queue.length / 12));
           if (prog >= 1) { finish(cur); cur = null; } else ang = cur.dir * Math.PI / 2 * EX.ease.inOut(prog);
         }
@@ -335,7 +314,6 @@
     },
   });
 
-  // ---------------------------------------------------------------- 3. Extruded block letters
   const FONT = {
     S: [' ####', '#    ', '#    ', ' ### ', '    #', '    #', '#### '],
     P: ['#### ', '#   #', '#   #', '#### ', '#    ', '#    ', '#    '],
@@ -390,7 +368,6 @@
       const E = [0, 0, 0], V = [0, 0, 0], NN = [0, 0, 0];
       const cr = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
       let fc = 1, fs = 0, jy = 0, lcx = 0;
-      // letter transform: flip about the letter's own center on the x axis, then lift by the hop
       const put = (x, y, z) => { const yy = y * fc - z * fs, zz = y * fs + z * fc; R.v(x, yy + jy, zz); };
       return (t, dt) => {
         const d = Math.min(dt, 0.05);

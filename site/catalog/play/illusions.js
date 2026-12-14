@@ -6,19 +6,17 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Pointer position in stage design pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const pt = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, txt, x, y, align) => { g.globalAlpha = 0.6; g.fillStyle = C.cream; g.font = '17px system-ui, sans-serif'; g.textAlign = align || 'left'; g.fillText(txt, x, y); g.globalAlpha = 1; g.textAlign = 'left'; };
-  /** The control button with this label on the card that holds el. @returns {HTMLButtonElement | null} */
+  /** @returns {HTMLButtonElement | null} */
   const btn = (el, label) => {
     const card = el.closest('.ex'); let hit = null;
     if (card) card.querySelectorAll('.ctl button').forEach(b => { if (b.textContent === label) hit = b; });
     return hit;
   };
-  // state follows the highlighted buttons, so Replay keeps what the buttons show
   const isOn = (el, label) => { const b = btn(el, label); return !!b && b.classList.contains('on'); };
 
-  // ---------- 1. Wagon wheel stroboscope ----------
   EX.add({
     cat: 'play', id: 'illus-wagon', title: 'Wagon wheel stroboscope', aka: 'wagon wheel effect, stroboscopic effect, temporal aliasing, backwards spinning wheel, helicopter blades on camera',
     tool: 'Canvas 2D + sampled time', runs: 'CPU',
@@ -52,7 +50,6 @@
       };
       stage.onpointerup = stage.onpointercancel = () => { if (drag >= 0) { w = Math.max(-20, Math.min(40, dragW)); drag = -1; } };
       L.state = st;
-      /** Draws a wheel at angle a, smeared over span radians. */
       const wheel = (cx, a, span, n, mark, samples) => {
         g.strokeStyle = C.cream; g.lineWidth = 4; g.globalAlpha = 1;
         g.beginPath(); g.arc(cx, WY, R, 0, 7); g.stroke();
@@ -72,22 +69,18 @@
       };
       return (t, dt) => {
         const d = Math.min(dt, 0.05), n = L.p.spokes | 0, fps = L.p.fps;
-        // a wheel left at rest starts its slow speed-up again after a moment
         if (!auto && drag < 0 && Math.abs(w) < 0.2) { idle += d; if (idle > 1.5) { auto = true; autoT = 0; } } else idle = 0;
         if (auto) { autoT += d; w = 6 * (0.5 - 0.5 * Math.cos(autoT * 0.35)); }
         if (drag < 0) th += w * 2 * Math.PI * d;
         const wNow = drag >= 0 ? dragW : w;
-        // camera: one still per 1/fps s, taken at the exact frame time
         const k = Math.floor(t * fps);
         if (k !== camK) { camK = k; camTh = th - wNow * 2 * Math.PI * (t - k / fps); camW = wNow; }
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.fillStyle = C.navy; g.fillRect(W / 2, 0, W / 2, H);
-        // the eye blurs over one display frame, so the left wheel does not alias on the screen itself
         const eye = wNow * 2 * Math.PI * d;
         wheel(WX[0], th - eye, eye, n, st.mark, Math.min(14, 1 + Math.ceil(Math.abs(eye) * 30)));
         const span = camW * 2 * Math.PI * L.p.shutter / fps;
         wheel(WX[1], camTh, span, n, st.mark, Math.min(14, 1 + Math.ceil(Math.abs(span) * 30)));
-        // apparent speed: the step per frame, folded into one spoke gap
         const gap = 2 * Math.PI / n;
         let step = (camW * 2 * Math.PI / fps) % gap; if (step > gap / 2) step -= gap; if (step < -gap / 2) step += gap;
         const seen = step * fps / (2 * Math.PI);
@@ -105,7 +98,6 @@
     ],
   });
 
-  // ---------- 2. Stepping feet ----------
   EX.add({
     cat: 'play', id: 'illus-feet', title: 'Stepping feet', aka: 'stepping feet illusion, Anstis footsteps, contrast-dependent speed, stop-and-go blocks',
     tool: 'Canvas 2D', runs: 'CPU',
@@ -129,12 +121,10 @@
       const BH = 34, Y1 = 128, Y2 = 198;
       return (t, dt) => {
         const d = Math.min(dt, 0.05), sw = L.p.stripe, c = L.p.contrast;
-        // block length is a whole number of stripe pairs, so both edges meet the same stripe color at once
         const BW = 2 * sw * Math.max(1, Math.round(68 / (2 * sw)));
         x = (x + L.p.speed * d) % (W + BW);
         if (!down) target = st.hide ? W : Math.max(0, target - 260 * d);
         wipe += (target - wipe) * Math.min(1, d * 14);
-        // mid grey everywhere, then stripes pushed toward dark and light
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.globalAlpha = 0.5; g.fillStyle = C.cream; g.fillRect(0, 0, W, H);
         for (let sx = 0, i = 0; sx < W; sx += sw, i++) {
@@ -159,7 +149,6 @@
     ],
   });
 
-  // ---------- 3. Motion binding ----------
   EX.add({
     cat: 'play', id: 'illus-binding', title: 'Hidden diamond', aka: 'motion binding, aperture problem, Lorenceau diamond, occluded shape motion, amodal completion',
     tool: 'Canvas 2D', runs: 'CPU',
@@ -224,7 +213,6 @@
     ],
   });
 
-  // ---------- 4. Lilac chaser ----------
   EX.add({
     cat: 'play', id: 'illus-lilac', title: 'Lilac chaser', aka: 'Pac-Man illusion, green afterimage, Troxler fading, negative afterimage ring',
     tool: 'Canvas 2D', runs: 'CPU',
@@ -247,7 +235,6 @@
       const bake = b => {
         soft = b; sg.clearRect(0, 0, S, S);
         const gr = sg.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
-        // solid core that shrinks as the soft edge grows; the edge fades out over a wider ring
         const s0 = 0.42 * (1 - b), s1 = 0.44 + 0.5 * b;
         gr.addColorStop(0, C.violet); gr.addColorStop(s0, C.violet); gr.addColorStop((s0 + s1) / 2, 'rgba(122,92,255,0.55)'); gr.addColorStop(s1, 'rgba(122,92,255,0)'); gr.addColorStop(1, 'rgba(122,92,255,0)');
         sg.fillStyle = gr; sg.fillRect(0, 0, S, S);

@@ -52,7 +52,6 @@
       return (t, dt) => {
         const d = Math.min(dt, 0.05), p = L.p;
         time += d; idle += d; st += d;
-        // The laser dot plays by itself when nobody moves it.
         if (idle > 2.5) {
           if (!auto) { auto = true; dart(false); }
           aT += d;
@@ -100,7 +99,6 @@
         squash = Math.max(0, squash - d * 4); flash = Math.max(0, flash - d * 2.5);
         faceS = lerp(faceS, face, Math.min(1, d * 16));
 
-        // Room.
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.globalAlpha = 0.6; g.fillStyle = C.navy; g.fillRect(0, 282, W, H - 282);
         g.globalAlpha = 0.15; g.fillStyle = C.cream; g.fillRect(0, 281, W, 2);
@@ -109,7 +107,6 @@
         for (let i = 0; i < ND; i++) if (dl[i] > 0) { dl[i] -= d * 2.2; g.globalAlpha = Math.max(0, dl[i]) * 0.35; g.beginPath(); g.arc(dpx[i], dpy[i] - (1 - dl[i]) * 12, 3 + (1 - dl[i]) * 9, 0, 6.2832); g.fill(); }
         g.globalAlpha = 1;
 
-        // Cat, drawn facing right in its own space with the feet at the origin.
         g.save();
         g.translate(x, FY - y); g.scale(Math.abs(faceS) < 0.06 ? 0.06 : faceS, 1); g.scale(1 + squash * 0.16, 1 - squash * 0.22);
         g.translate(0, -40); g.rotate(pitch * wAir); g.translate(0, 40);
@@ -120,14 +117,12 @@
         let hdx = cx + 18 - wSit * 6 + wCr * 8 + wAir * 6, hdy = cy - 20 - wSit * 8 + wCr * 12 + wAir * 10;
         let lvx = (lx - x) * face - hdx, lvy = ly - (FY - y + hdy);
         const ln = Math.hypot(lvx, lvy) || 1; lvx /= ln; lvy /= ln; hdx += lvx * 3; hdy += lvy * 3;
-        // Tail.
         const ws = state === 0 ? 3 + Math.min(lsp, 300) / 50 : 6, s1 = Math.sin(time * ws), s2 = Math.sin(time * ws - 1.1), low = Math.max(wAir, wCr);
         const tbx = hx - 16, tby = hy - 4;
         const tmx = tbx + lerp(-24, -28, low), tmy = tby + lerp(-14 + s1 * 6, wAir > wCr ? -2 : 2, low);
         const ttx = tmx + lerp(-6 + s2 * (16 + wSit * 12), -24, low), tty = tmy + lerp(-28, -5 + s2 * 7, low);
         g.strokeStyle = C.amber; g.lineWidth = 9; g.beginPath(); g.moveTo(tbx, tby); g.quadraticCurveTo(tmx, tmy, ttx, tty); g.stroke();
         g.fillStyle = C.coral; g.beginPath(); g.arc(ttx, tty, 4.5, 0, 6.2832); g.fill();
-        // Legs: the far pair first, then the body, then the near pair.
         const mv = state === 1 ? Math.min(1, Math.abs(vx) / 80) : 0, br = state === 4 ? 14 : 0;
         for (let pass = 1; pass >= 0; pass--) {
           const ph = walk + pass * Math.PI, off = pass ? -7 : 0;
@@ -141,7 +136,6 @@
             for (let i = 1; i <= 3; i++) { const u = i / 4, bx = lerp(hx, cx, u), by = lerp(hy, cy, u); g.beginPath(); g.moveTo(bx + nx * 9, by + ny * 9); g.lineTo(bx + nx * 19, by + ny * 19); g.stroke(); }
           }
         }
-        // Head.
         const et = -31 + wCr * 9;
         g.fillStyle = C.amber;
         g.beginPath(); g.moveTo(hdx - 15, hdy - 9); g.lineTo(hdx - 11, hdy + et); g.lineTo(hdx - 1, hdy - 16); g.fill();
@@ -164,7 +158,6 @@
         g.globalAlpha = 1;
         g.restore();
 
-        // Laser beam and dot.
         g.globalAlpha = 0.12; g.strokeStyle = C.coral; g.lineWidth = 2; g.beginPath(); g.moveTo(320, -20); g.lineTo(lx, ly); g.stroke();
         g.fillStyle = C.coral;
         g.globalAlpha = 0.18; g.beginPath(); g.arc(lx, ly, 17, 0, 6.2832); g.fill();
@@ -216,7 +209,6 @@
         time += d; stock += d;
         let cnt = 0; for (let i = 0; i < N; i++) if (ob[i].live && ob[i].on) cnt++;
         if (cnt < p.count && stock > 0.9) {
-          // Try a few places and keep the one farthest from the things already on the shelf.
           stock = 0; let bx = 320, bd = -1;
           for (let j = 0; j < 8; j++) {
             const qx = 90 + rnd() * 470; let md = 1e9;
@@ -258,7 +250,6 @@
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.globalAlpha = 0.6; g.fillStyle = C.navy; g.fillRect(0, FL, W, H - FL); g.globalAlpha = 1;
         g.lineCap = 'round'; g.lineJoin = 'round';
-        // Cat behind the shelf line: tail, body, head.
         const bob = walking ? Math.sin(time * 16) * 2.5 : 0, hy = SH - 66 + bob;
         g.strokeStyle = C.amber; g.lineWidth = 9; g.beginPath(); g.moveTo(cx - 22, SH - 8); g.quadraticCurveTo(cx - 40, SH + 22, cx - 30 + Math.sin(time * 3.2) * 12, SH + 48); g.stroke();
         g.fillStyle = C.amber; g.beginPath(); g.ellipse(cx, SH - 25, 30, 27, 0, 0, 6.2832); g.fill();
@@ -274,9 +265,7 @@
         }
         g.fillStyle = C.cream; g.beginPath(); g.ellipse(cx, hy + 10, 9, 6, 0, 0, 6.2832); g.fill();
         g.fillStyle = C.coral; g.beginPath(); g.arc(cx, hy + 6, 2.3, 0, 6.2832); g.fill();
-        // Shelf.
         g.fillStyle = C.cream; g.globalAlpha = 0.9; g.fillRect(50, SH, 540, 9); g.globalAlpha = 0.35; g.fillRect(90, SH + 9, 6, 26); g.fillRect(544, SH + 9, 6, 26); g.globalAlpha = 1;
-        // Things.
         for (let i = 0; i < N; i++) {
           const o = ob[i]; if (!o.live) continue;
           g.save(); g.translate(o.x, o.y); g.rotate(o.a); g.globalAlpha = Math.max(0, Math.min(1, o.fade * 2));
@@ -285,7 +274,6 @@
           g.restore();
         }
         g.globalAlpha = 1;
-        // Paw.
         const o2 = tgt >= 0 ? ob[tgt] : null, px2 = lerp(cx + 15, o2 ? o2.x - 2 : cx + 15, ext), py2 = lerp(SH - 7, o2 ? o2.y - o2.h * 0.25 : SH - 7, ext);
         g.strokeStyle = C.amber; g.lineWidth = 11; g.beginPath(); g.moveTo(cx + 13, SH - 30); g.lineTo(px2, py2); g.stroke();
         g.fillStyle = C.cream; g.beginPath(); g.arc(px2, py2, 5.5, 0, 6.2832); g.fill();

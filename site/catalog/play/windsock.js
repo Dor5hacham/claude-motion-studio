@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
 
   EX.add({
@@ -29,7 +29,6 @@
       stage.style.touchAction = 'none';
       const rnd = EX.rng(41);
       const GY = 330, PX = 320, PY = 92, KT = 9, GR = 420;
-      // cloth strips: 0 is the sock, 1 and 2 are flags
       const mk = (n, ax, ay, len, w0, w1, bands, ca, cb, ph) => ({
         n, ax, ay, len, w0, w1, bands, ca, cb, ph,
         x: new Float32Array(n), y: new Float32Array(n), vx: new Float32Array(n), vy: new Float32Array(n),
@@ -41,7 +40,6 @@
         mk(9, 566, 196, 66, 24, 24, 3, C.cyan, C.violet, 3.1),
       ];
       for (const s of strips) for (let i = 0; i < s.n; i++) { s.x[i] = s.ax + i * s.len / (s.n - 1) * 0.6; s.y[i] = s.ay + i * s.len / (s.n - 1) * 0.8; }
-      // wind state: target direction and pull, eased wind vector
       let dx = 1, dy = -0.05, pull = 1, wx = 0, wy = 0, touched = false, down = false, mx = PX + 150, my = PY, lull = 0, autoFlip = 0;
       const NS = 90;
       const sx = new Float32Array(NS), sy = new Float32Array(NS), sk = new Float32Array(NS);
@@ -61,7 +59,6 @@
       stage.addEventListener('pointercancel', up);
       L.flip = () => { dx = -dx; touched = true; };
       L.lull = () => { lull = 2.6; };
-      // gust factor at a place and time, about 1 on average
       const gustAt = (x, t) => 1 + L.p.gust * (1.7 * (EX.noise(x * 0.004 - t * 0.55, t * 0.23, 5.5) - 0.5) + 0.9 * (EX.noise(t * 1.9, x * 0.01, 9.5) - 0.5));
       const step = (s, h, t, wt) => {
         const n = s.n, seg = s.len / (n - 1), wsp = Math.hypot(wx, wy);
@@ -77,7 +74,6 @@
           const rx = lx - s.vx[i], ry = ly - s.vy[i];
           const rn = rx * nx + ry * ny, rt = rx * tx + ry * ty;
           axial += lx * tx + ly * ty;
-          // travelling flutter wave, stronger toward the free end and in gusty air
           const fl = wsp * 4.2 * (0.35 + L.p.gust) * u * Math.sin(i * 0.85 - t * om + s.ph) + wsp * 2.4 * L.p.gust * (EX.noise(i * 0.4 - t * 3.1, s.ph, t * 0.7) - 0.5);
           const an = (6 * rn + fl) / wt, atg = 1.3 * rt / wt;
           s.vx[i] += (an * nx + atg * tx) * h; s.vy[i] += (an * ny + atg * ty + GR) * h;
@@ -88,7 +84,6 @@
           const ex = s.x[i] - s.x[i - 1], ey = s.y[i] - s.y[i - 1], d = Math.hypot(ex, ey) || 1e-4, f = (d - seg) / d;
           if (i === 1 || k === 4) { s.x[i] -= ex * f; s.y[i] -= ey * f; }
           else { s.x[i] -= ex * f * 0.5; s.y[i] -= ey * f * 0.5; s.x[i - 1] += ex * f * 0.5; s.y[i - 1] += ey * f * 0.5; }
-          // cloth does not fold flat on itself: keep every second point apart
           if (i > 1 && k < 4) {
             const bx = s.x[i] - s.x[i - 2], by = s.y[i] - s.y[i - 2], bd = Math.hypot(bx, by) || 1e-4;
             if (bd < seg * 1.6) { const bf = (bd - seg * 1.6) / bd * (i === 2 ? 1 : 0.5); s.x[i] -= bx * bf; s.y[i] -= by * bf; if (i > 2) { s.x[i - 2] += bx * bf; s.y[i - 2] += by * bf; } }
@@ -98,7 +93,6 @@
           if (s.y[i] > GY - 2) s.y[i] = GY - 2;
           s.vx[i] = (s.x[i] - s.qx[i]) / h * 0.998; s.vy[i] = (s.y[i] - s.qy[i]) / h * 0.998;
         }
-        // the sock fills when air flows along it
         const want = EX.clamp01(axial / (n - 1) / 85);
         s.fill += (want - s.fill) * Math.min(1, h * 5);
       };
@@ -121,13 +115,11 @@
           g.beginPath(); g.moveTo(edge[i * 4], edge[i * 4 + 1]); g.lineTo(edge[i * 4 + 4], edge[i * 4 + 5]); g.lineTo(edge[i * 4 + 6], edge[i * 4 + 7]); g.lineTo(edge[i * 4 + 2], edge[i * 4 + 3]);
           g.closePath(); g.fill(); g.stroke();
         }
-        // soft shade along one edge so the cloth reads as a tube or a fold
         g.strokeStyle = C.bg; g.globalAlpha = 0.28; g.lineWidth = isSock ? 5 : 2;
         g.beginPath();
         for (let i = 0; i < n; i++) { const x = edge[i * 4] * 0.8 + edge[i * 4 + 2] * 0.2, y = edge[i * 4 + 1] * 0.8 + edge[i * 4 + 3] * 0.2; if (i) g.lineTo(x, y); else g.moveTo(x, y); }
         g.stroke(); g.globalAlpha = 1;
         if (isSock) {
-          // hoop at the mouth and the open tail
           g.strokeStyle = C.cream; g.lineWidth = 3;
           g.beginPath(); g.moveTo(edge[0], edge[1]); g.lineTo(edge[2], edge[3]); g.stroke();
           const e = (n - 1) * 4;
@@ -142,7 +134,6 @@
       };
       return (t, dt) => {
         const d = Math.max(1e-4, Math.min(dt, 0.05));
-        // with no input the wind turns round by itself every few seconds
         if (!touched) { autoFlip += d; if (autoFlip > 7) { autoFlip = 0; dx = -dx; } dy = -0.12 + 0.2 * Math.sin(t * 0.4); }
         if (lull > 0) lull -= d;
         const calm = lull > 0.8 ? 0 : lull > 0 ? 1.9 : 1;
@@ -155,7 +146,6 @@
         const wsp = Math.hypot(wx, wy);
 
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // air streaks
         g.strokeStyle = C.cream; g.lineWidth = 1.5; g.lineCap = 'round';
         for (let i = 0; i < NS; i++) {
           const gf = gustAt(sx[i], t) * sk[i];
@@ -167,7 +157,6 @@
           g.beginPath(); g.moveTo(sx[i], sy[i]); g.lineTo(sx[i] - ux * 0.07 - 1, sy[i] - uy * 0.07); g.stroke();
         }
         g.globalAlpha = 1;
-        // ground, runway lights and grass that leans with the wind
         g.fillStyle = C.navy; g.fillRect(0, GY, W, H - GY);
         g.strokeStyle = C.green; g.lineWidth = 1.5;
         for (let i = 0; i < NG; i++) {
@@ -179,7 +168,6 @@
         g.globalAlpha = 1;
         pole(strips[1].ax, strips[1].ay - 14, 2.5); pole(strips[2].ax, strips[2].ay - 13, 2.5); pole(PX, PY - 20, 4);
         drawStrip(strips[1], false); drawStrip(strips[2], false); drawStrip(strips[0], true);
-        // drag arrow: where the wind blows and how hard
         if (down) {
           const ex = mx - PX, ey = my - PY, el = Math.hypot(ex, ey) || 1, ux = ex / el, uy = ey / el;
           g.strokeStyle = C.amber; g.fillStyle = C.amber; g.lineWidth = 2; g.globalAlpha = 0.9;
@@ -187,7 +175,6 @@
           g.beginPath(); g.moveTo(mx, my); g.lineTo(mx - ux * 14 - uy * 7, my - uy * 14 + ux * 7); g.lineTo(mx - ux * 14 + uy * 7, my - uy * 14 - ux * 7); g.closePath(); g.fill();
           g.globalAlpha = 1;
         }
-        // readout
         g.fillStyle = C.cream; g.textBaseline = 'alphabetic'; g.textAlign = 'left';
         g.globalAlpha = 0.9; g.font = '600 22px system-ui, sans-serif';
         g.fillText(Math.round(wsp / KT) + ' kt', 14, 30);

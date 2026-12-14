@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '17px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 12, 22); g.globalAlpha = 1; };
 
@@ -78,12 +78,10 @@
         if (sx >= 1) commit();
 
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // frame
         g.fillStyle = '#3a2a1e';
         g.fillRect(X0 - 46, TOP - 16, 18, H - TOP + 16); g.fillRect(X1 + 28, TOP - 16, 18, H - TOP + 16);
         g.fillStyle = '#5a4030';
         g.fillRect(X0 - 50, TOP - 12, X1 - X0 + 100, 12);
-        // woven cloth, newest row at the fell, older rows roll down toward the cloth beam
         const sh = 1 - beat;
         for (let r = row - 1, y = FELL + rh * (1 - sh) * 0.5; r >= 0 && y < H; r--, y += rh) {
           const k = r % MAXR, n = rowN[k], w = (X1 - X0) / n;
@@ -95,7 +93,6 @@
           }
           g.globalAlpha = 0.25; g.fillStyle = '#000'; g.fillRect(X0, y + rh - 1, X1 - X0, 1); g.globalAlpha = 1;
         }
-        // warp threads through the heddles
         const beatY = FELL - 30 + beat * 26;
         g.lineWidth = Math.max(1.2, cw * 0.4);
         for (let i = 0; i < N; i++) {
@@ -108,17 +105,14 @@
           if (flash === i && flashT > 0) { g.globalAlpha = flashT; g.strokeStyle = '#fff'; g.beginPath(); g.moveTo(x, TOP); g.lineTo(x, FELL); g.stroke(); }
         }
         g.globalAlpha = 1;
-        // heddle shafts
         g.fillStyle = C.navy;
         g.fillRect(X0 - 20, HED - 14 - 10 * lift, X1 - X0 + 40, 5);
         g.fillRect(X0 - 20, HED + 12 + 8 * lift, X1 - X0 + 40, 5);
-        // reed / beater
         g.fillStyle = '#6b4e38';
         g.fillRect(X0 - 24, beatY - 3, X1 - X0 + 48, 6);
         g.globalAlpha = 0.3; g.fillStyle = C.cream;
         for (let x = X0; x < X1; x += 6) g.fillRect(x, beatY - 8, 1, 5);
         g.globalAlpha = 1;
-        // current weft in the shed and the shuttle
         const sxPix = dir > 0 ? X0 + sx * (X1 - X0) : X1 - sx * (X1 - X0);
         const wy = FELL - 6;
         g.strokeStyle = PAL[weftOf(row)]; g.lineWidth = Math.max(2, rh * 0.6);
@@ -128,7 +122,6 @@
         g.beginPath(); g.moveTo(26, 0); g.quadraticCurveTo(6, -9, -26, -5); g.lineTo(-26, 5); g.quadraticCurveTo(6, 9, 26, 0); g.fill();
         g.fillStyle = PAL[weftOf(row)]; g.fillRect(-12, -3, 18, 6);
         g.restore();
-        // labels
         g.globalAlpha = 0.7; g.fillStyle = C.cream; g.font = '14px system-ui, sans-serif'; g.textAlign = 'right';
         g.fillText(['plain weave', 'twill', 'satin', 'diamond'][p] + '  row ' + row, W - 12, 22);
         g.globalAlpha = 1;
@@ -193,7 +186,6 @@
       return (t, dt) => {
         const d = Math.min(dt, 0.05);
         if ((L.p.width | 0) !== N) restart();
-        // knit new stitches
         if (hold > 0) { hold -= d; if (hold <= 0) restart(); }
         else {
           acc += d * L.p.speed;
@@ -203,7 +195,6 @@
           }
         }
         const last = Math.min(rows + 1, MR - 1);
-        // Verlet step
         const s = 1 - L.p.stretch * 0.85, gy = 700 * d * d, DG = CS * Math.SQRT2;
         for (let j = 1; j <= last; j++) for (let i = 0; i <= N; i++) {
           const a = id(i, j), vx = (px[a] - ox[a]) * 0.98, vy = (py[a] - oy[a]) * 0.98;
@@ -215,13 +206,11 @@
             if (i < N) solve(id(i, j), id(i + 1, j), CS, s);
             if (j < last) { solve(id(i, j), id(i, j + 1), CS, s); if (i < N) { solve(id(i, j), id(i + 1, j + 1), DG, s * 0.5); solve(id(i + 1, j), id(i, j + 1), DG, s * 0.5); } }
           }
-          // each row stays below the row above it, so a hard pull cannot fold the knit over itself or over the bar
           for (let j = 1; j <= last; j++) for (let i = 0; i <= N; i++) { const a = id(i, j), lim = py[id(i, j - 1)] + 3; if (py[a] < lim) py[a] = lim; }
           if (grab >= 0) { px[grab] = mx; py[grab] = my; ox[grab] = mx; oy[grab] = my; }
         }
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.fillStyle = '#6b4e38'; g.fillRect(x0 - 30, TOPY - 8, N * CS + 60, 9);
-        // stitches: each is a V from the two top corners to the bottom middle
         g.lineCap = 'round'; g.lineWidth = 5.5;
         for (let j = 0; j <= rows && j < MR - 1; j++) {
           const n = j < rows ? N : k;
@@ -237,7 +226,6 @@
           }
         }
         g.globalAlpha = 1;
-        // needles and yarn at the working stitch
         if (hold <= 0) {
           const j = Math.min(rows, MR - 2), a = id(Math.min(k, N), j + 1);
           const nx = px[a], ny = py[a];

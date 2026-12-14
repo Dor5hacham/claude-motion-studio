@@ -61,11 +61,11 @@ def ease(a, b, x):
 def band(t):
     """Lower and upper brightness threshold at time t (seconds)."""
     lo = 1.0
-    lo -= 0.45 * ease(0.8, 1.8, t)          # mask preview widens to 0.55
-    lo -= 0.37 * ease(2.3, 3.6, t)          # rows: sweep down to 0.18
-    lo += 0.30 * ease(3.6, 4.4, t)          # back up to 0.48
-    lo -= 0.24 * ease(4.6, 5.6, t)          # columns: down to 0.24
-    lo += 0.76 * ease(5.9, 6.7, t)          # close the band
+    lo -= 0.45 * ease(0.8, 1.8, t)
+    lo -= 0.37 * ease(2.3, 3.6, t)
+    lo += 0.30 * ease(3.6, 4.4, t)
+    lo -= 0.24 * ease(4.6, 5.6, t)
+    lo += 0.76 * ease(5.9, 6.7, t)
     return lo, 0.985
 
 
@@ -100,7 +100,7 @@ for n in range(NOUT):
     lum = img.astype(np.float32) @ np.array([0.299, 0.587, 0.114], np.float32) / 255
     lo, hi = band(t)
     preview = 1 - ease(1.9, 2.3, t)
-    wipe = ease(4.35, 4.75, t)              # 0 = rows, 1 = columns
+    wipe = ease(4.35, 4.75, t)
     mode = "rows"
     if lo >= hi:
         out = img
@@ -108,7 +108,6 @@ for n in range(NOUT):
     elif preview > 0:
         mask = (lum >= lo) & (lum <= hi)
         rows, _ = sort_rows(img, lum, lo, hi)
-        # Selected pixels stay, the rest drops to a dim gray.
         dim = np.repeat(lum[..., None] * 255 * 0.22 + 8, 3, axis=2)
         mk = np.where(mask[..., None], img.astype(np.float32), dim)
         out = (mk * preview + rows.astype(np.float32) * (1 - preview)).astype(np.uint8)

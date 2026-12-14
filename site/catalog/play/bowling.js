@@ -8,13 +8,9 @@
   const W = 640, H = 360, LEN = 9, K = 1, YN = 352, YH = -162, HW = 150, UP = 0.8, BR = 0.2, PR = 0.12, PH = 0.75, V0 = 0.3;
   let PX = 0, PY = 0, WX = 0, WV = 0;
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
-  /** Projects a lane point (x across, v along) to stage pixels in PX, PY and returns the scale. */
   const proj = (x, v) => { const s = 1 / (1 + K * v / LEN); PX = 320 + x * HW * s; PY = YH + (YN - YH) * s; return s; };
-  /** Maps stage pixels back to the lane plane in WX, WV. */
   const unproj = (sx, sy) => { const s = clamp((sy - YH) / (YN - YH), 0.45, 1.05); WV = (1 / s - 1) * LEN / K; WX = (sx - 320) / (HW * s); };
-  /** The oil ends past the middle of the lane, so the hook bites late. */
   const bite = u => { const k = clamp((u - 0.35) / 0.4, 0, 1); return 0.2 + 0.8 * k * k * (3 - 2 * k); };
-  /** Moves a free ball one step. */
   const roll = (b, d) => {
     if (b.gut) { b.x += (Math.sign(b.x) * 1.13 - b.x) * Math.min(1, d * 12); b.vx = 0; }
     else { b.vx += b.spin * 7 * bite(b.v / LEN) * d; b.x += b.vx * d; if (Math.abs(b.x) > 1) b.gut = 1; }
@@ -62,7 +58,6 @@
         ar = clamp(0.6 * (x1 - WX) / Math.max(0.8, v1 - WV), -0.16, 0.16);
         aspin = L.p.hook * clamp(-ar * 12, -1, 1);
       };
-      /** Picks a launch angle for the idle player by trying a fan of rolls. */
       const autoRoll = () => {
         const side = rnd() < 0.5 ? -1 : 1;
         let tx = side * 0.12 + (rnd() - 0.5) * 0.3, tv = LEN - 1.9, n = 0, mx = 0, mv = 0;
@@ -84,7 +79,6 @@
         const sp = Math.hypot(p.vx, p.vv);
         p.fall = 0.001; p.fx = sp > 0.05 ? p.vx / sp : nx; p.fv = sp > 0.05 ? p.vv / sp : nv;
       };
-      /** Resolves two overlapping circles; returns the closing speed. */
       const hit = (a, b, ma, mb, rr, e) => {
         const dx = b.x - a.x, dv = b.v - a.v, dd = dx * dx + dv * dv;
         if (dd >= rr * rr || dd < 1e-9) return 0;

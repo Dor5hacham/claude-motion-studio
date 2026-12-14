@@ -9,7 +9,6 @@
   const W = 640, H = 360;
   const hexRGB = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
   const smooth = x => x * x * (3 - 2 * x);
-  // ramp(f) maps 0..1 to an rgb() string along the given hex stops.
   const ramp = stops => { const s = stops.map(hexRGB); return f => { const x = Math.min(0.9999, Math.max(0, f)) * (s.length - 1), i = x | 0, k = x - i, a = s[i], b = s[i + 1]; return `rgb(${lerp(a[0], b[0], k) | 0},${lerp(a[1], b[1], k) | 0},${lerp(a[2], b[2], k) | 0})`; }; };
   const hud = (g, label, value, a) => {
     g.globalAlpha = a; g.font = '600 11px Cascadia Mono, Consolas'; g.letterSpacing = '2px'; g.textBaseline = 'alphabetic';
@@ -37,7 +36,6 @@
       const flood = ramp([C.coral, C.amber, C.green, C.cyan, C.violet]);
       let nEv = 0, sp = 0, done = 0, visited = 0, D = 1, path = [], gaps = [], gapsDone = 0, flooded = 0, cyc = -1, dcol = [];
       const nb = (i, d) => { const x = i % cols, y = (i / cols) | 0; return d === 0 ? (y > 0 ? i - cols : -1) : d === 1 ? (x < cols - 1 ? i + 1 : -1) : d === 2 ? (y < rows - 1 ? i + cols : -1) : (x > 0 ? i - 1 : -1); };
-      // Builds the whole maze for one loop: carve events, extra openings, distances and the path.
       function build(seed) {
         const r = rng(seed); open.fill(0); seen.fill(0); nEv = 0; let top = 0;
         const s0 = ((rows / 2) | 0) * cols + ((cols / 2) | 0); st[top++] = s0; seen[s0] = 1; ev[nEv++] = s0;
@@ -58,22 +56,18 @@
       }
       const seedrng = rng(4242);
       const at = u => { const n = Math.min(path.length - 1, Math.floor(u)), f = u - n, a = path[n], b = path[Math.min(n + 1, path.length - 1)]; return [lerp(X(a), X(b), f), lerp(Y(a), Y(b), f)]; };
-      // Builds the path polyline between u0 and u1, measured in cells from the start.
       const pathTo = (u1, u0 = 0) => { const p0 = at(u0), p1 = at(u1); g.beginPath(); g.moveTo(p0[0], p0[1]); for (let k = Math.floor(u0) + 1; k <= u1; k++) g.lineTo(X(path[k]), Y(path[k])); g.lineTo(p1[0], p1[1]); return p1; };
       return t => {
         const c = Math.floor(t / T), lt = t - c * T;
         if (c !== cyc) { cyc = c; build(((seedrng() * 1e9) | 0) + c); }
-        // carve: replay the recorded events up to the current time
         const target = Math.floor(nEv * smooth(seg(lt, 0.5, 5.4)));
         if (done < target) {
           bg.lineCap = 'round'; bg.lineWidth = lw; bg.strokeStyle = '#272442'; bg.beginPath();
           while (done < target) { const b = ev[done++]; if (b < 0) { sp--; continue; } if (sp) { bg.moveTo(X(live[sp - 1]), Y(live[sp - 1])); bg.lineTo(X(b), Y(b)); } else { bg.moveTo(X(b) - 0.01, Y(b)); bg.lineTo(X(b), Y(b)); } live[sp++] = b; visited++; }
           bg.stroke();
         }
-        // extra openings
         const gt = Math.floor(gaps.length * seg(lt, 5.5, 6.2));
         if (gapsDone < gt) { bg.lineCap = 'round'; bg.lineWidth = lw; bg.strokeStyle = '#272442'; bg.beginPath(); while (gapsDone < gt) { const [a, b] = gaps[gapsDone++]; bg.moveTo(X(a), Y(a)); bg.lineTo(X(b), Y(b)); } bg.stroke(); }
-        // flood: color each reached cell by its distance
         const front = lt < 6.4 ? -1 : (D + 1) * seg(lt, 6.4, 9.4);
         bg.lineCap = 'round'; bg.lineWidth = lw;
         while (flooded < N && dist[order[flooded]] <= front) { const q = order[flooded++], p = par[q]; bg.strokeStyle = dcol[dist[q]]; bg.beginPath(); if (p >= 0) bg.moveTo(X(p), Y(p)); else bg.moveTo(X(q) - 0.01, Y(q)); bg.lineTo(X(q), Y(q)); bg.stroke(); }
@@ -128,7 +122,6 @@
     setup(cv, L) {
       const g = cv.getContext('2d'); const TS = 40, GW = 16, GH = 9, NC = GW * GH, PACE = L.p.pace, T0 = 0.8, T1 = T0 + PACE, T = T1 + 4.6;
       const paper = '#efe8dc', roadC = '#4a4560', water = '#5bbfe0', bank = '#2f87ad', tree = '#5a9663', treeD = '#2f5a3e';
-      // Each tile is drawn facing north, then rotated; sockets are [N, E, S, W] with 0 land, 1 road, 2 river.
       const road = (c, pts) => { c.lineCap = 'butt'; c.strokeStyle = roadC; c.lineWidth = 8; c.beginPath(); pts(c); c.stroke(); c.strokeStyle = 'rgba(244,239,230,0.85)'; c.lineWidth = 1.2; c.setLineDash([4, 4]); c.beginPath(); pts(c); c.stroke(); c.setLineDash([]); };
       const river = (c, pts) => { c.lineCap = 'butt'; c.strokeStyle = bank; c.lineWidth = 13; c.beginPath(); pts(c); c.stroke(); c.strokeStyle = water; c.lineWidth = 9; c.beginPath(); pts(c); c.stroke(); c.strokeStyle = 'rgba(255,255,255,0.45)'; c.lineWidth = 1.2; c.setLineDash([3, 7]); c.beginPath(); pts(c); c.stroke(); c.setLineDash([]); };
       const NS = c => { c.moveTo(20, 0); c.lineTo(20, 40); }, NC_ = c => { c.moveTo(20, 0); c.lineTo(20, 20); }, NE = c => { c.moveTo(20, 0); c.arc(40, 0, 20, Math.PI, Math.PI / 2, true); }, EW = c => { c.moveTo(0, 20); c.lineTo(40, 20); };
@@ -155,14 +148,12 @@
         tiles.push({ sp, sock, w: s.w });
       }
       const NT = tiles.length, ALL = (2 ** NT) - 1;
-      // side[d][s]: tiles with socket s on side d; opp[d][s]: tiles that may sit beyond side d when it shows s.
       const side = [0, 1, 2, 3].map(d => [0, 1, 2].map(s => tiles.reduce((m, t, i) => t.sock[d] === s ? m | (1 << i) : m, 0)));
       const opp = [0, 1, 2, 3].map(d => [0, 1, 2].map(s => side[(d + 2) & 3][s]));
       const pop = m => { let n = 0; while (m) { m &= m - 1; n++; } return n; };
       const nbr = (i, d) => { const x = i % GW, y = (i / GW) | 0; return d === 0 ? (y > 0 ? i - GW : -1) : d === 1 ? (x < GW - 1 ? i + 1 : -1) : d === 2 ? (y < GH - 1 ? i + GW : -1) : (x > 0 ? i - 1 : -1); };
       let snaps = [], chosen = [], opts = [], restarts = 0, shown = 0, cyc = -1;
       const queue = new Int32Array(NC * 8);
-      // Runs one full collapse and records the masks after every decision; returns false on a contradiction.
       function solve(r) {
         const m = new Uint32Array(NC).fill(ALL); snaps = [m.slice()]; chosen = [-1]; opts = [NC * NT];
         for (;;) {
@@ -194,7 +185,6 @@
         mg.globalAlpha = 1; mg.strokeStyle = 'rgba(54,48,74,0.12)'; mg.lineWidth = 1; mg.strokeRect(x + 0.5, y + 0.5, TS - 1, TS - 1);
       };
       const seeder = rng(808);
-      // Steps advance slowly at first so the first decisions can be read, then speed up.
       const stepAt = lt => lt < T1 + 1 ? Math.floor((snaps.length - 1) * Math.pow(seg(lt, T0, T1), 2)) : Math.floor((snaps.length - 1) * (1 - ease.inOut(seg(lt, T - 2.2, T - 0.5))));
       const timeOf = k => T0 + PACE * Math.sqrt(k / (snaps.length - 1));
       const vig = g.createRadialGradient(W / 2, H / 2, 120, W / 2, H / 2, 420); vig.addColorStop(0, 'rgba(60,40,20,0)'); vig.addColorStop(1, 'rgba(60,40,20,0.28)');
@@ -238,7 +228,6 @@
       const g = cv.getContext('2d'); const d3 = /** @type {any} */ (window).d3;
       if (!d3 || !d3.Delaunay) { g.fillStyle = C.bg; g.fillRect(0, 0, W, H); g.fillStyle = C.cream; g.font = '14px Segoe UI'; g.fillText('D3 did not load.', 24, 40); return () => {}; }
       const DW = 256, DH = 144, SX = W / DW, SY = H / DH, N = L.p.dots, HALF = 7, FLY = 1.5, STAG = 0.7;
-      // Target pictures are drawn in grayscale on a 256 x 144 design grid; brightness becomes density.
       const planet = c => {
         const x = 128, y = 72, R = 46, ring = back => { c.save(); c.translate(x, y); c.rotate(-0.32); c.beginPath(); c.ellipse(0, 0, 96, 22, 0, back ? Math.PI : 0, back ? 2 * Math.PI : Math.PI); c.strokeStyle = '#bbb'; c.lineWidth = 7; c.stroke(); c.strokeStyle = '#777'; c.lineWidth = 2; c.beginPath(); c.ellipse(0, 0, 108, 25, 0, back ? Math.PI : 0, back ? 2 * Math.PI : Math.PI); c.stroke(); c.restore(); };
         ring(true);
@@ -259,7 +248,6 @@
       const del = new d3.Delaunay(pts), sx = new Float64Array(N), sy = new Float64Array(N), sw = new Float64Array(N);
       const hil = (x, y) => { let d = 0; for (let s = 128; s > 0; s >>= 1) { const rx = x & s ? 1 : 0, ry = y & s ? 1 : 0; d += s * s * ((3 * rx) ^ ry); if (!ry) { if (rx) { x = 255 - x; y = 255 - y; } const q = x; x = y; y = q; } } return d; };
       const order = (xs, ys) => { const k = new Float64Array(N); for (let i = 0; i < N; i++) k[i] = hil(Math.min(255, Math.max(0, (xs[i] / W * 256) | 0)), Math.min(255, Math.max(0, (ys[i] / H * 256) | 0))); return [...Array(N).keys()].sort((a, b) => k[a] - k[b]); };
-      // Picks new homes for the dots: rejection sampling from the density, paired with the current dots in Hilbert-curve order.
       const retarget = d => {
         const nx = new Float64Array(N), ny = new Float64Array(N), cx = new Float64Array(N), cy = new Float64Array(N);
         for (let i = 0; i < N;) { const x = r() * DW, y = r() * DH; if (r() * 1.002 < d[(y | 0) * DW + (x | 0)]) { nx[i] = x * SX; ny[i] = y * SY; i++; } }
@@ -268,7 +256,6 @@
         for (let k = 0; k < N; k++) { const i = a[k]; fx[i] = cx[i]; fy[i] = cy[i]; tx[i] = nx[b[k]]; ty[i] = ny[b[k]]; dl[i] = k / N * STAG; bow[i] = (r() - 0.5) * 0.5; }
       };
       let iter = 0, acc = 0, last = -1, settled = false;
-      // One weighted Lloyd step: every density pixel adds its weight to the nearest dot, then dots move toward their centroids.
       const relax = d => {
         sx.fill(0); sy.fill(0); sw.fill(0); let hint = 0;
         for (let y = 0; y < DH; y++) {
@@ -321,7 +308,6 @@
       const push = (i, k) => { let j = hn++; while (j > 0) { const p = (j - 1) >> 1; if (hk[p] <= k) break; hp[j] = hp[p]; hk[j] = hk[p]; j = p; } hp[j] = i; hk[j] = k; };
       const popMin = () => { const top = hp[0], li = hp[--hn], lk = hk[hn]; let j = 0; for (;;) { let c = 2 * j + 1; if (c >= hn) break; if (c + 1 < hn && hk[c + 1] < hk[c]) c++; if (hk[c] >= lk) break; hp[j] = hp[c]; hk[j] = hk[c]; j = c; } hp[j] = li; hk[j] = lk; return top; };
       const hOf = i => { const dx = Math.abs(i % GC - G % GC), dy = Math.abs(((i / GC) | 0) - ((G / GC) | 0)); return Math.max(dx, dy) + 0.4142 * Math.min(dx, dy); };
-      // Runs one search to the goal and records when each square was discovered and expanded.
       function search(mode) {
         const gc = new Float64Array(NN).fill(1e9), par = new Int32Array(NN).fill(-1), done = new Uint8Array(NN), disc = [], dStep = [], exp = [];
         hn = 0; gc[S] = 0; push(S, 0); disc.push(S); dStep.push(0);
@@ -415,7 +401,6 @@
       const grad = ramp([C.coral, C.amber, C.cyan, C.violet, C.coral]), bcol = [...Array(NB)].map((_, k) => grad(k / NB));
       let len = 0, len0 = 1, acc = 0, tries = 0, ns = 0, cyc = -1, r = rng(1), lastS = -1;
       const D = (a, b) => dm[a * N + b];
-      // Places new cities evenly in an elliptical ring (best-candidate sampling) and starts from a random tour.
       function reset(seed) {
         r = rng(seed);
         for (let i = 0; i < N; i++) { let bd = -1; for (let k = 0; k < 12; k++) { const a = r() * 6.2832, rr = Math.sqrt(lerp(0.16, 1, r())), x = W / 2 + Math.cos(a) * rr * 272, y = 150 + Math.sin(a) * rr * 122; let md = 1e9; for (let j = 0; j < i; j++) md = Math.min(md, (x - X[j]) ** 2 + (y - Y[j]) ** 2); if (md > bd) { bd = md; X[i] = x; Y[i] = y; } } }
@@ -423,7 +408,6 @@
         for (let i = 0; i < N; i++) tour[i] = i; for (let i = N - 1; i > 0; i--) { const j = (r() * (i + 1)) | 0, q = tour[i]; tour[i] = tour[j]; tour[j] = q; }
         len = 0; for (let i = 0; i < N; i++) len += D(tour[i], tour[(i + 1) % N]); len0 = len; ns = 0; lastS = -1; acc = 0; tries = 0;
       }
-      // Tries k random 2-opt moves at temperature temp (0 means only improvements).
       const anneal = (k, temp) => {
         for (let m = 0; m < k; m++) {
           let i = (r() * N) | 0, j = (r() * N) | 0; if (i === j) continue; if (i > j) { const q = i; i = j; j = q; } if (i === 0 && j === N - 1) continue;
@@ -479,9 +463,7 @@
       const abgr = hex => { const [r, gg, b] = hexRGB(hex); return (255 << 24 | b << 16 | gg << 8 | r) >>> 0; };
       let rule = null, turn = [], pal = new Uint32Array(16), ax = 0, ay = 0, dir = 0, steps = 0, x0 = 0, x1 = 0, y0 = 0, y1 = 0, cur = -2, lastT = 0, cs = 28, cx = 0, cy = 0;
       const TOTAL = RULES.reduce((a, q) => a + q.seg, 0);
-      // Steps done after tau seconds: the rate doubles every DBL seconds from R0 per second until it reaches cap.
       const stepsAt = (tau, cap) => { if (tau <= 0) return 0; const tc = DBL * Math.log2(cap / R0), k = DBL / Math.LN2; return Math.floor(tau <= tc ? R0 * k * (2 ** (tau / DBL) - 1) : R0 * k * (cap / R0 - 1) + cap * (tau - tc)); };
-      // Starts a rule from an empty grid with the ant in the middle facing up.
       function start(k) {
         rule = RULES[k]; turn = [...rule.s].map(ch => ch === 'R' ? 1 : 3); pal[0] = abgr('#0e0d18'); rule.cols.forEach((c, i) => { pal[i + 1] = abgr(c); });
         grid.fill(0); px32.fill(pal[0]); og.putImageData(img, 0, 0);
@@ -500,7 +482,6 @@
           if (ax < x0) x0 = ax; if (ax > x1) x1 = ax; if (ay < y0) y0 = ay; if (ay > y1) y1 = ay;
         }
         if (dx1 >= dx0) og.putImageData(img, 0, 0, dx0, dy0, dx1 - dx0 + 1, dy1 - dy0 + 1);
-        // camera: ease toward a zoom that fits the visited area, capped for the close-up start
         const fit = Math.min(28, W / (x1 - x0 + 20), (H - 64) / (y1 - y0 + 20)), kz = 1 - Math.exp(-dt * 4);
         cs = Math.exp(lerp(Math.log(cs), Math.log(fit), kz)); cx = lerp(cx, (x0 + x1 + 1) / 2, kz); cy = lerp(cy, (y0 + y1 + 1) / 2, kz);
         const vx = cx - W / 2 / cs, vy = cy - (H - 44) / 2 / cs;
@@ -529,7 +510,6 @@
     prompt: 'Fourier epicycles drawing glyphs, a 9 s loop per glyph on near-black: trace the outer outline of a Georgia italic bold ampersand, section sign and question mark from an offscreen canvas (Moore neighbor tracing, resampled to 400 points), take the discrete Fourier transform and draw {terms} rotating circles chained tip to tail, largest first, thin cream circles and arms, a glowing coral pen tip, the traced line in a coral to amber to cyan gradient. After one full turn, remove circles smallest first so the drawing simplifies back into one circle, then the next glyph grows from it. Mono HUD with the circle count.',
     setup(cv, L) {
       const g = cv.getContext('2d'); const NP = 400, T = 9, CS = 300, SAMP = 360;
-      // Traces the outer outline of the largest blob of a glyph and returns NP evenly spaced points centered on their bounding box.
       const outline = (ch, font) => {
         const c = document.createElement('canvas'); c.width = c.height = CS; const x = c.getContext('2d');
         x.font = font; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillText(ch, CS / 2, CS / 2 + 10);
@@ -553,12 +533,10 @@
         const mx = (Math.min(...out.map(p => p[0])) + Math.max(...out.map(p => p[0]))) / 2, my = (Math.min(...out.map(p => p[1])) + Math.max(...out.map(p => p[1]))) / 2;
         return out.map(p => [p[0] - mx, p[1] - my]);
       };
-      // Discrete Fourier transform of the closed path, sorted by circle size.
       const dft = pts => { const cs = []; for (let k = -NP / 2; k < NP / 2; k++) { let re = 0, im = 0; for (let n = 0; n < NP; n++) { const a = -2 * Math.PI * k * n / NP; re += pts[n][0] * Math.cos(a) - pts[n][1] * Math.sin(a); im += pts[n][0] * Math.sin(a) + pts[n][1] * Math.cos(a); } cs.push({ k, re: re / NP, im: im / NP, r: Math.hypot(re, im) / NP }); } const c0 = cs.find(c => c.k === 0); return [c0, ...cs.filter(c => c.k !== 0).sort((a, b) => b.r - a.r)]; };
       const SH = [['&', 'italic 700 280px Georgia'], ['§', 'italic 700 270px Georgia'], ['?', 'italic 700 280px Georgia']].map(([ch, f]) => dft(outline(ch, f)));
       const ox = W / 2, oy = H / 2 - 12, grad = ramp([C.coral, C.amber, C.cyan, C.coral]), NB = 24, bcol = [...Array(NB)].map((_, k) => grad(k / NB));
       const crv = new Float64Array((SAMP + 1) * 2);
-      // Fills crv with the curve drawn by the first K circles, from angle 0 to th (each circle advances by a fixed rotation per sample).
       const curve = (cs, K, th) => {
         crv.fill(0); const d = th / SAMP;
         for (let i = 0; i < K; i++) { const c = cs[i], wr = Math.cos(c.k * d), wi = Math.sin(c.k * d); let zr = c.re, zi = c.im; for (let s = 0; s <= SAMP; s++) { crv[2 * s] += zr; crv[2 * s + 1] += zi; const nr = zr * wr - zi * wi; zi = zr * wi + zi * wr; zr = nr; } }
@@ -610,14 +588,12 @@
       for (let y = 230, k = 0; y < H; y += 10, k++) { const w = 150 * (1 - (y - 220) / 170); s.fillStyle = k % 2 ? '#ffb020' : '#ffd166'; s.fillRect(400 - w / 2 + Math.sin(k * 2.3) * 12, y, w, 4); }
       s.strokeStyle = '#1d1b3a'; s.lineWidth = 3; s.lineCap = 'round'; for (const [bx, by, bs] of /** @type {[number, number, number][]} */ ([[170, 70, 10], [196, 84, 7], [150, 92, 6]])) { s.beginPath(); s.moveTo(bx - bs, by - bs * 0.5); s.quadraticCurveTo(bx - bs * 0.4, by - bs * 0.6, bx, by); s.quadraticCurveTo(bx + bs * 0.4, by - bs * 0.6, bx + bs, by - bs * 0.5); s.stroke(); }
       s.fillStyle = '#100e22'; s.beginPath(); s.moveTo(0, H); s.lineTo(0, 300); s.quadraticCurveTo(120, 286, 230, H); s.fill();
-      // Summed-area tables of the color and squared color at analysis resolution.
       const sm = document.createElement('canvas'); sm.width = AW; sm.height = AH; const sg = sm.getContext('2d'); sg.drawImage(src, 0, 0, AW, AH);
       const px = sg.getImageData(0, 0, AW, AH).data, SW = AW + 1, I = [0, 1, 2, 3, 4, 5].map(() => new Float64Array(SW * (AH + 1)));
       for (let y = 0; y < AH; y++) for (let x = 0; x < AW; x++) for (let c = 0; c < 3; c++) { const v = px[(y * AW + x) * 4 + c], o = (y + 1) * SW + x + 1; I[c][o] = v + I[c][o - 1] + I[c][o - SW] - I[c][o - SW - 1]; I[c + 3][o] = v * v + I[c + 3][o - 1] + I[c + 3][o - SW] - I[c + 3][o - SW - 1]; }
       const box = (A, x, y, w, h) => A[(y + h) * SW + x + w] - A[y * SW + x + w] - A[(y + h) * SW + x] + A[y * SW + x];
       const cx = [], cy = [], cw = [], ch = [], col = [], err = [];
       const mk = (x, y, w, h) => { const n = w * h; let e = 0; const m = [0, 1, 2].map(c => { const sm1 = box(I[c], x, y, w, h), sm2 = box(I[c + 3], x, y, w, h); e += sm2 - sm1 * sm1 / n; return Math.round(sm1 / n); }); cx.push(x); cy.push(y); cw.push(w); ch.push(h); col.push(`rgb(${m[0]},${m[1]},${m[2]})`); err.push(w < 2 || h < 2 ? -1 : e); return cx.length - 1; };
-      // Precomputes the split order with a max-heap on color error.
       const heap = [mk(0, 0, AW, AH)], order = [], kids = [], errAt = [err[0]];
       const up = i => { while (i) { const p = (i - 1) >> 1; if (err[heap[p]] >= err[heap[i]]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
       const down = i => { for (;;) { let m = i; const l = 2 * i + 1, r = l + 1; if (l < heap.length && err[heap[l]] > err[heap[m]]) m = l; if (r < heap.length && err[heap[r]] > err[heap[m]]) m = r; if (m === i) return; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } };
@@ -659,7 +635,6 @@
       const g = cv.getContext('2d'); const N = L.p.deg + 1, GH = 7, r = rng(5);
       const seeds = [...Array(N)].map(() => [r() * 50, r() * 50]), lv = ramp([C.cream, C.violet, C.cyan, C.green, C.amber]);
       const P = [...Array(N)].map(() => [0, 0]), work = [...Array(N)].map(() => [0, 0]), ghosts = [];
-      // Control points spread across the stage and wander on smooth noise.
       const place = t => { for (let i = 0; i < N; i++) { const bx = 70 + i * (500 / (N - 1)), by = i % 2 ? 90 : 240; P[i][0] = bx + (EX.noise(seeds[i][0], t * 0.18) - 0.5) * 160; P[i][1] = by + (EX.noise(seeds[i][1], t * 0.18 + 9) - 0.5) * 170; } };
       const at = (u, out) => { for (let i = 0; i < N; i++) { work[i][0] = P[i][0]; work[i][1] = P[i][1]; } for (let k = N - 1; k > 0; k--) for (let i = 0; i < k; i++) { work[i][0] = lerp(work[i][0], work[i + 1][0], u); work[i][1] = lerp(work[i][1], work[i + 1][1], u); } out[0] = work[0][0]; out[1] = work[0][1]; return out; };
       const pt = [0, 0];
@@ -704,7 +679,6 @@
       const stops = [C.coral, C.amber, C.green, C.cyan, C.violet].map(hexRGB), bgc = hexRGB(C.bg);
       const tone = f => { const x = Math.min(0.999, Math.max(0, f)) * (stops.length - 1), i = x | 0, k = x - i; return [0, 1, 2].map(j => lerp(stops[i][j], stops[i + 1][j], k)); };
       let S = [], ev = [], cyc = -1; const beach = new Float32Array(XS);
-      // New evenly spread sites, their finished Voronoi picture and the circle events (circumcircles of the Delaunay triangles).
       function build(seed) {
         const r = rng(seed); S = [];
         for (let i = 0; i < N; i++) { let best = null, bd = -1; for (let k = 0; k < 15; k++) { const p = [20 + r() * (W - 40), 16 + r() * (H - 32)]; let md = 1e9; for (const q of S) md = Math.min(md, (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2); if (md > bd) { bd = md; best = p; } } S.push(best); }
@@ -750,7 +724,6 @@
       const g = cv.getContext('2d'); const T = 12, X0 = 30, Y0 = 26, CW = 34, CX = 372, CY = 64, CWD = 248, CHT = 186;
       const PUZ = ['530070000600195000098000060800060003400803001700020006060000280000419005000080079', '030050040008010500460000012070502080000603000040109030250000098001020600080060020', '100007090030020008009600500005300900010080002600004000300000010040000007007000300'];
       let ev = [], depth = new Int16Array(1), given = [], board = new Uint8Array(81), mark = new Float32Array(81), shown = 0, placed = 0, back = 0, key = '', maxD = 1;
-      // Solves one puzzle and records every placement (digit) and erase (0) for replay.
       function record(s, mrv) {
         const b = [...s].map(Number); ev = []; const dl = [0]; let d = 0;
         const ok = (i, v) => { const r = (i / 9) | 0, c = i % 9, br = r - r % 3, bc = c - c % 3; for (let k = 0; k < 9; k++) if (b[r * 9 + k] === v || b[k * 9 + c] === v || b[(br + ((k / 3) | 0)) * 9 + bc + k % 3] === v) return false; return true; };
@@ -764,7 +737,6 @@
         rec(); depth = Int16Array.from(dl); maxD = Math.max(1, ...dl);
         given = [...s].map(Number); board = Uint8Array.from(given); mark.fill(-9); shown = 0; placed = 0; back = 0;
       }
-      // Short searches play at a steady pace; long ones double their rate so thousands of moves fit in 8 s.
       const stepsAt = lt => { const NS = ev.length, D = Math.log2(Math.max(2, NS)), u = seg(lt, 0.6, 8.4), w = Math.min(1, Math.max(0, (D - 6) / 4)); return Math.floor(NS * lerp(u, (2 ** (u * D) - 1) / (2 ** D - 1), w)); };
       return t => {
         const mode = L.mode || 0, id = Math.floor(t / T), lt = t - id * T, k2 = mode + ':' + id;
@@ -818,7 +790,6 @@
       const mix = (P, f) => { const x = Math.min(0.999, Math.max(0, f)) * (P.length - 1), i = x | 0, k = x - i; return [0, 1, 2].map(j => lerp(P[i][j], P[i + 1][j], k) | 0); };
       let ns = 0, lutK = -1; const CAP = GW * GH * 2, landLUT = new Uint32Array(31), seaLUT = new Uint32Array(64).map((_, i) => abgr(mix(sea, 1 - i / 63)));
       const put = (n, x1, y1, x2, y2) => { seg4[n * 4] = x1; seg4[n * 4 + 1] = y1; seg4[n * 4 + 2] = x2; seg4[n * 4 + 3] = y2; return n + 1; };
-      // Marching squares for one height: appends line pieces to seg4 and returns the new count.
       const march = (v, n) => {
         for (let y = 0; y < GH - 1; y++) for (let x = 0; x < GW - 1; x++) {
           const i = y * GW + x, a = F[i], b = F[i + 1], c = F[i + GW + 1], d = F[i + GW];
@@ -873,7 +844,6 @@
     setup(cv, L) {
       const g = cv.getContext('2d'); const NK = L.p.keys, RED = hexRGB(C.coral), BLK = [34, 32, 52];
       let snaps = [], keyList = [], cyc = -1, t0 = 0;
-      // Builds the tree for one loop and records a snapshot after every structural change.
       function build(seed) {
         const r = rng(seed), pool = [...Array(99).keys()].map(k => k + 1); for (let i = pool.length - 1; i > 0; i--) { const j = (r() * (i + 1)) | 0; [pool[i], pool[j]] = [pool[j], pool[i]]; }
         const keys = pool.slice(0, NK), nodes = []; let root = null; snaps = [];
@@ -941,7 +911,6 @@
       const rg = reg.getContext('2d'), rimg = rg.createImageData(RW, RH), r32 = new Uint32Array(rimg.data.buffer), bgc = hexRGB(C.bg);
       const tint = rgbK.map(c => (255 << 24 | lerp(bgc[2], c[2], 0.16) << 16 | lerp(bgc[1], c[1], 0.16) << 8 | lerp(bgc[0], c[0], 0.16)) >>> 0);
       let hist = [], asg = [], T = 10, cyc = -1, t0 = 0;
-      // Samples new data and runs k-means to convergence, keeping every round's centers and assignments.
       function build(seed) {
         const r = rng(seed), gauss = () => { let u = 0; for (let i = 0; i < 6; i++) u += r(); return u - 3; };
         const blobs = []; for (let k = 0; blobs.length < 5 && k < 400; k++) { const b = { x: 90 + r() * 460, y: 60 + r() * 220, a: r() * 3.14, sx: 18 + r() * 36, sy: 10 + r() * 20 }; if (blobs.every(o => Math.hypot(o.x - b.x, o.y - b.y) > 125 - k * 0.2)) blobs.push(b); }
@@ -1006,7 +975,6 @@
       for (let o = 1; o <= MAX; o++) { const n = 1 << o, N = n * n, xs = new Float32Array(N), ys = new Float32Array(N); for (let j = 0; j < N; j++) { const [x, y] = d2xy(n, j); xs[j] = OX + (x + 0.5) * S / n; ys[j] = OY + S - (y + 0.5) * S / n; } PX.push(xs); PY.push(ys); }
       const cx = new Float32Array(4 ** MAX), cy = new Float32Array(4 ** MAX), STEP = 1.6, T1 = 1.2 + (MAX - 1) * STEP, T2 = T1 + 2.6, T = T2 + (MAX - 1) * 0.28 + 1;
       const width = o => Math.max(1.3, Math.min(10, S / (1 << o) * 0.3));
-      // Fills cx, cy with order o points, each moved part of the way out of its parent square.
       const morph = (o, p, back) => { const N = 4 ** o, X = PX[o], Y = PY[o], XP = PX[o - 1], YP = PY[o - 1]; for (let j = 0; j < N; j++) { const e = back ? ease.inOut(p) : ease.inOut(seg(p, j / N * 0.35, j / N * 0.35 + 0.65)); cx[j] = lerp(XP[j >> 2], X[j], e); cy[j] = lerp(YP[j >> 2], Y[j], e); } return N; };
       const copy = o => { cx.set(PX[o]); cy.set(PY[o]); return 4 ** o; };
       const line = (N, upto, w) => { g.lineWidth = w; for (let b = 0; b < NB; b++) { const s0 = Math.floor(b * (N - 1) / NB), s1 = Math.min(Math.floor((b + 1) * (N - 1) / NB), upto); if (s0 >= upto) break; if (s1 <= s0) continue; g.beginPath(); g.moveTo(cx[s0], cy[s0]); for (let s = s0 + 1; s <= s1; s++) g.lineTo(cx[s], cy[s]); g.strokeStyle = cols[b]; g.stroke(); } };
@@ -1045,7 +1013,6 @@
       const X = new Float32Array(N), Y = new Float32Array(N), SZ = new Float32Array(N), TW = new Float32Array(N), par = new Int32Array(N), siz = new Int32Array(N), col = new Float32Array(N * 3), tgt = new Float32Array(N * 3);
       let edges = [], mem = [], shown = 0, kept = [], rej = [], cyc = -1, total = 0, cuts = [], clusterCol = null;
       const find = a => { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a]; } return a; };
-      // New stars, candidate links sorted by length, and the links to cut at the end.
       function build(seed) {
         const r = rng(seed);
         const gauss = () => { let u = 0; for (let i = 0; i < 6; i++) u += r(); return (u - 3) / 1.4; }, G = [];
@@ -1116,7 +1083,6 @@
       const free = (x, y, who) => { if (!inb(x, y)) return false; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const o = own[id(x + dx, y + dy)]; if (o >= 0 && o !== who) return false; } return true; };
       let nextOwner = 0; const ends = [];
       const put = (x, y, who) => { A[id(x, y)] = 1; own[id(x, y)] = who; };
-      // Routes one trace to the right from (x, y) with 45-degree bends and occasional branches; the end is kept for a pad.
       const route = (x, y, depth) => {
         const who = nextOwner++; let dir = 0, run = 4 + ((r() * 10) | 0), steps = 0;
         put(x, y, who);
@@ -1129,7 +1095,6 @@
         }
         ends.push([x, y]);
       };
-      // Clock loops: a ring of wire with cut corners holding one electron, with an output tap on its right side.
       const loops = [[3, 8, 8, 5], [3, 25, 6, 4], [3, 41, 10, 6], [3, 60, 7, 5], [3, 76, 5, 4]];
       for (const [lx, ly, lw, lh] of loops) {
         const who = nextOwner++, cells = [];

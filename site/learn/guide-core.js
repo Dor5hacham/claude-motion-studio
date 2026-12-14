@@ -60,7 +60,6 @@ function guideRefresh(e) {
 }
 ['click', 'input', 'change', 'keydown', 'pointermove', 'pointerup', 'wheel'].forEach(t => document.addEventListener(t, guideRefresh, { capture: true, passive: true }));
 if (typeof matchMedia === 'function') matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', guideWake);
-// whenShown(el, fn) runs fn once, the first time el is about to show: buildShown(root) runs every waiting fn whose el is inside root (page/views.js calls it for the section it shows), and an observer runs it when el comes within one screen of the viewport (?view=all).
 const shownWait = [];
 function runShown(pick) {
   const due = shownWait.filter(pick);
@@ -69,15 +68,8 @@ function runShown(pick) {
 const shownIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) runShown(x => x.el === e.target); }), { rootMargin: '100% 0px' });
 function whenShown(el, fn) { if (!el) return; shownWait.push({ el, fn }); shownIO.observe(el); }
 function buildShown(root) { if (root) runShown(x => root.contains(x.el)); }
-// Reads the layout, not L.vis: a resize can move a canvas into view before the IntersectionObserver reports it.
 function redraw(L) { const b = L.el.getBoundingClientRect(); if (b.width && b.bottom > 0 && b.top < innerHeight) L.fn(L.t); }
 
-// addDemo(cv, size, draw) is addLoop for a 2D demo drawn in design units. size(narrow, cw) returns the design
-// [W, H]; narrow is true while the canvas shows under 720 css px (phones), so a demo can switch to a layout
-// whose text stays readable, and cw is the shown width in css px for demos that need their own switch point. The bitmap follows the shown size times devicePixelRatio, so the drawing is
-// sharp at any card width. draw(g, t, W, H, narrow) runs each visible frame with the design scale set.
-// A new bitmap size clears the canvas after this frame's draw and before paint, so fit() redraws at once;
-// otherwise every frame of a live window resize would show an empty canvas.
 function addDemo(cv, size, draw) {
   const g = cv.getContext('2d'); let W = cv.width, H = cv.height, narrow = false;
   const L = addLoop(cv, t => { const k = cv.width / W; g.setTransform(k, 0, 0, k, 0, 0); g.globalAlpha = 1; g.filter = 'none'; draw(g, t, W, H, narrow); });
@@ -91,14 +83,12 @@ function addDemo(cv, size, draw) {
   return L;
 }
 
-// ---------------- easing playground ----------------
 (() => {
   const cv = /** @type {HTMLCanvasElement} */ (document.getElementById('c-ease')); if (!cv) return;
   let cur = 'back-out'; const btns = document.getElementById('ease-btns');
   for (const k of Object.keys(EASES)) { const b = document.createElement('button'); b.textContent = k; b.onclick = () => { cur = k; L.t0 = performance.now(); sync(); }; btns.appendChild(b); }
   function sync() { [...btns.children].forEach(b => b.classList.toggle('on', b.textContent === cur)); document.getElementById('ease-desc').textContent = EASES[cur][1]; document.getElementById('ease-say').textContent = EASES[cur][2]; }
   sync();
-  // Graph on the left, track on the right; on phones the track goes under the graph.
   const L = addDemo(cv, narrow => narrow ? [500, 430] : [1000, 300], (g, t, W, H, narrow) => {
     const f = EASES[cur][0], cyc = t % 3.2, p = clamp01((cyc - 0.4) / 1.4);
     g.fillStyle = '#08080c'; g.fillRect(0, 0, W, H);
@@ -117,7 +107,6 @@ function addDemo(cv, size, draw) {
   });
 })();
 
-// ---------------- stagger ----------------
 (() => {
   const cv = /** @type {HTMLCanvasElement} */ (document.getElementById('c-stagger')); if (!cv) return;
   const pats = { 'none (all at once)': () => 0, 'left to right': i => i * 0.05, 'center out': (i, j) => Math.hypot(i - 9.5, j - 3) * 0.06, 'diagonal': (i, j) => (i + j) * 0.035, 'random': (i, j) => ((Math.sin(i * 12.9898 + j * 78.233) * 43758.5453) % 1 + 1) % 1 * 0.8 };
@@ -135,7 +124,6 @@ function addDemo(cv, size, draw) {
   });
 })();
 
-// ---------------- squash and stretch ----------------
 (() => {
   const cv = /** @type {HTMLCanvasElement} */ (document.getElementById('c-squash')); if (!cv) return; let on = true;
   const b = document.getElementById('sq-toggle'); b.onclick = () => { on = !on; b.classList.toggle('on', on); b.textContent = 'Squash and stretch: ' + (on ? 'ON' : 'OFF'); };
@@ -149,7 +137,6 @@ function addDemo(cv, size, draw) {
   });
 })();
 
-// ---------------- anticipation + overshoot ----------------
 (() => {
   const cv = /** @type {HTMLCanvasElement} */ (document.getElementById('c-antic')); if (!cv) return; let on = true;
   const b = document.getElementById('an-toggle'); b.onclick = () => { on = !on; b.classList.toggle('on', on); b.textContent = 'Anticipation + overshoot: ' + (on ? 'ON' : 'OFF'); };
@@ -164,7 +151,6 @@ function addDemo(cv, size, draw) {
   });
 })();
 
-// ---------------- prompt builder ----------------
 (() => {
   const $ = id => /** @type {HTMLInputElement} */ (document.getElementById(id)); if (!$('b-out')) return;
   const MOOD = {
@@ -198,7 +184,6 @@ function addDemo(cv, size, draw) {
   $('b-copy').onclick = () => { navigator.clipboard.writeText($('b-out').value); $('b-copy').textContent = 'Copied'; setTimeout(() => $('b-copy').textContent = 'Copy', 1200); };
 })();
 
-// copy buttons on example prompts
 /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('pre .copy')).forEach(b => b.onclick = () => {
   const txt = b.parentElement.textContent.replace(/^Copy/, '').replace(/^Copied/, '');
   navigator.clipboard.writeText(txt.trim()); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1200);

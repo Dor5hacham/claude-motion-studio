@@ -7,7 +7,6 @@
   const { C } = EX;
   const W = 640, H = 360;
 
-  /** Maps a pointer event to stage pixels. */
   const pt = (stage, e) => {
     const r = stage.getBoundingClientRect();
     return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height];
@@ -107,7 +106,6 @@
 
       return (t, dt) => {
         const d = Math.min(dt, 0.05); time += d; idle += d;
-        // the wand on the left blows on its own while nobody plays
         if (idle > 3) {
           auto -= d;
           if (auto <= 0) { auto = 0.9 + rnd() * 0.8; add(78, 236, 14 + rnd() * 30, 70 + rnd() * 60, -30 - rnd() * 40); }
@@ -149,7 +147,6 @@
         }
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.fillStyle = C.navy; g.fillRect(0, H - 22, W, 22);
-        // wand
         g.strokeStyle = C.amber; g.lineWidth = 4; g.lineCap = 'round';
         g.beginPath(); g.moveTo(30, 330); g.lineTo(62, 256); g.stroke();
         g.lineWidth = 3; g.beginPath(); g.ellipse(70, 240, 11, 16, 0.4, 0, 7); g.stroke();
@@ -238,7 +235,6 @@
       return (t, dt) => {
         const d = Math.min(dt, 0.05); time += d;
         const want = L.p.cells | 0;
-        // the foam coarsens on its own: a cell pops, and a new small one is born later
         auto -= d;
         if (auto <= 0 && n > 3) { auto = 1.4 + rnd() * 1.6; kill(rnd() * n | 0); }
         if (n < want && rnd() < d * 3) spawn(rnd() * W, rnd() * H, true);
@@ -266,7 +262,6 @@
             px[o + 3] = 255;
           }
         }
-        // relax: slide toward the centroid, and adjust each weight toward the target area
         let tot = 0;
         for (let k = 0; k < n; k++) { grow[k] = Math.min(1, grow[k] + d * 0.25); tot += sz[k] * grow[k]; }
         const rate = Math.min(1, L.p.relax * d * 2), cell = SX * SY, area = W * H;
@@ -354,14 +349,12 @@
         sv += (-(slosh) * 60 - sv * 3) * d - (ang - prev) * 900; slosh += sv * d;
         slosh = Math.max(-14, Math.min(14, slosh));
         const ca = Math.cos(ang), sa = Math.sin(ang), Ls = surface();
-        // nucleation: each spot streams bubbles
         acc += L.p.fizz * d;
         while (acc >= 1) { acc--; const s = sites[rnd() * sites.length | 0], [x, y] = toWorld(s[0] + (rnd() - 0.5) * 3, s[1] - 2); addB(x, y, L.p.size * (0.5 + rnd() * 0.4)); }
         for (let k = 0; k < nb; k++) {
           br[k] += d * L.p.size * 0.35;
           by[k] -= (25 + br[k] * 18) * d;
           bx[k] += Math.sin(time * 7 + bp[k]) * 10 * d;
-          // keep inside the glass, in its local frame
           let lx = (bx[k] - CX) * ca + (by[k] - CY) * sa, ly = -(bx[k] - CX) * sa + (by[k] - CY) * ca;
           const r = br[k];
           lx = Math.max(-HW + r + 2, Math.min(HW - r - 2, lx)); ly = Math.max(-HH + r, Math.min(HH - r - 2, ly));
@@ -371,7 +364,6 @@
             nb--; bx[k] = bx[nb]; by[k] = by[nb]; br[k] = br[nb]; bp[k] = bp[nb]; k--;
           }
         }
-        // foam head: rests on the surface, packs against itself, and pops with age
         for (let k = 0; k < nf; k++) {
           fa[k] += d;
           fy[k] += ((Ls - fr[k]) - fy[k]) * Math.min(1, d * 4);
@@ -398,14 +390,12 @@
         for (let x = -300; x <= 300; x += 20) g.lineTo(x, Ls - CY + Math.sin(x * 0.03 + time * 3) * (1 + Math.abs(sv) * 0.03) + x * slosh * 0.004);
         g.lineTo(300, 300); g.lineTo(-300, 300); g.closePath(); g.fill();
         g.restore();
-        // rising bubbles
         g.strokeStyle = 'rgba(244,239,230,0.75)'; g.lineWidth = 1;
         g.beginPath();
         for (let k = 0; k < nb; k++) { g.moveTo(bx[k] + br[k], by[k]); g.arc(bx[k], by[k], br[k], 0, 6.283); }
         g.stroke();
         g.fillStyle = 'rgba(255,255,255,0.8)';
         for (let k = 0; k < nb; k++) g.fillRect(bx[k] - br[k] * 0.4, by[k] - br[k] * 0.5, 1.2, 1.2);
-        // foam head
         g.strokeStyle = 'rgba(11,11,16,0.35)';
         for (let k = 0; k < nf; k++) {
           const f = Math.min(1, fa[k] * 6), life = 1 - fa[k] / fl[k];
@@ -413,7 +403,6 @@
           g.fillStyle = C.cream; g.beginPath(); g.arc(fx[k], fy[k], fr[k], 0, 6.283); g.fill(); g.stroke();
         }
         g.globalAlpha = 1;
-        // glass outline
         g.save(); g.translate(CX, CY); g.rotate(ang);
         g.strokeStyle = 'rgba(244,239,230,0.7)'; g.lineWidth = 3; g.lineJoin = 'round';
         g.beginPath(); g.moveTo(-HW - 2, -HH - 4); g.lineTo(-HW - 2, HH + 2); g.lineTo(HW + 2, HH + 2); g.lineTo(HW + 2, -HH - 4); g.stroke();
@@ -481,7 +470,6 @@
       return (t, dt) => {
         const d = Math.min(dt, 0.05); time += d; idle += d;
         if (L.p.size !== s) build();
-        // a ghost finger wanders and pops while nobody plays
         let fx = -99, fy = -99;
         if (down) { fx = down.x; fy = down.y; }
         else if (idle > 3) { fx = EX.noise(time * 0.25, 1) * W * 1.6 - W * 0.3; fy = EX.noise(5, time * 0.25) * H * 1.6 - H * 0.3; }
@@ -504,7 +492,6 @@
         for (let i = 0; i < n; i++) {
           const x = cxs[i], y = cys[i], f = inf[i];
           if (f < 0.97) {
-            // popped: a flat wrinkled disc that slowly puffs up again
             g.strokeStyle = 'rgba(244,239,230,0.18)'; g.lineWidth = 1;
             g.beginPath(); g.arc(x, y, R * (0.85 + 0.15 * f), 0, 6.283); g.stroke();
             g.beginPath(); g.moveTo(x - R * 0.4, y - R * 0.2); g.lineTo(x + R * 0.1, y + R * 0.15); g.lineTo(x + R * 0.35, y - R * 0.25); g.stroke();

@@ -24,20 +24,18 @@ LEVEL_OBJ = LEVEL + ".Bokeh"
 SEQUENCE = "/Game/Cine/LS_Focus.LS_Focus"
 FPS, FRAMES = 30, 240
 PREFIX = "FO_"
-EYE = 150.0             # camera height (cm); the camera looks along +X
-GLOW = 60.0             # emissive strength of the bulbs (defocused discs spread it thin)
+EYE = 150.0
+GLOW = 60.0
 LENS = 75.0
-TAN_H, TAN_V = 23.76 / 2 / LENS, 13.365 / 2 / LENS      # half-frame tangents on Super 35
+TAN_H, TAN_V = 23.76 / 2 / LENS, 13.365 / 2 / LENS
 
 COLORS = {"Amber": bs.AMBER, "Paper": (1.0, 0.86, 0.68), "Coral": bs.CORAL, "Cyan": bs.CYAN}
-# depth (cm), height in the frame (-1 bottom .. 1 top), color cycle
 STRANDS = [
     (160, -0.25, ("Amber", "Paper")),
     (300, 0.6, ("Paper", "Coral", "Paper")),
     (550, -0.75, ("Amber", "Amber", "Cyan")),
     (1100, 0.2, ("Paper", "Amber", "Coral", "Amber")),
 ]
-# focus depth keys (frame, depth): hold near, pull to the middle strand, hold, pull to the far strand, hold
 FOCUS = [(0, 160), (40, 160), (100, 550), (150, 550), (210, 1100), (240, 1100)]
 
 
@@ -69,7 +67,6 @@ def camera_keys():
     return keys
 
 
-# ---------------------------------------------------------------- level
 def stage_level():
     """Copies the template level and removes everything in it: a black void."""
     if not call(ASSET, "exists", path=LEVEL):
@@ -85,7 +82,6 @@ def stage_level():
     call(ASSET, "save_assets", asset_paths=[LEVEL])
 
 
-# ---------------------------------------------------------------- materials
 def stage_materials():
     lb.flat("M_BokehFloor", (0.02, 0.02, 0.022), 0.12)
     for name, col in COLORS.items():
@@ -95,7 +91,6 @@ def stage_materials():
         g.done()
 
 
-# ---------------------------------------------------------------- actors
 def stage_actors():
     for a in find(PREFIX):
         call(SCENE, "remove_from_scene", actor=a)
@@ -116,7 +111,6 @@ def stage_actors():
         "bOverride_FilmGrainIntensity": True, "FilmGrainIntensity": 0.03})
 
 
-# ---------------------------------------------------------------- sequence
 def stage_sequence():
     seq_pkg = SEQUENCE.split(".")[0]
     if call(ASSET, "exists", path=seq_pkg):
@@ -124,7 +118,6 @@ def stage_sequence():
     f0, loc0, rot0 = camera_keys()[0]
     cam = spawn_class("/Script/CinematicCamera.CineCameraActor", PREFIX + "ShotCam", loc0, rot0)
     target = find(PREFIX + "Focus")[0]
-    # 75 mm at f/1.4 with a 7-blade diaphragm; focus tracks the target point
     setp(component(cam, "/Script/CinematicCamera.CineCameraComponent"), CurrentFocalLength=LENS,
          CurrentAperture=1.4, LensSettings={"MinFocalLength": LENS, "MaxFocalLength": LENS, "MinFStop": 1.2,
                                             "MaxFStop": 22.0, "DiaphragmBladeCount": 7},
@@ -141,7 +134,6 @@ def stage_sequence():
         for ch, v in zip(("Location.X", "Location.Y", "Location.Z", "Rotation.X", "Rotation.Y", "Rotation.Z"),
                          (*loc, rot[2], rot[0], rot[1])):
             key(sec, ch, f, v)
-    # the focus target: smart-auto keys give eased pulls with flat holds and no overshoot
     sec = transform_section(by_name[PREFIX + "Focus"], FRAMES)
     for f, d in FOCUS:
         for ch, v in zip(("Location.X", "Location.Y", "Location.Z"), (d, 0.0, EYE)):

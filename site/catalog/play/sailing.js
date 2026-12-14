@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360, PI = Math.PI, TAU = PI * 2;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const wrap = a => { a = (a + PI) % TAU; if (a < 0) a += TAU; return a - PI; };
   const sm = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
@@ -63,7 +63,6 @@
       return (t, dt) => {
         const d = Math.min(dt, 0.05);
         time += d; idle += d;
-        // With no input the wind veers slowly by itself, so the fleet keeps changing tack.
         if (idle > 5) wantWind = wrap(wantWind + (0.06 + (EX.noise(time * 0.09, 3.1) - 0.5) * 0.9) * d);
         wind = wrap(wind + wrap(wantWind - wind) * Math.min(1, 3 * d));
         const ws = L.p.wind, nogo = L.p.point * PI / 180, nb = L.p.boats | 0, wkLen = L.p.wake | 0;
@@ -92,7 +91,6 @@
           bv[i] += (vt - bv[i]) * Math.min(1, 1.5 * d);
           bx[i] = Math.min(W - 8, Math.max(8, bx[i] + Math.cos(bh[i]) * bv[i] * d));
           by[i] = Math.min(H - 8, Math.max(8, by[i] + Math.sin(bh[i]) * bv[i] * d));
-          // The boom swings halfway between the stern line and the wind; it flutters when the sail luffs.
           let bt = Math.max(-1.45, Math.min(1.45, wrap(wind - bh[i] - PI) * 0.5));
           bt += Math.sin(time * 19 + i * 2) * 0.3 * (1 - sm(0.2, 0.7, off));
           boom[i] += (bt - boom[i]) * Math.min(1, 6 * d);
@@ -104,7 +102,6 @@
         }
 
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // Wind streaks drift downwind and wrap round the stage.
         const sp = (50 + 170 * ws) * d;
         g.strokeStyle = C.cyan; g.globalAlpha = 0.2; g.lineWidth = 1.2; g.beginPath();
         for (let i = 0; i < NS; i++) {
@@ -112,7 +109,6 @@
           g.moveTo(sx[i], sy[i]); g.lineTo(sx[i] - wx * sl[i] * (0.5 + ws), sy[i] - wy * sl[i] * (0.5 + ws));
         }
         g.stroke();
-        // Course triangle and the wind arrow at the centre.
         g.globalAlpha = 0.1; g.strokeStyle = C.cream; g.lineWidth = 1; g.setLineDash([3, 7]); g.beginPath();
         g.moveTo(marks[0][0], marks[0][1]); g.lineTo(marks[1][0], marks[1][1]); g.lineTo(marks[2][0], marks[2][1]); g.closePath(); g.stroke(); g.setLineDash([]);
         if (down) { g.globalAlpha = 0.3; g.strokeStyle = C.cyan; g.lineWidth = 1.5; g.beginPath(); g.moveTo(W / 2, H / 2); g.lineTo(px, py); g.stroke(); }
@@ -124,7 +120,6 @@
         g.globalAlpha = 0.45; g.fillStyle = C.cyan; g.font = '15px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
         g.fillText('wind', W / 2 - wy * 20, H / 2 + wx * 20);
 
-        // Wakes: older points are wider and fainter.
         g.lineCap = 'round';
         const n = Math.min(wkN, wkLen);
         for (let i = 0; i < nb; i++) {
@@ -137,14 +132,12 @@
             lx = wk[o]; ly = wk[o + 1];
           }
         }
-        // Buoys with a slow ripple ring.
         for (let k = 0; k < 3; k++) {
           const u = (time * 0.5 + k * 0.33) % 1;
           g.globalAlpha = 0.35 * (1 - u); g.strokeStyle = C.coral; g.lineWidth = 1.5; g.beginPath(); g.arc(marks[k][0], marks[k][1], 8 + u * 16, 0, TAU); g.stroke();
           g.globalAlpha = 1; g.fillStyle = C.coral; g.beginPath(); g.arc(marks[k][0], marks[k][1], 7, 0, TAU); g.fill();
           g.fillStyle = C.bg; g.font = 'bold 10px system-ui, sans-serif'; g.fillText(String(k + 1), marks[k][0], marks[k][1] + 0.5);
         }
-        // Boats: hull, boom and a sail that bellies downwind.
         for (let i = 0; i < nb; i++) {
           const m = marks[tgt[i]];
           g.globalAlpha = 0.12; g.strokeStyle = cols[i]; g.lineWidth = 1; g.beginPath(); g.moveTo(bx[i], by[i]); g.lineTo(m[0], m[1]); g.stroke();
@@ -245,7 +238,6 @@
         g.beginPath(); for (let x = -20; x <= W + 20; x += 10) g.lineTo(x, yc(x));
         g.globalAlpha = 0.3; g.strokeStyle = C.cyan; g.lineWidth = hw * 2 + 6; g.stroke();
         g.globalAlpha = 1; g.strokeStyle = C.navy; g.lineWidth = hw * 2; g.stroke();
-        // Flow streaks: fast in the middle, slow at the banks.
         g.strokeStyle = C.cyan; g.globalAlpha = 0.35; g.lineWidth = 1.3; g.beginPath();
         for (let i = 0; i < NS; i++) {
           const v = flow * (1 - 0.7 * sq[i] * sq[i]);
@@ -254,17 +246,14 @@
           g.moveTo(sx[i], yc(sx[i]) + sq[i] * hw); g.lineTo(sx[i] - len, yc(sx[i] - len) + sq[i] * hw);
         }
         g.stroke();
-        // Finish line.
         const fyc = yc(606);
         g.globalAlpha = 0.5; g.strokeStyle = C.cream; g.lineWidth = 3; g.setLineDash([5, 5]); g.beginPath(); g.moveTo(606, fyc - hw); g.lineTo(606, fyc + hw); g.stroke(); g.setLineDash([]);
-        // Ripple rings.
         g.strokeStyle = C.cream; g.lineWidth = 1.6;
         for (let k = 0; k < MR; k++) {
           if (ra[k] > 1.1) continue;
           g.globalAlpha = (1.1 - ra[k]) * 0.55 * (0.4 + 0.6 * rs[k]); g.beginPath(); g.arc(rx[k], ry[k], 10 + ra[k] * 110, 0, TAU); g.stroke();
           g.globalAlpha *= 0.5; g.beginPath(); g.arc(rx[k], ry[k], Math.max(1, ra[k] * 110 - 6), 0, TAU); g.stroke();
         }
-        // Paper boats, seen from above.
         for (let i = 0; i < nb; i++) {
           g.save(); g.translate(bx[i], by[i]); g.rotate(ba[i]);
           g.globalAlpha = 0.3; g.strokeStyle = C.cream; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-28, -8); g.lineTo(-15, 0); g.lineTo(-28, 8); g.stroke();
@@ -273,7 +262,6 @@
           g.globalAlpha = 0.4; g.strokeStyle = C.bg; g.lineWidth = 1; g.beginPath(); g.moveTo(-16, 0); g.lineTo(16, 0); g.stroke();
           g.restore();
         }
-        // Scoreboard and hint.
         g.globalAlpha = 0.9; g.font = '17px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
         for (let i = 0; i < nb; i++) {
           g.fillStyle = cols[i]; g.beginPath(); g.moveTo(22 + i * 60, 20); g.lineTo(15 + i * 60, 15); g.lineTo(8 + i * 60, 20); g.lineTo(15 + i * 60, 25); g.closePath(); g.fill();

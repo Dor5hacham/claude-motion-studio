@@ -10,7 +10,6 @@
   const SANS = '"Segoe UI", sans-serif', HEAD = 'Bahnschrift, "Segoe UI", sans-serif', MONO = '"Cascadia Mono", Consolas, monospace';
   const fmt = v => String(Math.round(v * 100) / 100);
 
-  // Draws the numbered step list on the right; i is the active step.
   function drawSteps(g, x, y, steps, i) {
     g.textAlign = 'left'; g.textBaseline = 'middle';
     steps.forEach((s, k) => {
@@ -42,14 +41,12 @@
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         const fade = 1 - seg(u, 11, 11.8), cIn = seg(u, 1.2, 2) * (1 - seg(u, 3.2, 3.8)), abIn = seg(u, 6, 6.8);
         g.globalAlpha = fade;
-        // gaps first, triangles on top
         if (cIn > 0) { g.globalAlpha = fade * cIn; poly([[a, 0], [S, a], [b, S], [0, b]], 'rgba(43,196,230,0.35)', C.cyan); label('c²', S / 2, S / 2, C.cyan, 30); }
         if (abIn > 0) {
           g.globalAlpha = fade * abIn;
           poly([[0, 0], [a, 0], [a, a], [0, a]], 'rgba(255,90,54,0.35)', C.coral); label('a²', a / 2, a / 2, C.coral, Math.max(14, Math.min(30, a * 0.4)));
           poly([[a, a], [S, a], [S, S], [a, S]], 'rgba(255,176,32,0.3)', C.amber); label('b²', a + b / 2, a + b / 2, C.amber, Math.max(14, Math.min(30, b * 0.4)));
         }
-        // the four triangles: corner, horizontal leg, vertical leg, shift to the second layout
         const tris = [[0, 0, a, b, 0, a], [S, 0, -b, a, 0, 0], [S, S, -a, -b, -b, 0], [0, S, b, -a, a, -b]];
         tris.forEach((d, i) => {
           const m = ease.inOut(seg(u, 3.4 + i * 0.35, 4.6 + i * 0.35)), cx = d[0] + d[4] * m, cy = d[1] + d[5] * m;
@@ -58,13 +55,11 @@
         });
         g.globalAlpha = fade;
         g.strokeStyle = 'rgba(244,239,230,0.7)'; g.lineWidth = 2; g.strokeRect(X0, Y0, S, S);
-        // side labels: the bottom and right edges split into a and b in both layouts
         g.globalAlpha = fade * 0.9;
         label('a', a / 2, -14, C.cream, 16); label('b', a + b / 2, -14, C.cream, 16);
         label('a', S + 14, a / 2, C.cream, 16); label('b', S + 14, a + b / 2, C.cream, 16);
         g.fillStyle = C.cream; [[a, 0, 0], [S, a, 8]].forEach(q => { const [x, y] = px(q[0], q[1]); g.fillRect(x - 1, y - 1, q[2] ? 8 : 2, q[2] ? 2 : 8); });
         if (u < 3.4) { g.globalAlpha = fade * seg(u, 0.6, 1.2) * (1 - seg(u, 3.0, 3.4)); label('c', a / 2 + 12, b / 2 + 12, C.cream, 16); }
-        // captions
         g.globalAlpha = fade;
         g.fillStyle = C.amber; g.font = '600 13px ' + HEAD; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText('PYTHAGORAS BY REARRANGEMENT', 360, 48);
         const si = u < 1.2 ? 0 : u < 3.3 ? 1 : u < 6 ? 2 : u < 8 ? 3 : 4;

@@ -37,31 +37,26 @@ SRC = "../../media/reel/master/claude-motion-reel-master.mp4"
 OUT = "../../media/edit/boomerang.mp4"
 FONT = fonts.drawtext_font("display")
 W, H, FPS = 1280, 720, 30
-IN, DUR = 1.2, 1.5            # decoded window of the master (60 fps)
-STEP = 3                      # 3 source frames per output frame = 1.5x speed
+IN, DUR = 1.2, 1.5
+STEP = 3
 
-# Source frame indices (60 fps, relative to IN).
-A, B = 3, 63                  # boomerang range: lines open -> title built
-CHUNK = [39, 42, 45, 48]      # "REEL" landing, used for the stutter
+A, B = 3, 63
+CHUNK = [39, 42, 45, 48]
 STUTTER_N = 4
-FREEZE_AT = 84                # finished title with its subtitle
-FREEZE_LEN = 54               # output frames held (1.8 s)
+FREEZE_AT = 84
+FREEZE_LEN = 54
 
-# ---- decode ----
 dec = subprocess.run([
     "ffmpeg", "-nostdin", "-v", "error", "-ss", str(IN), "-t", str(DUR), "-i", SRC,
-    # The title is wide, so take a full-width band and pad it to 16:9 with the
-    # reel's background color instead of cropping into the letters.
     "-vf", "crop=1680:720:120:150,scale=1280:548:flags=lanczos,pad=1280:720:0:86:color=0x0a090e",
     "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True)
 src = np.frombuffer(dec.stdout, np.uint8).reshape(-1, H, W, 3)
 print("decoded", len(src), "frames")
 
-# ---- edit decision list: (source index, effect, effect phase) ----
 fwd = list(range(A, B + 1, STEP))
-rev = fwd[-2:0:-1]            # skip both turn-around frames -> seamless ping-pong
+rev = fwd[-2:0:-1]
 edl = []
-segments = []                 # (label, start frame, end frame) for drawtext
+segments = []
 
 
 def add(frames, fx="", label=None):
@@ -97,7 +92,6 @@ def zoom(img, z):
     return np.asarray(pil)
 
 
-# ---- labels (drawtext, one per segment) ----
 draw = ["drawbox=x=28:y=28:w=360:h=62:color=0x0b0b10@0.75:t=fill",
         "drawbox=x=28:y=28:w=6:h=62:color=0xffb020:t=fill"]
 for label, a, b in segments:
@@ -119,7 +113,6 @@ enc_in = enc.stdin
 for f, fx, k in edl:
     img = src[f]
     if fx == "punch":
-        # Each repeat starts zoomed in and settles back: a beat you can see.
         img = zoom(img, 1.0 + 0.09 * (1 - k / len(CHUNK)) ** 2)
     elif fx == "freeze":
         img = zoom(img, 1.0 + 0.05 * (k / FREEZE_LEN))

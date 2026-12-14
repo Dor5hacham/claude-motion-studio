@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '19px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 12); g.globalAlpha = 1; };
 
@@ -122,7 +122,6 @@
         zs += (z - zs) * Math.min(1, d * 3.5);
 
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // tent stripes
         g.fillStyle = C.navy; g.globalAlpha = 0.55;
         for (let i = -4; i < 4; i += 2) { g.beginPath(); g.moveTo(CX, -260); g.lineTo(CX + i * 110, FLOOR); g.lineTo(CX + (i + 1) * 110, FLOOR); g.fill(); }
         g.globalAlpha = 1;
@@ -130,7 +129,6 @@
         g.strokeStyle = C.amber; g.lineWidth = 2; g.globalAlpha = 0.7; g.beginPath(); g.moveTo(0, FLOOR); g.lineTo(W, FLOOR); g.stroke(); g.globalAlpha = 1;
 
         g.save(); g.translate(CX, FLOOR); g.scale(zs, zs); g.translate(-CX, -FLOOR);
-        // juggler
         const bob = Math.sin(bt * Math.PI) * 1.5;
         g.lineCap = 'round'; g.lineJoin = 'round';
         g.strokeStyle = C.cream; g.lineWidth = 7;
@@ -150,7 +148,6 @@
         if (top) { const a = Math.atan2(top.y - hy, top.x - CX); ex = Math.cos(a) * 2.6; ey = Math.sin(a) * 2.6; }
         g.fillStyle = C.bg; g.beginPath(); g.arc(CX - 6 + ex, hy - 2 + ey, 2.6, 0, 7); g.arc(CX + 6 + ex, hy - 2 + ey, 2.6, 0, 7); g.fill();
         g.strokeStyle = C.bg; g.lineWidth = 2; g.beginPath(); g.arc(CX, hy + 4, 6, 0.25, Math.PI - 0.25); g.stroke();
-        // balls with analytic trails
         const rr = R / Math.sqrt(zs);
         for (const b of balls) {
           g.fillStyle = b.col;
@@ -240,18 +237,15 @@
         g.fillStyle = C.navy; g.globalAlpha = 0.5;
         for (let i = -4; i < 4; i += 2) { g.beginPath(); g.moveTo(PX, -200); g.lineTo(PX + i * 120, H); g.lineTo(PX + (i + 1) * 120, H); g.fill(); }
         g.globalAlpha = 1;
-        // timing zone
         const inZone = Math.abs(after) < 0.45;
         g.lineCap = 'round'; g.lineJoin = 'round';
         g.strokeStyle = C.green; g.lineWidth = 8; g.globalAlpha = 0.22 + (inZone ? 0.3 : 0) + glow * 0.4;
         g.beginPath(); g.arc(PX, PY, Math.min(Lr + 84, 318), Math.PI / 2 - 0.45, Math.PI / 2 + 0.45); g.stroke(); g.globalAlpha = 1;
-        // rig
         g.strokeStyle = C.amber; g.lineWidth = 5; g.beginPath(); g.moveTo(PX - 90, PY); g.lineTo(PX + 90, PY); g.stroke();
         const sx = Math.sin(th), cy = Math.cos(th), bx = PX + sx * Lr, by = PY + cy * Lr;
         g.strokeStyle = C.cream; g.globalAlpha = 0.8; g.lineWidth = 1.6;
         g.beginPath(); g.moveTo(PX - 22, PY); g.lineTo(bx - 22 * cy, by + 22 * sx); g.moveTo(PX + 22, PY); g.lineTo(bx + 22 * cy, by - 22 * sx); g.stroke(); g.globalAlpha = 1;
         g.strokeStyle = C.amber; g.lineWidth = 4; g.beginPath(); g.moveTo(bx - 26 * cy, by + 26 * sx); g.lineTo(bx + 26 * cy, by - 26 * sx); g.stroke();
-        // flyer
         const shx = bx + sx * 20, shy = by + cy * 20, a1 = th2, a2 = th2 - om2 * 0.14;
         const hx = shx + Math.sin(a1) * 32, hy = shy + Math.cos(a1) * 32, fx = hx + Math.sin(a2) * 36, fy = hy + Math.cos(a2) * 36;
         g.strokeStyle = C.cream; g.lineWidth = 5;
@@ -259,7 +253,6 @@
         g.strokeStyle = C.coral; g.lineWidth = 12; g.beginPath(); g.moveTo(shx, shy); g.lineTo(hx, hy); g.stroke();
         g.strokeStyle = C.cream; g.lineWidth = 6; g.beginPath(); g.moveTo(hx, hy); g.lineTo(fx, fy); g.stroke();
         g.fillStyle = C.cream; g.beginPath(); g.arc(bx + sx * 9, by + cy * 9, 9, 0, 7); g.fill();
-        // sparks
         g.fillStyle = C.amber;
         for (let i = 0; i < NS * 5; i += 5) {
           if (sp[i + 4] <= 0) continue;
@@ -267,7 +260,6 @@
           g.globalAlpha = Math.max(0, Math.min(1, sp[i + 4] * 2)); g.fillRect(sp[i] - 2, sp[i + 1] - 2, 4, 4);
         }
         g.globalAlpha = 1;
-        // energy meter
         const f = Math.min(1, E / Eflip);
         g.strokeStyle = C.cream; g.globalAlpha = 0.5; g.lineWidth = 1.5; g.strokeRect(600, 60, 16, 220); g.globalAlpha = 1;
         g.fillStyle = f >= 1 ? C.coral : C.cyan; g.fillRect(602, 278 - 216 * f, 12, 216 * f);

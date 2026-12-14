@@ -6,10 +6,10 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.55; g.fillStyle = C.cream; g.font = '19px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 20, H - 14); g.globalAlpha = 1; };
-  /** Hex color to rgb 0..255. @returns {number[]} */
+  /** @returns {number[]} */
   const rgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 
   EX.add({
@@ -78,7 +78,6 @@
       return (t, dt) => {
         const d = Math.min(dt, 0.05); time += d; idle += d;
         if (idle > 2.5) {
-          // A hidden spoon stirs while nobody touches the paint.
           mx = 320 + 210 * Math.sin(time * 0.9) + 40 * Math.sin(time * 2.3); my = 164 + 100 * Math.sin(time * 1.4 + 1); moved = true;
           auto -= d;
           if (auto < 0 && total < 0.75) { auto = 1.6; drop(PX + 50 + rnd() * 500, PY + 40 + rnd() * 220, next); next = (next + 1) % inks.length; }
@@ -99,7 +98,6 @@
         for (let j = 1; j < GH - 1; j++) for (let i = 1; i < GW - 1; i++) { const q = i + j * GW; u[q] -= 0.5 * (p[q + 1] - p[q - 1]); v[q] -= 0.5 * (p[q + GW] - p[q - GW]); }
         advect(a0, b0, d); advect(a1, b1, d); advect(a2, b2, d);
         sw = a0; a0 = b0; b0 = sw; sw = a1; a1 = b1; b1 = sw; sw = a2; a2 = b2; b2 = sw;
-        // The paper soaks the paint up slowly, so the picture never ends as pure mud.
         const soak = Math.exp(-0.035 * d);
         let sum = 0;
         for (let q = 0, o = 0; q < N; q++, o += 4) {
@@ -173,7 +171,6 @@
           g.fillStyle = gr; g.beginPath(); g.arc(l.x, l.y, R, 0, 6.2832); g.fill();
         }
         g.globalCompositeOperation = 'source-over';
-        // Dots take the summed color of the light that reaches them.
         for (let y = 30; y < H - 30; y += 30) for (let x = 20; x <= W - 20; x += 30) {
           let r = 0, gg = 0, b = 0;
           for (let i = 0; i < 3; i++) {

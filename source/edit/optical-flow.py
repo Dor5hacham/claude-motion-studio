@@ -35,7 +35,7 @@ import fonts
 SRC = "../../media/tools/threejs.mp4"
 OUT = "../../media/edit/optical-flow.mp4"
 W, H, FPS = 1280, 720, 30
-MAXMAG = 14.0                  # px per frame that maps to full brightness
+MAXMAG = 14.0
 
 dec = subprocess.run([
     "ffmpeg", "-nostdin", "-v", "error", "-i", SRC,
@@ -70,7 +70,6 @@ def hue_rgb(fx, fy):
     return tuple(int(c) for c in cv2.cvtColor(px, cv2.COLOR_HSV2RGB)[0, 0])
 
 
-# Color wheel legend.
 R = 58
 wy, wx = np.mgrid[-R:R + 1, -R:R + 1].astype(np.float32)
 wmag = np.hypot(wx, wy) / R
@@ -91,7 +90,6 @@ def ease(a, b, x):
     return k * k * (3 - 2 * k)
 
 
-# Particles for the streak view.
 rng = np.random.default_rng(5)
 NP, TRAIL = 2400, 12
 pts = np.column_stack([rng.random(NP) * W, rng.random(NP) * H]).astype(np.float32)
@@ -122,7 +120,7 @@ for f in range(N):
     out = img.copy()
     if k_color > 0:
         col = flow_color(fl).astype(np.float32)
-        if t < 1.6:            # diagonal wipe from source to flow color
+        if t < 1.6:
             edge = (np.arange(W)[None, :] + np.arange(H)[:, None] * 0.6) / (W + H * 0.6)
             m = (edge < ease(1.0, 1.5, t) * 1.1 - 0.05).astype(np.float32)[..., None]
             out = out * (1 - m) + col * m
@@ -140,7 +138,6 @@ for f in range(N):
                             cv2.LINE_AA, tipLength=0.35)
         out = out * (1 - k_vec) + layer * k_vec
     if k_strk > 0 or t > 4.6:
-        # Advect particles through the flow; respawn old or escaped ones.
         xi = np.clip(pts[:, 0].astype(int), 0, W - 1)
         yi = np.clip(pts[:, 1].astype(int), 0, H - 1)
         pts += fl[yi, xi]

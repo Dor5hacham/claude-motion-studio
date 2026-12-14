@@ -34,7 +34,6 @@ OUT = "../../../media/tools/pyvista.mp4"
 W, H, FPS, NF = 1280, 720, 30, 240
 U, A, SWIRL = 1.0, 0.72, 1.3
 
-# ---- velocity field on a grid ----
 grid = pv.ImageData(dimensions=(150, 76, 76), spacing=(6 / 149, 3 / 75, 3 / 75), origin=(-3, -1.5, -1.5))
 P = grid.points
 x, y, z = P[:, 0], P[:, 1], P[:, 2]
@@ -49,7 +48,7 @@ vel[r < A] = 0
 grid["vel"] = vel
 
 NS = 120
-ang = np.arange(NS) * 2.39996                               # golden-angle spiral of seeds
+ang = np.arange(NS) * 2.39996
 rad = np.sqrt(np.linspace(0.03, 1, NS)) * 0.95 + 0.06
 seeds = pv.PolyData(np.column_stack([np.full(NS, -2.9), rad * np.cos(ang), rad * np.sin(ang)]))
 lines = grid.streamlines_from_source(seeds, vectors="vel", max_length=14.0, integration_direction="forward",
@@ -65,7 +64,7 @@ pl.enable_anti_aliasing("ssaa")
 sphere = pv.Sphere(radius=A * 0.985, theta_resolution=96, phi_resolution=96)
 pl.add_mesh(sphere, color="#f4efe6", pbr=True, metallic=0.0, roughness=0.35, smooth_shading=True)
 cmap = ["#1d2a6b", "#2bc4e6", "#f4efe6", "#ffb020", "#ff5a36"]
-clim = [float(v) for v in np.percentile(lines["speed"], [2, 98])]   # use the whole ramp
+clim = [float(v) for v in np.percentile(lines["speed"], [2, 98])]
 actor = None
 pl.add_light(pv.Light(position=(-4, 6, 5), focal_point=(0, 0, 0), intensity=0.9))
 

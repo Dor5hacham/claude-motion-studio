@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
 
   EX.add({
@@ -35,7 +35,6 @@
       let down = false, lx = 0, ly = 0, touched = 0;
       for (let i = 0; i < N; i++) sn[i] = SMAX;
       for (let i = 0; i < MF; i++) { fx[i] = rnd() * W; fy[i] = rnd() * H; fs[i] = 0.6 + rnd() * 0.8; }
-      // the built-in bumps scale with the slope, so the untouched hill never has a pit that traps the ball
       const ground = () => { const k = Math.tan(L.p.slope * Math.PI / 180); for (let i = 0; i < N; i++) gy[i] = Math.max(34, Math.min(350, 196 + (i * DX - 320) * k + (14 * Math.sin(i * 0.19) + 3.2 * Math.sin(i * 0.47 + 1)) * k + off[i])); };
       const gAt = x => { const u = Math.max(0, Math.min(N - 1.001, x / DX)), i = u | 0, f = u - i; return gy[i] + (gy[i + 1] - gy[i]) * f; };
       const puff = (x, y, n, sp, up) => {
@@ -109,7 +108,6 @@
         for (let i = 0; i < N; i++) sn[i] = Math.min(SMAX, sn[i] + fall * 2.2 * d);
 
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // falling flakes
         const nf = Math.round(MF * fall);
         g.fillStyle = C.cream;
         for (let i = 0; i < nf; i++) {
@@ -119,7 +117,6 @@
           g.globalAlpha = 0.25 + 0.3 * fs[i]; g.fillRect(fx[i], fy[i], 1.6 * fs[i], 1.6 * fs[i]);
         }
         g.globalAlpha = 1;
-        // snow layer, then the ground on top so a cleared column shows the dark hill
         g.fillStyle = C.cream; g.beginPath(); g.moveTo(0, H);
         for (let i = 0; i < N; i++) g.lineTo(i * DX, gy[i] - sn[i]);
         g.lineTo(W, H); g.closePath(); g.fill();
@@ -129,11 +126,9 @@
         g.strokeStyle = C.cyan; g.globalAlpha = 0.35; g.lineWidth = 1.5; g.beginPath();
         for (let i = 0; i < N; i++) { if (i) g.lineTo(i * DX, gy[i]); else g.moveTo(0, gy[0]); }
         g.stroke(); g.globalAlpha = 1;
-        // finish flag at the bottom
         const fgy = gAt(W - 10);
         g.strokeStyle = C.amber; g.lineWidth = 2; g.beginPath(); g.moveTo(W - 10, fgy); g.lineTo(W - 10, fgy - 34); g.stroke();
         g.fillStyle = C.coral; g.beginPath(); g.moveTo(W - 10, fgy - 34); g.lineTo(W - 28 + Math.sin(time * 5) * 2, fgy - 28); g.lineTo(W - 10, fgy - 22); g.closePath(); g.fill();
-        // ball
         if (live) {
           g.save(); g.translate(bx, by); g.scale(1 + sq, 1 - sq); g.rotate(ang);
           g.fillStyle = C.cream; g.beginPath();
@@ -143,7 +138,6 @@
           for (let k = 0; k < 5; k++) { const a = k * 2.4 + 0.5, q = r * (0.3 + 0.1 * (k % 3) + 0.2); g.beginPath(); g.arc(Math.cos(a) * q, Math.sin(a) * q, Math.max(1.2, r * 0.13), 0, Math.PI * 2); g.fill(); }
           g.globalAlpha = 1; g.restore();
         }
-        // snow puffs
         g.fillStyle = C.cream;
         for (let i = 0; i < MP; i++) {
           if (pl[i] <= 0) continue;

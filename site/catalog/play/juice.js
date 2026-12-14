@@ -7,9 +7,8 @@
   const { C } = EX;
   const W = 640, H = 360;
   const TAU = Math.PI * 2;
-  /** Pointer position in stage design pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const pos = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
-  /** Fixed-size particle pool, so nothing is allocated per frame. */
   const pool = n => ({ n, i: 0, x: new Float32Array(n), y: new Float32Array(n), vx: new Float32Array(n), vy: new Float32Array(n), l: new Float32Array(n), m: new Float32Array(n), s: new Float32Array(n), c: new Array(n).fill(C.cream) });
   const emit = (p, x, y, vx, vy, life, size, col) => { const i = p.i; p.x[i] = x; p.y[i] = y; p.vx[i] = vx; p.vy[i] = vy; p.l[i] = life; p.m[i] = life; p.s[i] = size; p.c[i] = col; p.i = (i + 1) % p.n; };
   const burst = (p, x, y, n, speed, cols, life, size) => {
@@ -24,10 +23,8 @@
     g.globalAlpha = 1;
   };
   const hint = (g, text) => { g.font = '600 19px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = C.cream; g.globalAlpha = 0.5; g.fillText(text, 14, H - 12); g.globalAlpha = 1; };
-  /** Smooth camera shake offset from trauma (squared, so small hits stay calm). */
   const shakeAt = (trauma, t) => { const k = trauma * trauma; return [k * 16 * (EX.noise(t * 22, 1.3) - 0.5) * 2, k * 16 * (EX.noise(t * 22, 7.7) - 0.5) * 2, k * 0.05 * (EX.noise(t * 18, 4.1) - 0.5) * 2]; };
 
-  // ---------- 1. breakout ----------
   EX.add({
     cat: 'play', id: 'juice-breakout', title: 'Juicy breakout', aka: 'brick breaker, arkanoid, game feel, screen shake, hit-stop, squash and stretch, impact sparks', tool: 'Canvas 2D', runs: 'CPU',
     notice: 'A tiny brick breaker plays itself, and every hit gets screen shake, a short hit-stop freeze, squash on the ball and a spray of sparks. Set one slider to zero to feel how flat the same game gets without that effect. Move the pointer over the stage to take the paddle, and click to kick the ball faster.',
@@ -47,7 +44,7 @@
       const ROWC = [C.coral, C.amber, C.green, C.cyan, C.violet];
       const alive = new Uint8Array(COLS * ROWS), born = new Float32Array(COLS * ROWS);
       const sp = pool(1500), TR = 12, tx = new Float32Array(TR), ty = new Float32Array(TR);
-      const rings = new Float32Array(16 * 4); let ri = 0; // x, y, age, size
+      const rings = new Float32Array(16 * 4); let ri = 0;
       let clock = 0, bx = W / 2, by = 250, vx = 0.55, vy = -0.83, boost = 0, px = W / 2, userX = W / 2, userT = -9;
       let trauma = 0, freeze = 0, sqT = 0, padT = 9, score = 0, pop = 0, lost = 0, refill = 0, ti = 0, kick = 0;
       const wall = () => { for (let i = 0; i < alive.length; i++) { alive[i] = 1; born[i] = clock + 0.035 * (i % COLS) + 0.07 * Math.floor(i / COLS); } };
@@ -71,14 +68,12 @@
         if (bx < R) { bx = R; vx = Math.abs(vx); hitFx(bx, by, C.cream, false); }
         if (bx > W - R) { bx = W - R; vx = -Math.abs(vx); hitFx(bx, by, C.cream, false); }
         if (by < R) { by = R; vy = Math.abs(vy); hitFx(bx, by, C.cream, false); }
-        // paddle
         const pw = 100;
         if (vy > 0 && by + R >= PY && by < PY + 14 && Math.abs(bx - px) < pw / 2 + R) {
           const off = Math.max(-1, Math.min(1, (bx - px) / (pw / 2))), a = -Math.PI / 2 + off * 1.0;
           vx = Math.cos(a); vy = Math.sin(a); by = PY - R; padT = 0; hitFx(bx, by, C.cream, false);
         }
         if (by > H + 30) { bx = px; by = PY - 40; vx = 0.5; vy = -0.86; lost = 1; trauma = Math.min(1, trauma + 0.6 * L.p.shake); return; }
-        // bricks
         for (let i = 0; i < alive.length; i++) {
           if (!alive[i] || clock < born[i] + 0.3) continue;
           const x0 = BX + (i % COLS) * BW + 3, y0 = BY + Math.floor(i / COLS) * BH + 3, x1 = x0 + BW - 6, y1 = y0 + BH - 6;
@@ -103,7 +98,6 @@
           boost *= Math.exp(-1.2 * d);
           sqT = Math.max(0, sqT - d / 0.16); padT += d;
           if (refill > 0) { refill -= d; if (refill <= 0) wall(); }
-          // auto paddle aims a little off-centre so the ball sweeps the wall; the pointer takes over
           const target = clock - userT < 2.5 ? userX : bx + 26 * Math.sin(clock * 0.9);
           px += (Math.max(50, Math.min(W - 50, target)) - px) * (1 - Math.exp(-(clock - userT < 2.5 ? 20 : 14) * d));
           for (let s = 0; s < 4; s++) step(d / 4);
@@ -117,7 +111,6 @@
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.translate(W / 2 + ox, H / 2 + oy); g.rotate(rot); g.translate(-W / 2, -H / 2);
         g.fillStyle = C.navy; g.globalAlpha = 0.35; g.fillRect(0, 0, W, H); g.globalAlpha = 1;
-        // bricks with drop-in overshoot
         for (let i = 0; i < alive.length; i++) {
           if (!alive[i]) continue;
           const k = EX.clamp01((clock - born[i]) / 0.45); if (k <= 0) continue;
@@ -126,7 +119,6 @@
           g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(x0, y0, BW - 6, 3);
         }
         g.globalAlpha = 1;
-        // impact rings
         for (let k = 0; k < 16; k++) {
           const a = rings[k * 4 + 2]; if (a > 0.35 || rings[k * 4 + 3] === 0) continue;
           g.strokeStyle = C.cream; g.globalAlpha = (1 - a / 0.35) * 0.8; g.lineWidth = 3 * rings[k * 4 + 3];
@@ -134,21 +126,17 @@
         }
         g.globalAlpha = 1;
         drawPool(g, sp);
-        // trail
         for (let k = 1; k < TR; k++) { const j = (ti - k + TR) % TR, f = 1 - k / TR; g.globalAlpha = f * 0.35; g.fillStyle = boost > 0.2 ? C.amber : C.cyan; g.beginPath(); g.arc(tx[j], ty[j], R * f, 0, TAU); g.fill(); }
         g.globalAlpha = 1;
-        // ball: stretched along its path, squashed on impact
         const s = p.squash, e = sqT;
         g.save(); g.translate(bx, by); g.rotate(Math.atan2(vy, vx));
         g.scale(1 + s * (0.3 + 0.4 * boost) * (1 - e) - 0.45 * s * e, 1 - 0.15 * s * (1 - e) + 0.4 * s * e);
         g.fillStyle = freeze > 0 ? '#ffffff' : C.cream; g.beginPath(); g.arc(0, 0, R * (1 + 0.4 * kick), 0, TAU); g.fill(); g.restore();
-        // paddle bends on contact
         const bend = s * 10 * Math.exp(-7 * padT) * Math.cos(28 * padT);
         g.strokeStyle = C.coral; g.lineWidth = 12; g.lineCap = 'round';
         g.beginPath(); g.moveTo(px - 44, PY + 6); g.quadraticCurveTo(px, PY + 6 + bend * 2, px + 44, PY + 6); g.stroke();
         if (lost > 0) { g.fillStyle = C.coral; g.globalAlpha = lost * 0.25; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
         g.setTransform(1, 0, 0, 1, 0, 0);
-        // score pops on each brick
         g.save(); g.translate(W - 20, 24); g.scale(1 + 0.6 * pop, 1 + 0.6 * pop);
         g.font = '700 20px system-ui, sans-serif'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillStyle = pop > 0.5 ? C.amber : C.cream; g.fillText(String(score), 0, 0); g.restore();
         hint(g, clock - userT < 2.5 ? 'your paddle now, click to kick the ball' : 'move the pointer to take the paddle');
@@ -156,7 +144,6 @@
     },
   });
 
-  // ---------- 2. slingshot ----------
   EX.add({
     cat: 'play', id: 'juice-slingshot', title: 'Slingshot with slow-motion hits', aka: 'catapult, launch arc, trajectory preview, aim line, bullet time, impact juice', tool: 'Canvas 2D', runs: 'CPU',
     notice: 'Pull the pouch back and a dotted arc shows where the stone will go, lighting up any target it would hit. On release the band snaps back with a springy wobble, and each hit pops the target with sparks, screen shake and a dip into slow motion. Drag back from anywhere on the stage and let go to fire; when you stop, it aims and shoots by itself.',
@@ -181,7 +168,6 @@
       let trauma = 0, ts = 1, zx = W / 2, zy = H / 2, zoom = 0, hits = 0, pop = 0;
       /** @type {{t:number, px:number, py:number}} */ let auto = null;
       const PRE = 48, prx = new Float32Array(PRE), pry = new Float32Array(PRE);
-      /** Fills the preview arc for a launch from (x, y); returns the closest pass to the given target, or -1 per hit flags in glow. */
       const trace = (x, y, vx, vy, mark) => {
         const G = L.p.grav, h = 1 / 30; let best = 1e9;
         if (mark) for (const o of tg) o.glow = 0;
@@ -211,9 +197,7 @@
         clock += d; rt += rd;
         trauma = Math.max(0, trauma - rd * 1.3); pop = Math.max(0, pop - rd * 3);
         zoom += ((1 - ts) * 0.12 - zoom) * (1 - Math.exp(-8 * rd));
-        // pouch springs back with overshoot when not held
         if (!aiming && !auto) { qvx += (-(qx - AX) * 520 - qvx * 9) * d; qvy += (-(qy - AY) * 520 - qvy * 9) * d; qx += qvx * d; qy += qvy * d; }
-        // auto aim when idle
         if (!aiming && !on) idle += rd;
         if (!aiming && !auto && !on && idle > 1.6) {
           let best = 1e9, bx = AX - 60, by = AY + 30;
@@ -232,7 +216,6 @@
           qx = AX + (auto.px - AX) * k; qy = AY + (auto.py - AY) * k;
           if (auto.t > 1.0) { auto = null; fire(); }
         }
-        // stone
         if (on) {
           sage += d;
           for (let s = 0; s < 3; s++) {
@@ -261,7 +244,6 @@
         sq = Math.max(0, sq - rd / 0.15);
         for (const o of tg) if (!o.alive && clock - o.dead > 1.1) place(o, clock);
         stepPool(sp, d, 500, 1.8);
-        // draw
         const [ox, oy, rot] = shakeAt(trauma, rt);
         g.setTransform(1, 0, 0, 1, 0, 0);
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
@@ -269,14 +251,12 @@
         g.translate(zx + ox, zy + oy); g.rotate(rot); g.scale(z, z); g.translate(-zx, -zy);
         g.fillStyle = C.navy; g.fillRect(-40, GROUND, W + 80, H - GROUND + 40);
         g.strokeStyle = C.cream; g.globalAlpha = 0.25; g.lineWidth = 2; g.beginPath(); g.moveTo(-40, GROUND); g.lineTo(W + 40, GROUND); g.stroke(); g.globalAlpha = 1;
-        // preview
         const pulling = aiming || !!auto, pdx = AX - qx, pdy = AY - qy;
         if (pulling && Math.hypot(pdx, pdy) > 8) {
           trace(qx, qy, pdx * p.power, pdy * p.power, true);
           for (let i = 1; i < PRE; i += 2) { g.globalAlpha = 0.85 * (1 - i / PRE); g.fillStyle = C.cream; g.beginPath(); g.arc(prx[i], pry[i], 4.4 - 2.6 * i / PRE, 0, TAU); g.fill(); }
           g.globalAlpha = 1;
         } else for (const o of tg) o.glow = 0;
-        // targets
         tg.forEach((o, k) => {
           if (!o.alive) return;
           const sc = EX.ease.back(EX.clamp01((clock - o.born) / 0.45)), oy2 = o.y + Math.sin(clock * 2 + o.ph) * 8, r = o.r * sc;
@@ -287,7 +267,6 @@
           g.fillStyle = TC[k]; g.beginPath(); g.arc(o.x, oy2, r * 0.3, 0, TAU); g.fill();
         });
         drawPool(g, sp);
-        // slingshot: back band, fork, stone or pouch, front band
         const lx = AX - 16, ly = AY - 8, rx = AX + 16, ry = AY - 8;
         g.lineCap = 'round';
         g.strokeStyle = C.coral; g.lineWidth = 4; g.beginPath(); g.moveTo(rx, ry); g.lineTo(qx, qy); g.stroke();
@@ -310,7 +289,6 @@
     },
   });
 
-  // ---------- 3. coin pickup ----------
   EX.add({
     cat: 'play', id: 'juice-coins', title: 'Coin pickup that flies to the counter', aka: 'collectible feedback, item magnet, HUD fly-to, reward burst, plus one popup', tool: 'Canvas 2D', runs: 'CPU',
     notice: 'A little cyan blob roams the field and every spinning coin near it is pulled in by a magnet, bursts into sparkles and then flies along an eased arc into the counter, which pops when it lands. The arc time, the magnet reach and the sparkle count are sliders, so you can feel a reward go from dull to delicious. Move the pointer to steer the blob, and click to spray a fresh fountain of coins.',
@@ -352,12 +330,10 @@
         const d = Math.min(dt, 0.05), p = L.p;
         clock += d;
         pop = Math.max(0, pop - d * 3.5); gulp = Math.max(0, gulp - d * 6);
-        // player: pointer when it moved lately, otherwise a wandering loop
         const user = clock - userT < 2.5;
         const gx = user ? userX : W / 2 + Math.sin(clock * 0.55) * 250 + Math.sin(clock * 1.3) * 30, gy = user ? userY : H / 2 + 20 + Math.sin(clock * 0.9 + 1) * 110;
         const ax = (gx - px) * 60 - pvx * 11, ay = (gy - py) * 60 - pvy * 11;
         pvx += ax * d; pvy += ay * d; px += pvx * d; py += pvy * d;
-        // keep the field topped up
         spawnT -= d;
         if (alive() < p.count && spawnT <= 0) { addCoin(40 + Math.random() * (W - 80), 70 + Math.random() * (H - 120), 0, 0); spawnT = 0.18; }
         const reach = p.magnet + 18;
@@ -378,7 +354,6 @@
         }
         stepPool(sp, d, 60, 3);
         for (let k = 0; k < T; k++) tt[k] += d;
-        // draw
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.strokeStyle = C.navy; g.lineWidth = 1;
         g.beginPath(); for (let x = 40; x < W; x += 40) { g.moveTo(x, 50); g.lineTo(x, H - 26); } for (let y = 50; y < H - 20; y += 40) { g.moveTo(0, y); g.lineTo(W, y); } g.stroke();
@@ -388,7 +363,6 @@
           const k = EX.ease.back(EX.clamp01((clock - cb[i]) / 0.35));
           coinShape(cx[i], cy[i] + Math.sin(clock * 3 + cph[i]) * 2, 9 * k, clock * 4 + cph[i], Math.min(1, k * 2));
         }
-        // player with squash and stretch along its velocity
         const v = Math.hypot(pvx, pvy), st = Math.min(0.45, v / 1400);
         g.save(); g.translate(px, py); g.rotate(Math.atan2(pvy, pvx)); g.scale(1 + st - 0.15 * gulp, 1 - st * 0.6 + 0.25 * gulp);
         g.fillStyle = C.cyan; g.beginPath(); g.arc(0, 0, 16, 0, TAU); g.fill();
@@ -396,11 +370,9 @@
         g.fillStyle = C.bg; const ex = pvx / (v + 60) * 5, ey = pvy / (v + 60) * 5;
         g.beginPath(); g.arc(px - 5 + ex, py - 3 + ey, 2.6, 0, TAU); g.arc(px + 5 + ex, py - 3 + ey, 2.6, 0, TAU); g.fill();
         drawPool(g, sp);
-        // plus one popups
         g.font = '700 16px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
         for (let k = 0; k < T; k++) { const a = tt[k]; if (a > 0.8) continue; g.globalAlpha = 1 - a / 0.8; g.fillStyle = C.cream; g.fillText('+1', tx[k], ty[k] - 24 - EX.ease.out(a / 0.8) * 30); }
         g.globalAlpha = 1;
-        // coins flying to the counter on an eased arc
         for (let k = 0; k < F; k++) {
           if (!fon[k]) continue;
           ft[k] += d / p.fly;
@@ -410,7 +382,6 @@
           if (Math.random() < 0.6) emit(sp, x, y, (Math.random() - 0.5) * 40, (Math.random() - 0.5) * 40, 0.35, 3, C.amber);
           coinShape(x, y, 9 * (1 + 0.5 * Math.sin(e * Math.PI)), clock * 10 + k, 1);
         }
-        // counter
         const sc = 1 + 0.5 * pop * Math.cos(pop * 9);
         g.save(); g.translate(HX, HY); g.scale(sc, sc); coinShape(0, 0, 12, clock * 3, 1); g.restore();
         g.save(); g.translate(HX + 22, HY); g.scale(1 + 0.4 * pop, 1 + 0.4 * pop);
@@ -420,7 +391,6 @@
     },
   });
 
-  // ---------- 4. dash ----------
   EX.add({
     cat: 'play', id: 'juice-dash', title: 'Dash with afterimages and knockback', aka: 'blink dash, dodge roll, ghost trail, anticipation, knockback, spring back', tool: 'Canvas 2D', runs: 'CPU',
     notice: 'A coral cube crouches, then dashes with an expo ease, leaving a row of fading afterimages and speed streaks, and lands with a squash and a ring of dust. Any post it passes through is knocked away with sparks and springs back home. Click or tap anywhere to dash there; when you stop, it dashes on its own.',
@@ -457,11 +427,8 @@
           pt += d;
           const k = Math.min(1, pt / p.dtime), e = EX.ease.expo(k);
           const nx = sx + (ex - sx) * e, ny = sy + (ey - sy) * e;
-          // speed streaks behind the cube
           for (let s = 0; s < 3; s++) emit(sp, nx + (Math.random() - 0.5) * 24, ny + (Math.random() - 0.5) * 24, -Math.cos(ang) * 240, -Math.sin(ang) * 240, 0.22, 2.5, C.cream);
-          // afterimages at even steps along the dash
           while (gDone < p.ghosts && k >= (gDone + 1) / (p.ghosts + 1)) { gxs[gI] = sx + (ex - sx) * EX.ease.expo((gDone + 1) / (p.ghosts + 1)); gys[gI] = sy + (ey - sy) * EX.ease.expo((gDone + 1) / (p.ghosts + 1)); gas[gI] = ang; gts[gI] = clock; gI = (gI + 1) % GN; gDone++; }
-          // knock posts that the cube passes through
           for (let i = 0; i < NP; i++) {
             if (clock - hitT[i] < 0.3) continue;
             if (Math.hypot(hx[i] + ox[i] - nx, hy[i] + oy[i] - ny) < 28) {
@@ -474,10 +441,8 @@
           px = nx; py = ny;
           if (k >= 1) { phase = 0; landT = 0; idle = Math.min(idle, 0); dashes++; trauma = Math.min(1, trauma + 0.15); for (let a = 0; a < 18; a++) { const th = a / 18 * TAU; emit(sp, px + Math.cos(th) * 14, py + Math.sin(th) * 14, Math.cos(th) * 150, Math.sin(th) * 150, 0.4, 4, C.cream); } }
         }
-        // posts spring home
         for (let i = 0; i < NP; i++) { ovx[i] += (-ox[i] * 90 - ovx[i] * 6) * d; ovy[i] += (-oy[i] * 90 - ovy[i] * 6) * d; ox[i] += ovx[i] * d; oy[i] += ovy[i] * d; }
         stepPool(sp, d, 0, 5);
-        // draw
         const [sxk, syk, rot] = shakeAt(trauma * 0.8, t);
         g.setTransform(1, 0, 0, 1, 0, 0);
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
@@ -485,9 +450,7 @@
         g.fillStyle = C.cream; g.globalAlpha = 0.1;
         for (let x = 20; x < W; x += 40) for (let y = 60; y < H - 30; y += 40) g.fillRect(x - 1.5, y - 1.5, 3, 3);
         g.globalAlpha = 1;
-        // target marker
         if (phase > 0) { g.strokeStyle = C.coral; g.globalAlpha = 0.5; g.lineWidth = 2; g.beginPath(); g.arc(ex, ey, 10 + 4 * Math.sin(clock * 20), 0, TAU); g.stroke(); g.globalAlpha = 1; }
-        // posts
         for (let i = 0; i < NP; i++) {
           const x = hx[i] + ox[i], y = hy[i] + oy[i], hot = Math.max(0, 1 - (clock - hitT[i]) / 0.25);
           g.strokeStyle = C.navy; g.lineWidth = 2; g.beginPath(); g.moveTo(hx[i], hy[i]); g.lineTo(x, y); g.stroke();
@@ -495,19 +458,16 @@
           g.fillStyle = C.amber; g.beginPath(); g.arc(x, y, 4, 0, TAU); g.fill();
         }
         drawPool(g, sp);
-        // afterimages
         const box = (x, y, a, scA, scB, col, alpha) => {
           g.save(); g.translate(x, y); g.rotate(a); g.scale(scA, scB); g.rotate(-a);
           g.globalAlpha = alpha; g.fillStyle = col; g.fillRect(-17, -17, 34, 34); g.restore(); g.globalAlpha = 1;
         };
         for (let k = 0; k < GN; k++) { const a = clock - gts[k]; if (a > 0.6) continue; box(gxs[k], gys[k], gas[k], 1 + 0.4 * p.squash, 1 - 0.25 * p.squash, C.violet, 0.6 * (1 - a / 0.6)); }
-        // the cube: crouch before, stretch during, squash on landing
         const s = p.squash; let a1 = 1, b1 = 1;
         if (phase === 1) { const k = p.antic > 0 ? EX.clamp01(pt / p.antic) : 1; a1 = 1 - 0.35 * s * k; b1 = 1 + 0.25 * s * k; }
         else if (phase === 2) { a1 = 1 + 0.6 * s; b1 = 1 - 0.3 * s; }
         else { const w = Math.exp(-9 * landT) * Math.cos(22 * landT); a1 = 1 + 0.4 * s * w; b1 = 1 - 0.35 * s * w; }
         box(px, py, ang, a1, b1, C.coral, 1);
-        // eyes follow the pointer
         const lx = mx - px, ly = my - py, ll = Math.hypot(lx, ly) || 1;
         g.fillStyle = C.bg; g.beginPath(); g.arc(px - 6 + lx / ll * 3, py - 3 + ly / ll * 3, 3, 0, TAU); g.arc(px + 6 + lx / ll * 3, py - 3 + ly / ll * 3, 3, 0, TAU); g.fill();
         g.setTransform(1, 0, 0, 1, 0, 0);

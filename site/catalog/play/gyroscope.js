@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '19px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 14); g.globalAlpha = 1; };
 
@@ -38,7 +38,6 @@
       let thead = 0, tcount = 0;
       const ripples = new Float32Array(3 * 6);
       let rip = 0;
-      // Projection output (screen x, screen y, depth -1..1).
       let qx = 0, qy = 0, qd = 0;
       const proj = (X, Y, Z) => {
         const x1 = X * cyaw - Y * syaw, y1 = X * syaw + Y * cyaw;
@@ -49,7 +48,6 @@
         g.globalAlpha = 0.22 + 0.78 * k; g.strokeStyle = col; g.lineWidth = w * (0.55 + 0.7 * k);
         g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
       };
-      // Circle of radius R around centre (ox, oy, oz) in the plane spanned by unit vectors u and v.
       const ring = (ox, oy, oz, ux, uy, uz, vx, vy, vz, R, col, w) => {
         const n = 56;
         proj(ox + ux * R, oy + uy * R, oz + uz * R);
@@ -131,14 +129,12 @@
         const px0 = -sf, py0 = cf;
         const bx = -c * cf, by = -c * sf, bz = s;
 
-        // Tip trace.
         proj(ax * (R2 + 14), ay * (R2 + 14), az * (R2 + 14));
         tx[thead] = qx; ty[thead] = qy; td[thead] = qd; thead = (thead + 1) % TN; tcount = Math.min(TN, tcount + 1);
 
         g.globalAlpha = 1; g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.lineCap = 'round';
 
-        // Stand.
         const zb = -R1 - 24;
         ring(0, 0, zb, 1, 0, 0, 0, 1, 0, 64, C.navy, 3);
         ring(0, 0, zb, 1, 0, 0, 0, 1, 0, 40, C.navy, 2);
@@ -147,13 +143,11 @@
         proj(0, 0, R1 + 16); const tpx = qx, tpy = qy;
         proj(0, 0, R1); seg(tpx, tpy, qx, qy, 0.6, C.violet, 3);
 
-        // Outer gimbal (turns about the vertical axis) and inner gimbal (turns about the pivot axis).
         ring(0, 0, 0, px0, py0, 0, 0, 0, 1, R1, C.cyan, 3.2);
         ring(0, 0, 0, px0, py0, 0, ax, ay, az, R2, C.violet, 3);
         dot(0, 0, R1, 5, C.cream); dot(0, 0, -R1, 5, C.cream);
         dot(px0 * R1, py0 * R1, 0, 5, C.cyan); dot(-px0 * R1, -py0 * R1, 0, 5, C.cyan);
 
-        // Rotor disc.
         const spd = Math.min(1, w3 / WMAX);
         g.globalAlpha = 0.08 + 0.18 * spd; g.fillStyle = C.amber;
         g.beginPath();
@@ -173,13 +167,11 @@
           seg(ox, oy, qx, qy, qd, k ? C.coral : C.cream, 2.6 * (1 - blur * 0.6));
         }
 
-        // Axle and end weight.
         proj(-ax * (R2 + 8), -ay * (R2 + 8), -az * (R2 + 8)); const a0x = qx, a0y = qy, a0d = qd;
         proj(ax * (R2 + 14), ay * (R2 + 14), az * (R2 + 14));
         seg(a0x, a0y, qx, qy, (a0d + qd) / 2, C.cream, 3);
         dot(ax * (R2 + 14), ay * (R2 + 14), az * (R2 + 14), 5 + L.p.weight * 0.45, C.coral);
 
-        // Trace of the axle tip.
         const tn = Math.min(tcount, Math.round(L.p.trail * 60));
         g.lineWidth = 2; g.strokeStyle = C.green;
         for (let i = 1; i < tn; i++) {
@@ -188,7 +180,6 @@
           g.beginPath(); g.moveTo(tx[a], ty[a]); g.lineTo(tx[b], ty[b]); g.stroke();
         }
 
-        // Tap ripples.
         for (let i = 0; i < 6; i++) {
           const k = ripples[i * 3 + 2];
           if (k <= 0) continue;
@@ -197,7 +188,6 @@
           g.beginPath(); g.arc(ripples[i * 3], ripples[i * 3 + 1], 8 + (1 - k) * 40, 0, Math.PI * 2); g.stroke();
         }
 
-        // Spin meter.
         const mx = 596, my0 = 52, mh = 230;
         g.globalAlpha = 0.25; g.fillStyle = C.navy; g.fillRect(mx, my0, 16, mh);
         g.globalAlpha = 0.85 + 0.15 * flash; g.fillStyle = spd > 0.25 ? C.amber : C.coral;

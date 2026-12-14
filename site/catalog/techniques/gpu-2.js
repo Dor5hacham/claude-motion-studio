@@ -8,9 +8,6 @@
   const G = EX.G; if (!G.gl) return; const gl = G.gl;
   const ASPECT = 'vec2(uRes.x/uRes.y,1.)';
 
-  // Shared tileable 3D value-noise texture (64^3 voxels, period 16 noise cells), built on first use.
-  // Shaders declare uniform highp sampler3D uNoise and read noise at p as texture(uNoise,p/16.).r
-  // (or snap to voxels with a smoothstep first, as n3() below does, to hide the linear facets).
   let noiseTex = null;
   const noise3D = () => {
     if (noiseTex) return noiseTex;
@@ -30,9 +27,6 @@
     return noiseTex;
   };
 
-  // Setup for a full-screen shader card drawn at L.p.scale of 640x360 and scaled up to the stage.
-  // Tweak values arrive as uniforms (L.p.power as uPower). With useNoise the 3D noise sits on unit 7.
-  // tick(u, t, dt, L), when given, adds per-frame uniforms such as a distance integrated from a speed slider.
   const scaled = (body, useNoise, tick) => (stage, L) => {
     const ctx = stage.getContext('2d'); const prog = G.prog(body); ctx.imageSmoothingQuality = 'high';
     const u = { uT: 0 }, tex = useNoise ? noise3D() : null, names = {};
@@ -50,7 +44,6 @@
   const card = (d, body, useNoise, tick) => EX.add(Object.assign({ cat: 'gpu', runs: 'GPU', setup: scaled(body, useNoise, tick) }, d));
   const SCALE = { key: 'scale', label: 'Render scale', min: 0.4, max: 1, step: 0.05, value: 1, unit: 'x' };
 
-  // ---------------- Mandelbulb ----------------
   card({
     id: 'g2-mandelbulb', title: 'Mandelbulb fractal', aka: '3D fractal, distance estimator, orbit trap, Mandelbulb', tool: 'GLSL fragment shader (ray marching a distance estimator)',
     notice: 'Every point in space is pushed through z = z^n + c in spherical coordinates, and a distance estimate tells the ray how far it can safely jump. Color comes from an orbit trap: how close each point\'s orbit passed to the axes. Soft shadows, ambient occlusion and a slowly breathing power make it feel like a living object.',
@@ -84,7 +77,6 @@
       col=col*(2.51*col+.03)/(col*(2.43*col+.59)+.14); col=pow(clamp(col,0.,1.),vec3(.4545));
       col*=1.-.35*dot(uv,uv); col+=(hash21(vUv*uRes+fract(uT)*91.)-.5)*.012; o=vec4(col,1);}`);
 
-  // ---------------- Planet ----------------
   card({
     id: 'g2-planet', title: 'Living planet', aka: 'procedural planet, atmospheric scattering, Earth from space, Rayleigh and Mie', tool: 'GLSL fragment shader (ray-sphere hits + single-scattering atmosphere)',
     notice: 'Continents, ice caps and a separate cloud layer all come from 3D noise sampled on the sphere, so nothing is painted. The blue rim and orange sunset band are computed: light is traced through a thin atmosphere where small molecules scatter blue (Rayleigh) and haze scatters forward (Mie). On the night side, city lights switch on along the coasts.',
@@ -134,7 +126,6 @@
       vec3 tr; vec3 sc=atmo(ro,rd,tmax,sd,tr); col=col*tr+sc;
       col=1.-exp(-col*1.4); col=pow(col,vec3(.4545)); col*=1.-.25*dot(uv,uv); o=vec4(col+(hash21(vUv*uRes+fract(uT)*91.)-.5)*.01,1);}`, true);
 
-  // ---------------- Volumetric clouds ----------------
   card({
     id: 'g2-clouds', title: 'Golden-hour cloud flight', aka: 'volumetric clouds, ray-marched clouds, sky flythrough, silver lining', tool: 'GLSL fragment shader (volume ray marching + light marching)',
     notice: 'The clouds are a 3D density field made of layered noise. Each ray takes up to 90 steps through it, and at every step a second short march toward the sun measures how much light gets through, which gives the dark bellies and bright tops. A forward-scattering phase function makes the edges glow when you look toward the low sun: the silver lining.',
@@ -167,8 +158,6 @@
       col=col*(2.51*col+.03)/(col*(2.43*col+.59)+.14); col=clamp(col,0.,1.); col=mix(col,col*col*(3.-2.*col),.5); col=pow(col,vec3(.4545)); col*=1.-.3*dot(uv,uv);
       o=vec4(col+(hash21(vUv*uRes+fract(uT)*91.)-.5)*.012,1);}`, true, (u, t, dt, L) => { u.uDist = (u.uDist || 0) + dt * L.p.speed; });
 
-  // ---------------- Gemstone ----------------
-  // Round brilliant cut as 73 half-spaces (normal, offset): a point is inside when dot(n,p) <= offset for all of them.
   const gemPlanes = (() => {
     const out = [[0, 1, 0, 0.325]];
     const ring = (n, a0, ang, r, y, up) => {
@@ -230,7 +219,6 @@
     },
   });
 
-  // ---------------- Mountain flyover ----------------
   card({
     id: 'g2-terrain', title: 'Mountain flyover at sunset', aka: 'procedural terrain, height-field ray marching, eroded fBm, landscape shader', tool: 'GLSL fragment shader (height-field ray marching + soft shadows)',
     notice: 'The mountains are one formula: layers of noise where each layer is damped on steep slopes, which carves ridges and valleys that read like erosion. Rays step toward that height field, a second march toward the low sun casts long soft shadows, and snow settles only where the slope is gentle enough to hold it. Distance fog turns warm toward the sun and blue away from it.',
@@ -265,7 +253,6 @@
       col=col*(2.51*col+.03)/(col*(2.43*col+.59)+.14); col=pow(clamp(col,0.,1.),vec3(.4545)); col*=1.-.3*dot(uv,uv);
       o=vec4(col+(hash21(vUv*uRes+fract(uT)*91.)-.5)*.012,1);}`, false, (u, t, dt, L) => { u.uDist = (u.uDist || 0) + dt * L.p.speed; });
 
-  // ---------------- Rain on glass ----------------
   card({
     id: 'g2-rain', title: 'Rain on a night window', aka: 'raindrops on glass, droplet refraction, bokeh city, condensation', tool: 'GLSL fragment shader (procedural droplets + lens refraction)',
     notice: 'The city behind the glass is drawn as out-of-focus bokeh discs. Every drop on the window is a tiny lens: inside it the shader samples the city again, flipped and in sharper focus, so each drop holds a small upside-down picture of the lights. Running drops slide down in stop-and-go hops, and their trails wipe the fogged glass clear.',
@@ -308,7 +295,6 @@
       vec2 q=vUv-.5; col*=1.-.45*dot(q,q); col=col/(1.+col*.25); col=pow(col,vec3(.4545));
       o=vec4(col+(hash21(vUv*uRes+fract(uT)*91.)-.5)*.014,1);}`);
 
-  // ---------------- Neon city ----------------
   card({
     id: 'g2-city', title: 'Neon city flythrough', aka: 'cyberpunk city, procedural skyscrapers, wet street reflections, night city', tool: 'GLSL fragment shader (ray marching repeated boxes + reflection bounce)',
     notice: 'One box formula is repeated on a grid, and a hash of each cell picks the tower height, so the city never ends. Windows are a grid painted on the faces and switched on at random; neon tubes on the corners add their glow while the ray passes them. Where a ray hits the wet street it bounces once and marches again, which mirrors the whole skyline in the puddles.',
@@ -352,7 +338,6 @@
       col=col*(2.51*col+.03)/(col*(2.43*col+.59)+.14); col=pow(clamp(col,0.,1.),vec3(.4545)); col*=1.-.35*dot(uv,uv);
       o=vec4(col+(hash21(vUv*uRes+fract(uT)*91.)-.5)*.014,1);}`, false, (u, t, dt, L) => { u.uDist = (u.uDist || 0) + dt * L.p.speed; });
 
-  // ---------------- Soap bubbles ----------------
   card({
     id: 'g2-bubbles', title: 'Soap bubbles, thin-film color', aka: 'iridescence, thin-film interference, bubble shader, oil-slick colors', tool: 'GLSL fragment shader (ray-sphere hits + spectral thin-film interference)',
     notice: 'A soap film is only a few hundred nanometers thick, so light reflected from its front and back surfaces interferes: some wavelengths cancel and others add up. The shader computes that for eight wavelengths at every pixel from the local film thickness, which drains downward and swirls, and turns the spectrum into color. Where the film gets thinnest, near the top, it turns dark just before it would pop.',
@@ -380,7 +365,6 @@
         col=col*(1.-.25*(Rb+Rf)*.5)+env(reflect(rd,-nb))*Rb*.6+env(reflect(rd,nf))*Rf; col+=vec3(.9,.95,1.)*pow(1.-cf,6.)*.05;}
       col=col/(1.+col*.3); col=pow(col,vec3(.4545)); vec2 q=vUv-.5; col*=1.-.4*dot(q,q); o=vec4(col+(hash21(vUv*uRes+fract(uT)*91.)-.5)*.012,1);}`);
 
-  // ---------------- Nebula ----------------
   card({
     id: 'g2-nebula', title: 'Emission nebula', aka: 'volumetric nebula, emission and absorption, space gas clouds, deep-space orbit', tool: 'GLSL fragment shader (volume ray marching, emission + absorption)',
     notice: 'The gas is a ball of 3D noise bent by more noise, so it breaks into wisps and lobes. Unlike the clouds card, no sun lights it: the gas glows by itself, so each ray only adds up light and lets dark dust lanes swallow what lies behind them. Three young stars light the gas near them, and the camera slowly circles the whole cloud.',
@@ -410,7 +394,6 @@
       col=col*(2.51*col+.03)/(col*(2.43*col+.59)+.14); col=pow(clamp(col,0.,1.),vec3(.4545)); col*=1.-.3*dot(uv,uv);
       o=vec4(col+(hash21(vUv*uRes+fract(uT)*91.)-.5)*.012,1);}`, true, (u, t, dt, L) => { u.uDist = (u.uDist || 0) + dt * L.p.speed; });
 
-  // ---------------- Gyroid cave ----------------
   card({
     id: 'g2-cave', title: 'Bioluminescent gyroid cave', aka: 'gyroid, triply periodic surface, cave flythrough, glowing veins', tool: 'GLSL fragment shader (ray marching a gyroid + carved tunnel)',
     notice: 'The rock is a gyroid: one short formula, dot(sin(p), cos(p.zxy)), that fills space with endless curving chambers. A tube along the camera path is subtracted from it so the flight never hits a wall. A second, finer gyroid draws the glowing veins where it crosses the rock, and pulses of light run along them.',
@@ -439,7 +422,6 @@
       col=col*(2.51*col+.03)/(col*(2.43*col+.59)+.14); col=pow(clamp(col,0.,1.),vec3(.4545)); col*=1.-.35*dot(uv,uv);
       o=vec4(col+(hash21(vUv*uRes+fract(uT)*91.)-.5)*.014,1);}`, false, (u, t, dt, L) => { u.uDist = (u.uDist || 0) + dt * L.p.speed; });
 
-  // ---------------- Underwater ----------------
   card({
     id: 'g2-underwater', title: 'Kelp forest with light shafts', aka: 'underwater scene, god rays, volumetric light, caustics, Snell window', tool: 'GLSL fragment shader (ray marching + volumetric light shafts)',
     notice: 'Sunlight enters through a wavy surface, so it arrives as moving bright webs (caustics) on the sand and as beams in the water. The beams come from marching along each view ray and asking, at every step, how much light the wavy surface sends down to that point. Water swallows red first, so color fades to blue-green with distance, and looking up you see the bright Snell window of the sky.',
@@ -479,7 +461,6 @@
       col=col*(2.51*col+.03)/(col*(2.43*col+.59)+.14); col=pow(clamp(col,0.,1.),vec3(.4545)); col*=1.-.4*dot(uv,uv);
       o=vec4(col+(hash21(vUv*uRes+fract(uT)*91.)-.5)*.014,1);}`);
 
-  // ---------------- Newton's cradle ----------------
   card({
     id: 'g2-cradle', title: 'Ray-traced Newton\'s cradle', aka: 'analytic ray tracing, ray-capsule intersection, mirror inter-reflections, desk toy', tool: 'GLSL fragment shader (analytic ray tracing: spheres, capsules, box)',
     notice: 'No ray marching here: every ray is tested against exact formulas for 5 spheres, 16 capsules (strings and frame) and a box, which is fast and razor sharp. When a ray hits chrome it bounces and is traced again, up to four times, so the balls reflect each other in an endless chain. The swing is a plain sine wave split in two: the left ball takes the negative half and the right ball the positive half.',
@@ -524,7 +505,6 @@
       col=col*(2.51*col+.03)/(col*(2.43*col+.59)+.14); col=pow(clamp(col,0.,1.),vec3(.4545)); col*=1.-.4*dot(uv,uv);
       o=vec4(col+(hash21(vUv*uRes+fract(uT)*91.)-.5)*.01,1);}`);
 
-  // ---------------- Jellyfish ----------------
   card({
     id: 'g2-jelly', title: 'Glowing jellyfish', aka: 'bioluminescence, translucent SDF, squash and stretch, follow-through', tool: 'GLSL fragment shader (ray marching a pulsing SDF + volumetric glow)',
     notice: 'The bell is a hollow half-sphere distance field that squeezes and springs back on a pulse curve, and every squeeze pushes the animal up with an ease-out, then it coasts until the next beat: classic squash and stretch. Tentacles are bent capsules whose sway is delayed by height, so they trail behind the bell (follow-through). It looks translucent because each surface the ray passes adds a little light, most at grazing angles (Fresnel), and the ray keeps going.',
@@ -562,7 +542,6 @@
       col=col*(2.51*col+.03)/(col*(2.43*col+.59)+.14); col=pow(clamp(col,0.,1.),vec3(.4545)); col*=1.-.4*dot(uv,uv);
       o=vec4(col+(hash21(vUv*uRes+fract(uT)*91.)-.5)*.014,1);}`);
 
-  // ---------------- Snow globe ----------------
   card({
     id: 'g2-snowglobe', title: 'Snow globe, shaken', aka: 'refraction through a sphere, scene inside glass, particle settle, holiday', tool: 'GLSL fragment shader (ray-sphere refraction + ray marching inside + analytic snowflakes)',
     notice: 'The glass is an exact ray-sphere hit: part of the light reflects (Fresnel), the rest bends into the water and is ray-marched through a tiny village of cones and boxes. Rays that miss the village bend again on the way out, so the room behind appears upside down and squeezed. Every few seconds the globe gets a quick shake (a jolt that dies away) and the flakes burst upward, swirl and settle back with a long ease-out.',
@@ -611,7 +590,6 @@
       col=col*(2.51*col+.03)/(col*(2.43*col+.59)+.14); col=pow(clamp(col,0.,1.),vec3(.4545)); col*=1.-.4*dot(uv,uv);
       o=vec4(col+(hash21(vUv*uRes+fract(uT)*91.)-.5)*.012,1);}`);
 
-  // ---------------- Lava lamp ----------------
   card({
     id: 'g2-lavalamp', title: 'Lava lamp', aka: '3D metaballs, smooth union, subsurface glow, retro lamp', tool: 'GLSL fragment shader (ray marching smooth-min blobs through refracting glass)',
     notice: 'Seven wax blobs rise and sink on slow, unrelated sine cycles. They are joined with a smooth minimum, so two blobs that come close grow a neck, merge, and later stretch and pinch apart. The glass bends the view a little on the way in, the wax is lit from the bulb below with a fake subsurface glow (bright where it is thin), and the lamp throws a warm pool of light on the wall behind.',
@@ -653,7 +631,6 @@
       col=col*(2.51*col+.03)/(col*(2.43*col+.59)+.14); col=pow(clamp(col,0.,1.),vec3(.4545)); col*=1.-.35*dot(uv,uv);
       o=vec4(col+(hash21(vUv*uRes+fract(uT)*91.)-.5)*.012,1);}`, false, (u, t, dt, L) => { u.uDist = (u.uDist || 0) + dt * L.p.speed; });
 
-  // ---------------- Clockwork ----------------
   card({
     id: 'g2-gears', title: 'Clockwork gear train', aka: 'meshing gears, polar repetition, brass mechanism, steampunk', tool: 'GLSL fragment shader (ray marching polar-repeated SDFs)',
     notice: 'Each gear is drawn once as a single tooth: the angle around the center is folded with mod(), so one tooth repeats all the way round (polar repetition). Teeth count is tied to radius, and each gear turns at the speed of its neighbor times the ratio of their tooth counts, in the opposite direction, so the teeth stay meshed. Brass and steel come from environment reflections, soft shadows and ambient occlusion.',

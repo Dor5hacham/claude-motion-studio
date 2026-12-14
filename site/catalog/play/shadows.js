@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.55; g.fillStyle = C.cream; g.font = '18px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 12); g.globalAlpha = 1; };
 
@@ -26,7 +26,6 @@
       const g = stage.getContext('2d');
       stage.style.touchAction = 'none';
       const SX = 40, SY = 24, SW = 560, SH = 300;
-      // puppets: x, y (screen plane coords), z depth 0 (on screen) .. 1 (at lamp), home values
       const P = [
         { kind: 0, x: 170, y: 140, z: 0.2, hx: 170, hy: 140, hz: 0.2, ph: 0 },
         { kind: 1, x: 330, y: 210, z: 0.45, hx: 330, hy: 210, hz: 0.45, ph: 2 },
@@ -35,7 +34,6 @@
       let lx = 320, ly = 120, grab = -1, gx = 0, gy = 0, gz = 0, time = 0, held = 0;
       const reset = () => { for (const p of P) { p.x = p.hx; p.y = p.hy; p.z = p.hz; } lx = 320; ly = 120; };
       L.reset = reset;
-      // shadow magnification for depth z
       const mag = z => { const D = L.p.lamp; return D / (D - z * (D - 0.4) * 0.85); };
       const proj = (p, ox, oy) => { const m = mag(p.z); return [lx + (p.x + ox - lx) * m, ly + (p.y + oy - ly) * m, m]; };
       stage.addEventListener('pointerdown', e => {
@@ -59,7 +57,6 @@
       stage.addEventListener('pointerup', up);
       stage.addEventListener('pointercancel', up);
 
-      // shapes drawn in local coords around (0,0), size ~ 60 px
       const bird = (f) => {
         g.beginPath();
         g.ellipse(0, 0, 30, 12, -0.1, 0, Math.PI * 2);
@@ -96,7 +93,6 @@
         const d = Math.min(dt, 0.05);
         time += d * L.p.dance;
         held += d;
-        // idle motion: puppets drift and breathe in depth when not held
         for (let i = 0; i < P.length; i++) {
           if (i === grab) continue;
           const p = P[i], s = time + p.ph;
@@ -105,7 +101,6 @@
           p.x += (tx - p.x) * Math.min(1, d * 3); p.y += (ty - p.y) * Math.min(1, d * 3); p.z += (tz - p.z) * Math.min(1, d * 2);
         }
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // paper screen with lamp hotspot
         g.save();
         g.beginPath(); g.rect(SX, SY, SW, SH); g.clip();
         const gr = g.createRadialGradient(lx, ly, 10, lx, ly, 420);
@@ -114,7 +109,6 @@
         g.globalAlpha = 0.08; g.fillStyle = C.navy;
         for (let k = 0; k < 14; k++) g.fillRect(SX, SY + k * 22 + 6, SW, 1);
         g.globalAlpha = 1;
-        // shadows, far ones (big, soft) first
         const order = [0, 1, 2].sort((a, b) => P[b].z - P[a].z);
         for (const i of order) {
           const p = P[i];
@@ -123,7 +117,6 @@
           g.filter = blur > 0.3 ? 'blur(' + blur.toFixed(1) + 'px)' : 'none';
           g.globalAlpha = 0.92 - p.z * 0.35 * L.p.soft;
           g.fillStyle = C.navy;
-          // stick from below
           const [bx, by] = proj(p, 0, 260);
           g.lineWidth = 4 * m; g.strokeStyle = C.navy;
           g.beginPath(); g.moveTo(sx, sy + 10 * m); g.lineTo(bx, by); g.stroke();
@@ -134,12 +127,10 @@
           g.restore();
           g.filter = 'none'; g.globalAlpha = 1;
         }
-        // lamp spot
         g.globalAlpha = 0.6 + Math.sin(held * 6) * 0.1; g.strokeStyle = C.cream; g.lineWidth = 2;
         g.beginPath(); g.arc(lx, ly, 12 + L.p.soft * 10, 0, Math.PI * 2); g.stroke();
         g.globalAlpha = 1;
         g.restore();
-        // frame
         g.strokeStyle = C.violet; g.lineWidth = 6; g.strokeRect(SX - 3, SY - 3, SW + 6, SH + 6);
         hint(g, 'drag a shadow up to pull it to the lamp, or drag the lamp ring');
       };
@@ -174,12 +165,10 @@
       const up = () => { down = false; };
       stage.addEventListener('pointerup', up);
       stage.addEventListener('pointercancel', up);
-      // pose: 0 lean, 1 l shoulder, 2 l elbow, 3 r shoulder, 4 r elbow, 5 l hip, 6 l knee, 7 r hip, 8 r knee, 9 head tilt
       const limb = (x, y, a1, a2, l1, l2) => { const x1 = x + Math.sin(a1) * l1, y1 = y + Math.cos(a1) * l1; g.moveTo(x, y); g.lineTo(x1, y1); g.lineTo(x1 + Math.sin(a1 + a2) * l2, y1 + Math.cos(a1 + a2) * l2); };
       const figure = (pose, x, y, f) => {
         g.save(); g.translate(x, y); g.scale(f, 1); g.rotate(pose[0]);
         g.beginPath();
-        // hip at 0,-36, neck at 0,-70
         limb(0, -36, pose[5], pose[6], 19, 18); limb(0, -36, pose[7], pose[8], 19, 18);
         g.moveTo(0, -36); g.lineTo(0, -70);
         limb(0, -68, pose[1], pose[2], 15, 15); limb(0, -68, pose[3], pose[4], 15, 15);
@@ -190,7 +179,6 @@
       return (t, dt) => {
         const d = Math.min(dt, 0.05);
         time += d;
-        // owner: wander by itself when idle
         wander -= d;
         if (!down && wander < 0) { tx = 90 + Math.random() * 460; wander = 3 + Math.random() * 3; }
         const dx = tx - ox, sp = Math.min(Math.abs(dx), 110 * d);
@@ -202,39 +190,34 @@
         own[5] = sw; own[6] = Math.max(0, -sw) * 0.8; own[7] = -sw; own[8] = Math.max(0, sw) * 0.8; own[9] = Math.sin(time * 1.7) * 0.5;
         own[2] -= Math.sin(time * 2.1) * 0.15 * (1 - moving); own[4] -= Math.sin(time * 2.1 + 1) * 0.15 * (1 - moving);
         if (oy < 0) { own[1] = 2.6; own[3] = -2.6; own[6] = 0.9; own[8] = 0.9; own[5] = 0.5; own[7] = -0.2; }
-        // shadow mood: cycles between obeying and one of its own acts
         moodTimer -= d;
         if (moodTimer < 0) { act = (act + 1 + ((Math.random() * 3) | 0)) % 4; moodTimer = 2.5 + Math.random() * 3; }
         const want = act === 0 ? 0 : 1;
         mood += (want - mood) * Math.min(1, d * 2.5);
         const s = time * 6;
-        if (act === 1) { // disco
+        if (act === 1) {
           reb[0] = Math.sin(s * 0.5) * 0.15; reb[1] = 2.8 + Math.sin(s) * 0.3; reb[2] = 0.2; reb[3] = -0.6; reb[4] = -1.2;
           reb[5] = 0.4 + Math.sin(s) * 0.3; reb[6] = 0.3; reb[7] = -0.4 - Math.sin(s) * 0.3; reb[8] = 0.6; reb[9] = Math.sin(s);
-        } else if (act === 2) { // wave at the viewer
+        } else if (act === 2) {
           reb[0] = 0; reb[1] = 2.4 + Math.sin(s * 1.5) * 0.5; reb[2] = 0.6 + Math.sin(s * 1.5) * 0.4; reb[3] = -0.1; reb[4] = 0;
           reb[5] = 0.1; reb[6] = 0; reb[7] = -0.1; reb[8] = 0; reb[9] = 0.4;
-        } else if (act === 3) { // stomp off
+        } else if (act === 3) {
           const w2 = Math.sin(s * 1.4) * 0.7;
           reb[0] = -0.2; reb[1] = -w2; reb[2] = -0.5; reb[3] = w2; reb[4] = -0.5; reb[5] = w2; reb[6] = Math.max(0, -w2); reb[7] = -w2; reb[8] = Math.max(0, w2); reb[9] = -0.3;
         } else for (let k = 0; k < NP; k++) reb[k] = own[k];
         const R = L.p.rebel * mood, follow = Math.min(1, d / Math.max(0.02, L.p.lag * 0.5));
         for (let k = 0; k < NP; k++) sh[k] += (own[k] * (1 - R) + reb[k] * R - sh[k]) * Math.min(1, follow * 1.5 + 0.02);
-        // shadow position: follows late, wanders off when stomping
         sdx += ((act === 3 ? 160 * Math.sign(Math.sin(time * 0.2) + 0.01) : 0) * R - sdx) * Math.min(1, d * 0.8);
         sx += (ox - sx) * follow;
-        // shadow jump: late, and refuses when rebellious
         if (jumpAt > 0 && time - jumpAt > L.p.lag && sy === 0 && Math.random() > R * 0.9) { svy = -420; jumpAt = -9; }
         else if (jumpAt > 0 && time - jumpAt > L.p.lag) jumpAt = -9;
         svy += 1100 * d; sy = Math.min(0, sy + svy * d); if (sy === 0) svy = 0;
-        // draw wall and floor
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         const lx = L.p.lampx;
         const gr = g.createRadialGradient(lx, LY, 20, lx, LY - 120, 520);
         gr.addColorStop(0, C.amber); gr.addColorStop(0.45, C.coral); gr.addColorStop(1, C.bg);
         g.globalAlpha = 0.85; g.fillStyle = gr; g.fillRect(0, 0, W, FLOOR); g.globalAlpha = 1;
         g.fillStyle = C.navy; g.fillRect(0, FLOOR, W, H - FLOOR);
-        // the shadow: projected from the lamp onto the wall, about 2.3 times larger
         const m = 2.2;
         g.save(); g.beginPath(); g.rect(0, 0, W, FLOOR); g.clip();
         g.fillStyle = C.bg; g.strokeStyle = C.bg; g.lineWidth = 5; g.lineCap = 'round'; g.lineJoin = 'round'; g.globalAlpha = 0.82;
@@ -243,10 +226,8 @@
         g.translate(fx, FLOOR); g.scale(m, m);
         figure(sh, 0, sy * 0.5, act === 3 && R > 0.3 ? Math.sign(sdx || 1) : face);
         g.restore(); g.globalAlpha = 1;
-        // lamp
         g.fillStyle = C.cream; g.beginPath(); g.arc(lx, LY, 9, 0, Math.PI * 2); g.fill();
         g.strokeStyle = C.amber; g.lineWidth = 3; g.beginPath(); g.moveTo(lx - 14, LY + 12); g.lineTo(lx + 14, LY + 12); g.stroke();
-        // owner
         g.strokeStyle = C.cream; g.fillStyle = C.cream; g.lineWidth = 4; g.lineCap = 'round'; g.lineJoin = 'round';
         figure(own, ox, FLOOR + oy, face);
         if (R > 0.5 && act !== 0) { g.globalAlpha = 0.7; g.fillStyle = C.cream; g.font = '22px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('?', ox + 16 * face, FLOOR - 104 + oy); g.globalAlpha = 1; }

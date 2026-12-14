@@ -41,7 +41,6 @@ sc.view_settings.exposure = -0.8
 sc.render.image_settings.file_format = "PNG"
 sc.render.filepath = OUT + "/f_"
 
-# ---- World: dusk gradient, sun glow just under the horizon, tree-line silhouette ----
 SUN_DIR = Vector((0.28, 1.0, 0.05)).normalized()
 world = bpy.data.worlds.new("World")
 sc.world = world
@@ -68,7 +67,6 @@ cr.elements[1].position, cr.elements[1].color = stops[-1][0], stops[-1][1] + (1,
 for pos, col in stops[1:-1]:
     e = cr.elements.new(pos); e.color = col + (1,)
 L(sep.outputs["Z"], sky.inputs["Fac"])
-# Sun glow: dot(view, sun) raised to a high power, added in warm amber
 dot = W("ShaderNodeVectorMath"); dot.operation = "DOT_PRODUCT"
 dot.inputs[1].default_value = SUN_DIR
 L(nrm.outputs[0], dot.inputs[0])
@@ -81,7 +79,6 @@ L(glow_hi.outputs[0], gsum.inputs[0]); L(glow_lo.outputs[0], gsum.inputs[2])
 gcol = W("ShaderNodeMix"); gcol.data_type = "RGBA"; gcol.blend_type = "ADD"
 L(gsum.outputs[0], sock(gcol, "Factor_Float"))
 L(sky.outputs["Color"], sock(gcol, "A_Color")); sock(gcol, "B_Color").default_value = (1.0, 0.55, 0.22, 1)
-# Tree line: height from 1D noise over the azimuth; below it the sky turns to a dark silhouette
 az = W("ShaderNodeMath"); az.operation = "ARCTAN2"
 L(sep.outputs["X"], az.inputs[0]); L(sep.outputs["Y"], az.inputs[1])
 n1 = W("ShaderNodeTexNoise"); n1.noise_dimensions = "1D"
@@ -103,7 +100,6 @@ L(sock(gcol, "Result_Color", True), sock(trees, "A_Color"))
 sock(trees, "B_Color").default_value = (0.006, 0.005, 0.012, 1)
 L(sock(trees, "Result_Color", True), wn.nodes["Background"].inputs["Color"])
 
-# ---- Water: the simulated canvas near the camera plus a static plane out to the horizon ----
 water = bpy.data.materials.new("Water")
 water.use_nodes = True
 wp = water.node_tree.nodes["Principled BSDF"]
@@ -111,13 +107,12 @@ wp.inputs["Base Color"].default_value = (0.004, 0.006, 0.01, 1)
 wp.inputs["Roughness"].default_value = 0.015
 wp.inputs["IOR"].default_value = 1.33
 
-CX, CY, CS, RES = 0.0, 3.0, 22.0, 400          # canvas centre, size and grid resolution
+CX, CY, CS, RES = 0.0, 3.0, 22.0, 400
 bpy.ops.mesh.primitive_grid_add(x_subdivisions=RES, y_subdivisions=RES, size=CS, location=(CX, CY, 0))
 canvas = bpy.context.object
 canvas.name = "Pond"
 canvas.data.materials.append(water)
 bpy.ops.object.shade_smooth()
-# Far water: a big plane with a square hole where the canvas sits
 fbm = bmesh.new()
 R, h = 400.0, CS / 2
 outer = [(-R, -R), (R, -R), (R, R), (-R, R)]
@@ -130,7 +125,6 @@ far_me = bpy.data.meshes.new("FarWater"); fbm.to_mesh(far_me); fbm.free()
 far = bpy.data.objects.new("FarWater", far_me); sc.collection.objects.link(far)
 far_me.materials.append(water)
 
-# ---- Stone: flattened, slightly irregular pebble ----
 bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=1.0)
 stone = bpy.context.object
 stone.name = "Stone"
@@ -145,7 +139,6 @@ sp.inputs["Base Color"].default_value = (0.05, 0.045, 0.042, 1)
 sp.inputs["Roughness"].default_value = 0.35
 stone.data.materials.append(smat)
 
-# ---- Stone path: hops shrink by a constant ratio, each touch dips just under the surface ----
 A = Vector((-4.6, -3.2, 0)); DIR = Vector((0.62, 1.0, 0)).normalized()
 TOUCH_F = [34, 52, 67, 79, 89, 97, 103]
 HOP0 = 2.5
@@ -155,7 +148,7 @@ for k in range(len(TOUCH_F)):
     d += HOP0 * (0.72 ** k)
 SINK_F, SINK_PT = 113, A + DIR * (d - HOP0 * 0.72 ** (len(TOUCH_F) - 1) * 0.45)
 DIP = -0.035
-CONTACT = 2.5            # frames the stone skims in contact at each touch
+CONTACT = 2.5
 
 def stone_at(f):
     """Stone position on frame f: entry glide, parabolic hops between touches, then a slow sink."""
@@ -168,7 +161,6 @@ def stone_at(f):
             u = (f - f0) / (f1 - f0)
             p = touch_pts[k].lerp(touch_pts[k + 1], u)
             hop = (touch_pts[k + 1] - touch_pts[k]).length
-            # skim for CONTACT frames, then a parabolic hop to the next touch
             c = CONTACT / (f1 - f0)
             v = max(0.0, (u - c) / (1 - c))
             return p + Vector((0, 0, DIP + 4 * v * (1 - v) * hop * 0.2))
@@ -186,7 +178,6 @@ stone.keyframe_insert("hide_render", frame=SINK_F + 12)
 stone.hide_render = True
 stone.keyframe_insert("hide_render", frame=SINK_F + 13)
 
-# ---- Droplets: small bright beads thrown up and forward at every touch ----
 dmat = bpy.data.materials.new("Drop"); dmat.use_nodes = True
 dp = dmat.node_tree.nodes["Principled BSDF"]
 dp.inputs["Base Color"].default_value = (0.9, 0.92, 1.0, 1)
@@ -223,13 +214,11 @@ for k, (tf, tp) in enumerate(zip(TOUCH_F + [SINK_F], touch_pts + [SINK_PT])):
         ob.scale = (0, 0, 0)
         ob.keyframe_insert("scale", frame=f)
 
-# ---- Sun lamp: low and warm, from the glow direction; rim light for the stone and droplets ----
 sd = bpy.data.lights.new("Sun", "SUN"); sd.energy = 2.5; sd.color = (1.0, 0.6, 0.32); sd.angle = math.radians(1.5)
-sd.specular_factor = 0.0    # on mirror-flat water its highlight is a hard bar; the sky reflection does the glints
+sd.specular_factor = 0.0
 sun = bpy.data.objects.new("Sun", sd); sc.collection.objects.link(sun)
 sun.rotation_euler = SUN_DIR.to_track_quat("Z", "Y").to_euler()
 
-# ---- Camera: low over the water, slow drift that follows the stone and then the rings ----
 cam_d = bpy.data.cameras.new("Cam"); cam_d.lens = 38
 cam_d.dof.use_dof = True; cam_d.dof.aperture_fstop = 8.0
 cam = bpy.data.objects.new("Cam", cam_d); sc.collection.objects.link(cam)
@@ -245,12 +234,6 @@ for f, cl_, tl in [(1, (-3.4, -9.6, 1.05), touch_pts[0] + Vector((0.6, 1.2, 0.0)
     cam.location = cl_; cam.keyframe_insert("location", frame=f)
     tgt.location = tl; tgt.keyframe_insert("location", frame=f)
 
-# ---- Ripples: a height-field wave equation solved with NumPy, applied to the pond every frame ----
-# Each touch is an oscillating source (about one and a half cycles at 3 Hz) that follows the stone
-# while it skims, so it sends out a short train of rings. A sponge band at the border absorbs the
-# rings instead of reflecting them. The system is linear, so the result is rescaled at the end to
-# a fixed ring height. A frame-change handler writes the heights into the mesh, interpolating
-# between frames for the motion-blur sub-steps.
 import numpy as np
 SUB, C_SPEED, F_SRC, SIGMA, RING_H = 3, 0.95, 3.0, 0.08, 0.018
 me = canvas.data
@@ -265,7 +248,7 @@ NX, NY = len(xs), len(ys)
 gx = xs[None, :] + CX
 gy = ys[:, None] + CY
 edge = np.minimum(np.minimum(gx - gx.min(), gx.max() - gx), np.minimum(gy - gy.min(), gy.max() - gy))
-keep = 1.0 - 0.12 * np.clip(1.0 - edge / 1.6, 0.0, 1.0) ** 2            # sponge near the border
+keep = 1.0 - 0.12 * np.clip(1.0 - edge / 1.6, 0.0, 1.0) ** 2
 dt = 1.0 / (FPS * SUB)
 c2 = (C_SPEED * dt / dx) ** 2
 sources = [(TOUCH_F[k], 0.82 ** k, F_SRC) for k in range(len(TOUCH_F))] + [(SINK_F, 1.3, 2.0)]
@@ -274,7 +257,7 @@ heights = np.zeros((FRAMES + 2, NY, NX), dtype=np.float32)
 W8 = int(4 * SIGMA / dx) + 1
 t_sim = time.time()
 for step in range(1, (FRAMES + 1) * SUB + 1):
-    t = step / SUB                                        # time in frames
+    t = step / SUB
     lap = (np.roll(h, 1, 0) + np.roll(h, -1, 0) + np.roll(h, 1, 1) + np.roll(h, -1, 1) - 4 * h)
     h_new = (2 * h - h_old + c2 * lap) * keep
     for t0, amp, freq in sources:
@@ -290,7 +273,6 @@ for step in range(1, (FRAMES + 1) * SUB + 1):
     h_old, h = h, h_new
     if step % SUB == 0:
         heights[step // SUB] = h
-# Rescale so the first ring is RING_H high half a second after the first touch
 fr = TOUCH_F[0] + 15
 r = np.hypot(gx - touch_pts[0].x, gy - touch_pts[0].y)
 ring = float(np.abs(heights[fr][(r > 0.25) & (r < 2.0)]).max())

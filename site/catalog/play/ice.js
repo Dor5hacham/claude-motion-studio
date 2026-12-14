@@ -6,10 +6,9 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '19px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 14); g.globalAlpha = 1; };
-  /** Paints a still sheet of ice once, so each frame only blits it. */
   const iceSheet = seed => {
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const q = cv.getContext('2d'), rnd = EX.rng(seed);
@@ -57,7 +56,6 @@
         time += d;
         const auto = time - last > 3 && !down;
         if (auto) { const a = time * 0.9; tx = 320 + 230 * Math.sin(a); ty = 180 + 115 * Math.sin(a * 2); }
-        // steer the blade toward the target, then push along the blade only
         const dx = tx - x, dy = ty - y, dist = Math.hypot(dx, dy);
         let da = Math.atan2(dy, dx) - ang; da = Math.atan2(Math.sin(da), Math.cos(da));
         if (dist > 6) ang += Math.max(-5.5 * d, Math.min(5.5 * d, da));
@@ -71,13 +69,11 @@
         if (x < 12) { x = 12; vx = Math.abs(vx) * 0.7; } else if (x > W - 12) { x = W - 12; vx = -Math.abs(vx) * 0.7; }
         if (y < 12) { y = 12; vy = Math.abs(vy) * 0.7; } else if (y > H - 12) { y = H - 12; vy = -Math.abs(vy) * 0.7; }
         const slip = Math.abs(s), sp = Math.hypot(vx, vy);
-        // groove ring buffer
         const pv = (head + N - 1) % N;
         if (!count || (x - gx[pv]) ** 2 + (y - gy[pv]) ** 2 > 16) {
           gx[head] = x; gy[head] = y; gt[head] = time; gw[head] = 1.2 + Math.min(5, slip * 0.03);
           head = (head + 1) % N; if (count < N) count++;
         }
-        // ice spray on hard drifts
         if (slip > 70) {
           const n = Math.min(4, 1 + (slip / 90 | 0)), sg = s > 0 ? 1 : -1;
           for (let k = 0; k < n; k++) {
@@ -91,7 +87,6 @@
         g.lineCap = 'butt'; g.lineJoin = 'round'; g.globalCompositeOperation = 'lighter';
         for (let pass = 0; pass < 2; pass++) {
           g.strokeStyle = pass ? C.cream : C.cyan;
-          // batches of 8 fade levels times 3 widths, each one a continuous path so joints do not bead
           for (let b = 0; b < 24; b++) {
             const fb = b / 3 | 0, wb = b % 3;
             let run = false, any = false;
@@ -117,9 +112,7 @@
           g.fillRect(qx[k] - 1, qy[k] - 1, 2.2, 2.2);
         }
         g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-        // target marker
         if (!auto) { g.strokeStyle = C.amber; g.globalAlpha = 0.6; g.lineWidth = 1.5; g.beginPath(); g.arc(tx, ty, 7 + Math.sin(time * 6) * 1.5, 0, 6.2832); g.stroke(); g.globalAlpha = 1; }
-        // skater, seen from above
         const lean = Math.max(-0.5, Math.min(0.5, s * 0.004)), stride = Math.sin(time * (3 + sp * 0.012)) * 5;
         g.save(); g.translate(x, y); g.rotate(ang);
         g.strokeStyle = C.cream; g.lineWidth = 2.4;
@@ -185,7 +178,6 @@
         const d = Math.min(dt, 0.05);
         time += d;
         if (time - last > 3.5) { auto -= d; if (auto <= 0) { auto = 1.3 + rnd() * 1.4; hit(70 + rnd() * 500, 50 + rnd() * 250, 0.7 + rnd() * 0.8); } }
-        // grow the crack tips in short steps
         const jag = L.p.jag * 1.5, br = L.p.branch * 0.07, steps = Math.max(1, Math.round(900 * d / 6));
         for (let k = 0; k < MT; k++) {
           if (!on[k]) continue;
@@ -200,13 +192,11 @@
         }
 
         g.drawImage(ice, 0, 0);
-        // a slow sheen that slides over the ice
         const sx = ((time * 60) % (W + 400)) - 200, sh = g.createLinearGradient(sx - 90, 0, sx + 90, 60);
         sh.addColorStop(0, 'rgba(43,196,230,0)'); sh.addColorStop(0.5, 'rgba(43,196,230,0.10)'); sh.addColorStop(1, 'rgba(43,196,230,0)');
         g.fillStyle = sh; g.fillRect(0, 0, W, H);
         const heal = L.p.heal;
         g.lineCap = 'round';
-        // batches: 5 fade levels times 3 widths, dark gap first and bright edge second
         for (let pass = 0; pass < 2; pass++) {
           for (let b = 0; b < 15; b++) {
             const fb = b / 3 | 0, wb = b % 3;
@@ -227,14 +217,12 @@
             if (pass) { g.save(); g.translate(-0.8, -0.8); g.stroke(); g.restore(); } else g.stroke();
           }
         }
-        // fresh segments flash in cream
         g.globalCompositeOperation = 'lighter'; g.strokeStyle = C.cream; g.lineWidth = 2.2;
         for (let b = 0; b < 3; b++) {
           g.beginPath();
           for (let i = 0; i < N; i++) { const age = time - sb[i]; if (age < 0.36 && (age / 0.12 | 0) === b) { g.moveTo(ax[i], ay[i]); g.lineTo(bx[i], by[i]); } }
           g.globalAlpha = 1 - b * 0.33; g.stroke();
         }
-        // impact rings and glowing tips
         for (let k = 0; k < MR; k++) {
           const age = time - rt[k]; if (age > 0.6) continue;
           g.globalAlpha = (1 - age / 0.6) * 0.7; g.lineWidth = 2;
@@ -280,10 +268,8 @@
         if (!down && time - last > 4) { tx = CX + 210 * Math.sin(time * 0.45); ty = 85 + 25 * Math.sin(time * 0.8); }
         const k = 1 - Math.exp(-(down ? 18 : 3) * d);
         const S = L.p.size, w = S * (0.3 + 0.7 * Math.sqrt(mass)), h = S * Math.pow(mass, 0.7);
-        // the lamp stays above the top of the cube
         lx += (tx - lx) * k; ly += (Math.max(28, Math.min(215, TY - h - 34, ty)) - ly) * k;
         const pud = Math.min(1.4, puddle), prx = Math.min(300, 26 + 250 * Math.sqrt(pud)), pry = 3 + 7 * Math.sqrt(pud);
-        // a new cube falls in, bounces once and splashes the puddle
         if (mass > 0 && (fall < 0 || fv !== 0)) {
           fv += 1800 * d; fall += fv * d;
           if (fall >= 0) {
@@ -305,7 +291,6 @@
           if (mass < 0.015) { puddle += mass; mass = 0; gone = 1.6; }
         }
         if (mass === 0) { gone -= d; if (gone <= 0) L.drop(); }
-        // the lamp boils a little of the puddle away as steam
         const hp = L.p.heat * 190 / (70 + TY - ly) * (Math.abs(dxl) < prx + 30 ? 1 : 0);
         puddle = Math.max(0, puddle - (0.012 + hp * 0.02) * puddle * d);
         if (puddle > 0.02) { sacc += hp * 9 * d; while (sacc >= 1) { sacc -= 1; spawn(Math.max(CX - prx, Math.min(CX + prx, lx + (rnd() - 0.5) * 90)), TY - 2, (rnd() - 0.5) * 12, -22 - rnd() * 20, 1.6, 1); } }
@@ -335,7 +320,6 @@
           g.beginPath(); g.roundRect(x0 + 3, top + 3, Math.max(1, w - 6), Math.max(1, h - 6), Math.max(0, r - 3)); g.stroke();
           g.globalAlpha = 1;
         }
-        // drips and steam
         for (let i = 0; i < MP; i++) {
           if (ql[i] <= 0) continue;
           ql[i] -= d; qx[i] += qvx[i] * d; qy[i] += qvy[i] * d;
@@ -348,7 +332,6 @@
             g.globalAlpha = Math.max(0, ql[i] / 1.6) * 0.3; g.fillStyle = C.cream; g.beginPath(); g.arc(qx[i], qy[i], 3 + (1.6 - ql[i]) * 5, 0, 6.2832); g.fill();
           }
         }
-        // lamp
         g.globalAlpha = 0.4; g.strokeStyle = C.cream; g.lineWidth = 2; g.beginPath(); g.moveTo(lx, 0); g.lineTo(lx, ly - 16); g.stroke();
         g.globalAlpha = 0.25; g.fillStyle = C.amber; g.beginPath(); g.arc(lx, ly + 3, 17 + Math.sin(time * 5) * 1.5, 0, 6.2832); g.fill();
         g.globalAlpha = 1; g.beginPath(); g.arc(lx, ly + 2, 8, 0, 6.2832); g.fill();

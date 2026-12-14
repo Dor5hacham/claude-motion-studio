@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360, TAU = Math.PI * 2;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 
@@ -87,7 +87,6 @@
         }
         for (let i = N; i < MAXN; i++) { phi[i] = 0; w[i] = 0; }
 
-        // Sky, stars and ground.
         g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.fillStyle = sky; g.fillRect(0, 0, W, GY);
@@ -98,23 +97,19 @@
         g.beginPath(); g.moveTo(0, GY);
         for (let x = 0; x <= W; x += 40) g.lineTo(x, GY - 6 - 10 * EX.noise(x * 0.01, 3.1));
         g.lineTo(W, GY); g.fill();
-        // Tents on the fairground.
         for (let k = 0; k < 4; k++) {
           const x = [70, 150, 500, 585][k], s = [26, 18, 22, 28][k];
           g.fillStyle = C.bg; g.beginPath(); g.moveTo(x - s, GY); g.lineTo(x - s, GY - s * 0.7); g.lineTo(x, GY - s * 1.5); g.lineTo(x + s, GY - s * 0.7); g.lineTo(x + s, GY); g.fill();
           g.fillStyle = cols[k]; g.globalAlpha = 0.5 + 0.4 * Math.sin(time * 3 + k * 2); dot(x, GY - s * 1.5 - 3, 2); g.globalAlpha = 1;
         }
-        // Support legs.
         g.strokeStyle = C.cream; g.lineCap = 'round'; g.globalAlpha = 0.35; g.lineWidth = 5;
         g.beginPath(); g.moveTo(CX - 74, GY); g.lineTo(CX, CY); g.lineTo(CX + 74, GY); g.stroke();
-        // Wheel frame.
         g.globalAlpha = 0.55; g.lineWidth = 2;
         g.beginPath(); g.arc(CX, CY, R, 0, TAU); g.stroke();
         g.globalAlpha = 0.3; g.lineWidth = 1.2;
         g.beginPath(); g.arc(CX, CY, R - 9, 0, TAU); g.moveTo(CX + R * 0.55, CY); g.arc(CX, CY, R * 0.55, 0, TAU);
         for (let i = 0; i < N; i++) { const a = th + i * TAU / N; g.moveTo(CX, CY); g.lineTo(CX + R * Math.cos(a), CY + R * Math.sin(a)); }
         g.stroke();
-        // Chase lights on the rim and the spokes.
         g.globalCompositeOperation = 'lighter';
         const ch = time * L.p.chase;
         for (let i = 0; i < NL; i++) {
@@ -133,7 +128,6 @@
           }
         }
         g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-        // Gondolas.
         for (let i = 0; i < N; i++) {
           const a = th + i * TAU / N;
           g.save();
@@ -150,7 +144,6 @@
         g.globalAlpha = 1;
         g.fillStyle = C.cream; dot(CX, CY, 7);
         g.fillStyle = C.amber; dot(CX, CY, 4);
-        // Readout and hint.
         g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '19px system-ui, sans-serif'; g.textBaseline = 'alphabetic';
         g.textAlign = 'left'; g.fillText('drag the wheel to spin or brake it', 14, H - 10);
         g.textAlign = 'right'; g.fillText((Math.abs(om) * 60 / TAU).toFixed(1) + ' rpm' + (brake > 0 ? '  brake' : ''), W - 14, H - 10);

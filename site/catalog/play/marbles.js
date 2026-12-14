@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '19px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 12); g.globalAlpha = 1; };
 
@@ -26,7 +26,6 @@
       const g = stage.getContext('2d');
       stage.style.touchAction = 'none';
       const BX = 120, BY = 22, BW = 400, BH = 300, R = 9, MAXM = 6;
-      // walls as x, y, w, h in board space
       const walls = [
         [0, 0, BW, 10], [0, BH - 10, BW, 10], [0, 0, 10, BH], [BW - 10, 0, 10, BH],
         [80, 10, 10, 190], [160, 100, 10, 190], [240, 10, 10, 120], [240, 190, 90, 10], [320, 80, 10, 120],
@@ -80,37 +79,30 @@
           for (let hI = 0; hI < nh; hI++) { const [hx, hy] = holeSpots[hI]; if ((x[i] - hx) ** 2 + (y[i] - hy) ** 2 < 100) { fall[i] = 0.001; x[i] = hx; y[i] = hy; lost++; break; } }
           if (fall[i] === 0 && (x[i] - GX) ** 2 + (y[i] - GY) ** 2 < 200) { score++; flash = 0.6; spawn(i); }
         }
-        // draw
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.save();
         g.translate(BX, BY);
-        // board side faces show tilt
         g.fillStyle = C.navy; g.fillRect(-tx * 8 + 4, -ty * 8 + 6, BW, BH);
         g.fillStyle = '#3a2b1c'; g.fillRect(0, 0, BW, BH);
         g.globalAlpha = 0.12; g.fillStyle = C.amber;
         for (let s = 0; s < 14; s++) g.fillRect(0, s * 22 + 3, BW, 2);
         g.globalAlpha = 1;
-        // tilt shading
         const grd = g.createLinearGradient(BW / 2 - tx * 200, BH / 2 - ty * 150, BW / 2 + tx * 200, BH / 2 + ty * 150);
         grd.addColorStop(0, 'rgba(255,240,220,0.10)'); grd.addColorStop(1, 'rgba(0,0,0,0.25)');
         g.fillStyle = grd; g.fillRect(0, 0, BW, BH);
-        // start and goal
         g.strokeStyle = C.cyan; g.globalAlpha = 0.5; g.lineWidth = 2; g.setLineDash([4, 4]); g.beginPath(); g.arc(SX, SY, 18, 0, 7); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
         g.fillStyle = C.green; g.globalAlpha = 0.35 + flash; g.beginPath(); g.arc(GX, GY, 22, 0, 7); g.fill(); g.globalAlpha = 1;
         g.strokeStyle = C.green; g.lineWidth = 3; g.beginPath(); g.arc(GX, GY, 22 + flash * 30, 0, 7); g.stroke();
-        // holes
         for (let hI = 0; hI < nh; hI++) {
           const [hx, hy] = holeSpots[hI];
           g.fillStyle = '#050608'; g.beginPath(); g.arc(hx, hy, 13, 0, 7); g.fill();
           g.strokeStyle = C.coral; g.globalAlpha = 0.6; g.lineWidth = 2; g.beginPath(); g.arc(hx, hy, 13, 0, 7); g.stroke(); g.globalAlpha = 1;
         }
-        // walls
         for (let w = 0; w < walls.length; w++) {
           const [wx, wy, ww, wh] = walls[w];
           g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(wx + 3 - tx * 2, wy + 4 - ty * 2, ww, wh);
           g.fillStyle = C.amber; g.fillRect(wx, wy, ww, wh);
         }
-        // marbles
         for (let i = 0; i < n; i++) {
           const s = fall[i] > 0 ? Math.max(0, 1 - fall[i] / 0.5) : 1;
           if (s <= 0) continue;
@@ -121,7 +113,6 @@
           g.fillStyle = mg; g.beginPath(); g.arc(x[i], y[i], rr, 0, 7); g.fill();
         }
         g.restore();
-        // tilt gauge
         g.strokeStyle = C.cream; g.globalAlpha = 0.4; g.lineWidth = 2; g.beginPath(); g.arc(575, 70, 34, 0, 7); g.stroke();
         g.globalAlpha = 1; g.fillStyle = C.coral; g.beginPath(); g.arc(575 + tx * 30, 70 + ty * 30, 7, 0, 7); g.fill();
         g.fillStyle = C.cream; g.font = '15px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
@@ -179,13 +170,11 @@
           if (Math.abs(ang) > Math.PI * 4) ang = ang % (Math.PI * 2);
         }
         const ca = Math.cos(ang), sa = Math.sin(ang);
-        // gravity in room frame: rotate screen (0, G) by -ang
         const gx = G * sa, gy = G * ca;
         const sub = 4, h = d / sub;
         for (let s = 0; s < sub; s++) {
           for (let i = 0; i < n; i++) {
             vx[i] += gx * h; vy[i] += gy * h; x[i] += vx[i] * h; y[i] += vy[i] * h;
-            // room wall motion adds a fling when spinning fast
             const lim = HS - r[i];
             if (x[i] < -lim) { x[i] = -lim; if (vx[i] < 0) { vx[i] = -vx[i] * b; vy[i] *= 0.96; } }
             if (x[i] > lim) { x[i] = lim; if (vx[i] > 0) { vx[i] = -vx[i] * b; vy[i] *= 0.96; } }
@@ -201,14 +190,11 @@
             if (rv < 0) { const jimp = -(1 + b) * rv; vx[i] -= nx * jimp * wi; vy[i] -= ny * jimp * wi; vx[j] += nx * jimp * wj; vy[j] += ny * jimp * wj; }
           }
         }
-        // draw
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // screen down arrow
         g.globalAlpha = 0.35; g.strokeStyle = C.cream; g.lineWidth = 2; g.beginPath(); g.moveTo(560, 90); g.lineTo(560, 150); g.moveTo(550, 138); g.lineTo(560, 150); g.lineTo(570, 138); g.stroke();
         g.fillStyle = C.cream; g.font = '14px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText('gravity', 560, 172); g.globalAlpha = 1;
         g.save(); g.translate(CX, CY); g.rotate(ang);
         g.fillStyle = '#1a1f2e'; g.fillRect(-HS, -HS, HS * 2, HS * 2);
-        // wallpaper stripes and a window so orientation reads
         g.globalAlpha = 0.08; g.fillStyle = C.violet; for (let s = -HS; s < HS; s += 26) g.fillRect(s, -HS, 10, HS * 2); g.globalAlpha = 1;
         g.fillStyle = C.navy; g.fillRect(-50, -HS + 24, 100, 60); g.strokeStyle = C.cyan; g.globalAlpha = 0.5; g.lineWidth = 3; g.strokeRect(-50, -HS + 24, 100, 60);
         g.beginPath(); g.moveTo(0, -HS + 24); g.lineTo(0, -HS + 84); g.stroke(); g.globalAlpha = 1;
@@ -247,7 +233,6 @@
       stage.style.touchAction = 'none';
       const X0 = 150, X1 = 490, TOP = 20, LIP = 300, MAX = 160;
       const x = new Float32Array(MAX), y = new Float32Array(MAX), vx = new Float32Array(MAX), vy = new Float32Array(MAX), st = new Uint8Array(MAX), ft = new Float32Array(MAX), rot = new Float32Array(MAX);
-      // st: 0 free slot, 1 on shelf, 2 falling off
       let push = 80, time = 0, acc = 0, won = 0, aimX = -1, aimT = 0;
       const rnd = EX.rng(11);
       const drop = (px) => {
@@ -291,13 +276,11 @@
           }
         }
         for (let i = 0; i < MAX; i++) if (st[i] === 2) { ft[i] += d; vy[i] += 900 * d; y[i] += vy[i] * d; rot[i] += d * 8; if (y[i] > H + 40) st[i] = 0; }
-        // draw
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.fillStyle = '#161b2a'; g.fillRect(X0 - 14, TOP, X1 - X0 + 28, LIP - TOP);
         g.fillStyle = C.navy; g.fillRect(X0, TOP, X1 - X0, LIP - TOP);
         g.globalAlpha = 0.08; g.fillStyle = C.cyan; for (let yy = TOP + 10; yy < LIP; yy += 18) g.fillRect(X0, yy, X1 - X0, 1); g.globalAlpha = 1;
         g.fillStyle = C.coral; g.fillRect(X0 - 14, LIP, X1 - X0 + 28, 6);
-        // coins on shelf
         for (let i = 0; i < MAX; i++) {
           if (st[i] !== 1) continue;
           g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.arc(x[i] + 2, y[i] + 3, r, 0, 7); g.fill();
@@ -305,11 +288,9 @@
           g.strokeStyle = '#a8690f'; g.lineWidth = 2; g.beginPath(); g.arc(x[i], y[i], r * 0.68, 0, 7); g.stroke();
           g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.arc(x[i] - r * 0.3, y[i] - r * 0.35, r * 0.25, 0, 7); g.fill();
         }
-        // pusher
         g.fillStyle = '#2a3350'; g.fillRect(X0, TOP, X1 - X0, push - TOP);
         g.fillStyle = C.cream; g.fillRect(X0, push - 6, X1 - X0, 6);
         g.globalAlpha = 0.15; g.fillStyle = C.cream; for (let xx = X0 + 20; xx < X1; xx += 40) g.fillRect(xx, TOP, 4, push - TOP - 6); g.globalAlpha = 1;
-        // falling coins seen edge-on as they tip
         for (let i = 0; i < MAX; i++) {
           if (st[i] !== 2) continue;
           g.save(); g.translate(x[i], y[i]); g.scale(1, Math.abs(Math.cos(rot[i])) * 0.8 + 0.2);

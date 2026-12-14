@@ -19,8 +19,8 @@ argv = sys.argv[sys.argv.index("--") + 1:]
 OUT = os.path.abspath(argv[0])
 TEST = int(argv[1]) if len(argv) > 1 else None
 FPS, FRAMES = 30, 150
-RES = 12                 # ocean grid resolution; higher = finer ripples, slower
-SAMPLES = 128            # Cycles samples per pixel (adaptive), then denoised
+RES = 12
+SAMPLES = 128
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
@@ -46,7 +46,7 @@ cy.max_bounces = 8
 cy.diffuse_bounces = 2
 cy.glossy_bounces = 4
 cy.transmission_bounces = 4
-cy.caustics_reflective = False      # no sun glints bounced off the water onto the buoy: fireflies
+cy.caustics_reflective = False
 cy.caustics_refractive = False
 cy.blur_glossy = 1.0
 cy.sample_clamp_indirect = 8.0
@@ -58,11 +58,10 @@ sc.view_settings.view_transform = "AgX" if "AgX" in vts else "Standard"
 sc.render.image_settings.file_format = "PNG"
 sc.render.filepath = OUT + "/f_"
 
-SUN_DIR = Vector((0.42, 1.0, 0.075)).normalized()     # low sun, behind and right of the buoy
+SUN_DIR = Vector((0.42, 1.0, 0.075)).normalized()
 HORIZON = (1.0, 0.36, 0.12)
 FOG = (0.62, 0.22, 0.2)
 
-# ---- Sky: navy zenith -> violet -> coral/amber horizon, plus sun disk and glow ----
 world = bpy.data.worlds.new("World"); sc.world = world
 world.use_nodes = True
 wn = world.node_tree; wn.nodes.clear()
@@ -104,11 +103,9 @@ bgn = wn.nodes.new("ShaderNodeBackground"); bgn.inputs["Strength"].default_value
 wn.links.new(sun_col.outputs["Result"], bgn.inputs["Color"])
 wout = wn.nodes.new("ShaderNodeOutputWorld")
 wn.links.new(bgn.outputs[0], wout.inputs["Surface"])
-# importance map fine enough to find the small sun disk
 world.cycles.sampling_method = "MANUAL"
 world.cycles.sample_map_resolution = 2048
 
-# ---- Ocean ----
 bpy.ops.mesh.primitive_plane_add(size=2, location=(0, 0, 0))
 sea = bpy.context.object; sea.name = "Ocean"
 oc = sea.modifiers.new("Ocean", "OCEAN")
@@ -117,7 +114,7 @@ oc.spatial_size = 36
 oc.size = 1.0
 oc.repeat_x = oc.repeat_y = 7
 oc.resolution = RES
-oc.viewport_resolution = RES          # buoy tracking reads the viewport evaluation
+oc.viewport_resolution = RES
 oc.spectrum = "PIERSON_MOSKOWITZ"
 oc.wind_velocity = 7.5
 oc.wave_scale = 0.75
@@ -135,16 +132,13 @@ for f, tm in [(1, 0.0), (FRAMES, FRAMES / FPS)]:
     sea.keyframe_insert('modifiers["Ocean"].time', frame=f)
 bpy.ops.object.shade_smooth()
 
-# Water shader: deep violet-navy body, teal-lit crests, cream foam, mirror-like sunset reflection,
-# blended into the horizon haze with camera distance.
-# Buoy root empty, created here because the water shader reads buoy-space coordinates
 root = bpy.data.objects.new("BuoyRoot", None); sc.collection.objects.link(root)
 wm = bpy.data.materials.new("Water"); wm.use_nodes = True
 nt = wm.node_tree
 bsdf = nt.nodes["Principled BSDF"]
 bsdf.inputs["Roughness"].default_value = 0.06
 if "Specular IOR Level" in bsdf.inputs:
-    bsdf.inputs["Specular IOR Level"].default_value = 1.0   # strong Fresnel: the buoy reads in the water
+    bsdf.inputs["Specular IOR Level"].default_value = 1.0
 geo = nt.nodes.new("ShaderNodeNewGeometry")
 gsep = nt.nodes.new("ShaderNodeSeparateXYZ")
 nt.links.new(geo.outputs["Position"], gsep.inputs["Vector"])
@@ -180,8 +174,6 @@ def anim_value(name, keys):
     return v.outputs[0]
 wtc = nt.nodes.new("ShaderNodeTexCoord")
 FOAM_T = anim_value("FOAM_T", [(1, 0.0), (FRAMES, 1.5)])
-# Crest foam: the unbaked foam attribute barely varies, so foam comes from wave height, broken
-# into streaks by noise stretched along the wind and drifting over time.
 attr = nt.nodes.new("ShaderNodeAttribute"); attr.attribute_name = "foam"
 foam_attr = mrange(attr.outputs["Fac"], 0.317, 0.327)
 crest = mrange(gsep.outputs["Z"], 0.12, 0.5)
@@ -193,7 +185,6 @@ fnoise.inputs["Scale"].default_value = 2.2; fnoise.inputs["Detail"].default_valu
 nt.links.new(smap.outputs["Vector"], fnoise.inputs["Vector"]); nt.links.new(FOAM_T, fnoise.inputs["W"])
 streak = mrange(fnoise.outputs["Fac"], 0.47, 0.6)
 crest_foam = math_op("MULTIPLY", math_op("MAXIMUM", crest, foam_attr), streak, clamp=True)
-# Buoy foam: churned water at the hull plus rings that ripple outward, in buoy space
 btc = nt.nodes.new("ShaderNodeTexCoord"); btc.object = root
 bsep = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(btc.outputs["Object"], bsep.inputs["Vector"])
 bxy = nt.nodes.new("ShaderNodeCombineXYZ")
@@ -217,7 +208,6 @@ nt.links.new(foam_total, fcol.inputs["Factor"])
 nt.links.new(body.outputs["Color"], fcol.inputs["A"])
 fcol.inputs["B"].default_value = (1.0, 0.93, 0.86, 1)
 nt.links.new(fcol.outputs["Result"], bsdf.inputs["Base Color"])
-# small wind ripples on top of the FFT waves: breaks the reflection into a sun glitter path
 rip = nt.nodes.new("ShaderNodeTexNoise"); rip.inputs["Scale"].default_value = 2.5; rip.inputs["Detail"].default_value = 8
 rip.noise_dimensions = "4D"
 rtc = nt.nodes.new("ShaderNodeTexCoord")
@@ -232,7 +222,6 @@ nt.links.new(rip.outputs["Fac"], bump.inputs["Height"])
 nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
 frough = nt.nodes.new("ShaderNodeMapRange"); frough.inputs["To Min"].default_value = 0.06; frough.inputs["To Max"].default_value = 0.7
 nt.links.new(foam_total, frough.inputs["Value"]); nt.links.new(frough.outputs["Result"], bsdf.inputs["Roughness"])
-# haze by distance
 cam_data = nt.nodes.new("ShaderNodeCameraData")
 haze = nt.nodes.new("ShaderNodeMapRange"); haze.interpolation_type = "SMOOTHSTEP"
 haze.inputs["From Min"].default_value = 45; haze.inputs["From Max"].default_value = 190
@@ -240,8 +229,6 @@ nt.links.new(cam_data.outputs["View Distance"], haze.inputs["Value"])
 fog_em = nt.nodes.new("ShaderNodeEmission"); fog_em.inputs["Color"].default_value = (*FOG, 1); fog_em.inputs["Strength"].default_value = 1.0
 mixs = nt.nodes.new("ShaderNodeMixShader")
 nt.links.new(haze.outputs["Result"], mixs.inputs["Fac"])
-# Foam is its own shader (rough cream with a faint warm glow), mixed over the water: as a base
-# color it disappeared under the glossy sunset reflection
 foam_b = nt.nodes.new("ShaderNodeBsdfPrincipled")
 foam_b.inputs["Base Color"].default_value = (1.0, 0.93, 0.86, 1)
 foam_b.inputs["Roughness"].default_value = 0.9
@@ -255,7 +242,6 @@ nt.links.new(bsdf.outputs["BSDF"], foam_mix.inputs[1]); nt.links.new(foam_b.outp
 nt.links.new(foam_mix.outputs[0], mixs.inputs[1]); nt.links.new(fog_em.outputs[0], mixs.inputs[2])
 nt.links.new(mixs.outputs[0], nt.nodes["Material Output"].inputs["Surface"])
 sea.data.materials.append(wm)
-# Linear keys: ripples and foam drift at a constant speed for the whole clip
 wact = nt.animation_data.action
 wfcs = list(getattr(wact, "fcurves", []) or [])
 for layer in getattr(wact, "layers", []):
@@ -266,11 +252,9 @@ for fc in wfcs:
     for kp in fc.keyframe_points:
         kp.interpolation = "LINEAR"
 
-# Far sea: a flat plane slightly below, so the horizon never shows the ocean patch edge
-bpy.ops.mesh.primitive_plane_add(size=4000, location=(0, 0, -1.6))   # below the deepest trough
+bpy.ops.mesh.primitive_plane_add(size=4000, location=(0, 0, -1.6))
 bpy.context.object.data.materials.append(wm)
 
-# ---- Buoy ----
 def principled(name, color, rough, metal=0.0, emit=None, strength=0.0):
     m = bpy.data.materials.new(name); m.use_nodes = True
     p = m.node_tree.nodes["Principled BSDF"]
@@ -300,18 +284,16 @@ part(bpy.ops.mesh.primitive_uv_sphere_add, coral_m, (0, 0, -0.05), (1.0, 1.0, 0.
 part(bpy.ops.mesh.primitive_cylinder_add, cream_m, (0, 0, 0.32), radius=0.62, depth=0.16, vertices=48)
 part(bpy.ops.mesh.primitive_cone_add, coral_m, (0, 0, 0.95), radius1=0.5, radius2=0.12, depth=1.1, vertices=48)
 part(bpy.ops.mesh.primitive_cylinder_add, cream_m, (0, 0, 0.98), radius=0.36, depth=0.14, vertices=48)
-for i in range(4):  # lamp cage posts
+for i in range(4):
     a = i * math.pi / 2 + math.pi / 4
     part(bpy.ops.mesh.primitive_cylinder_add, dark_m, (0.13 * math.cos(a), 0.13 * math.sin(a), 1.68), radius=0.018, depth=0.42, vertices=12)
 part(bpy.ops.mesh.primitive_cylinder_add, dark_m, (0, 0, 1.9), radius=0.17, depth=0.04, vertices=32)
 lamp = part(bpy.ops.mesh.primitive_uv_sphere_add, lamp_m, (0, 0, 1.66), radius=0.1)
-# bevel the hard primitives a little
 for o in parts:
     bv = o.modifiers.new("Bevel", "BEVEL"); bv.width = 0.015; bv.segments = 2
 ld = bpy.data.lights.new("LampLight", "POINT"); ld.color = (1.0, 0.55, 0.12); ld.shadow_soft_size = 0.1
 ll = bpy.data.objects.new("LampLight", ld); sc.collection.objects.link(ll)
 ll.parent = root; ll.location = (0, 0, 1.66)
-# blink: 1.2 s period, short flash with a quick fade (one key per frame)
 for f in range(1, FRAMES + 1):
     ph = ((f - 8) % 36) / 36
     on = 1.0 if ph < 0.12 else max(0.0, 1.0 - (ph - 0.12) / 0.12)
@@ -320,7 +302,6 @@ for f in range(1, FRAMES + 1):
     ld.energy = 120 * on
     ld.keyframe_insert("energy", frame=f)
 
-# ---- Track the water under the buoy ----
 BUOY_XY = Vector((0.0, 0.0))
 t0 = time.time()
 dg = bpy.context.evaluated_depsgraph_get()
@@ -337,7 +318,7 @@ for f in range(1, (TEST or FRAMES) + 1):
     samples.append((c, n))
 sm_c, sm_n = samples[0][0].copy(), samples[0][1].copy()
 for f, (c, n) in enumerate(samples, start=1):
-    sm_c = sm_c.lerp(c, 0.45)            # inertia: the float lags the water a little
+    sm_c = sm_c.lerp(c, 0.45)
     sm_n = sm_n.lerp(n, 0.3).normalized()
     root.location = (sm_c.x * 0.6, sm_c.y * 0.6, sm_c.z + 0.12)
     q = Vector((0, 0, 1)).rotation_difference(sm_n)
@@ -347,7 +328,6 @@ for f, (c, n) in enumerate(samples, start=1):
     root.keyframe_insert("rotation_quaternion", frame=f)
 print(f"Buoy tracking done in {time.time() - t0:.1f}s")
 
-# ---- Sun light matching the sky sun, plus a soft cool fill from the sky side ----
 sun_d = bpy.data.lights.new("Sun", "SUN"); sun_d.color = (1.0, 0.55, 0.28); sun_d.energy = 4.0
 sun_d.angle = math.radians(1.5)
 sun = bpy.data.objects.new("Sun", sun_d); sc.collection.objects.link(sun)
@@ -355,9 +335,8 @@ sun.rotation_euler = (-SUN_DIR).to_track_quat("-Z", "Y").to_euler()
 fill_d = bpy.data.lights.new("Fill", "SUN"); fill_d.color = (0.45, 0.35, 1.0); fill_d.energy = 0.6
 fill = bpy.data.objects.new("Fill", fill_d); sc.collection.objects.link(fill)
 fill.rotation_euler = (math.radians(50), 0, math.radians(200))
-fill.visible_glossy = False   # fill only lights the buoy; no second sun in the water
+fill.visible_glossy = False
 
-# ---- Camera: low over the water, slow drift and a slight bob ----
 cam_d = bpy.data.cameras.new("Cam"); cam_d.lens = 42
 cam_d.dof.use_dof = True; cam_d.dof.aperture_fstop = 5.6
 cam = bpy.data.objects.new("Cam", cam_d); sc.collection.objects.link(cam)

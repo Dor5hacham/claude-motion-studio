@@ -48,7 +48,6 @@
         cards.forEach((c, i) => {
           const k = ease.inOut(seg(lt, 0.5 + i * 0.12, 1.2 + i * 0.12)) * (1 - ease.inOut(seg(lt, 3.0 + i * 0.12, 3.7 + i * 0.12)));
           c.style.transform = `rotateY(${k * 180}deg) translateZ(${Math.sin(k * Math.PI) * 40}px)`;
-          // a CSS filter here would flatten the 3D context, so the shadow lives on the faces instead
           c.querySelectorAll(':scope > div').forEach(f => { f.style.boxShadow = `${Math.sin(k * Math.PI) * -18}px 18px 30px rgba(0,0,0,0.5)`; });
         });
       };

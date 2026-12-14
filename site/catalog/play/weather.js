@@ -7,11 +7,10 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Pointer position in stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s, y = H - 14) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '18px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, y); g.globalAlpha = 1; };
 
-  // ---------- 1. fogged window ----------
   EX.add({
     cat: 'play', id: 'sky-fogwindow', title: 'Wipe the fogged window', aka: 'steamed-up glass, finger wipe, condensation, sliding raindrops, drop merging',
     tool: 'Canvas 2D + fog density grid + drop particles', runs: 'CPU',
@@ -28,7 +27,6 @@
       const g = stage.getContext('2d');
       stage.style.touchAction = 'none';
       const rnd = EX.rng(11);
-      // The street behind the glass: sharp, and a blurred copy shown where the glass is fogged.
       const sharp = document.createElement('canvas'); sharp.width = W; sharp.height = H;
       const s = sharp.getContext('2d');
       const sky = s.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, C.navy); sky.addColorStop(1, C.bg);
@@ -50,7 +48,6 @@
       s.globalAlpha = 1; s.globalCompositeOperation = 'source-over';
       const blur = document.createElement('canvas'); blur.width = W; blur.height = H;
       const bctx = blur.getContext('2d'); bctx.filter = 'blur(7px)'; bctx.drawImage(sharp, 0, 0); bctx.filter = 'none';
-      // Fog density on a 5 px grid, uploaded as an alpha image every frame.
       const FW = 128, FH = 72, CS = W / FW;
       const fog = new Float32Array(FW * FH).fill(1), tex = new Float32Array(FW * FH);
       for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) tex[y * FW + x] = 0.8 + 0.2 * EX.noise(x * 0.15, y * 0.15, 3);
@@ -58,7 +55,6 @@
       const fctx = fc.getContext('2d'); const img = fctx.createImageData(FW, FH); const px = img.data;
       const mix = document.createElement('canvas'); mix.width = W; mix.height = H;
       const mctx = mix.getContext('2d');
-      /** Lowers fog inside a soft disc. */
       const clearDisc = (cx, cy, R, soft) => {
         const x0 = Math.max(0, Math.floor((cx - R) / CS)), x1 = Math.min(FW - 1, Math.floor((cx + R) / CS));
         const y0 = Math.max(0, Math.floor((cy - R) / CS)), y1 = Math.min(FH - 1, Math.floor((cy + R) / CS));
@@ -67,7 +63,6 @@
           if (dd < 1) { const i = y * FW + x, v = dd < soft ? 0 : (dd - soft) / (1 - soft); if (v < fog[i]) fog[i] = v; }
         }
       };
-      // Drops on the glass.
       const MAX = 420;
       const dx = new Float32Array(MAX), dy = new Float32Array(MAX), dr = new Float32Array(MAX), dv = new Float32Array(MAX), stick = new Float32Array(MAX), trail = new Float32Array(MAX);
       let n = 0, acc = 0, swept = 0;
@@ -75,7 +70,6 @@
       const kill = i => { n--; dx[i] = dx[n]; dy[i] = dy[n]; dr[i] = dr[n]; dv[i] = dv[n]; stick[i] = stick[n]; trail[i] = trail[n]; };
       for (let i = 0; i < 160; i++) addDrop(rnd() * W, rnd() * H, 1 + rnd() * rnd() * 5);
       const SLIDE = 5;
-      /** Wipes a stroke from (ax, ay) to (bx, by): clears fog and sweeps up drops. */
       const wipe = (ax, ay, bx, by) => {
         const R = L.p.brush / 2, len = Math.hypot(bx - ax, by - ay), steps = Math.max(1, Math.ceil(len / (R * 0.4)));
         for (let k = 0; k <= steps; k++) {
@@ -85,7 +79,6 @@
         }
         if (swept > 40) { addDrop(bx, by + R * 0.8, Math.min(9, Math.sqrt(swept))); swept = 0; }
       };
-      // A first wiped wave so the street shows from the start.
       for (let k = 0; k < 40; k++) { const x0 = 90 + k * 11, x1 = x0 + 11; wipe(x0, 170 + Math.sin(x0 * 0.03) * 40, x1, 170 + Math.sin(x1 * 0.03) * 40); }
       swept = 0;
       L.fogAll = () => fog.fill(1);
@@ -96,13 +89,10 @@
       stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
       return (t, dt) => {
         const d = Math.min(dt, 0.05);
-        // regrow fog
         const grow = L.p.refog * d * 0.35;
         for (let i = 0; i < fog.length; i++) if (fog[i] < 1) fog[i] = Math.min(1, fog[i] + grow);
-        // new drops
         acc += L.p.rain * d;
         while (acc >= 1) { acc--; addDrop(rnd() * W, rnd() * H, 0.8 + rnd() * rnd() * 3.5); }
-        // slide heavy drops
         for (let i = n - 1; i >= 0; i--) {
           const r = dr[i];
           if (r > SLIDE) {
@@ -116,7 +106,6 @@
             if (dy[i] - r > H) { kill(i); continue; }
           } else if (r > 1.4) clearDisc(dx[i], dy[i], r * 1.15, 0.6);
         }
-        // merge touching drops (area is kept)
         for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
           const sr = dr[i] + dr[j], ex = dx[j] - dx[i];
           if (ex > sr || ex < -sr) continue;
@@ -128,13 +117,10 @@
             kill(j); j--;
           }
         }
-        // fog image
         for (let i = 0, k = 0; i < fog.length; i++, k += 4) { px[k] = 176; px[k + 1] = 184; px[k + 2] = 200; px[k + 3] = fog[i] * tex[i] * 255; }
         fctx.putImageData(img, 0, 0);
-        // street, blurred where fogged, then the fog tint
         g.globalCompositeOperation = 'source-over';
         g.drawImage(sharp, 0, 0);
-        // passing car lights
         g.globalCompositeOperation = 'lighter';
         for (let k = 0; k < 3; k++) {
           const cx = ((t * (60 + k * 35) + k * 260) % (W + 200)) - 100, cy = 318 + k * 9, col = k === 1 ? 'rgba(255,90,54,0.8)' : 'rgba(244,239,230,0.85)';
@@ -145,7 +131,6 @@
         mctx.globalCompositeOperation = 'destination-in'; mctx.imageSmoothingEnabled = true; mctx.drawImage(fc, 0, 0, W, H);
         g.drawImage(mix, 0, 0);
         g.globalAlpha = 0.6; g.imageSmoothingEnabled = true; g.drawImage(fc, 0, 0, W, H); g.globalAlpha = 1;
-        // drops: shadow, body, highlight
         g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath();
         for (let i = 0; i < n; i++) { const r = dr[i]; g.moveTo(dx[i] + r, dy[i] + r * 0.2); g.arc(dx[i], dy[i] + r * 0.2, r, 0, 7); }
         g.fill();
@@ -160,7 +145,6 @@
     },
   });
 
-  // ---------- 2. grass you brush through ----------
   EX.add({
     cat: 'play', id: 'sky-grassbrush', title: 'Brush through tall grass', aka: 'touchable meadow, bending blades, parting grass, dandelion seeds, spring vegetation',
     tool: 'Canvas 2D + damped spring per blade', runs: 'CPU',
@@ -210,14 +194,12 @@
         for (let i = 0; i < gust.length; i++) gust[i] = EX.noise(i * 0.06 - t * 0.9, t * 0.15, 1.5);
         pvx *= Math.pow(0.02, d); pvy *= Math.pow(0.02, d);
         const R = 70, speed = Math.hypot(pvx, pvy);
-        // sky, moon, hills
         const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, C.navy); sky.addColorStop(0.65, C.bg); g.fillStyle = sky; g.fillRect(0, 0, W, H);
         g.fillStyle = C.cream; g.globalAlpha = 0.9; g.beginPath(); g.arc(520, 70, 26, 0, 7); g.fill();
         g.globalAlpha = 0.08; g.beginPath(); g.arc(520, 70, 60, 0, 7); g.fill(); g.globalAlpha = 1;
         g.fillStyle = '#141a2a'; g.beginPath(); g.moveTo(0, H);
         for (let x = 0; x <= W; x += 20) g.lineTo(x, 200 - 30 * EX.noise(x * 0.006, 4.2));
         g.lineTo(W, H); g.fill();
-        // blades, one path per depth band
         let band = -1;
         g.beginPath();
         for (let i = 0; i < blades.length; i++) {
@@ -249,11 +231,9 @@
           g.closePath();
         }
         g.fill();
-        // dandelion puffs
         g.fillStyle = 'rgba(244,239,230,0.85)'; g.beginPath();
         for (const b of blades) if (b.puff > 0) { const tx = b.x + Math.sin(b.a) * b.h, ty = b.y - Math.cos(b.a) * b.h, r = 2 + b.w * 0.9; g.moveTo(tx + r, ty); g.arc(tx, ty, r, 0, 7); }
         g.fill();
-        // seeds float off
         g.strokeStyle = 'rgba(244,239,230,0.8)'; g.lineWidth = 1; g.beginPath();
         for (let i = 0; i < SEEDS; i++) {
           if (sl[i] <= 0) continue;
@@ -262,7 +242,6 @@
           g.moveTo(sx[i] - 2.5, sy[i] - 2); g.lineTo(sx[i], sy[i]); g.lineTo(sx[i] + 2.5, sy[i] - 2); g.moveTo(sx[i], sy[i]); g.lineTo(sx[i], sy[i] + 3);
         }
         g.stroke();
-        // fireflies
         g.globalCompositeOperation = 'lighter';
         for (const f of flies) {
           f.x = W * EX.noise(f.s, t * 0.05, 7) * 1.4 - W * 0.2; f.y = 140 + 200 * EX.noise(f.s, t * 0.05, 9) - 40;
@@ -276,9 +255,6 @@
     },
   });
 
-  // ---------- 3. lightning on demand ----------
-
-  // ---------- 4. snow that settles on what you draw ----------
   EX.add({
     cat: 'play', id: 'sky-snowledges', title: 'Snow that settles on your lines', aka: 'draw ledges for snow, snow piles, accumulating snowfall, snow drifts, falling-sand snow',
     tool: 'Canvas 2D + cellular snow grid', runs: 'CPU',
@@ -300,9 +276,7 @@
       for (let i = 0; i < shade.length; i++) shade[i] = (rnd() * 3) | 0;
       const off = document.createElement('canvas'); off.width = GW; off.height = GH;
       const octx = off.getContext('2d'); const img = octx.createImageData(GW, GH); const pix = new Uint32Array(img.data.buffer);
-      // little-endian ABGR colors
       const SNOW = [0xFFE6EFF4, 0xFFF0F3F7, 0xFFE0D9D2], SHADOW = 0xFFD8C8BE, LINE = 0xFF20B0FF;
-      /** Paints a thick segment of line cells between two stage points. */
       const line = (ax, ay, bx, by) => {
         const len = Math.hypot(bx - ax, by - ay), steps = Math.max(1, Math.ceil(len / CS));
         for (let k = 0; k <= steps; k++) {
@@ -315,7 +289,6 @@
         line(30, 120, 250, 165); line(120, 140, 170, 105);
         line(380, 215, 470, 150); line(470, 150, 560, 215); line(400, 215, 540, 215);
         line(250, 270, 360, 270);
-        // a head start: a few cells of snow on every surface
         for (let x = 0; x < GW; x++) {
           for (let y = 1; y < GH; y++) if (grid[y * GW + x] === 2 && grid[(y - 1) * GW + x] === 0) { for (let q = 1; q <= 3 && y - q >= 0; q++) grid[(y - q) * GW + x] = 1; break; }
           for (let y = GH - 4; y < GH; y++) if (grid[y * GW + x] === 0) grid[y * GW + x] = 1;
@@ -332,13 +305,11 @@
       stage.addEventListener('pointermove', e => { if (!down) return; const [x, y] = at(stage, e); line(lx, ly, x, y); lx = x; ly = y; });
       const up = () => { down = false; };
       stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
-      /** Rests a flake in the first free cell at or above (x, y). */
       const settle = (x, y) => { while (y >= 0 && grid[y * GW + x] !== 0) y--; if (y >= 0) grid[y * GW + x] = 1; };
       let flip = 0, filled = 0;
       return (t, dt) => {
         const d = Math.min(dt, 0.05);
         const nf = Math.min(MAXF, L.p.snow | 0), wind = L.p.wind * 70 * (EX.noise(t * 0.25, 1.3) * 2 - 0.3);
-        // flakes fall and land
         for (let i = 0; i < nf; i++) {
           fy[i] += (22 + fs[i] * 26) * d; fx[i] += (wind * (0.6 + fs[i] * 0.6) + Math.sin(t * 1.5 + fp[i]) * 9) * d;
           if (fx[i] < 0) fx[i] += W; else if (fx[i] >= W) fx[i] -= W;
@@ -349,7 +320,6 @@
             fx[i] = rnd() * W; fy[i] = -4 - rnd() * 30;
           }
         }
-        // settled snow slides off edges (bottom row first, so each cell moves once)
         flip ^= 1;
         for (let y = GH - 2; y >= 0; y--) {
           const row = y * GW;
@@ -365,8 +335,6 @@
             }
           }
         }
-        // melt from the ground and from exposed tops
-        // per-second rates; deeper ground piles melt faster, so the depth levels off
         const mr = L.p.melt, fr = d * 60;
         const base = (GH - 1) * GW;
         for (let x = 0; x < GW; x++) {
@@ -376,7 +344,6 @@
           if (rnd() < mr * 0.01 * fr * (1 + depth / 6 + depth * depth / 200)) grid[base + x] = 0;
         }
         for (let k = 0, kn = mr * 300 * fr * (1 + Math.pow(filled / 6000, 4)); k < kn; k++) { const i = GW + ((rnd() * (grid.length - GW)) | 0); if (grid[i] === 1 && grid[i - GW] === 0 && rnd() < 0.3) grid[i] = 0; }
-        // grid to pixels
         filled = 0;
         for (let i = 0; i < grid.length; i++) { const v = grid[i]; if (v === 1) filled++; pix[i] = v === 0 ? 0 : v === 2 ? LINE : (i >= GW && grid[i - GW] === 0 ? 0xFFFFFFFF : (i + GW < grid.length && grid[i + GW] === 0 ? SHADOW : SNOW[shade[i]])); }
         octx.putImageData(img, 0, 0);

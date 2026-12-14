@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
@@ -111,7 +111,6 @@
               if (imp > 70) dust(w.x - nx * w.r, w.y - ny * w.r, Math.min(14, 3 + imp / 30 | 0), 30 + imp * 0.25);
               if (imp > 170) { bits(w.x, w.y, w.vx * 0.5, -60, 2 + (imp / 120 | 0)); w.worn = Math.min(0.3, w.worn + 0.04); }
               if (imp < 45 && Math.abs(w.vx) > 60 && Math.random() < d * 3) w.vy = -(0.3 + 0.6 * Math.random()) * Math.abs(w.vx) * (0.5 + e0);
-              // a stalled weed gets a small stray puff, so calm air is not a dead stage
               else if (imp < 45 && Math.abs(w.vx) < 40 && Math.random() < d * 0.4) { w.vy = -(120 + 45 * Math.random()); w.vx += 50 + 70 * Math.random(); }
             }
             const vt = w.vx * il + w.vy * s * il;
@@ -135,14 +134,12 @@
         }
 
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // sun and far ridge
         g.fillStyle = C.amber; g.globalAlpha = 0.1; g.beginPath(); g.arc(516, 196, 74, 0, 6.2832); g.fill();
         g.fillStyle = C.coral; g.globalAlpha = 0.9; g.beginPath(); g.arc(516, 196, 44, 0, 6.2832); g.fill();
         g.globalAlpha = 1; g.fillStyle = C.bg; g.beginPath(); g.moveTo(0, H);
         for (let x = 0; x <= W; x += 16) g.lineTo(x, fy(x));
         g.lineTo(W, H); g.fill();
         g.fillStyle = C.navy; g.globalAlpha = 0.55; g.fill(); g.globalAlpha = 1;
-        // wind streaks
         g.strokeStyle = C.cream; g.globalAlpha = 0.16; g.lineWidth = 1.5; g.lineCap = 'round'; g.beginPath();
         for (let i = 0; i < NS; i++) {
           sx[i] += wx * sf[i] * d; sy[i] += uwy * 0.25 * sf[i] * d;
@@ -151,7 +148,6 @@
           g.moveTo(sx[i], sy[i]); g.lineTo(sx[i] - wx * 0.14 * sf[i] - 3, sy[i] - uwy * 0.035 * sf[i]);
         }
         g.stroke(); g.globalAlpha = 1;
-        // near dune
         g.fillStyle = C.navy; g.beginPath(); g.moveTo(0, H);
         for (let x = 0; x <= W; x += 8) g.lineTo(x, gy(x));
         g.lineTo(W, H); g.fill();
@@ -161,12 +157,10 @@
         g.lineWidth = 1; g.globalAlpha = 0.16; g.setLineDash([10, 9]);
         for (let k = 1; k <= 3; k++) { g.beginPath(); for (let x = 0; x <= W; x += 16) { const y = gy(x + k * 22) + k * 17; if (x) g.lineTo(x, y); else g.moveTo(x, y); } g.stroke(); }
         g.setLineDash([]); g.globalAlpha = 1;
-        // cactus that leans with the wind
         const cx = 118, cy = gy(cx) + 3, lean = clamp(wx * 0.014, -9, 9);
         g.strokeStyle = C.green; g.lineWidth = 11; g.beginPath(); g.moveTo(cx, cy); g.quadraticCurveTo(cx, cy - 34, cx + lean, cy - 66); g.stroke();
         g.lineWidth = 7; g.beginPath(); g.moveTo(cx + lean * 0.3, cy - 26); g.lineTo(cx - 17 + lean * 0.4, cy - 28); g.lineTo(cx - 17 + lean * 0.7, cy - 46); g.stroke();
         g.beginPath(); g.moveTo(cx + lean * 0.5, cy - 38); g.lineTo(cx + 16 + lean * 0.6, cy - 40); g.lineTo(cx + 16 + lean * 0.9, cy - 55); g.stroke();
-        // twigs
         g.strokeStyle = C.amber; g.lineWidth = 1.6; g.globalAlpha = 0.85; g.beginPath();
         for (let i = 0; i < NB; i++) {
           if (bl[i] <= 0) continue;
@@ -179,7 +173,6 @@
           g.moveTo(bx[i] - ca, by[i] - sa); g.lineTo(bx[i] + ca, by[i] + sa);
         }
         g.stroke(); g.globalAlpha = 1;
-        // shadows, then the tangled balls
         g.fillStyle = C.bg;
         for (let i = 0; i < n; i++) {
           const w = weeds[i], gh = gy(w.x), hgt = Math.max(0, gh - w.y - w.r), k = 1 / (1 + hgt * 0.02);
@@ -198,7 +191,6 @@
           }
           g.restore();
         }
-        // dust
         g.fillStyle = C.amber;
         for (let i = 0; i < ND; i++) {
           if (dl[i] <= 0) continue;

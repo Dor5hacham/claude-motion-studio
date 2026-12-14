@@ -54,7 +54,6 @@
           ox[k] = x[k]; oy[k] = y[k];
           x[k] += vx; y[k] += vy + L.p.grav * d * d;
           const dx = x[k] - hx[k], dy = y[k] - hy[k], dl = Math.hypot(dx, dy), len = L.p.len;
-          // The auto player keeps the whirl going with a push along the circle when the weight is slow.
           if (auto && dl > 1) {
             const ux = -dy / dl * s, uy = dx / dl * s;
             if ((vx * ux + vy * uy) / d < len * 5.5) { x[k] += ux * 2400 * d * d; y[k] += uy * 2400 * d * d; }

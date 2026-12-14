@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360, GY = 318, MJ = 40, MP = 90, G0 = 420, LN = 34, TAU = Math.PI * 2;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
@@ -178,12 +178,10 @@
           const c = clouds[i];
           g.beginPath(); g.ellipse(c[0], c[1], c[2] * 1.5, c[2] * 0.42, 0, 0, TAU); g.ellipse(c[0] - c[2] * 0.5, c[1] - c[2] * 0.25, c[2] * 0.7, c[2] * 0.4, 0, 0, TAU); g.ellipse(c[0] + c[2] * 0.45, c[1] - c[2] * 0.32, c[2] * 0.6, c[2] * 0.42, 0, 0, TAU); g.fill();
         }
-        // opening height line
         const oy = GY - L.p.open;
         g.globalAlpha = 0.16; g.strokeStyle = C.cream; g.lineWidth = 1; g.setLineDash([4, 9]);
         g.beginPath(); g.moveTo(0, oy); g.lineTo(W, oy); g.stroke(); g.setLineDash([]);
         g.globalAlpha = 0.34; g.font = '14px system-ui, sans-serif'; g.textAlign = 'right'; g.textBaseline = 'alphabetic'; g.fillText('canopy opens here', W - 12, oy - 6);
-        // ground, target and windsock
         g.globalAlpha = 1; g.fillStyle = C.navy; g.fillRect(0, GY, W, H - GY);
         g.globalAlpha = 0.3; g.fillStyle = C.cream; g.fillRect(0, GY, W, 1.5);
         g.globalAlpha = 1;
@@ -203,7 +201,6 @@
           g.fillStyle = i % 2 ? C.cream : C.amber; g.beginPath(); g.moveTo(x0, -h0); g.lineTo(x1, -h1); g.lineTo(x1, h1); g.lineTo(x0, h0); g.closePath(); g.fill();
         }
         g.restore();
-        // plane
         g.save(); g.translate(planeX, 44 + Math.sin(time * 1.7) * 2); g.scale(planeDir, 1); g.globalAlpha = 0.92;
         g.fillStyle = C.cream; g.beginPath(); g.ellipse(0, 0, 21, 5.5, 0, 0, TAU); g.fill();
         g.beginPath(); g.moveTo(-19, -1); g.lineTo(-27, -11); g.lineTo(-20, -11); g.lineTo(-12, -2); g.closePath(); g.fill();
@@ -212,10 +209,8 @@
         g.strokeStyle = C.amber; g.lineWidth = 1.6; const ph = Math.sin(time * 46) * 8;
         g.beginPath(); g.moveTo(22, -ph); g.lineTo(22, ph); g.stroke();
         g.restore();
-        // dust
         g.fillStyle = C.cream;
         for (let i = 0; i < MP; i++) if (ql[i] > 0) { g.globalAlpha = Math.min(0.5, ql[i]); g.beginPath(); g.arc(qx[i], qy[i], 1.5 + (0.9 - ql[i]) * 3, 0, TAU); g.fill(); }
-        // jumpers
         for (let i = 0; i < MJ; i++) { const j = J[i]; if (j.on && j.st > 0) canopy(j, size); }
         for (let i = 0; i < MJ; i++) {
           const j = J[i]; if (!j.on) continue;
@@ -232,7 +227,6 @@
             g.fillText(hit ? 'bullseye' : Math.round(j.dist) + ' px', clamp(j.x, 40, W - 40), j.y - 20 - Math.min(1, j.tm * 2) * 14);
           }
         }
-        // readout and hint
         g.globalAlpha = 0.62; g.fillStyle = C.cream; g.font = '15px system-ui, sans-serif'; g.textAlign = 'left';
         g.fillText('landed ' + landed + (best >= 0 ? '   closest ' + Math.round(best) + ' px' : ''), 14, 22);
         g.globalAlpha = 0.5; g.textAlign = 'right'; g.font = '18px system-ui, sans-serif'; g.fillText('tap the sky to drop a jumper, drag the target', W - 12, 22);

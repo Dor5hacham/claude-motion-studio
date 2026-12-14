@@ -60,7 +60,6 @@ def pbr(name, hexcol, rough, metal=0.0):
 
 
 def box(name, mat, lo, hi, rot=None, parent=None):
-    # Axis-aligned box from corner lo to corner hi (before rotation about its center)
     lo, hi = Vector(lo), Vector(hi)
     bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0)
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
@@ -74,7 +73,6 @@ def box(name, mat, lo, hi, rot=None, parent=None):
     return ob
 
 
-# ---- Materials ----
 WALL = pbr("Wall", "#8a8076", 0.85)
 TRIM = pbr("Trim", "#d9d2c5", 0.5)
 SLAT = pbr("Slat", "#efe9dd", 0.45)
@@ -83,7 +81,6 @@ POT = pbr("Pot", "#b5653f", 0.7)
 LEAFM = pbr("Leaf", "#2f5a2c", 0.5)
 BOOKS = [pbr("BookA", "#7a2e2a", 0.6), pbr("BookB", "#24384f", 0.6), pbr("BookC", "#c9a45a", 0.6)]
 
-# Plank floor: wave bands for boards, noise for grain, darker gaps
 FLOOR = bpy.data.materials.new("Floor"); FLOOR.use_nodes = True
 nt = FLOOR.node_tree; n = nt.nodes; p = n["Principled BSDF"]
 tc = n.new("ShaderNodeTexCoord")
@@ -105,7 +102,6 @@ nt.links.new(cr.outputs["Color"], mul.inputs["Color1"]); nt.links.new(gap.output
 nt.links.new(mul.outputs[0], p.inputs["Base Color"])
 p.inputs["Roughness"].default_value = 0.32
 
-# ---- Room: floor, back wall with a window opening, side walls and ceiling ----
 X0, X1, Y0, Y1, H = -4.5, 4.5, -4.0, 4.0, 3.4
 WX0, WX1, WZ0, WZ1 = 0.4, 2.6, 0.95, 2.65
 box("Floor", FLOOR, (X0, Y0, -0.1), (X1, Y1, 0))
@@ -117,7 +113,6 @@ box("BackA", WALL, (X0, Y1, 0), (WX0, Y1 + T, H))
 box("BackB", WALL, (WX1, Y1, 0), (X1, Y1 + T, H))
 box("BackC", WALL, (WX0, Y1, 0), (WX1, Y1 + T, WZ0))
 box("BackD", WALL, (WX0, Y1, WZ1), (WX1, Y1 + T, H))
-# Window trim and a sill
 box("TrimL", TRIM, (WX0 - 0.08, Y1 - 0.03, WZ0 - 0.08), (WX0, Y1 + 0.02, WZ1 + 0.08))
 box("TrimR", TRIM, (WX1, Y1 - 0.03, WZ0 - 0.08), (WX1 + 0.08, Y1 + 0.02, WZ1 + 0.08))
 box("TrimT", TRIM, (WX0 - 0.08, Y1 - 0.03, WZ1), (WX1 + 0.08, Y1 + 0.02, WZ1 + 0.08))
@@ -125,7 +120,6 @@ box("Sill", TRIM, (WX0 - 0.15, Y1 - 0.14, WZ0 - 0.06), (WX1 + 0.15, Y1 + 0.05, W
 box("Mullion", TRIM, ((WX0 + WX1) / 2 - 0.025, Y1 + 0.12, WZ0), ((WX0 + WX1) / 2 + 0.025, Y1 + 0.16, WZ1))
 box("Baseboard", TRIM, (X0, Y1 - 0.03, 0), (X1, Y1, 0.14))
 
-# Bright sky card outside so the window glows between the slats
 sky = bpy.data.materials.new("Sky"); sky.use_nodes = True
 sn = sky.node_tree.nodes; sn.remove(sn["Principled BSDF"])
 em = sn.new("ShaderNodeEmission"); em.inputs["Color"].default_value = (*srgb("#ffe2b8"), 1); em.inputs["Strength"].default_value = 6.0
@@ -133,7 +127,6 @@ sky.node_tree.links.new(em.outputs[0], sn["Material Output"].inputs["Surface"])
 skycard = box("SkyCard", sky, (WX0 - 3, Y1 + 3.0, WZ0 - 3), (WX1 + 3, Y1 + 3.1, WZ1 + 3))
 skycard.visible_shadow = False
 
-# ---- Venetian blinds: 22 slats on a head rail; they tilt open over the shot ----
 NSL = 22
 pitch = (WZ1 - WZ0 - 0.06) / NSL
 slats = []
@@ -154,8 +147,6 @@ def ease(u):
     return u * u * u * (u * (u * 6 - 15) + 10)
 
 
-# Tilt: from 72 degrees (about 8% of the sun gets through, thin blades) to 40 (about 78%),
-# opening between frames 30 and 190, then held
 for f in range(1, FRAMES + 1, 3):
     k = ease((f - 30) / 160)
     ang = math.radians(72 - 32 * k)
@@ -163,7 +154,6 @@ for f in range(1, FRAMES + 1, 3):
         piv.rotation_euler = (ang + math.radians(1.5) * math.sin(i * 0.9 + f * 0.05), 0, 0)
         piv.keyframe_insert("rotation_euler", frame=f)
 
-# ---- Props in the light: chair, side table with books and a potted plant ----
 chair = bpy.data.objects.new("Chair", None); sc.collection.objects.link(chair)
 chair.location = (-0.2, 1.3, 0); chair.rotation_euler = (0, 0, math.radians(25))
 for (x, y) in [(-0.22, -0.22), (0.22, -0.22), (-0.22, 0.22), (0.22, 0.22)]:
@@ -209,7 +199,6 @@ for k in range(14):
     leaf.parent = stalk; leaf.location = (0, length * 0.75, length * 0.55)
     leaf.rotation_euler = (-0.3, 0, 0)
 
-# ---- Haze: a volume box filling the room, density varied by slowly drifting noise ----
 haze = box("Haze", bpy.data.materials.new("HazeMat"), (X0 + 0.05, Y0 + 0.05, 0.02), (X1 - 0.05, Y1 - 0.05, H - 0.02))
 hm = haze.data.materials[0]; hm.use_nodes = True
 hn = hm.node_tree.nodes; hn.remove(hn["Principled BSDF"])
@@ -230,9 +219,7 @@ for f, w in [(1, 0.0), (FRAMES, 0.6)]:
     hnz.inputs["W"].default_value = w
     hnz.inputs["W"].keyframe_insert("default_value", frame=f)
 
-# ---- Dust motes: random points moved by 4D noise in Geometry Nodes ----
 def sock(coll, name):
-    # First available socket with this name (some nodes keep hidden sockets of other types)
     for s_ in coll:
         if s_.name == name and not getattr(s_, "is_unavailable", False):
             return s_
@@ -243,7 +230,6 @@ NM = 3000
 me = bpy.data.meshes.new("MotePoints")
 me.from_pydata([(random.uniform(-1.8, 3.2), random.uniform(-0.8, 3.85), random.uniform(0.1, 3.1)) for _ in range(NM)], [], [])
 motes = bpy.data.objects.new("Motes", me); sc.collection.objects.link(motes)
-# Motes are mostly translucent: lit from behind by the sun, they glint toward the camera
 MOTE = bpy.data.materials.new("Mote"); MOTE.use_nodes = True
 mn = MOTE.node_tree.nodes; mn.remove(mn["Principled BSDF"])
 tl = mn.new("ShaderNodeBsdfTranslucent"); tl.inputs["Color"].default_value = (1.0, 0.95, 0.85, 1)
@@ -283,7 +269,6 @@ sm = N.new("GeometryNodeSetMaterial"); sm.inputs["Material"].default_value = MOT
 Lk(inst.outputs[0], sm.inputs["Geometry"]); Lk(sm.outputs[0], gout.inputs[0])
 motes.modifiers.new("Motes", "NODES").node_group = ng
 
-# ---- Light: a strong low sun through the window is the only light, so motes show only in the beams ----
 sun_d = bpy.data.lights.new("Sun", "SUN"); sun_d.energy = 9.0; sun_d.angle = math.radians(0.6)
 sun_d.color = srgb("#ffd7a6")
 if hasattr(sun_d, "volume_factor"):
@@ -292,7 +277,6 @@ sun = bpy.data.objects.new("Sun", sun_d); sc.collection.objects.link(sun)
 d = Vector((-0.42, -0.78, -0.47)).normalized()
 sun.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
 
-# ---- Camera: slow dolly toward the window, focus on the shafts ----
 cam_d = bpy.data.cameras.new("Cam"); cam_d.lens = 26
 cam_d.dof.use_dof = True; cam_d.dof.aperture_fstop = 2.2
 cam = bpy.data.objects.new("Cam", cam_d); sc.collection.objects.link(cam); sc.camera = cam

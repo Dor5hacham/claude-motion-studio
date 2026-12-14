@@ -39,13 +39,11 @@ world = bpy.data.worlds.new("World"); sc.world = world
 world.use_nodes = True
 world.node_tree.nodes["Background"].inputs[0].default_value = (*CREAM, 1)
 
-# ---- Camera: orthographic, looking along +Y at the XZ drawing plane ----
 cam_d = bpy.data.cameras.new("Cam"); cam_d.type = "ORTHO"; cam_d.ortho_scale = 13.5
 cam = bpy.data.objects.new("Cam", cam_d); sc.collection.objects.link(cam)
 cam.location = (0, -20, 0.3); cam.rotation_euler = (math.radians(90), 0, 0)
 sc.camera = cam
 
-# ---- Paper: cream emission with fine grain and a soft vignette ----
 bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 2, 0), rotation=(math.radians(90), 0, 0))
 paper = bpy.context.object; paper.scale = (17, 10, 1)
 pm = bpy.data.materials.new("Paper"); pm.use_nodes = True
@@ -58,7 +56,6 @@ nt.links.new(tc.outputs["Object"], fiber.inputs["Vector"])
 vig = nt.nodes.new("ShaderNodeTexGradient"); vig.gradient_type = "SPHERICAL"
 vmap = nt.nodes.new("ShaderNodeMapping"); vmap.inputs["Scale"].default_value = (1.25, 2.1, 1)
 nt.links.new(tc.outputs["Object"], vmap.inputs["Vector"]); nt.links.new(vmap.outputs["Vector"], vig.inputs["Vector"])
-# brightness = 0.93 + 0.05*grain + 0.03*fiber + 0.06*vignette
 def madd(a, b, c_val):
     n = nt.nodes.new("ShaderNodeMath"); n.operation = "MULTIPLY_ADD"
     nt.links.new(a, n.inputs[0]); n.inputs[1].default_value = b
@@ -81,7 +78,6 @@ nt.links.new(mul.outputs[0], em.inputs["Color"])
 nt.links.new(em.outputs[0], nt.nodes["Material Output"].inputs["Surface"])
 paper.data.materials.append(pm)
 
-# ---- Ink materials ----
 def ink(name, col):
     m = bpy.data.materials.new(name)
     bpy.data.materials.create_gpencil_data(m)
@@ -90,7 +86,6 @@ def ink(name, col):
     return m
 NAVY_INK, CORAL_INK = ink("NavyInk", NAVY), ink("CoralInk", CORAL)
 
-# ---- Stroke geometry helpers (points in the XZ plane as (x, z) pairs) ----
 def resample(pts, step=0.035):
     out = [pts[0]]
     acc = 0.0
@@ -106,7 +101,6 @@ def resample(pts, step=0.035):
     return out
 
 def jitter(pts, amp=0.035):
-    # Low-frequency hand wobble: offsets along the normal from a sum of sines
     ph = [random.uniform(0, 6.28) for _ in range(3)]
     n = len(pts)
     out = []
@@ -131,11 +125,10 @@ def pressure(n, base, taper_in=0.12, taper_out=0.2):
     return rs
 
 def fill_drawing(drawing, strokes, mat_index=0):
-    # strokes: list of (points, radii)
     drawing.add_strokes([len(p) for p, _ in strokes])
     for s, (pts, rs) in zip(drawing.strokes, strokes):
         s.material_index = mat_index
-        s.start_cap = 0; s.end_cap = 0   # 0 = round caps
+        s.start_cap = 0; s.end_cap = 0
         for p, (x, z), r in zip(s.points, pts, rs):
             p.position = (x, 0.0, z)
             p.radius = r
@@ -172,29 +165,25 @@ def add_build(ob, f0, f1):
     for f, val in ((f0, 0.0), (f1, 1.0)):
         b.percentage_factor = val
         ob.keyframe_insert(f'modifiers["{b.name}"].percentage_factor', frame=f)
-    # Build runs before the boil so the noise also wobbles the growing line
     ob.modifiers.move(len(ob.modifiers) - 1, 0)
 
 logo = bpy.data.objects.new("Logo", None); sc.collection.objects.link(logo)
 CX, CZ, R = 0.0, 0.45, 2.25
 
-# ---- 1. Lead-in: a looping pen line that wraps into the circle; tail chases the head ----
 lead = []
 n_loops = 3
 for i in range(400):
     t = i / 399 * n_loops * 2 * math.pi
-    x = -8.6 + t * 0.30 - 0.62 * math.sin(t)       # prolate cycloid: cursive loops
+    x = -8.6 + t * 0.30 - 0.62 * math.sin(t)
     z = -1.6 - 0.62 * math.cos(t) + 0.3 * math.sin(t * 0.33)
     lead.append((x, z))
-# bridge from the last loop up into the circle's lower-left
 ex, ez = lead[-1]
 a0 = math.radians(215)
 sx, sz = CX + R * math.cos(a0), CZ + R * math.sin(a0)
-# cubic Bezier: leaves the last loop along its tangent, lands along the circle's tangent
 px, pz = lead[-2]
 tx, tz = ex - px, ez - pz; tl = math.hypot(tx, tz); tx, tz = tx / tl, tz / tl
 c1 = (ex + tx * 1.2, ez + tz * 1.2)
-c2 = (sx + math.sin(a0) * 1.3, sz - math.cos(a0) * 1.3)   # back along the CCW tangent
+c2 = (sx + math.sin(a0) * 1.3, sz - math.cos(a0) * 1.3)
 for i in range(1, 80):
     u = i / 80
     b0, b1, b2, b3 = (1 - u) ** 3, 3 * u * (1 - u) ** 2, 3 * u * u * (1 - u), u ** 3
@@ -202,17 +191,16 @@ for i in range(1, 80):
 circle_start = len(lead)
 for i in range(520):
     u = i / 519
-    a = a0 + u * 2 * math.pi * 1.1           # 1.1 turns: the overshoot of a quick hand
+    a = a0 + u * 2 * math.pi * 1.1
     r = R * (1.0 + 0.03 * math.sin(u * 7 + 1) + 0.035 * u)
     lead.append((CX + r * math.cos(a), CZ + r * math.sin(a)))
-# resample, remembering where the circle begins
 pre = resample(lead[:circle_start]); post = resample(lead[circle_start - 1:])
 pts = jitter(pre + post[1:], 0.03)
 cs = len(pre)
 radii = pressure(len(pts), 0.065, 0.03, 0.06)
 lead_ob, lead_layer = gp_object("PenLine", NAVY_INK, 0.0)
-HEAD = (-20, 50)     # head travels over these frames; it starts before frame 1, so frame 1 shows the line entering
-TAIL = (16, 62)      # tail catches up to the circle start
+HEAD = (-20, 50)
+TAIL = (16, 62)
 for f in range(1, TAIL[1] + 1):
     h = int(ease((f - HEAD[0]) / (HEAD[1] - HEAD[0])) ** 0.85 * (len(pts) - 1))
     tl = int(ease((f - TAIL[0]) / (TAIL[1] - TAIL[0])) * cs)
@@ -220,13 +208,11 @@ for f in range(1, TAIL[1] + 1):
     if h - tl >= 2:
         seg = pts[tl:h + 1]
         rr = radii[tl:h + 1]
-        # fresh taper at the moving tail so it reads as a brush lifting off
         k = len(seg)
         rr = [r * min(1.0, (j + 1) / 18.0) ** 0.6 if tl < cs else r for j, r in enumerate(rr)]
         fill_drawing(fr.drawing, [(seg, rr)])
 add_boil(lead_ob, 0.12, 3)
 
-# ---- 2. Coral hatching: zigzag filling the sun above the waterline ----
 hatch = []
 WATER = CZ - 0.55 * R
 ang = math.radians(32)
@@ -234,7 +220,6 @@ dx, dz = math.cos(ang), math.sin(ang)
 k = -R * 1.5
 flip = False
 while k < R * 1.5:
-    # line: points p = (CX, CZ) + k*(perp) + s*(dx, dz); clip to circle radius 0.86R and above WATER
     px, pz = CX - dz * k, CZ + dx * k
     rr = 0.86 * R
     disc = rr * rr - k * k
@@ -242,7 +227,6 @@ while k < R * 1.5:
         s0, s1 = -math.sqrt(disc), math.sqrt(disc)
         seg = [(px + dx * s, pz + dz * s) for s in (s0, s1)]
         seg = [p for p in seg]
-        # clip against the waterline
         (x0, z0), (x1, z1) = seg
         if z0 < WATER and z1 > WATER:
             t = (WATER - z0) / (z1 - z0); seg[0] = (x0 + (x1 - x0) * t, WATER)
@@ -258,7 +242,6 @@ fill_drawing(hatch_ob.data.layers[0].frames.new(1).drawing, [(hatch, pressure(le
 add_build(hatch_ob, 46, 72)
 add_boil(hatch_ob, 0.1, 5)
 
-# ---- 3. Navy waves across the lower circle ----
 waves = []
 for j, (zoff, half, amp) in enumerate([(0.0, 2.9, 0.13), (-0.5, 2.2, 0.11)]):
     z0 = WATER + zoff - 0.05
@@ -274,7 +257,6 @@ fill_drawing(waves_ob.data.layers[0].frames.new(1).drawing, waves)
 add_build(waves_ob, 64, 88)
 add_boil(waves_ob, 0.1, 7)
 
-# ---- 4. Coral rays around the upper half ----
 rays = []
 for i in range(9):
     a = math.radians(15 + i * 150 / 8)
@@ -282,13 +264,12 @@ for i in range(9):
     ray = [(CX + r * math.cos(a), CZ + r * math.sin(a)) for r in (r0, r1)]
     ray = jitter(resample(ray, 0.03), 0.015)
     rays.append((ray, pressure(len(ray), 0.06, 0.15, 0.35)))
-rays.reverse()   # draw left to right
+rays.reverse()
 rays_ob, _ = gp_object("Rays", CORAL_INK, 0.0)
 fill_drawing(rays_ob.data.layers[0].frames.new(1).drawing, rays)
 add_build(rays_ob, 84, 104)
 add_boil(rays_ob, 0.1, 9)
 
-# ---- 5. Underline swoosh and two sparkles ----
 sw = []
 for i in range(200):
     u = i / 199
@@ -306,7 +287,6 @@ fill_drawing(final_ob.data.layers[0].frames.new(1).drawing, [(sw, swr)] + spark)
 add_build(final_ob, 100, 122)
 add_boil(final_ob, 0.1, 11)
 
-# ---- Settle: a small pop when the drawing completes, then a gentle breathing hold ----
 for f, s in [(1, 1.0), (120, 1.0), (127, 1.045), (136, 1.0), (FRAMES, 1.012)]:
     logo.scale = (s, s, s)
     logo.keyframe_insert("scale", frame=f)

@@ -70,7 +70,6 @@
           }
         }
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // base bar and coil springs
         g.strokeStyle = C.violet; g.lineWidth = 4; g.lineCap = 'round'; g.lineJoin = 'round';
         g.beginPath(); g.moveTo(X0 - 10, 326); g.lineTo(X1 + 10, 326); g.moveTo(X0, 326); g.lineTo(X0, MY); g.moveTo(X1, 326); g.lineTo(X1, MY); g.stroke();
         g.globalAlpha = 0.55; g.lineWidth = 1.5; g.beginPath();
@@ -81,15 +80,12 @@
           g.lineTo(x, 324);
         }
         g.stroke(); g.globalAlpha = 1;
-        // tap ring
         const ta = time - tapT;
         if (ta < 0.45) { g.strokeStyle = C.cyan; g.globalAlpha = 1 - ta / 0.45; g.lineWidth = 2; g.beginPath(); g.arc(tapX, MY, 8 + ta * 90, Math.PI, 2 * Math.PI); g.stroke(); g.globalAlpha = 1; }
-        // mat
         g.strokeStyle = C.cream; g.lineWidth = 4;
         g.beginPath(); g.moveTo(X0, MY);
         for (let i = 1; i < NP; i++) g.lineTo(X0 + i * SP, MY + y[i]);
         g.stroke();
-        // beads
         for (let k = 0; k < n; k++) { g.fillStyle = cols[k % 5]; g.beginPath(); g.arc(bx[k], by[k] - 2, br[k], 0, 6.2832); g.fill(); }
         if (down) { g.strokeStyle = C.cyan; g.lineWidth = 2; g.beginPath(); g.arc(mx, MY + pd + 12, 9, 0, 6.2832); g.stroke(); }
         g.fillStyle = C.cream; g.globalAlpha = 0.5; g.font = '17px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';

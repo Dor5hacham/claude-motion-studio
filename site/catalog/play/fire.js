@@ -49,7 +49,6 @@
           if (out < 1.8 && Math.random() < 0.9) emit(1);
           if (out > L.p.relight) { lit = true; flame = 0.05; ember = 0; }
         }
-        // room and glow
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         const fx = BX + ox * 0.6, fy = BY - 34, glow = flame * (0.9 + fl * 0.1 * EX.noise(t * 7, 3));
         if (glow > 0.01) {
@@ -57,7 +56,6 @@
           gr.addColorStop(0, `rgba(255,176,32,${0.32 * glow})`); gr.addColorStop(0.4, `rgba(255,90,54,${0.1 * glow})`); gr.addColorStop(1, 'rgba(255,90,54,0)');
           g.fillStyle = gr; g.fillRect(0, 0, W, H);
         }
-        // table and candle body
         g.fillStyle = C.navy; g.fillRect(0, 318, W, H - 318);
         g.fillStyle = `rgba(255,176,32,${0.18 * glow})`; g.beginPath(); g.ellipse(BX, 318, 150, 10, 0, 0, 7); g.fill();
         const bd = g.createLinearGradient(BX - 30, 0, BX + 30, 0);
@@ -65,11 +63,9 @@
         g.fillStyle = bd; g.fillRect(BX - 30, BY + 12, 60, 318 - BY - 12);
         g.beginPath(); g.ellipse(BX, BY + 12, 30, 7, 0, 0, 7); g.fillStyle = '#e8dfcf'; g.fill();
         g.fillStyle = C.cream; g.beginPath(); g.moveTo(BX + 14, BY + 14); g.quadraticCurveTo(BX + 20, BY + 40, BX + 16, BY + 52); g.arc(BX + 16, BY + 52, 4, 0, Math.PI); g.quadraticCurveTo(BX + 10, BY + 30, BX + 8, BY + 15); g.fill();
-        // wick
         const wx = BX + ox * 0.06;
         g.strokeStyle = '#2a2420'; g.lineWidth = 2.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(BX, BY + 12); g.quadraticCurveTo(BX, BY + 2, wx, BY - 2); g.stroke();
         if (ember > 0) { g.fillStyle = `rgba(255,90,54,${ember})`; g.beginPath(); g.arc(wx, BY - 2, 2.6, 0, 7); g.fill(); }
-        // smoke
         g.fillStyle = C.cream;
         for (let i = 0; i < SM; i++) {
           if (sl[i] <= 0) continue;
@@ -80,7 +76,6 @@
           g.globalAlpha = a; g.beginPath(); g.arc(sx[i], sy[i], 2 + (3.2 - sl[i]) * 3.5, 0, 7); g.fill();
         }
         g.globalAlpha = 1;
-        // flame layers, drawn as teardrops from the wick to a spring-driven tip
         if (flame > 0.01) {
           const h = (64 + fl * 16 * EX.noise(t * 6, 1.7)) * flame, w = 12 * flame * (1 + fl * 0.08 * EX.noise(t * 9, 4));
           const tx = BX + ox, ty = BY - h + Math.abs(ox) * 0.25;
@@ -151,7 +146,6 @@
         auto -= d;
         if (auto < 0) { auto = 1.1 + Math.random() * 0.9; launch(90 + Math.random() * 460, 60 + Math.random() * 130, Math.floor(Math.random() * SHAPES.length)); }
         g.globalCompositeOperation = 'lighter';
-        // rockets: an eased climb from the ground to the click point, shedding sparks
         for (let k = 0; k < R; k++) {
           if (rt[k] <= 0) continue;
           rt[k] += d / 0.9;
@@ -161,7 +155,6 @@
           g.globalAlpha = 1; g.fillStyle = C.cream; g.fillRect(cx - 1.5, cy - 1.5, 3, 3);
           if (rt[k] >= 1) { rt[k] = 0; burst(tx[k], ty[k], rs[k], rc[k]); }
         }
-        // stars, grouped by color so the fill style changes only six times
         for (let i = 0; i < N; i++) {
           if (life[i] <= 0) continue;
           life[i] -= d;
@@ -173,7 +166,6 @@
           }
           vx[i] *= drag; vy[i] = vy[i] * drag + gr * d; x[i] += vx[i] * d; y[i] += vy[i] * d;
         }
-        // streaks: each star drags a line back along its velocity, so trails need no canvas fade
         const tl = 0.02 + 0.16 * L.p.trail;
         g.lineWidth = 1.4;
         for (let c = 0; c < COLS.length; c++) {
@@ -251,7 +243,6 @@
           const k = Math.exp(-0.45 * d);
           r.vx *= k; r.vy *= k; r.x += r.vx * d; r.y += r.vy * d; r.R += (L.p.size - r.R) * 1.5 * d + 3 * d;
           const sp = Math.hypot(r.vx, r.vy), ux = r.vx / (sp || 1), uy = r.vy / (sp || 1), nx = -uy, ny = ux;
-          // the pointer's wind pushes the ring center and bends nearby grains
           const pd = Math.hypot(px - r.x, py - r.y), infl = Math.exp(-pd * pd / (2 * 70 * 70));
           r.vx += pvx * infl * 2.2 * d; r.vy += pvy * infl * 2.2 * d;
           const fade = Math.min(1, r.age * 3) * Math.max(0, 1 - r.age / 9) * Math.min(1, sp / 25 + 0.25);
@@ -272,7 +263,6 @@
           }
         }
         g.globalAlpha = 1;
-        // pipe
         g.save(); g.translate(SX, SY); g.rotate(-0.25);
         g.fillStyle = C.violet; g.fillRect(-60 - recoil * 6, -13, 70, 26);
         g.fillStyle = C.cream; g.globalAlpha = 0.8; g.fillRect(6 - recoil * 6, -16, 8, 32); g.globalAlpha = 1;
@@ -322,11 +312,9 @@
         gl.addColorStop(0, `rgba(255,120,40,${0.22 * Math.min(1.4, heat) * (0.9 + 0.1 * EX.noise(t * 6, 2))})`); gl.addColorStop(1, 'rgba(255,90,54,0)');
         g.fillStyle = gl; g.fillRect(0, 0, W, H);
         g.fillStyle = C.navy; g.fillRect(0, FY + 10, W, H - FY - 10);
-        // logs: two crossed, plus up to two tossed on with clicks
         g.lineCap = 'round';
         const log = (x1, y1, x2, y2) => { g.strokeStyle = '#4a2f22'; g.lineWidth = 16; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.strokeStyle = 'rgba(255,90,54,0.5)'; g.lineWidth = 3; g.beginPath(); g.moveTo(x1, y1 - 4); g.lineTo(x2, y2 - 4); g.stroke(); };
         g.globalCompositeOperation = 'lighter';
-        // flame particles: rise, sway with the wind, shrink and cool
         for (let c = 0; c < 3; c++) {
           g.fillStyle = `rgb(${FCOL[c]})`;
           for (let i = 0; i < FN; i++) {
@@ -350,7 +338,6 @@
         if (logs > 0) log(FX - 60, FY - 4, FX + 64, FY + 2);
         if (logs > 1) log(FX - 40, FY - 22, FX + 30, FY + 4);
         g.globalCompositeOperation = 'lighter';
-        // sparks: wind, curl noise, and a pull toward the pointer
         g.fillStyle = C.amber;
         for (let i = 0; i < SN; i++) {
           if (sl[i] <= 0) continue;

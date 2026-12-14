@@ -43,12 +43,12 @@ CLIPS = ("engine/3d-logo engine/cloth engine/cycles-photoreal engine/geometry-no
          "tools/webgpu edit/boomerang edit/color-grade edit/datamosh edit/speed-ramp edit/split-screen "
          "clips/instancing clips/raymarch-sdf clips/shape-layers clips/kinetic-type").split()
 ROWS, COLS = 3, 9
-HERO = (1, 4)                                   # row, column of the card we fly into
+HERO = (1, 4)
 HERO_CLIP = "engine/liquid"
-CW, CH = 1.6, 0.9                               # card size (world units)
+CW, CH = 1.6, 0.9
 RADIUS = 6.0
-DANG = np.radians(17.0)                         # angle between columns
-FOCAL = 1.15 * W                                # pinhole focal length in pixels
+DANG = np.radians(17.0)
+FOCAL = 1.15 * W
 
 
 def decode(name, size, frames):
@@ -78,7 +78,7 @@ def corners(r, c):
     a = (c - (COLS - 1) / 2) * DANG
     y = ((ROWS - 1) / 2 - r) * (CH + 0.14)
     cx, cz = RADIUS * np.sin(a), RADIUS * np.cos(a)
-    tx, tz = np.cos(a), -np.sin(a)                       # tangent along the wall
+    tx, tz = np.cos(a), -np.sin(a)
     h = CW / 2
     return np.array([[cx - tx * h, y + CH / 2, cz - tz * h], [cx + tx * h, y + CH / 2, cz + tz * h],
                      [cx + tx * h, y - CH / 2, cz + tz * h], [cx - tx * h, y - CH / 2, cz - tz * h]])
@@ -102,10 +102,9 @@ def ease(a, b, x):
     return k * k * (3 - 2 * k)
 
 
-# Camera keys: a sideways truck with a slow yaw, then a fly-in to the hero card.
 hc = corners(*HERO).mean(0)
 ha = (HERO[1] - (COLS - 1) / 2) * DANG
-fill_dist = FOCAL * CW / W                               # distance where the card fills the width
+fill_dist = FOCAL * CW / W
 hero_cam = hc - np.array([np.sin(ha), 0, np.cos(ha)]) * fill_dist
 
 BOLD = fonts.pil_font("display", 34)
@@ -143,7 +142,6 @@ for f in range(NOUT):
         if q[:, 0].max() < 0 or q[:, 0].min() > W or q[:, 1].max() < 0 or q[:, 1].min() > H:
             continue
         hero_big = (r, c) == HERO and (q[1, 0] - q[0, 0]) > 500
-        # The hero clip starts 3 s late so its last frame lands on the last frame of the edit.
         idx = max(0, f - (NOUT - len(hero_full))) if (r, c) == HERO else f % len(thumbs[name])
         src = hero_full[idx] if hero_big else thumbs[name][min(idx, len(thumbs[name]) - 1)]
         sh, sw = src.shape[:2]
@@ -153,7 +151,6 @@ for f in range(NOUT):
         warped = cv2.warpPerspective(src, M, (W, H), flags=cv2.INTER_LINEAR).astype(np.float32) / 255
         mask = cv2.warpPerspective(np.ones((sh, sw), np.float32), M, (W, H), flags=cv2.INTER_LINEAR)[..., None]
         frame = frame * (1 - mask * fog) + warped * mask * fog
-        # Floor reflection: the bottom row mirrored under itself, faint.
         if r == ROWS - 1 and not hero_big:
             Pm = P.copy()
             Pm[:, 1] = 2 * (P[3, 1] - 0.07) - P[:, 1]

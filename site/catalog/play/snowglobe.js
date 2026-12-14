@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '19px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 14); g.globalAlpha = 1; };
 
@@ -56,7 +56,6 @@
         if (!down && idle > 6) { auto = 0.7; idle = 0; kick(); }
         if (auto > 0) { auto -= d; tx = W / 2 + Math.sin(auto * 40) * 70; ty = H / 2 + 6 + Math.cos(auto * 31) * 22; if (auto <= 0) { tx = W / 2; ty = H / 2 + 6; } }
         tx = Math.max(JW / 2 + 10, Math.min(W - JW / 2 - 10, tx)); ty = Math.max(JH / 2 + 8, Math.min(H - JH / 2 - 8, ty));
-        // jar follows the target on a stiff spring; its acceleration drives the liquid
         const ax = (tx - jx) * 260 - jvx * 22, ay = (ty - jy) * 260 - jvy * 22;
         jvx += ax * d; jvy += ay * d; jx += jvx * d; jy += jvy * d;
         tilt += ((-jvx * 0.0009) - tilt) * Math.min(1, d * 10);
@@ -78,11 +77,9 @@
           fa[i] += fs[i] * d * (0.3 + Math.min(3, Math.hypot(vx[i], vy[i]) * 0.02));
         }
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // table
         g.fillStyle = C.navy; g.fillRect(0, H / 2 + JH / 2 + 14, W, H);
         g.save();
         g.translate(jx, jy); g.rotate(tilt);
-        // liquid and glass
         g.fillStyle = 'rgba(120,170,220,0.10)';
         g.beginPath(); g.roundRect(-JW / 2, -JH / 2, JW, JH, 22); g.fill();
         for (let i = 0; i < n; i++) {
@@ -138,7 +135,6 @@
           }
         }
         cell.fill(0);
-        // fill the top bulb from its bottom up to the chosen amount
         let total = 0;
         for (let y = 0; y < MID; y++) for (let x = 0; x < GW; x++) total += mask[y * GW + x];
         let want = Math.floor(total * fill);
@@ -193,14 +189,12 @@
         g.translate(W / 2, H / 2 + 4); g.rotate(e);
         const sc = 0.98 - 0.25 * Math.sin(e);
         g.scale(sc, sc);
-        // glass outline
         g.strokeStyle = C.cream; g.globalAlpha = 0.55; g.lineWidth = 3;
         g.beginPath();
         for (let y = 0; y <= GH; y++) g.lineTo(-half(Math.min(GH - 1, y)) * CS - 3, oy + y * CS);
         for (let y = GH; y >= 0; y--) g.lineTo(half(Math.min(GH - 1, y)) * CS + 3, oy + y * CS);
         g.closePath(); g.stroke();
         g.globalAlpha = 1;
-        // frame caps and posts
         g.fillStyle = C.coral;
         g.fillRect(-GW * CS / 2 - 18, oy - 12, GW * CS + 36, 10);
         g.fillRect(-GW * CS / 2 - 18, -oy + 2, GW * CS + 36, 10);
@@ -216,7 +210,6 @@
           }
         }
         g.restore();
-        // timer readout of how much sand is still up top
         let top = 0, all = 0;
         for (let i = 0; i < GW * GH; i++) if (cell[i]) { all++; if (i < Math.floor(MID) * GW) top++; }
         g.fillStyle = C.cyan; g.globalAlpha = 0.85; g.font = '22px system-ui, sans-serif'; g.textAlign = 'left';

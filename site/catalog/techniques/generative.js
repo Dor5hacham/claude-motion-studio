@@ -17,7 +17,6 @@
     prompt: 'Heighway dragon curve that builds itself fold by fold: start from one line, then {folds} times copy the whole curve and swing the copy 90 degrees around its end point with an eased rotation, {speed} folds per second. Color each fold differently (coral, amber, cream, cyan, violet), zoom the camera out smoothly to keep the curve framed, hold, then repeat.',
     setup(stage, L) {
       const g = stage.getContext('2d'); const MAX = 14, n = 1 << MAX;
-      // the finished curve; after k folds the curve is exactly its first 2^k + 1 points
       const px = new Float64Array(n + 1), py = new Float64Array(n + 1);
       px[1] = 1;
       for (let k = 0; k < MAX; k++) {
@@ -41,7 +40,6 @@
         const ox = W / 2 - (x0 + x1) / 2 * sc, oy = H / 2 + 6 - (y0 + y1) / 2 * sc;
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = Math.max(1, Math.min(5, sc * 0.3));
-        // segments made by fold f are indices 2^f .. 2^(f+1) - 1, so each fold is one path
         for (let f = -1; f <= k; f++) {
           const a = f < 0 ? 0 : 1 << f, b = f < 0 ? 1 : 1 << (f + 1);
           g.strokeStyle = cols[(f + 1) % cols.length]; g.beginPath(); g.moveTo(ox + qx[a] * sc, oy + qy[a] * sc);

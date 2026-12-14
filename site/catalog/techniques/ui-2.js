@@ -8,13 +8,10 @@
 (function () {
   const { C, seg, lerp, ease, clamp01 } = EX;
   const W = 640, H = 360;
-  // Maps a pointer event to stage pixels (the stage is always 640x360 but may be scaled by CSS).
   const local = (el, e) => { const r = el.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; };
-  // Damped spring toward s.to: call once per frame; stiffness k and damping c as in Framer Motion.
   const spring = (s, k, c, dt) => { const n = Math.ceil(dt / 0.008); const h = dt / n; for (let i = 0; i < n; i++) { s.v += ((s.to - s.x) * k - s.v * c) * h; s.x += s.v * h; } return s.x; };
   const sp = (x) => ({ x, v: 0, to: x });
 
-  // Paints album cover art number k (0 to 7) as an s x s rounded square; shared by the glass page and the cover flow.
   function paintCover(g, x, y, s, k) {
     g.save(); g.beginPath(); g.roundRect(x, y, s, s, 12); g.clip();
     const P = [C.coral, C.amber, C.cyan, C.violet, C.green, C.cream];
@@ -30,8 +27,6 @@
   }
   const ALBUMS = [['Solar flare', 'Amber Lane'], ['Night drive', 'The Cyan Kids'], ['Orbitals', 'Violet Hour'], ['Checkmate', 'Paper Planes'], ['Low end', 'Greenroom'], ['Horizon', 'Synth Club'], ['Dot matrix', 'Pixel Choir'], ['Eighty-eight', 'Neon Keys']];
 
-  // ---------------- liquid glass lens ----------------
-  // Draws the scrolling music-app page once into a 2D canvas; the shader samples it as a repeating texture.
   function drawGlassPage(S) {
     const PW = 640, PH = 720, cv = document.createElement('canvas'); cv.width = PW * S; cv.height = PH * S;
     const g = cv.getContext('2d'); g.scale(S, S);
@@ -144,7 +139,6 @@ void main(){
     },
   });
 
-  // ---------------- dynamic island ----------------
   const handset = '<svg viewBox="0 0 24 24" width="22" height="22"><path fill="#fff" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>';
   EX.add({
     cat: 'ui', id: 'ui2-island', kind: 'dom', title: 'Dynamic Island morph', aka: 'live activity pill, morphing notch, expanding status pill', tool: 'DOM + JavaScript spring physics (width, height, radius)', runs: 'WEB',
@@ -229,7 +223,6 @@ void main(){
     },
   });
 
-  // ---------------- swipe card deck ----------------
   const SCENES = /** @type {[string, string, string, string, string, string, string[]][]} */ ([
     ['Kyoto', 'Japan, 9 nights', 'linear-gradient(#ff8a5c,#ffb020 60%,#ffd9a0)', '#ffe9c2', '#7a2f3a', '#3a1630', ['Temples', 'Rail']],
     ['Reykjavik', 'Iceland, 6 nights', 'linear-gradient(#0b0b2a,#1d1b3a 55%,#2b4a6a)', '#e8f6ff', '#2a3550', '#0f1424', ['Aurora', 'Hot springs']],
@@ -284,7 +277,6 @@ ${i === 1 ? '<div style="position:absolute;left:-40px;top:20px;width:320px;heigh
         c.el.onpointerup = () => { if (userDrag) { userDrag = false; userAt = now; release(); } c.el.style.cursor = 'grab'; };
       });
       btns.forEach((b, i) => { b.onclick = () => { userAt = now; const c = top(); if (c.mode !== 'fly') { drag = null; fly(c, i ? 1 : -1, 0); } }; });
-      // Ghost finger keys: time, x, y, pressed.
       const KEYS = [[0, 330, 300, 0], [0.5, 330, 230, 0], [0.75, 330, 230, 1], [1.5, 420, 222, 1], [1.62, 420, 222, 0], [2.3, 320, 240, 0], [2.5, 320, 240, 1], [2.85, 110, 268, 1], [2.87, 110, 268, 0], [3.8, 300, 220, 0], [4.0, 300, 220, 1], [4.65, 480, 196, 1], [4.67, 480, 196, 0], [5.6, 330, 300, 0], [6.4, 330, 300, 0]];
       return (t, dt) => {
         now = t;
@@ -318,7 +310,6 @@ ${i === 1 ? '<div style="position:absolute;left:-40px;top:20px;width:320px;heigh
     },
   });
 
-  // ---------------- submit button states ----------------
   const arrow = '<svg width="20" height="24" viewBox="-1 -1 16 22"><path d="M0 0v16l4.5-4 3 7 2.6-1.1-3-6.9h6z" fill="#fff" stroke="#0b0b10" stroke-width="1.3" stroke-linejoin="round"/></svg>';
   EX.add({
     cat: 'ui', id: 'ui2-submit', kind: 'dom', title: 'Submit button states', aka: 'loading button, morphing button, success check, error shake, async feedback', tool: 'DOM + JavaScript timeline (SVG stroke drawing)', runs: 'WEB',
@@ -365,7 +356,6 @@ ${i === 1 ? '<div style="position:absolute;left:-40px;top:20px;width:320px;heigh
       return t => {
         now = t;
         const S = L.p.wait, E = 0.5 + S, busy = t - t0 < busyFor();
-        // ghost cursor: enters, clicks, leaves, while nobody else is using the card
         if (!busy && !hover && t - userAt > 4 && autoAt < 0) { autoAt = t; autoFired = false; }
         let cx = 660, cy = 380, press = 0;
         if (autoAt >= 0 && t - userAt > 4) {
@@ -404,7 +394,6 @@ ${i === 1 ? '<div style="position:absolute;left:-40px;top:20px;width:320px;heigh
     },
   });
 
-  // ---------------- CSS scroll-driven animations ----------------
   EX.add({
     cat: 'ui', id: 'ui2-scrolltl', kind: 'dom', title: 'CSS scroll-driven animations', aka: 'animation-timeline, scroll() and view() timelines, scroll-linked reveal, reading progress bar', tool: 'Pure CSS (animation-timeline, animation-range, timeline-scope, @property)', runs: 'WEB',
     notice: 'Every moving part here is a plain CSS animation whose clock is the scroll position instead of time: the progress bar, the shrinking header, the parallax hero, the cards that rise as they enter, and the percent readout. JavaScript only plays the reader, scrolling up and down. Scroll it yourself with the wheel or drag the page, and the code panel lights up the rule that is working.',
@@ -470,7 +459,6 @@ ${[['Night ferry to Naxos', '9 min read', '#2bc4e6'], ['Fog over the Golden Gate
       sc.onpointerdown = e => { userAt = now; drag = { y: e.clientY, s: sc.scrollTop }; sc.setPointerCapture(e.pointerId); sc.style.cursor = 'grabbing'; };
       sc.onpointermove = e => { if (!drag) return; userAt = now; sc.scrollTop = drag.s - (e.clientY - drag.y) * 640 / st.getBoundingClientRect().width; };
       sc.onpointerup = () => { drag = null; sc.style.cursor = 'grab'; };
-      // The only script: an automatic reader that scrolls down, pauses, and scrolls back up.
       return t => {
         now = t; if (t - userAt < 4) return;
         const max = sc.scrollHeight - sc.clientHeight, lt = t % 12;
@@ -480,7 +468,6 @@ ${[['Night ferry to Naxos', '9 min read', '#2bc4e6'], ['Fog over the Golden Gate
     },
   });
 
-  // ---------------- activity rings ----------------
   EX.add({
     cat: 'ui', id: 'ui2-rings', title: 'Activity rings', aka: 'fitness rings, goal progress rings, closing rings celebration', tool: 'Canvas 2D (conic gradients, arc caps, particles)', runs: 'CPU',
     notice: 'Three rings fill one after another, each with an ease-out that slows near its value. Past 100% a ring keeps going over itself, and a soft shadow under the tip shows the overlap. When the last ring closes, the set spins once and sparks fly. Hover a ring to focus it, or drag around it to dial its value by hand.',
@@ -516,7 +503,6 @@ ${[['Night ferry to Naxos', '9 min read', '#2bc4e6'], ['Fog over the Golden Gate
           g.fillStyle = COL[i]; g.beginPath(); g.arc(tx, ty, LW / 2 - 0.5, 0, 6.283); g.fill(); g.restore();
           g.strokeStyle = COL[i]; g.lineCap = 'butt'; g.beginPath(); g.arc(0, 0, r, end - 0.25, end); g.stroke(); g.lineCap = 'round';
         }
-        // arrow glyph at the start, like a fitness ring
         const ax = 0, ay = -r; g.strokeStyle = '#0b0b10'; g.lineWidth = 3; g.beginPath(); g.moveTo(ax - 4, ay - 5); g.lineTo(ax + 3, ay); g.lineTo(ax - 4, ay + 5); g.stroke();
       };
       return (t, dt) => {
@@ -561,8 +547,6 @@ ${[['Night ferry to Naxos', '9 min read', '#2bc4e6'], ['Fog over the Golden Gate
     },
   });
 
-  // ---------------- page curl ----------------
-  // Draws the 8 magazine pages (280 x 300 each, 4 x 2 grid) once into an atlas canvas at scale S.
   function drawCurlAtlas(S) {
     const PW = 280, PH = 300, cv = document.createElement('canvas'); cv.width = PW * 4 * S; cv.height = PH * 2 * S;
     const g = cv.getContext('2d'); g.scale(S, S);
@@ -681,7 +665,6 @@ void main(){
     },
   });
 
-  // ---------------- dock magnification ----------------
   const ICONS = /** @type {[string, string][]} */ ([
     ['Files', '<rect width="48" height="48" rx="11" fill="url(#u2d-g0)"/><path d="M10 16h11l3 3h14v17H10z" fill="#fff" opacity=".95"/><path d="M10 21h28" stroke="#2b7bd6" stroke-width="2"/>'],
     ['Mail', '<rect width="48" height="48" rx="11" fill="url(#u2d-g1)"/><rect x="9" y="14" width="30" height="21" rx="3" fill="#fff"/><path d="M10 16l14 11 14-11" fill="none" stroke="#2b9fd8" stroke-width="2.4" stroke-linejoin="round"/>'],
@@ -755,7 +738,6 @@ void main(){
           if (inDock && d < best && d < B / 2 + GAP) { best = d; hot = i; }
         }
         total += (N - 1) * GAP + SEPW;
-        // keep the point under the pointer fixed: map its resting position into the magnified row
         let x = 0; for (let i = 0; i < N; i++) { if (i === N - 1) x += SEPW; cx[i] = x + B * scale[i] / 2; x += B * scale[i] + GAP; }
         const bl = baseX[0] - B / 2, rel = sx - bl; let pm = rel;
         if (rel <= baseX[0] - bl) pm = cx[0] - (baseX[0] - bl - rel); else if (rel >= baseX[N - 1] - bl) pm = cx[N - 1] + rel - (baseX[N - 1] - bl);
@@ -778,7 +760,6 @@ void main(){
     },
   });
 
-  // ---------------- bottom sheet with detents ----------------
   EX.add({
     cat: 'ui', id: 'ui2-sheet', kind: 'dom', title: 'Bottom sheet with detents', aka: 'draggable sheet, snap points, velocity projection, rubber band', tool: 'Pointer events + JavaScript (velocity projection, spring, rubber band)', runs: 'WEB',
     notice: 'The sheet snaps to three heights. On release it does not pick the closest height but the one closest to where the flick would carry it: position plus velocity times a short glide time. So a fast flick down from the top skips the middle stop. Pulled past the ends it stretches with a rubber band, and it settles on a spring that keeps the release speed. The rail on the left shows the projection. Drag the sheet yourself.',
@@ -818,7 +799,6 @@ ${[['Harbor Roasters', '0.3 km, open now', '#ff5a36'], ['Cedar Park', '0.8 km, t
       const q = s => /** @type {HTMLElement} */ (st.querySelector(s));
       const sheet = q('.u2h-sh'), map = /** @type {HTMLCanvasElement} */ (st.querySelector('.u2h-map')), dim = q('.u2h-dim'), mk = q('.u2h-mk'), pj = q('.u2h-pj'), ar = q('.u2h-ar'), vT = q('.u2h-v'), toT = q('.u2h-to'), finger = q('.u2h-f'), rail = q('.u2h-rl');
       const ticks = Array.from(st.querySelectorAll('.u2h-tk')).map(e => /** @type {HTMLElement} */ (e));
-      // map: drawn once at 2x
       { const g = map.getContext('2d'); g.scale(2, 2); g.fillStyle = '#ebe6dc'; g.fillRect(0, 0, 224, 328); g.fillStyle = '#bfe3f2'; g.beginPath(); g.moveTo(0, 210); g.bezierCurveTo(60, 190, 120, 260, 224, 230); g.lineTo(224, 328); g.lineTo(0, 328); g.fill();
         g.fillStyle = '#cfe8c4'; g.beginPath(); g.roundRect(120, 40, 80, 60, 10); g.fill(); g.beginPath(); g.roundRect(20, 120, 50, 40, 8); g.fill();
         g.strokeStyle = '#fff'; g.lineCap = 'round'; [[[0, 70], [224, 110]], [[60, 0], [100, 328]], [[0, 170], [224, 150]], [[170, 0], [150, 328]]].forEach(([a, b], i) => { g.lineWidth = i % 2 ? 9 : 6; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); });
@@ -858,7 +838,6 @@ ${[['Harbor Roasters', '0.3 km, open now', '#ff5a36'], ['Cedar Park', '0.8 km, t
     },
   });
 
-  // ---------------- elastic tab indicator ----------------
   EX.add({
     cat: 'ui', id: 'ui2-tabs', kind: 'dom', title: 'Elastic tab indicator', aka: 'worm indicator, stretchy tabs, swipeable tab pages, sliding pill', tool: 'DOM + JavaScript (two springs per indicator edge)', runs: 'WEB',
     notice: 'The pill under the active tab has two edges, each on its own spring. The edge in front is stiff and the edge behind is soft, so the pill stretches toward the new tab and then catches up, like a worm. The pages below are one strip: drag it and the pill follows your finger between tabs, then a flick decides the page. Click a tab or drag the pages.',
@@ -935,7 +914,6 @@ ${[['Harbor Roasters', '0.3 km, open now', '#ff5a36'], ['Cedar Park', '0.8 km, t
     },
   });
 
-  // ---------------- pull to refresh ----------------
   EX.add({
     cat: 'ui', id: 'ui2-pull', kind: 'dom', title: 'Pull to refresh', aka: 'rubber band overscroll, gum drop refresh, elastic list', tool: 'Pointer events + SVG + JavaScript (rubber band, springs)', runs: 'WEB',
     notice: 'Pull the feed down and it follows the finger less and less: the rubber band that phones use at the edge of a list. A gray drop stretches as you pull; past the threshold it is ready, and on release it snaps into a spinner while the list holds open. New posts then slide in at the top and the list springs shut. The chart plots finger travel against how far the list really moves. Drag the feed down yourself.',
@@ -998,7 +976,6 @@ ${[['Harbor Roasters', '0.3 km, open now', '#ff5a36'], ['Cedar Park', '0.8 km, t
         newK += Math.sign(newTo - newK) * Math.min(Math.abs(newTo - newK), dt / 0.45);
         news.forEach((r, i) => { const k = ease.out(clamp01(newK * 1.6 - i * 0.6)); r.style.height = (56 * k) + 'px'; r.style.opacity = String(k); });
         const o = Math.max(0, off.x); ls.style.transform = `translateY(${off.x}px)`;
-        // gum drop: two circles joined by curved sides
         const vis = state === 'loading' || state === 'done' ? 0 : clamp01((o - 26) / 14), s = clamp01((o - 40) / Math.max(10, L.p.th - 40));
         const r1 = 13 - s * 3, r2 = 13 - s * 8.5, y1 = 22, y2 = 22 + s * Math.max(0, o - 50) * 0.75, cx = 112;
         drop.setAttribute('d', `M${cx - r1} ${y1}A${r1} ${r1} 0 0 1 ${cx + r1} ${y1}Q${cx + r1 * 0.9} ${(y1 + y2) / 2} ${cx + r2} ${y2}A${r2} ${r2} 0 0 1 ${cx - r2} ${y2}Q${cx - r1 * 0.9} ${(y1 + y2) / 2} ${cx - r1} ${y1}Z`);
@@ -1015,7 +992,6 @@ ${[['Harbor Roasters', '0.3 km, open now', '#ff5a36'], ['Cedar Park', '0.8 km, t
     },
   });
 
-  // ---------------- cover flow ----------------
   EX.add({
     cat: 'ui', id: 'ui2-coverflow', kind: 'dom', title: 'Cover flow carousel', aka: 'coverflow, 3D carousel, momentum scrolling, snap carousel', tool: 'CSS 3D transforms + JavaScript (momentum, friction, snap spring)', runs: 'WEB',
     notice: 'Album covers stand in a 3D row: the center one faces you, the others turn away and stack tight behind it. Drag sideways and let go: the row keeps its speed and slows down with friction, then a spring snaps the nearest cover to the center. The floor reflection is a CSS box reflection. Drag the row, or click a side cover to bring it forward.',
@@ -1066,8 +1042,6 @@ ${[['Harbor Roasters', '0.3 km, open now', '#ff5a36'], ['Cedar Park', '0.8 km, t
     },
   });
 
-  // ---------------- command palette ----------------
-  // Fuzzy subsequence match: returns a score and the matched character positions, or null.
   const fuzzy = (q, s) => {
     if (!q) return { score: 0, idx: [] };
     const ls = s.toLowerCase(), idx = []; let qi = 0, score = 0, prev = -2;
@@ -1128,7 +1102,6 @@ ${[[30, 220, '#3a3858'], [52, 300, '#7a5cff66'], [74, 180, '#2bc4e655'], [96, 34
       inp.oninput = () => { userAt = now; filter(); };
       inp.onkeydown = e => { userAt = now; if (['ArrowDown', 'ArrowUp', 'Enter', 'Escape'].includes(e.key)) { e.preventDefault(); key(e.key); } };
       items.forEach(it => { it.el.onpointerenter = () => { if (it.rank >= 0) { sel = it.rank; userAt = now; } }; it.el.onclick = () => { if (it.rank >= 0) { sel = it.rank; run(); } }; });
-      // auto script: [time, action]
       const SCRIPT = [[0.6, 'open'], [1.2, 'a'], [1.38, 'n'], [1.55, 'i'], [1.75, 'm'], [2.6, 'ArrowDown'], [3.0, 'ArrowDown'], [3.4, 'ArrowUp'], [3.9, 'Enter'], [6.0, 'open'], [6.6, 'e'], [6.8, 'x'], [7.0, 'p'], [7.9, 'Enter']];
       let autoT0 = -1;
       return (t, dt) => {
@@ -1158,7 +1131,6 @@ ${[[30, 220, '#3a3858'], [52, 300, '#7a5cff66'], [74, 180, '#2bc4e655'], [96, 34
     },
   });
 
-  // ---------------- holographic tilt card ----------------
   EX.add({
     cat: 'ui', id: 'ui2-holo', kind: 'dom', title: 'Holographic tilt card', aka: 'foil card, 3D hover tilt, glare effect, collectible card shine', tool: 'CSS 3D transforms + blend modes driven by CSS variables', runs: 'WEB',
     notice: 'A trading card tilts toward the pointer in 3D. Three layers sit on the art: a rainbow foil that slides with the tilt in color-dodge, a glitter mask so the foil only shows on sparkles, and a white glare that follows the pointer in overlay. JavaScript only writes four CSS variables per frame through springs; the gradients and blend modes do the rest. Move the mouse over the card; click to lift it.',
@@ -1215,7 +1187,6 @@ ${[[30, 220, '#3a3858'], [52, 300, '#7a5cff66'], [74, 180, '#2bc4e655'], [96, 34
     },
   });
 
-  // ---------------- chat send ----------------
   EX.add({
     cat: 'ui', id: 'ui2-chat', kind: 'dom', title: 'Chat send and reply', aka: 'message send animation, typing indicator, bubble pop, tapback reaction', tool: 'DOM + JavaScript (FLIP from input to bubble, springs)', runs: 'WEB',
     notice: 'A sent message leaves the text field and flies into the thread: the bubble starts where the typed text was and eases into its place, while older bubbles spring upward to make room. Then three dots wave while the other person types, the reply pops from its corner with an overshoot, and a heart tapback lands on it. Click the field, type, and press Enter: you get a reply.',
@@ -1302,7 +1273,6 @@ ${[[30, 220, '#3a3858'], [52, 300, '#7a5cff66'], [74, 180, '#2bc4e655'], [96, 34
     },
   });
 
-  // ---------------- spotlight card grid ----------------
   EX.add({
     cat: 'ui', id: 'ui2-spotlight', kind: 'dom', title: 'Spotlight card grid', aka: 'cursor glow borders, hover spotlight, glowing card grid', tool: 'CSS radial gradients + mask-composite, driven by CSS variables', runs: 'WEB',
     notice: 'A soft light follows the pointer over a grid of cards. Each card draws the light twice: once as a faint fill inside and once on its 1 px border, cut out with a mask so only the outline glows. Because every card gets the pointer position relative to itself, borders of nearby cards light up too, even across the gaps. Move the mouse over the grid; click a card for a ripple.',
@@ -1348,7 +1318,6 @@ ${[[30, 220, '#3a3858'], [52, 300, '#7a5cff66'], [74, 180, '#2bc4e655'], [96, 34
     },
   });
 
-  // ---------------- slider with a swinging bubble ----------------
   EX.add({
     cat: 'ui', id: 'ui2-slider', kind: 'dom', title: 'Slider with a swinging bubble', aka: 'pendulum tooltip, elastic slider, magnetic ticks, range input micro-interaction', tool: 'Pointer events + JavaScript (pendulum spring, rubber band, magnetic snapping)', runs: 'WEB',
     notice: 'The value bubble hangs from the thumb like a pendulum: when the thumb speeds up the bubble lags and tilts, and when it stops the bubble swings past center and settles. Past the ends the thumb stretches on a rubber band and springs back. The lower slider has five stops: near a stop the thumb is pulled in like a magnet, and on release it snaps with a spring. Drag either thumb.',
@@ -1389,7 +1358,6 @@ ${[[30, 220, '#3a3858'], [52, 300, '#7a5cff66'], [74, 180, '#2bc4e655'], [96, 34
       const move = x => { const lx = x - OX; if (drag === 1) { x1.x = rb(lx); x1.v = 0; } else if (drag === 2) { x2.x = magnet(Math.max(0, Math.min(TW, lx))); x2.v = 0; } };
       const release = () => { if (drag === 1) { sc1.to = 0; sq1.to = 1; x1.to = Math.max(0, Math.min(TW, x1.x)); } else if (drag === 2) { sq2.to = 1; x2.to = Math.round(x2.x / 105) * 105; } drag = 0; };
       [[th1, 1], [th2, 2], [t1, 1], [t2, 2]].forEach(([el, w]) => { const e0 = /** @type {HTMLElement} */ (el); e0.onpointerdown = e => { e.stopPropagation(); userAt = now; user = true; fDown = 0; release(); e0.setPointerCapture(e.pointerId); press(+w, local(st, e).x); }; e0.onpointermove = e => { if (user && drag) { userAt = now; move(local(st, e).x); } }; e0.onpointerup = () => { if (user) { user = false; userAt = now; release(); } }; });
-      // ghost finger keys: time, x (stage), slider, pressed
       const KEYS = [[0, 200, 1, 0], [0.4, OX + 120, 1, 0], [0.55, OX + 120, 1, 1], [1.4, OX + 360, 1, 1], [1.5, OX + 360, 1, 1], [1.9, OX + 180, 1, 1], [2.0, OX + 180, 1, 1], [2.5, OX + 470, 1, 1], [2.6, OX + 470, 1, 0], [3.4, OX + 210, 2, 0], [3.6, OX + 210, 2, 1], [4.6, OX + 330, 2, 1], [4.7, OX + 330, 2, 0], [5.4, OX + 40, 2, 0], [5.6, OX + 40, 2, 1], [6.3, OX + 98, 2, 1], [6.4, OX + 98, 2, 0], [7.5, 200, 1, 0]];
       return (t, dt) => {
         now = t;
@@ -1419,7 +1387,6 @@ ${[[30, 220, '#3a3858'], [52, 300, '#7a5cff66'], [74, 180, '#2bc4e655'], [96, 34
 
 
 
-  // ---------------- drag to reorder ----------------
   EX.add({
     cat: 'ui', id: 'ui2-reorder', kind: 'dom', title: 'Drag to reorder', aka: 'sortable list, reorderable playlist, drag and drop list', tool: 'Pointer events + JavaScript (live reorder, one spring per row)', runs: 'WEB',
     notice: 'Grab a row and it lifts: it grows a little, casts a deeper shadow and tilts with its speed. While you drag, the list reorders live: every other row has its own spring toward its new slot, so they slide out of the way instead of jumping. Let go and the row settles into its slot, and the track numbers update. Drag any row up or down.',
@@ -1484,7 +1451,6 @@ ${[0, 1, 2, 3, 5].map((k, i) => `<div class="u2r-row"><div class="u2r-n">${i + 1
     },
   });
 
-  // ---------------- native CSS: height auto, entry and exit, stagger ----------------
   EX.add({
     cat: 'ui', id: 'ui2-cssnative', kind: 'dom', title: 'Native CSS open and close', aka: 'animate height auto, interpolate-size, ::details-content, @starting-style, sibling-index stagger', tool: 'Pure CSS (interpolate-size, ::details-content, @starting-style, transition-behavior, sibling-index())', runs: 'WEB',
     notice: 'Three things that used to need JavaScript, done by the browser. The accordion animates to height: auto thanks to interpolate-size, through the ::details-content part of a plain details element. Chips enter from @starting-style and leave with display: none kept alive by transition-behavior: allow-discrete, and sibling-index() staggers them. Selected chips grow to fit their check mark, again to width: auto. Script only clicks for you when you are idle. Open a question or click a chip.',
@@ -1533,7 +1499,6 @@ ${[0, 1, 2, 3, 5].map((k, i) => `<div class="u2r-row"><div class="u2r-n">${i + 1
       let userAt = -99, now = 0, step = -1;
       st.onpointerdown = () => { userAt = now; };
       chips.forEach(c => { c.onclick = () => c.classList.toggle('u2n-sel'); });
-      // Demo only: every 1.6 s open the next question or change the chip filter.
       const SUBS = [[0, 1, 2, 3, 4, 5, 6, 7], [0, 2, 5, 7], [1, 3, 4, 6], [0, 1, 2, 3, 4, 5, 6, 7]];
       return t => {
         now = t; if (t - userAt < 6) return;
@@ -1544,7 +1509,6 @@ ${[0, 1, 2, 3, 5].map((k, i) => `<div class="u2r-row"><div class="u2r-n">${i + 1
     },
   });
 
-  // ---------------- form field micro-interactions ----------------
   EX.add({
     cat: 'ui', id: 'ui2-fields', kind: 'dom', title: 'Form field micro-interactions', aka: 'floating labels, input focus animation, password strength meter, character counter ring', tool: 'DOM + JavaScript (springs driven by input state)', runs: 'WEB',
     notice: 'Each field reacts to what you do. The label floats up and shrinks on focus, and the underline grows outward from the exact point you clicked. A wrong email shakes and slides in a hint when you leave the field, a right one draws a check. The password meter fills bar by bar and changes color, and the bio counter ring fills and turns coral at the limit. Click a field and type.',
@@ -1617,7 +1581,6 @@ ${i === 3 ? '<svg class="u2e-ring" width="24" height="24" viewBox="0 0 24 24"><c
     },
   });
 
-  // ---------------- lightbox with drag to dismiss ----------------
   EX.add({
     cat: 'ui', id: 'ui2-lightbox', kind: 'dom', title: 'Lightbox with drag to dismiss', aka: 'photo viewer, swipe down to close, interactive dismiss, zoom from thumbnail', tool: 'Pointer events + JavaScript (shared element, gesture-driven progress, springs)', runs: 'WEB',
     notice: 'Tap a photo and it grows out of its own cell into the viewer while the gallery dims. Pull it down and the gesture drives everything at once: the photo follows the finger, shrinks with the distance, and the backdrop fades, so you see the gallery coming back. Let go far or fast enough and it flies home into its cell; otherwise it springs back. Click a photo, then drag it down.',
@@ -1654,7 +1617,6 @@ ${ALBUMS.map((_, i) => `<canvas class="u2l-c" width="${CW * 2}" height="${CW * 2
       view.onpointerup = () => { if (user) { user = false; userAt = now; release(); } view.style.cursor = 'grab'; };
       dim.onclick = () => { userAt = now; k.to = 0; };
       const cc = i => [cellRect(i).x + CW / 2, cellRect(i).y + CW / 2];
-      // ghost: [time, x, y, pressed, action]
       const KEYS = [[0, 660, 380, 0], [0.5, ...cc(2), 0], [0.65, ...cc(2), 1, 'open2'], [0.75, ...cc(2), 0], [1.8, 330, 170, 0], [2.0, 330, 170, 1], [2.6, 340, 220, 1], [2.7, 340, 220, 0], [3.4, 320, 160, 0], [3.6, 320, 160, 1], [3.85, 300, 290, 0], [4.8, ...cc(5), 0], [4.95, ...cc(5), 1, 'open5'], [5.05, ...cc(5), 0], [6.2, 320, 170, 0], [6.4, 320, 170, 1], [6.65, 360, 310, 0], [7.6, 660, 380, 0]];
       let lastLt = 0;
       return (t, dt) => {

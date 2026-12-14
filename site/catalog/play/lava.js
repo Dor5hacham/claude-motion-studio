@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hex = s => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
 
@@ -46,22 +46,18 @@
       for (let k = 0; k < 19; k++) { edgeL[k] = RX0 + (rnd() - 0.5) * 12; edgeR[k] = RX1 + (rnd() - 0.5) * 12; }
       const NP = 24, pebX = new Float32Array(NP), pebY = new Float32Array(NP), pebR = new Float32Array(NP);
       for (let k = 0; k < NP; k++) { const left = k < NP / 2; pebX[k] = left ? 6 + rnd() * 52 : RX1 + 12 + rnd() * 52; pebY[k] = rnd() * H; pebR[k] = 2 + rnd() * 5; }
-      // stones
       const MS = 40;
       const sx = new Float32Array(MS), sy = new Float32Array(MS), sr = new Float32Array(MS), sl = new Float32Array(MS), sd = new Float32Array(MS), sdip = new Float32Array(MS);
       const sa = new Uint8Array(MS), sgen = new Int32Array(MS), sh = new Float32Array(MS * 8);
-      // sparks
       const MP = 500;
       const px = new Float32Array(MP), py = new Float32Array(MP), pvx = new Float32Array(MP), pvy = new Float32Array(MP), pl = new Float32Array(MP), pc = new Uint8Array(MP);
       const PAL = [C.amber, C.coral, C.cream, C.cyan, C.green];
-      // bubbles and splash rings
       const MB = 64;
       const bx = new Float32Array(MB), by = new Float32Array(MB), bm = new Float32Array(MB), bt = new Float32Array(MB), bd = new Float32Array(MB), bon = new Uint8Array(MB);
       const MR = 24;
       const rx = new Float32Array(MR), ry = new Float32Array(MR), rt = new Float32Array(MR), ron = new Uint8Array(MR);
       const DASH = [4, 6], NODASH = [];
       let time = 0, off = 0, lastUser = -10, down = false, lx = 0, ly = 0, gen = 0, pi = 0, bi = 0, ri = 0, bacc = 0, hvx = -1, hvy = -1;
-      // hopper: mode 0 standing, 1 hopping, 2 fell in. on: stone index, -1 left bank, -2 right bank
       let hx = 36, hy = 180, mode = 0, on = -1, dir = 1, bankY = 180, wait = 0, fx = 0, fy = 0, tgt = 0, tgtGen = 0, tx = 0, ty = 0, hu = 0, hT = 0.5, hH = 40;
       let sqA = 0, sqT = 9, ft = 0, crossings = 0, splashes = 0, cheer = 0;
 
@@ -155,7 +151,6 @@
         const flow = L.p.flow, reach = L.p.reach;
         off += flow * d;
 
-        // lava texture
         let q = 0;
         for (let j = 0; j < LH; j++) {
           const wy = (j + 0.5) * CELL - off;
@@ -176,7 +171,6 @@
         g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
         g.drawImage(tex, RX0 - 6, -6, RX1 - RX0 + 12, H + 12);
 
-        // stones update
         for (let k = 0; k < MS; k++) {
           if (!sa[k]) continue;
           sy[k] += flow * d; sl[k] += d / L.p.life; sd[k] += d; sdip[k] *= Math.exp(-d * 6);
@@ -186,11 +180,9 @@
             if (sl[k] >= 1) { spark(sx[k], sy[k], 10, 90, 1, 50); bubble(sx[k], sy[k], 12); ring(sx[k], sy[k]); }
           }
         }
-        // ambient bubbles
         bacc += L.p.heat * d;
         while (bacc >= 1) { bacc -= 1; bubble(RX0 + 16 + rnd() * (RX1 - RX0 - 32), rnd() * H, 4 + rnd() * 8); }
 
-        // hopper
         sqT += d; cheer = Math.max(0, cheer - d * 0.8);
         if (mode === 0) {
           if (on >= 0 && !sa[on]) fall();
@@ -229,7 +221,6 @@
           if (ft > 1.2) respawn();
         }
 
-        // bubbles
         for (let k = 0; k < MB; k++) {
           if (!bon[k]) continue;
           bt[k] += d; by[k] += flow * d;
@@ -238,7 +229,6 @@
           g.globalAlpha = 0.6; g.fillStyle = C.amber; g.beginPath(); g.arc(bx[k], by[k], r, 0, 7); g.fill();
           g.globalAlpha = 0.8; g.fillStyle = C.cream; g.beginPath(); g.arc(bx[k] - r * 0.35, by[k] - r * 0.35, r * 0.3, 0, 7); g.fill();
         }
-        // splash rings
         g.globalCompositeOperation = 'lighter';
         for (let k = 0; k < MR; k++) {
           if (!ron[k]) continue;
@@ -248,7 +238,6 @@
         }
         g.globalCompositeOperation = 'source-over';
 
-        // banks
         g.globalAlpha = 1; g.fillStyle = C.navy;
         edgePath(edgeL, -2); g.fill(); edgePath(edgeR, W + 2); g.fill();
         g.globalAlpha = 0.35; g.fillStyle = C.bg;
@@ -260,7 +249,6 @@
           g.globalAlpha = 0.55; g.strokeStyle = C.amber; g.lineWidth = 3; edgeLine(e); g.stroke();
         }
         g.globalCompositeOperation = 'source-over';
-        // goal flag
         {
           const fxp = dir > 0 ? 612 : 28, fyp = 36;
           g.globalAlpha = 0.9; g.fillStyle = C.cream; g.fillRect(fxp - 1, fyp, 2, 34);
@@ -269,7 +257,6 @@
           g.lineTo(fxp + 1 - dir * 18, fyp + 5 + wv); g.lineTo(fxp + 1, fyp + 12); g.closePath(); g.fill();
         }
 
-        // stones
         for (let k = 0; k < MS; k++) {
           if (!sa[k]) continue;
           const life = sl[k], pop = sd[k] < 0.18 ? 1.6 - sd[k] / 0.18 * 0.6 : 1;
@@ -280,19 +267,16 @@
           if (life > 0.35) { g.globalAlpha = (life - 0.35) * 1.2; g.fillStyle = C.coral; stonePath(k, x, y, r * 0.9); g.fill(); }
           if (life > 0.75 && Math.sin(time * 22) > 0) { g.globalAlpha = 0.9; g.strokeStyle = C.amber; g.lineWidth = 2; stonePath(k, x, y, r); g.stroke(); }
         }
-        // ghost stone under the pointer
         if (hvx >= 0) {
           g.globalAlpha = 0.35; g.strokeStyle = C.cream; g.lineWidth = 1.5; g.setLineDash(DASH);
           g.beginPath(); g.ellipse(Math.max(RX0 + 20, Math.min(RX1 - 20, hvx)), Math.max(26, Math.min(H - 26, hvy)), 18, 13, 0, 0, 7); g.stroke();
           g.setLineDash(NODASH);
         }
-        // reach ring
         if (mode === 0) {
           g.globalAlpha = 0.16; g.strokeStyle = C.cream; g.lineWidth = 1.5; g.setLineDash(DASH);
           g.beginPath(); g.arc(hx, hy - 10, reach, 0, 7); g.stroke(); g.setLineDash(NODASH);
         }
 
-        // hopper
         {
           let st = 0, bob = 0, scl = 1, al = 1;
           if (mode === 1) st = 0.22 * Math.abs(Math.cos(hu * Math.PI));
@@ -321,7 +305,6 @@
           if (cheer > 0) { g.globalAlpha = Math.min(1, cheer * 1.5); g.fillStyle = C.green; g.font = 'bold 20px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('made it!', Math.max(60, Math.min(W - 60, hx)), hy - 44 - (1 - cheer) * 24); }
         }
 
-        // sparks
         g.globalCompositeOperation = 'lighter';
         for (let k = 0; k < MP; k++) {
           if (pl[k] <= 0) continue;
@@ -331,7 +314,6 @@
         }
         g.globalCompositeOperation = 'source-over';
 
-        // text
         g.font = '17px system-ui, sans-serif'; g.textBaseline = 'alphabetic';
         const hint = 'tap or drag on the lava to drop stones', score = 'crossings ' + crossings + '   dips ' + splashes;
         g.textAlign = 'left'; g.globalAlpha = 0.6; g.fillStyle = C.bg;

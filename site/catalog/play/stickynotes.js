@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
 
   EX.add({
@@ -38,10 +38,9 @@
       }
       let drag = null, hx = -99, hy = -99, lx = 0, ly = 0, lt = 0, pvx = 0, pvy = 0, autoT = 1.2, time = 0;
       const sm = u => u * u * (3 - 2 * u);
-      /** Stage point to note-local coordinates (0..S). @returns {number[]} */
+      /** @returns {number[]} */
       const local = (n, x, y) => { const dx = x - n.sx, dy = y - n.sy, c = Math.cos(-n.rot), s = Math.sin(-n.rot); return [dx * c - dy * s + S / 2, dx * s + dy * c + S / 2]; };
       const limit = (n, ax, ay, len) => { const dx = n.px - ax, dy = n.py - ay, dl = Math.hypot(dx, dy); if (dl > len) { n.px = ax + dx / dl * len; n.py = ay + dy / dl * len; } };
-      // The paper does not stretch: the pulled corner stays within reach of the two glued top corners.
       const constrain = n => { for (let i = 0; i < 2; i++) { limit(n, n.cor ? S : 0, 0, S); limit(n, n.cor ? 0 : S, 0, S * Math.SQRT2); } };
       const release = (n, vx, vy) => {
         const cx = n.cor ? S : 0;
@@ -221,7 +220,6 @@
         frame++; kick = 1;
       };
       L.burst = () => { for (let i = 0; i < 20; i++) tear((rnd() - 0.5) * 700, -100 - rnd() * 350); };
-      // One cartoon frame, drawn in sheet-local coordinates with the sheet centre at 0,0.
       const art = f => {
         const u = (f % 12) / 12, hop = Math.abs(Math.sin(u * PI)), bx = Math.sin(f / 24 * PI * 2) * S * 0.27, gy = S * 0.3;
         const sq = hop < 0.25 ? 0.7 + hop * 1.2 : 1, r = 15;
@@ -276,7 +274,6 @@
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         for (const s of sheets) if (s.on) step(s, d, wind, fall);
         for (const s of sheets) if (s.on && s.age >= 0.1) drawSheet(s);
-        // The pad: a stack of edges, the top sheet with the current frame, and the glued strip.
         for (let i = 7; i > 0; i--) { g.fillStyle = i % 2 ? 'rgba(244,239,230,0.3)' : 'rgba(244,239,230,0.16)'; g.fillRect(PX - S / 2 + i * 1.5, PY - S / 2 + i * 2.5, S, S); }
         g.save(); g.translate(PX, PY + kick * 3);
         g.fillStyle = colOf(frame); g.fillRect(-S / 2, -S / 2, S, S);

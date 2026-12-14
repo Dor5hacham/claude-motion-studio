@@ -21,7 +21,6 @@
       return t => {
         const lt = t % 6, level = H * 0.78 - ease.inOut(seg(lt, 0.3, 2.6)) * H * 0.62 + ease.inOut(seg(lt, 4.2, 5.8)) * H * 0.62;
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // empty glass: a faint fill of the word, so the letters read before the liquid arrives
         g.font = '700 190px Bahnschrift'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(127,232,255,0.13)'; g.fillText('FRESH', W / 2, H / 2 + 10); g.textAlign = 'left';
         o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, W, H);
         const grd = o.createLinearGradient(0, level - 20, 0, H); grd.addColorStop(0, '#7fe8ff'); grd.addColorStop(1, '#1b6fd8'); o.fillStyle = grd;

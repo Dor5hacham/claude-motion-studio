@@ -53,7 +53,6 @@ class FourierSquare(Scene):
         counts = [1, 2, 3, 5, 9, 24]
         colors = [CYAN, CYAN, VIOLET, VIOLET, AMBER, AMBER]
 
-        # Harmonic amplitude bars along the bottom (1, 1/3, 1/5, ...).
         bar_base = DOWN * 3.05 + LEFT * 5.3
         bar_w, bar_gap, bar_h = 0.24, 0.13, 1.05
         bars = VGroup()
@@ -70,7 +69,6 @@ class FourierSquare(Scene):
             t = Text(f"{n} term" + ("" if n == 1 else "s"), font=FONT, weight=BOLD, color=CREAM).scale(0.5)
             return t.to_corner(UR, buff=0.55)
 
-        # Intro
         self.play(FadeIn(title, shift=RIGHT * 0.3), FadeIn(sub, shift=RIGHT * 0.3), Create(axes), run_time=0.9)
         wave = curve(1, CYAN)
         cnt = counter(1)
@@ -78,7 +76,6 @@ class FourierSquare(Scene):
                   FadeIn(bar_label), run_time=1.0)
         self.play(Create(target_dashed), run_time=0.6)
 
-        # Morph through the partial sums
         shown = 1
         for n, col in zip(counts[1:], colors[1:]):
             new_wave = curve(n, col)
@@ -89,7 +86,6 @@ class FourierSquare(Scene):
             wave, cnt, shown = new_wave, new_cnt, n
             self.wait(0.08)
 
-        # Finish: the sum lands on the square wave
         glow = wave.copy().set_stroke(color=AMBER, width=14, opacity=0.25)
         done = Text("square wave", font=FONT, weight=BOLD, color=CORAL).scale(0.42)
         done.next_to(axes.c2p(np.pi / 2, 1.0), UP, buff=0.25)

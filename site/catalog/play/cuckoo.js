@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360, TAU = Math.PI * 2;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
 
   EX.add({
@@ -109,9 +109,7 @@
       return (t, dt) => {
         const d = Math.min(dt, 0.05);
         time += d;
-        // clock time: slows down while the bird sings so the hour stays readable
         if (!dragH) advance(d * L.p.speed * (st ? 0.15 : 1));
-        // pendulum: gravity plus an escapement that feeds or drains energy toward the chosen swing
         if (!dragP) {
           const A = L.p.swing * Math.PI / 180, Et = W0 * W0 * (1 - Math.cos(A));
           for (let k = 0; k < 2; k++) {
@@ -121,7 +119,6 @@
             om -= W0 * W0 * Math.sin(th) * h; th += om * h;
           }
         }
-        // bird and door state machine: 1 opening, 2 chiming, 3 closing
         pb = b; beak = 0;
         if (st === 1) {
           door = Math.min(1, door + d * 4.5);
@@ -142,7 +139,6 @@
         coneF += (frac - coneF) * Math.min(1, d * 5);
 
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // readout on the left
         const hr = hourOf(Math.floor(tm / 60)), mn = Math.floor(tm % 60);
         g.textAlign = 'left'; g.textBaseline = 'alphabetic';
         g.fillStyle = C.cream; g.font = '600 76px system-ui, sans-serif';
@@ -153,9 +149,7 @@
         g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '19px system-ui, sans-serif';
         g.fillText('drag the hands or the pendulum', 14, H - 14); g.globalAlpha = 1;
 
-        // the whole clock rocks a little on its nail
         g.save(); g.translate(CX, 16); g.rotate(shake * 0.014 * Math.sin(time * 38) - th * 0.012); g.translate(-CX, -16);
-        // weights on chains: one sinks through the hour while the other rises
         g.lineCap = 'round';
         for (let s = -1; s <= 1; s += 2) {
           const x = CX + s * 58, y = s < 0 ? 288 + coneF * 34 : 322 - coneF * 34;
@@ -166,28 +160,22 @@
           for (let k = -1; k <= 1; k++) { g.moveTo(x - 5, y + k * 5 - 2); g.lineTo(x, y + k * 5 + 1); g.lineTo(x + 5, y + k * 5 - 2); }
           g.stroke();
         }
-        // pendulum
         const bx = CX + Math.sin(th) * PL, by = PVY + Math.cos(th) * PL;
         g.strokeStyle = C.amber; g.lineWidth = 3.5; g.beginPath(); g.moveTo(CX, PVY); g.lineTo(bx, by); g.stroke();
         g.fillStyle = C.amber; g.beginPath(); g.arc(bx, by, 14, 0, TAU); g.fill();
         g.strokeStyle = C.cream; g.lineWidth = 2; g.globalAlpha = dragP ? 1 : 0.7; g.beginPath(); g.arc(bx, by, 8.5, 0, TAU); g.stroke(); g.globalAlpha = 1;
-        // house body
         g.fillStyle = C.navy; g.strokeStyle = C.violet; g.lineWidth = 2;
         g.beginPath(); g.roundRect(CX - 80, 64, 160, 202, 8); g.fill(); g.stroke();
-        // carved leaves on both sides
         g.fillStyle = C.green;
         for (let s = -1; s <= 1; s += 2) for (let k = 0; k < 4; k++) {
           g.beginPath(); g.ellipse(CX + s * (82 + (k % 2) * 5), 122 + k * 40, 6, 15, s * (0.5 - (k % 2) * 1.1), 0, TAU); g.fill();
         }
-        // roof
         g.fillStyle = C.coral; g.beginPath(); g.moveTo(CX, 14); g.lineTo(CX - 104, 80); g.lineTo(CX + 104, 80); g.closePath(); g.fill();
         g.strokeStyle = C.amber; g.lineWidth = 7; g.lineJoin = 'round';
         g.beginPath(); g.moveTo(CX - 108, 82); g.lineTo(CX, 13); g.lineTo(CX + 108, 82); g.stroke();
-        // doorway, bird and doors
         arch(); g.fillStyle = C.bg; g.fill();
         if (door < 0.6) { if (door > 0.02) bird(); leaves(); } else leaves();
         g.strokeStyle = C.amber; g.lineWidth = 4; g.beginPath(); g.moveTo(CX - 24, 126); g.lineTo(CX + 24, 126); g.stroke();
-        // dial
         g.fillStyle = C.cream; g.beginPath(); g.arc(CX, DCY, DR, 0, TAU); g.fill();
         g.strokeStyle = C.amber; g.lineWidth = 4; g.stroke();
         g.strokeStyle = C.bg; g.fillStyle = C.bg; g.font = '700 13px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -204,7 +192,6 @@
         if (door >= 0.6) bird();
         g.restore();
 
-        // cuckoo words and sound rings drift away from the bird
         g.textAlign = 'right'; g.textBaseline = 'middle'; g.font = '600 22px system-ui, sans-serif';
         for (let k = 0; k < NN; k++) {
           if (nl[k] <= 0) continue;

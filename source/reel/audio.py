@@ -14,8 +14,8 @@ N = int(SR * DUR)
 rng = np.random.default_rng(3)
 L = np.zeros(N)
 R = np.zeros(N)
-send = np.zeros(N)  # mono reverb send
-duck_src = np.zeros(N)  # kick trigger envelope for sidechain
+send = np.zeros(N)
+duck_src = np.zeros(N)
 
 
 def mtof(m):
@@ -46,7 +46,6 @@ def filt(x, kind, f, order=2):
     return np.asarray(sosfilt(sos, x))
 
 
-# ---------- instruments ----------
 def kick(t, g=1.0):
     n = int(0.55 * SR)
     tt = np.arange(n) / SR
@@ -156,8 +155,7 @@ def debris(t0, count, spread, g=1.0):
         add(s, t, rng.uniform(0.05, 0.18) * g, pan=rng.uniform(-0.8, 0.8), rev=0.3)
 
 
-# ---------- harmony ----------
-CHORDS = [  # (bass midi, chord tones) Am9, Fmaj7, Cmaj7, G6
+CHORDS = [
     (45, [57, 60, 64, 67, 71]),
     (41, [53, 57, 60, 64]),
     (48, [55, 60, 64, 71]),
@@ -170,7 +168,6 @@ def chord_at(t):
 
 
 def pad_section(t0, t1, gain_fn):
-    # Detuned additive pad, one chord per bar with crossfades.
     bar = t0
     while bar < t1:
         b0 = max(bar - 0.25, 0)
@@ -191,10 +188,8 @@ def pad_section(t0, t1, gain_fn):
         bar += 2
 
 
-# ---------- arrangement ----------
-B = 0.5  # beat length at 120 BPM
+B = 0.5
 
-# Intro 0-6: pad swell, dot pop, stretch whoosh, line split, letter ticks, typewriter, riser
 pad_section(0, 6, lambda t: np.clip(t / 1.5, 0, 1) * 0.9)
 blip(0.15, 84, 1.3)
 whoosh(0.7, 1.35, 0.8)
@@ -207,7 +202,6 @@ bell(2.2, 76, 0.8)
 bell(2.7, 81, 0.5, pan=0.3)
 whoosh(4.6, 6.0, 1.2)
 
-# Main groove builder
 def groove(t0, t1, half=False, claps=True, arp=True, arp_gain=1.0, bass_gain=1.0):
     t = t0
     while t < t1 - 1e-6:
@@ -235,12 +229,10 @@ def groove(t0, t1, half=False, claps=True, arp=True, arp_gain=1.0, bass_gain=1.0
 impact(6.0, 1.0)
 groove(6.0, 14.0, arp_gain=1.0)
 pad_section(6, 22, lambda t: 0.35 + 0 * t)
-# SDF section: lighter, fewer claps
 whoosh(13.4, 14.0, 0.7)
 impact(14.0, 0.6)
 groove(14.0, 22.0, claps=True, arp_gain=0.8)
 whoosh(20.8, 22.0, 1.3)
-# 22: glitch cut into the physics shot, ball hit, slow-motion half-time
 for k in range(6):
     glitch(21.82 + k * 0.06, 0.05)
 impact(22.0, 0.6)
@@ -248,7 +240,6 @@ impact(22.53, 1.35)
 debris(22.55, 70, 0.5, 1.2)
 groove(23.0, 30.0, half=True, arp=False, bass_gain=1.1)
 pad_section(22, 30, lambda t: 0.45 + 0 * t)
-# Shapes 30-38: playful plucks and pops, bouncing-ball boings
 whoosh(29.3, 30.0, 0.8)
 impact(30.0, 0.5)
 for i in range(14):
@@ -260,14 +251,12 @@ for i in range(5):
         blip(tb, 60 + i * 2, 1.4)
 whoosh(36.9, 37.75, 0.6, up=False)
 pad_section(30, 38, lambda t: 0.3 + 0 * t)
-# Cubes 38-46: full energy, riser into the glitch cut
 impact(38.0, 0.8)
 groove(38.0, 46.0, arp_gain=1.0, bass_gain=1.15)
 pad_section(38, 46, lambda t: 0.4 + 0 * t)
 whoosh(44.0, 46.0, 1.6)
 for k in range(6):
     glitch(45.82 + k * 0.06, 0.05)
-# Noise 46-52: word slams on the beat, glitch stutter at the end
 impact(46.0, 0.7)
 for at in (46.5, 47.0, 47.5):
     impact(at, 0.9)
@@ -277,7 +266,6 @@ for k in range(12):
     glitch(50.6 + k * 0.058, 0.05, 1.2)
 whoosh(51.0, 52.0, 1.0)
 pad_section(46, 52, lambda t: 0.4 + 0 * t)
-# End 52-60: pad + soft arpeggio, sign-off bell, fade out
 impact(52.0, 0.55)
 pad_section(52, 60, lambda t: 0.75 * np.clip((59.9 - t) / 1.6, 0, 1))
 for i in range(int(5.5 / 0.25)):
@@ -287,9 +275,7 @@ for i in range(int(5.5 / 0.25)):
 for i, m in enumerate([69, 76, 81]):
     bell(58.05 + i * 0.12, m, 0.9, pan=-0.3 + i * 0.3)
 
-# ---------- mix ----------
 duck = 1 - 0.55 * duck_src
-# Apply sidechain to everything except the kick itself (kick is short, small leak is fine)
 L *= duck * 0.6 + 0.4
 R *= duck * 0.6 + 0.4
 ir_n = int(2.8 * SR)

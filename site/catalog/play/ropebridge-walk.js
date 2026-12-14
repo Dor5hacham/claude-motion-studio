@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '18px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 12); g.globalAlpha = 1; };
 
@@ -134,7 +134,6 @@
         }
 
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // wind streaks
         const wa = Math.min(1, Math.abs(wind) / 3);
         g.strokeStyle = C.cyan; g.lineWidth = 1.5;
         for (let i = 0; i < NS; i++) {
@@ -145,11 +144,9 @@
           g.beginPath(); g.moveTo(sx[i], sy[i]); g.lineTo(sx[i] - wind * 9 * sl[i] - 3, sy[i] + Math.sin(time * 3 + i) * 1.5); g.stroke();
         }
         g.globalAlpha = 1;
-        // towers
         g.fillStyle = C.navy;
         g.fillRect(X0 - 8, Y0 - 6, 10, H - Y0 + 6); g.fillRect(X1 - 2, Y0 - 6, 10, H - Y0 + 6);
         g.fillStyle = C.violet; g.fillRect(X0 - 30, Y0 - 2, 34, 6); g.fillRect(X1 - 4, Y0 - 2, 34, 6);
-        // net
         g.strokeStyle = C.violet; g.lineWidth = 1.2; g.globalAlpha = 0.7;
         const netAt = x => NETY + net * Math.max(0, 1 - Math.abs(x - netX) / 220) + 4 * Math.sin((x - X0) / (X1 - X0) * Math.PI);
         g.beginPath();
@@ -159,13 +156,11 @@
         for (let x = X0; x < X1; x += 24) { g.moveTo(x, netAt(x)); g.lineTo(x + 12, netAt(x + 12) + 16); g.lineTo(x + 24, netAt(x + 24)); }
         g.stroke();
         g.globalAlpha = 1;
-        // rope
         g.strokeStyle = C.cream; g.lineWidth = 2.5;
         g.beginPath();
         for (let x = X0; x <= X1; x += 6) { const y = ropeY(x); if (x === X0) g.moveTo(x, y); else g.lineTo(x, y); }
         g.lineTo(X1, ropeY(X1));
         g.stroke();
-        // walker
         if (state === 0) {
           const fyy = ropeY(wx);
           figure(wx, fyy, th, ph, P, -th * 1.15 - u * 0.05, false);
@@ -180,7 +175,6 @@
           figure(wx, y, 0, time * 9, 0, 0, true);
           if (k > 0.85) { g.globalAlpha = (k - 0.85) / 0.15; g.strokeStyle = C.amber; g.lineWidth = 3; g.beginPath(); g.moveTo(wx - P / 2, top - 44); g.lineTo(wx + P / 2, top - 44); g.stroke(); g.globalAlpha = 1; }
         }
-        // wind meter
         g.strokeStyle = C.cyan; g.fillStyle = C.cyan; g.lineWidth = 3; g.globalAlpha = 0.85;
         const mx = W / 2, mL = wind * 26;
         g.beginPath(); g.moveTo(mx, 26); g.lineTo(mx + mL, 26); g.stroke();

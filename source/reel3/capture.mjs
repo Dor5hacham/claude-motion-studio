@@ -28,7 +28,6 @@ const OUT = path.resolve(opt('out', path.join(ROOT, '_work', 'reel3', mode || 'o
 const JOBS = +opt('jobs', 8);
 const CAT = opt('cat', 'play');
 
-// The card files of one folder of site/catalog (play or combo), in the order of site/catalog/cards-index.js.
 export function cardFiles(folder = 'play') {
   const index = fs.readFileSync(path.join(ROOT, 'site', 'catalog', 'cards-index.js'), 'utf8');
   return JSON.parse(index.match(/EX\.index\((\[[^\]]*\])/)[1]).filter(f => f.startsWith(folder + '/'));
@@ -39,7 +38,6 @@ export function loadGestures(file) {
   return Object.assign({}, ...files.map(f => JSON.parse(fs.readFileSync(f, 'utf8'))));
 }
 
-// A harness page with the card runtime and the Playground files only.
 function harness() {
   fs.mkdirSync(OUT, { recursive: true });
   const src = f => `<script src="${pathToFileURL(path.join(CATALOG, f)).href}"></script>`;
@@ -67,7 +65,6 @@ async function sheet(page, id, g, errors) {
     [id, { ops: g.ops || [], warmup: g.warmup || 0, fps, frames: n, pick }]);
   const dir = path.join(OUT, id); fs.mkdirSync(dir, { recursive: true });
   frames.forEach((f, i) => fs.writeFileSync(path.join(dir, `f${String(i).padStart(2, '0')}.jpg`), bytes(f)));
-  // 4 x 3 grid, read left to right then down; frame i is at (i + 0.5) / 2 seconds.
   execFileSync('ffmpeg', ['-nostdin', '-y', '-v', 'error', '-i', path.join(dir, 'f%02d.jpg'), '-vf', 'scale=480:270,tile=4x3:padding=4:color=white', '-frames:v', '1', '-q:v', '3', path.join(OUT, id + '.jpg')]);
   fs.rmSync(dir, { recursive: true, force: true });
   const errs = errors.slice(before);
@@ -92,7 +89,6 @@ async function clip(page, id, g, { scale, seconds, fps }) {
   if (code !== 0) throw new Error('ffmpeg failed for ' + id);
 }
 
-// Mean absolute difference (0 to 255) between the 1x render and the 3x render scaled down to 1x.
 async function fidelity(page, id, g) {
   const pick = [10, 90, 180, 270];
   const run = scale => page.evaluate(([id, scale, a]) => { window.RT.mount(id, { scale }); return window.RT.record(a); },
@@ -121,7 +117,6 @@ async function main() {
   await first.close();
   const all = toys.map(t => t.id);
   if (mode === 'list') {
-    // toys.json is what make_reel3.py reads: every toy with its title and the start of its best 2 s.
     fs.writeFileSync(path.join(OUT, 'toys.json'), JSON.stringify(toys.map(t => ({ ...t, peak: gestures[t.id]?.peak ?? 2, hero: gestures[t.id]?.hero ?? 0 })), null, 1));
     console.log(`${toys.length} toys -> ${path.join(OUT, 'toys.json')}`);
     return;
@@ -135,7 +130,7 @@ async function main() {
     for (let id = queue.shift(); id; id = queue.shift()) {
       const g = structuredClone(gestures[id] || {});
       try {
-        await page.reload(); // toys keep file-level state, so each one starts from a fresh page
+        await page.reload();
         if (mode === 'sheet') { if (!await sheet(page, id, g, errors)) failed.push(id); }
         else if (mode === 'clips') {
           const before = errors.length;

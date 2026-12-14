@@ -10,12 +10,10 @@
   const { C, lerp, ease, clamp01 } = EX;
   const MONO = '"Cascadia Mono", Consolas, monospace', DISP = 'Bahnschrift, "Segoe UI", sans-serif';
   const HAND = '"Segoe Print", "Comic Sans MS", "Segoe UI", sans-serif';
-  // Library globals from the vendor/ scripts (undefined if a file failed to load); every card setup calls grab() after EX.lib loaded its files.
   const G = /** @type {any} */ (window);
   let LIBS_THREE, PIXI, p5, gsap, SplitText, MorphSVGPlugin, Motion, anime, lottie, d3, Matter, rough;
   const grab = () => ({ LIBS_THREE, PIXI, p5, gsap, SplitText, MorphSVGPlugin, Motion, anime, lottie, d3, Matter, rough } = G);
 
-  // Shows a short message in the stage when a library file did not load.
   function missing(stage, name) {
     const msg = name + ' did not load. Check site/vendor/.';
     if (stage.getContext) {
@@ -24,12 +22,10 @@
     } else stage.innerHTML = `<div style="position:absolute;inset:0;display:grid;place-items:center;color:${C.coral};font:600 16px ${MONO}">${msg}</div>`;
     return () => {};
   }
-  // Adds a scoped <style> block to a DOM stage.
   const css = (stage, txt) => { const s = document.createElement('style'); s.textContent = txt; stage.appendChild(s); };
   const div = (parent, cls, html) => { const d = document.createElement('div'); if (cls) d.className = cls; if (html !== undefined) d.innerHTML = html; parent.appendChild(d); return d; };
   const keep = (L, key, def) => (L.state && L.state[key] !== undefined ? L.state[key] : def);
 
-  // ---------------------------------------------------------------- Three.js
   EX.add({
     cat: 'libs', id: 'three-configurator', kind: 'dom', title: 'Product configurator', aka: '3D product viewer, PBR materials, glass and velvet shading, material swatches', runs: 'GPU',
     tool: 'Three.js (MeshPhysicalMaterial transmission, clearcoat and sheen, RoomEnvironment, LatheGeometry)',
@@ -45,8 +41,6 @@
     setup: EX.lib(['three-demo.js'], (st, L) => { grab(); if (!LIBS_THREE) return missing(st, 'Three.js'); return LIBS_THREE.setup(st, L); }),
   });
 
-  // ---------------------------------------------------------------- PixiJS
-  // Builds the koi pond scene into an initialized PIXI.Application and returns frame(t, dt).
   function koiPond(app, st, L) {
     const P = PIXI, R = EX.rng(11);
     app.stage.removeChildren().forEach(c => c.destroy({ children: true }));
@@ -61,7 +55,7 @@
           g.fillStyle = `hsla(${190 + r() * 30},${18 + r() * 20}%,${l}%,${0.35 + r() * 0.4})`;
           g.beginPath(); g.ellipse(x, y, s, s * (0.6 + r() * 0.3), r() * 3, 0, 7); g.fill();
         }
-        for (let i = 0; i < 26; i++) { // weed clumps
+        for (let i = 0; i < 26; i++) {
           const x = r() * w, y = r() * h; g.strokeStyle = 'rgba(40,90,70,0.45)'; g.lineWidth = 2;
           for (let k = 0; k < 7; k++) { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + (r() - 0.5) * 30, y - 10, x + (r() - 0.5) * 40, y - 18 - r() * 16); g.stroke(); }
         }
@@ -94,7 +88,7 @@
       const skins = [['#f4efe6', '#ff5a36'], ['#ff5a36', '#f4efe6'], ['#ffb020', '#ff5a36'], ['#f4efe6', '#1a1a22'], ['#f4efe6', '#ffb020'], ['#ff7a3a', '#1a1a22']];
       const fish = skins.map(([base, spot]) => mk(150, 48, (g) => {
         const body = new Path2D('M28,24 C50,9 112,8 140,17 C150,21 150,27 140,31 C112,40 50,39 28,24 Z');
-        g.fillStyle = 'rgba(244,239,230,0.55)'; // fins
+        g.fillStyle = 'rgba(244,239,230,0.55)';
         g.beginPath(); g.moveTo(32, 24); g.bezierCurveTo(14, 6, 4, 4, 1, 8); g.bezierCurveTo(8, 20, 8, 28, 1, 40); g.bezierCurveTo(4, 44, 14, 42, 32, 24); g.fill();
         g.beginPath(); g.ellipse(104, 9, 12, 5, -0.5, 0, 7); g.fill(); g.beginPath(); g.ellipse(104, 39, 12, 5, 0.5, 0, 7); g.fill();
         g.fillStyle = base; g.fill(body);
@@ -104,13 +98,13 @@
         g.fillStyle = '#0b0b10'; g.beginPath(); g.arc(136, 20, 1.6, 0, 7); g.fill(); g.beginPath(); g.arc(136, 28, 1.6, 0, 7); g.fill();
       }));
       const tx = c => P.Texture.from(c);
-      const dT = tx(disp); try { dT.source.addressMode = 'repeat'; } catch (e) { /* older API */ }
-      const cT = tx(caus); try { cT.source.addressMode = 'repeat'; } catch (e) { /* older API */ }
+      const dT = tx(disp); try { dT.source.addressMode = 'repeat'; } catch (e) { }
+      const cT = tx(caus); try { cT.source.addressMode = 'repeat'; } catch (e) { }
       return { bottom: tx(bottom), disp: dT, caus: cT, vign: tx(vign), fish: fish.map(tx) };
     })());
 
     const dispSprite = new P.Sprite(T.disp); dispSprite.scale.set(2.2);
-    app.stage.addChild(dispSprite); // sits behind the opaque pond, only drives the filter
+    app.stage.addChild(dispSprite);
     const water = new P.Container(); app.stage.addChild(water);
     const bottom = new P.Sprite(T.bottom); bottom.position.set(-30, -30); water.addChild(bottom);
     const shadows = new P.Container(); shadows.alpha = 0.5; water.addChild(shadows);
@@ -128,7 +122,7 @@
       g.moveTo(0, 0).arc(0, 0, rr, 0.32, Math.PI * 2 - 0.05).closePath().fill({ color: i % 2 ? 0x2d6b48 : 0x23583c }).stroke({ width: 2, color: 0x3f8a5e });
       for (let k = 1; k < 7; k++) { const a = 0.32 + k * 0.85; g.moveTo(0, 0).lineTo(Math.cos(a) * rr * 0.85, Math.sin(a) * rr * 0.85); }
       g.stroke({ width: 1, color: 0x4f9c6c, alpha: 0.6 });
-      if (i === 1) { // lotus flower
+      if (i === 1) {
         for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; g.ellipse(Math.cos(a) * 9, Math.sin(a) * 9, 9, 5).fill({ color: k % 2 ? 0xf4efe6 : 0xffc0a8 }); }
         g.circle(0, 0, 5).fill({ color: 0xffb020 });
       }
@@ -170,7 +164,6 @@
         f.c.position.set(f.x, f.y); f.c.rotation = f.a;
         f.sc.position.set(f.x + 10, f.y + 14); f.sc.rotation = f.a;
       }
-      // ripples: a few on a timer plus one where food was dropped
       ripples.clear();
       const period = 0.8;
       for (let k = Math.max(0, Math.floor(t / period) - 3); k <= Math.floor(t / period); k++) {
@@ -219,7 +212,6 @@
     }),
   });
 
-  // ---------------------------------------------------------------- p5.js
   EX.add({
     cat: 'libs', id: 'p5-truchet', kind: 'dom', title: 'Truchet tile flip', aka: 'Truchet tiles, 10 PRINT maze, tile pattern, generative pattern', runs: 'CPU',
     tool: 'p5.js (instance mode, arc, rotate, noise, lerpColor)',
@@ -239,14 +231,13 @@
     setup: EX.lib(['p5.min.js'], (st, L) => {
       grab();
       if (!p5) return missing(st, 'p5.js');
-      if (st._p5) { try { st._p5.remove(); } catch (e) { /* already gone */ } }
+      if (st._p5) { try { st._p5.remove(); } catch (e) { } }
       const S = { mode: keep(L, 'mode', 0) }; L.state = S;
       const cell = (L.p && L.p.cell) || 40;
       const cols = Math.ceil(640 / cell) + 1, rows = Math.ceil(360 / cell) + 1;
       const ox = (640 - cols * cell) / 2, oy = (360 - rows * cell) / 2;
       const base = new Uint8Array(cols * rows); { const r = EX.rng(5); for (let i = 0; i < base.length; i++) base[i] = r() < 0.5 ? 1 : 0; }
       let waveT0 = 0, waveIdx = 0; const waves = [];
-      // A wave: random origin, random subset of tiles, delay by distance.
       const makeWave = (k, frac) => {
         const r = EX.rng(k * 7919 + 13), cx = Math.floor(r() * cols), cy = Math.floor(r() * rows), list = [];
         for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) if (r() < frac) list.push([j * cols + i, Math.hypot(i - cx, j - cy) * 0.045]);
@@ -295,7 +286,6 @@
     }),
   });
 
-  // ---------------------------------------------------------------- GSAP
   EX.add({
     cat: 'libs', id: 'gsap-scrub', kind: 'dom', title: 'Scroll-scrubbed story', aka: 'scrollytelling, scroll-linked animation, ScrollTrigger scrub, pinned section', runs: 'WEB',
     tool: 'GSAP (timeline, SplitText, MorphSVGPlugin, progress scrubbing)',
@@ -370,7 +360,6 @@
     }),
   });
 
-  // ---------------------------------------------------------------- Motion
   EX.add({
     cat: 'libs', id: 'motion-springs', kind: 'dom', title: 'Spring layout shuffle', aka: 'spring physics, staggered layout animation, physics-based easing', runs: 'WEB',
     tool: 'Motion (motion.dev animate with type: spring, stagger)',
@@ -386,7 +375,7 @@
     setup: EX.lib(['motion.js'], (st, L) => {
       grab();
       if (!Motion || !Motion.animate) return missing(st, 'Motion');
-      (st._anims || []).forEach(a => { try { a.stop(); } catch (e) { /* done */ } });
+      (st._anims || []).forEach(a => { try { a.stop(); } catch (e) { } });
       css(st, `.mo{position:absolute;inset:0;background:#101018}
         .mo-t{position:absolute;left:0;top:0;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font:700 28px ${DISP};color:#0b0b10;box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35);will-change:transform}
         .mo-g{position:absolute;right:14px;bottom:12px;width:150px;height:74px}
@@ -410,7 +399,7 @@
       let phase = -1, phaseT = 0, cur = LAY[0](), anims = [], delays = [], sig = '';
       const set = (el, v) => { el.style.transform = `translate(${v.x - 26}px,${v.y - 26}px) rotate(${v.rotate}deg) scale(${v.scale})`; };
       tiles.forEach((o, i) => set(o.el, cur[i]));
-      const drawGraph = (k, d) => { // damped spring response, unit mass
+      const drawGraph = (k, d) => {
         let x = 0, v = 0, pts = []; for (let i = 0; i <= 134; i++) { for (let s = 0; s < 4; s++) { const a = k * (1 - x) - d * v; v += a * 0.0025; x += v * 0.0025; } pts.push((8 + i) + ',' + (66 - x * 44).toFixed(1)); }
         gpath.setAttribute('d', 'M' + pts.join('L'));
       };
@@ -421,7 +410,7 @@
           const from = ph === 0 ? cur : LAY[ph % 4](ph);
           phase = ph; phaseT = ph * hold;
           const to = LAY[(ph + 1) % 4](ph + 1);
-          anims.forEach(a => { try { a.stop(); } catch (e) { /* done */ } });
+          anims.forEach(a => { try { a.stop(); } catch (e) { } });
           const sd = Motion.stagger(stg, { from: 'center' });
           delays = tiles.map((_, i) => sd(i, n));
           anims = tiles.map((o, i) => {
@@ -438,7 +427,6 @@
     }),
   });
 
-  // ---------------------------------------------------------------- anime.js
   EX.add({
     cat: 'libs', id: 'anime-grid', kind: 'dom', title: 'Grid stagger ripple', aka: 'grid stagger, wave from point, staggered animation', runs: 'WEB',
     tool: 'anime.js v4 (createTimeline, stagger with grid, from and axis)',
@@ -458,7 +446,7 @@
     setup: EX.lib(['anime.umd.min.js'], (st, L) => {
       grab();
       if (!anime || !anime.createTimeline) return missing(st, 'anime.js');
-      if (st._tl) { try { st._tl.pause(); } catch (e) { /* done */ } }
+      if (st._tl) { try { st._tl.pause(); } catch (e) { } }
       const S = { mode: keep(L, 'mode', 0), click: /** @type {number|null} */ (null) }; L.state = S;
       css(st, `.an{position:absolute;inset:0;background:#0d0d14}
         .an-d{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#3a3a50;cursor:pointer}
@@ -507,8 +495,6 @@
     }),
   });
 
-  // ---------------------------------------------------------------- Lottie
-  // Tiny helpers that write Lottie (Bodymovin) JSON by hand: groups, shapes, fills, strokes, trim paths, keyframes.
   const LT = (() => {
     const hex = h => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255, 1];
     const EZ = { inOut: [0.65, 0, 0.35, 1], out: [0.22, 1, 0.36, 1], back: [0.34, 1.56, 0.64, 1], lin: [0.3, 0.3, 0.7, 0.7] };
@@ -527,18 +513,15 @@
     return { sv, kf, gr, el, rc, sh, fl, st, tm, layer, reset: () => { ind = 0; } };
   })();
 
-  // Builds a 90-frame, 30 fps Lottie composition with three icons: weather, bell, success check.
   function lottieIcons(sw, swing) {
     const { sv, kf, gr, el, rc, sh, fl, st, tm, layer } = LT; LT.reset();
     const layers = [];
-    // success check (right)
     const burst = gr([...[...Array(8)].map((_, k) => { const a = k * Math.PI / 4 - Math.PI / 8; return sh([[Math.cos(a) * 66, Math.sin(a) * 66], [Math.cos(a) * 88, Math.sin(a) * 88]]); }),
       tm(kf([[46, 0, 'out'], [58, 100]]), kf([[40, 0, 'out'], [52, 100]])), st(C.amber, Math.max(2, sw * 0.7))]);
     const check = gr([sh([[-26, 2], [-8, 20], [28, -18]]), tm(sv(0), kf([[30, 0, 'out'], [44, 100]])), st('#0b0b10', sw + 3)]);
     const disc = gr([el(112), fl(C.cyan)], { s: kf([[22, [0, 0], 'back'], [34, [100, 100]]]) });
     const ring = gr([el(112), tm(sv(0), kf([[0, 0], [24, 100]])), st(C.cyan, sw)]);
     layers.push(layer('check', [burst, check, disc, ring], { p: sv([500, 160, 0]), o: kf([[74, 100], [84, 0]]), s: kf([[44, [100, 100, 100], 'out'], [50, [108, 108, 100]], [58, [100, 100, 100]]]) }));
-    // bell (middle), rotates around its top
     const sw2 = [[0, 0], [6, -swing], [14, swing * 0.8], [22, -swing * 0.6], [30, swing * 0.4], [38, -swing * 0.2], [46, 0]];
     const badge = gr([el(28), fl(C.coral), st('#101018', 5)], { p: sv([30, -30]), s: kf([[10, [0, 0], 'back'], [20, [100, 100]], [78, [100, 100]], [86, [0, 0]]]) });
     const lip = gr([rc(86, 12, 6, 0, 24), fl('#e0961a')]);
@@ -549,7 +532,6 @@
     const waves = [];
     for (const size of [124, 162]) for (const [s, e] of [[19, 31], [69, 81]]) waves.push(gr([el(size), tm(sv(s), sv(e)), st(C.cream, 4)], { o: kf([[2, 0], [7, 100], [32, 0]]), s: kf([[2, [85, 85], 'out'], [32, [118, 118]]]) }));
     layers.push(layer('waves', waves, { p: sv([320, 160, 0]) }));
-    // weather (left)
     const cloud = gr([el(120, 0, 16, 52), el(62, -24, -2), el(72, 16, -12), fl(C.cream)], { p: kf([[0, [0, 0]], [45, [8, 0]], [90, [0, 0]]]) });
     const rays = [...Array(8)].map((_, k) => gr([rc(8, 18, 4, 0, -44), fl(C.amber)], { r: sv(k * 45) }));
     const sun = gr([...rays, el(52), fl(C.amber)], { p: sv([-28, -26]), r: kf([[0, 0, 'lin'], [90, 45]]), s: kf([[0, [100, 100]], [45, [108, 108]], [90, [100, 100]]]) });
@@ -575,7 +557,7 @@
     setup: EX.lib(['lottie_svg.min.js'], (st, L) => {
       grab();
       if (!lottie) return missing(st, 'Lottie');
-      if (st._anim) { try { st._anim.destroy(); } catch (e) { /* gone */ } }
+      if (st._anim) { try { st._anim.destroy(); } catch (e) { } }
       css(st, `.lo{position:absolute;inset:0;background:#101018}
         .lo-card{position:absolute;top:56px;width:168px;height:210px;margin-left:-84px;border-radius:22px;background:#171722;border:1px solid #24243200}
         .lo-lab{position:absolute;top:276px;width:168px;margin-left:-84px;text-align:center;font:12px ${MONO};color:#8a8794;letter-spacing:1px}
@@ -599,7 +581,6 @@
     }),
   });
 
-  // ---------------------------------------------------------------- D3
   EX.add({
     cat: 'libs', id: 'd3-force', kind: 'dom', title: 'Force layout that reorganizes', aka: 'force-directed graph, network graph, beeswarm, clustering', runs: 'WEB',
     tool: 'D3 (d3-force simulation, data join, scales, axis)',
@@ -671,7 +652,6 @@
     }),
   });
 
-  // ---------------------------------------------------------------- Matter.js
   EX.add({
     cat: 'libs', id: 'matter-galton', title: 'Galton board', aka: 'bean machine, plinko, rigid body physics, normal distribution', runs: 'CPU',
     tool: 'Matter.js (Engine, Bodies, Composite, fixed time step)',
@@ -691,7 +671,6 @@
       const pegs = []; for (let r = 0; r < ROWS; r++) for (let k = 0; k <= r; k++) pegs.push([CX + (k - r / 2) * SX, TOP + r * SY]);
       const divs = []; for (let k = 0; k <= LAST; k++) divs.push(CX + (k - LAST / 2) * SX);
       const wallX = (LAST / 2 + 1) * SX;
-      // slanted guides along both sides of the peg triangle keep balls on the board
       const guides = [-1, 1].map(sd => [CX + sd * 0.3 * SX, TOP - SY, CX + sd * (LAST / 2 + 0.8) * SX, TOP + LAST * SY]);
       const COLS = [C.coral, C.amber, C.cyan, C.violet];
       const binom = []; { let c = 1; for (let k = 0; k <= 13; k++) { binom.push(c / 8192); c = c * (13 - k) / (k + 1); } }
@@ -717,14 +696,12 @@
             M.Body.setVelocity(b, { x: 0, y: 1.5 });
             b.col = Math.floor(spawned / 25) % 4; M.Composite.add(engine.world, b); balls.push(b); spawned++;
           }
-          // sideways damping inside the peg field, so each bounce stays small as on a real board
           for (const b of balls) if (b.position.y < BIN_TOP && b.position.y > TOP - 4) M.Body.setVelocity(b, { x: b.velocity.x * 0.95, y: b.velocity.y });
           M.Engine.update(engine, 1000 / 60);
         }
         if (acc > 0.2) acc = 0;
         for (const b of balls) b.restitution = p.bounce;
         if (spawned >= p.balls) { endT += dt; if (endT > 5) reset(); }
-        // draw
         g.fillStyle = C.bg; g.fillRect(0, 0, 640, 360);
         g.fillStyle = '#14141e'; g.beginPath(); g.roundRect(CX - wallX - 14, 4, wallX * 2 + 28, 352, 14); g.fill();
         g.fillStyle = '#2e2e40'; g.beginPath(); g.moveTo(CX - 50, 16); g.lineTo(CX - 8, 40); g.lineTo(CX + 8, 40); g.lineTo(CX + 50, 16); g.lineTo(CX + 46, 14); g.lineTo(CX + 6, 36); g.lineTo(CX - 6, 36); g.lineTo(CX - 46, 14); g.fill();
@@ -746,7 +723,6 @@
     }),
   });
 
-  // ---------------------------------------------------------------- Rough.js
   EX.add({
     cat: 'libs', id: 'rough-sketch', title: 'Hand-drawn diagram', aka: 'sketchy style, whiteboard animation, hand-drawn chart, line boil', runs: 'CPU',
     tool: 'Rough.js (rough.canvas, generator, fillStyle, seed)',
@@ -814,8 +790,6 @@
     }),
   });
 
-  // ---------------------------------------------------------------- Tone.js
-  // One shared audio rig for the sequencer, created on the first Play click.
   let toneRig = null;
   function makeToneRig() {
     const T = G.Tone, rig = { pat: null, playing: false };
@@ -915,7 +889,6 @@
         g.font = `600 13px ${MONO}`; g.fillStyle = C.cream; g.fillText('Tone.js', 18, 26);
         g.fillStyle = '#8a8794'; g.font = `12px ${MONO}`;
         g.fillText(`${p.bpm} BPM   swing ${p.swing.toFixed(2)}   step ${String(step + 1).padStart(2, '0')}/16   ${playing ? 'PLAYING' : 'silent preview, press Play sound'}`, 104, 26);
-        // playhead column
         g.fillStyle = 'rgba(244,239,230,0.07)'; g.beginPath(); g.roundRect(X0 + step * CW - 1, Y0 - 4, CW, RH * 6 + 4, 6); g.fill();
         for (let r = 0; r < 6; r++) {
           g.fillStyle = RC[r]; g.font = `600 12px ${MONO}`; g.fillText(ROWS[r], 22, Y0 + r * RH + RH / 2 + 4);
@@ -934,7 +907,6 @@
           g.globalAlpha = 1 - a / 0.5; g.fillStyle = s.c; g.fillRect(s.x + s.vx * a, s.y + s.vy * a + 80 * a * a, 3, 3);
         }
         g.globalAlpha = 1;
-        // bottom: live waveform when playing, level meters always
         const by = 322;
         g.strokeStyle = '#24243a'; g.lineWidth = 1; g.beginPath(); g.moveTo(X0, by); g.lineTo(X0 + 16 * CW - 3, by); g.stroke();
         if (playing) {

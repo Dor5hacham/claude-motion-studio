@@ -25,13 +25,12 @@ SEQUENCE = "/Game/Cine/LS_Neon.LS_Neon"
 FPS, FRAMES = 30, 240
 SMC = "/Script/Engine.StaticMeshComponent"
 PREFIX = "NE_"
-ROOM = 400.0            # interior half-width (x and y) and height (cm)
-TUBE = 14.0             # tube thickness (cm)
-C = ROOM - 12 - TUBE / 2          # tubes are mounted 12 cm off the walls
-GLOW = 26.0             # emissive strength of the tubes
+ROOM = 400.0
+TUBE = 14.0
+C = ROOM - 12 - TUBE / 2
+GLOW = 26.0
 
 COLORS = {"Coral": bs.CORAL, "Cyan": bs.CYAN, "Amber": bs.AMBER, "Violet": bs.VIOLET, "Paper": (1.0, 0.86, 0.68)}
-# (name, color, start point, end point, first frame, last frame): each tube grows from its start point
 TUBES = [
     ("Corner", "Coral", (C, C, 0), (C, C, ROOM), -12, 24),
     ("FloorE", "Cyan", (C, C, TUBE / 2), (C, -ROOM, TUBE / 2), 18, 58),
@@ -74,7 +73,6 @@ def camera_keys():
     return keys
 
 
-# ---------------------------------------------------------------- level
 def stage_level():
     """Copies the template level and removes every light, the sky, fog, clouds and floor."""
     if not call(ASSET, "exists", path=LEVEL):
@@ -90,7 +88,6 @@ def stage_level():
     call(ASSET, "save_assets", asset_paths=[LEVEL])
 
 
-# ---------------------------------------------------------------- materials
 def stage_materials():
     lb.flat("M_GalleryWall", (0.78, 0.77, 0.75), 0.9)
     lb.flat("M_GalleryFloor", (0.16, 0.16, 0.165), 0.18)
@@ -101,7 +98,6 @@ def stage_materials():
         g.done()
 
 
-# ---------------------------------------------------------------- actors
 def stage_actors():
     for a in find(PREFIX):
         call(SCENE, "remove_from_scene", actor=a)
@@ -118,8 +114,6 @@ def stage_actors():
                         (length / 100, TUBE / 100, TUBE / 100))
         setp(component(a, SMC), Mobility="Movable", CastShadow=False,
              OverrideMaterials=[ref(f"/Game/Materials/M_Neon{t[1]}.M_Neon{t[1]}")])
-    # post process: manual exposure (the room must get brighter as tubes switch on), neon bloom,
-    # high Lumen quality and scene detail so the thin tubes stay in the Lumen scene
     ppv = spawn_class("/Script/Engine.PostProcessVolume", PREFIX + "Grade", (0, 0, 0))
     setp(ppv, bUnbound=True, Settings={
         "bOverride_AutoExposureMethod": True, "AutoExposureMethod": "AEM_Manual",
@@ -136,7 +130,6 @@ def stage_actors():
         "bOverride_LumenFinalGatherLightingUpdateSpeed": True, "LumenFinalGatherLightingUpdateSpeed": 4.0})
 
 
-# ---------------------------------------------------------------- sequence
 def stage_sequence():
     seq_pkg = SEQUENCE.split(".")[0]
     if call(ASSET, "exists", path=seq_pkg):
@@ -159,8 +152,6 @@ def stage_sequence():
         for ch, v in zip(("Location.X", "Location.Y", "Location.Z", "Rotation.X", "Rotation.Y", "Rotation.Z"),
                          (*loc, rot[2], rot[0], rot[1])):
             key(sec, ch, f, v)
-    # each tube: rotation keyed once; thickness near zero (hidden) until its first frame; center and
-    # length keyed every 2 frames while it grows
     for t in TUBES:
         sec = transform_section(by_name[PREFIX + "Tube" + t[0]])
         _, rot, _ = tube_state(t, 0)

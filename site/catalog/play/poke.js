@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '19px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 14); g.globalAlpha = 1; };
 
@@ -126,18 +126,14 @@
         for (let c = 0; c < nc; c++) if (alive[c] && Math.hypot(px[cb[c]] - px[ca[c]], py[cb[c]] - py[ca[c]]) > cl[c] * 2.4) { alive[c] = 0; lastCut = time; }
 
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // river far below
         g.strokeStyle = C.cyan; g.globalAlpha = 0.35; g.lineWidth = 2; g.beginPath();
         for (let x = X0 - 20; x <= X1 + 20; x += 10) { const y = 330 + Math.sin(x * 0.05 + time * 2) * 3; if (x === X0 - 20) g.moveTo(x, y); else g.lineTo(x, y); }
         g.stroke(); g.globalAlpha = 1;
-        // cliffs
         g.fillStyle = C.navy;
         g.beginPath(); g.moveTo(0, DY); g.lineTo(X0, DY); g.lineTo(X0 + 14, DY + 70); g.lineTo(X0 - 4, H); g.lineTo(0, H); g.fill();
         g.beginPath(); g.moveTo(W, DY); g.lineTo(X1, DY); g.lineTo(X1 - 14, DY + 80); g.lineTo(X1 + 6, H); g.lineTo(W, H); g.fill();
-        // posts
         g.strokeStyle = C.amber; g.lineWidth = 5; g.lineCap = 'round';
         for (const x of [X0, X1]) { g.beginPath(); g.moveTo(x, DY + 4); g.lineTo(x, DY - RAIL - 10); g.stroke(); }
-        // ropes and planks
         for (let c = 0; c < nc; c++) {
           if (!alive[c]) continue;
           const a = ca[c], b = cb[c];
@@ -149,7 +145,6 @@
           g.strokeStyle = C.cream; g.globalAlpha = ct[c] === 2 ? 0.45 : 0.85; g.lineWidth = ct[c] === 2 ? 1 : 2;
           g.beginPath(); g.moveTo(px[a], py[a]); g.lineTo(px[b], py[b]); g.stroke(); g.globalAlpha = 1;
         }
-        // wheels
         for (let k = 0; k < MB; k++) {
           if (!bon[k]) continue;
           g.save(); g.translate(bx[k], by[k]); g.rotate(bang[k]);
@@ -159,7 +154,6 @@
           g.restore();
         }
         if (grab >= 0) { g.strokeStyle = C.coral; g.lineWidth = 2; g.beginPath(); g.arc(px[grab], py[grab], 9, 0, 7); g.stroke(); }
-        // swipe trail
         if (trail.length > 1) {
           g.strokeStyle = C.coral; g.lineWidth = 3;
           for (let i = 1; i < trail.length; i++) {
@@ -339,7 +333,6 @@
         const d = Math.min(dt, 0.05);
         time += d;
         if ((L.p.count | 0) !== n) { n = L.p.count | 0; gk = -1; }
-        // behaviour: crouch, hop, blink
         for (let k = 0; k < n; k++) {
           const c = all[k];
           c.timer -= d; c.blink -= d; if (c.blink < -0.12) c.blink = 2 + rnd() * 3;
@@ -382,7 +375,6 @@
             c.vx[gi] = Math.max(-1800, Math.min(1800, (nx - c.x[gi]) / h)); c.vy[gi] = Math.max(-1800, Math.min(1800, (ny - c.y[gi]) / h));
             c.x[gi] = nx; c.y[gi] = ny;
           }
-          // other bodies push points out, then walls and floor
           for (let k = 0; k < n; k++) {
             const c = all[k];
             c.ground = false;
@@ -491,7 +483,6 @@
           con(id(RN, s), 1 + RN * S + s, 1);
           for (let r = 1; r <= RN; r++) con(id(r, s), id(r, s + 1), 0);
         }
-        // let the new web sag under gravity, then measure strain from that rest shape
         for (let k = 0; k < 240; k++) step(1 / 180, 0);
         for (let i = 0; i < nn; i++) { ox[i] = px[i]; oy[i] = py[i]; }
         for (let c = 0; c < nc; c++) c0[c] = Math.max(cl[c], Math.hypot(px[cb[c]] - px[ca[c]], py[cb[c]] - py[ca[c]]));
@@ -520,7 +511,6 @@
         if (L.p.taut !== bT || (lastTear >= 0 && time - lastTear > 7 && grab < 0)) build();
         spawn -= d * L.p.flies / 60;
         if (spawn <= 0) { spawn += 1; const a = rnd() * Math.PI * 2; toss(CX + Math.cos(a) * 420, CY + Math.sin(a) * 260, 1 + Math.floor(rnd() * S * RN)); }
-        // flies fly in, stick and buzz
         for (let f = 0; f < MF; f++) {
           if (!fon[f]) continue;
           const n = fn[f];
@@ -531,7 +521,6 @@
         }
         const SUB = 3, h = d / SUB, wind = L.p.wind * 220 * (EX.noise(time * 0.5, 8.3) * 2 - 0.6), strong = L.p.strength;
         for (let s = 0; s < SUB; s++) step(h, wind);
-        // spider: fetch the first stuck fly, eat it, then go home to the hub
         if (target < 0) for (let f = 0; f < MF; f++) if (fon[f] && fp[f] >= 1) { target = f; break; }
         const tx = target >= 0 ? px[fn[target]] : px[0], ty = target >= 0 ? py[fn[target]] : py[0];
         const ddx = tx - sx, ddy = ty - sy, dl = Math.hypot(ddx, ddy), sp = 190 * d;
