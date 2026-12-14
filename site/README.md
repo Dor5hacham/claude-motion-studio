@@ -26,6 +26,7 @@
 | `catalog/clips.js` | Generated from `clips-meta.json` by `scripts/build_catalog.py` |
 | `catalog/engine.js` | Turns every entry of `clips.js` into a video card |
 | `catalog/techniques/libs.js`, `catalog/techniques/libs-2.js` + `vendor/` | Demos built on third-party libraries (each library keeps its license file in `vendor/`; a new library also needs an entry in `THIRD_PARTY_NOTICES.md`) |
+| `catalog/vendor.js` | Loads a vendor library only when a card needs it: `EX.need(files)` loads files once, and `EX.lib(files, setup)` wraps a card's `setup` so it runs when its libraries are loaded |
 
 ## One section at a time
 
@@ -52,6 +53,8 @@ EX.add({
 ```
 
 A card shows its title, the first line of `notice`, the run tag, the tool, its card number, the stage and its playback bar. The rest (`aka`, the whole `notice`, `use`, `mix` and the prompt) is in its galley proof sheet (`galley.js`), which opens from the card's "Pull a galley proof" button; "Copy prompt" copies the filled prompt. In the sheet every `{key}` placeholder becomes a live control in the margin, in sync with the card's Tweak panel, and every other number is marked as a fixed value. Keep a placeholder for every number worth tuning.
+
+A card that uses a library from `vendor/` wraps its setup: `setup: EX.lib(['pixi.min.js'], (stage, L) => { ... })`, and reads the library's global inside that function. The page loads no library at startup, so a card that reads a global outside `EX.lib` sees `undefined`.
 
 Options: `kind: 'dom'` gives a 640x360 `<div>` instead of a canvas. The catalog is a grid of cards whose width is not 640 px, so `core.js` sets `--k` on a DOM stage and the stage is scaled to the card width, so pointer input must be turned into stage pixels: map positions with `(e.clientX - r.left) * 640 / r.width`, and scale drag deltas the same way, `(e.clientX - lastX) * 640 / r.width`, with `r` from the stage's `getBoundingClientRect()`. Raw deltas make the content move slower than the pointer on phones. `w` and `h` change the canvas size from 640x360. A slider in `params` can also take `unit` (text after the value), `dec` (decimal places) and `restart: true` (run `setup` again when it moves). `controls: [{ label, fn: L => ... }]` adds buttons; `stepped: true` marks simulations that advance one step per call. GPU demos share one WebGL2 context through `EX.G` (see `catalog/techniques/gpu.js`): browsers allow only a few contexts per page. `EX.G.prog` does not wait for the shader compiler: where the browser has `KHR_parallel_shader_compile`, the loop starts a card's frame function only when every program its `setup` built is linked, so the page does not stall while the card scrolls in. Set uniforms and draw in the frame function: a `setup` that does either waits for the compiler. Under a virtual clock (the capture scripts replace `performance.now`) `EX.G.prog` waits for the compiler again, so no recorded frame is skipped. `mix: ['boids', 'particletext']` lists the ids of the cards a demo is built from; its galley proof sheet shows them as "Built from" links and search finds the card by those names.
 
