@@ -70,7 +70,7 @@
   function set(id) {
     if (!isStyle(id)) return false;
     const swap = () => { root.dataset.style = id; refresh(); };
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('motion-off');
     if (id !== get() && !calm && typeof document.startViewTransition === 'function') document.startViewTransition(swap);
     else swap();
     writeStored(id);
