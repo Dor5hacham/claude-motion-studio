@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: MIT
  */
 
-// Demoscene effects written from scratch: 1990s screen tricks, each a pixel loop into a low-res
-// ImageData that is scaled up crisp. Every card keeps its whole effect in one setup().
+// Demoscene effect written from scratch: the rotozoomer, a 1990s screen trick drawn by a pixel loop into a low-res
+// ImageData that is scaled up crisp. The card keeps its whole effect in one setup().
 (function () {
   const { C } = EX;
   const W = 640, H = 360, RW = 320, RH = 180;
@@ -24,7 +24,7 @@
     notice: 'A small 128 x 128 tile spins and zooms across the whole screen with no 3D at all. For each screen pixel the code runs the rotation backwards to find which texel lands there, and since that mapping is linear, moving one pixel right just adds the same two numbers to the texture position. Wrapping the coordinates with a bit mask makes the tile repeat forever.',
     use: 'retro intros and loading screens, music visuals, teaching affine transforms and inverse mapping',
     params: [{ key: 'spin', label: 'Spin speed', min: 0, max: 3, step: 0.05, value: 1 }, { key: 'zoom', label: 'Zoom swing', min: 0, max: 2, step: 0.05, value: 1 }],
-    prompt: 'Write a classic demoscene rotozoomer from scratch in plain JavaScript: draw a seamless 128x128 tile once (navy checker, coral disc, amber ring, cream letters), then every frame fill a 320x180 ImageData by inverse mapping each screen pixel through a rotation and scale back into the tile, stepping the texture position by a constant per pixel and wrapping with a bit mask. Spin speed {spin}, zoom swing {zoom} (scale breathing in and out on a sine), a slow drifting center, scaled up 2x with no smoothing and faint scanlines.',
+    prompt: 'Write a classic demoscene rotozoomer from scratch in plain JavaScript: draw a seamless 128 x 128 tile once (navy checker, coral disc, amber ring, cream letters), then every frame fill a 320 x 180 ImageData by inverse mapping each screen pixel through a rotation and scale back into the tile, stepping the texture position by a constant per pixel and wrapping with a bit mask. Spin speed {spin}, zoom swing {zoom} (scale breathing in and out on a sine), a slow drifting center, scaled up 2x with no smoothing and faint scanlines.',
     setup(cv, L) {
       const g = cv.getContext('2d');
       const { px, blit } = lowres(g);

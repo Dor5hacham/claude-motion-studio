@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-// Extra demos for Motion Examples.html: particle text, CSS 3D card flip, parallax, motion path.
+// Extra catalog cards: particle text, CSS 3D card flip, parallax layers and motion path.
 (function () {
   const { C, PAL, seg, lerp, ease, rng, noise } = EX;
   const W = 640, H = 360;

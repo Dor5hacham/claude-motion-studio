@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-// Second set of typography-in-motion demos (Canvas 2D, plus one shader on the shared EX.G).
+// Second set of typography-in-motion demos (Canvas 2D, plus seven shaders on the shared EX.G).
 (function () {
   const { C, seg, ease, clamp01 } = EX;
   const W = 640, H = 360;
@@ -894,10 +894,10 @@
   let loupeGL = null;
   if (EX.G.gl) EX.add({
     cat: 'type', id: 't2-loupe', title: 'Magnifier over fine print', aka: 'loupe effect, lens magnification, microtext reveal, refraction lens', tool: 'WebGL2 fragment shader (lens mapping with chromatic aberration) on a canvas-drawn page texture', runs: 'GPU',
-    notice: 'A printed page is drawn once at twice the stage resolution and uploaded as a texture. Inside the lens the shader reads the page closer to the lens center, which magnifies it, with a slight barrel bulge and red and blue read at slightly different scales near the rim. Microtext rules that look like grey lines turn into readable sentences as the loupe slides over them.',
+    notice: 'A printed page is drawn once at twice the stage resolution and uploaded as a texture. Inside the lens the shader reads the page closer to the lens center, which magnifies it, with a slight barrel bulge and red and blue read at slightly different scales near the rim. Microtext rules that look like gray lines turn into readable sentences as the loupe slides over them.',
     use: 'product detail callouts, "read the fine print" moments, banking and security features, editorial explainers',
     params: [{ key: 'mag', label: 'Magnification', min: 1.2, max: 4, step: 0.1, value: 2.4, unit: 'x' }],
-    prompt: 'A magnifying loupe glides over a cream book page: Georgia heading and two columns of body text, a big coral "Ag" specimen, and grey hairline rules that are really 4 px microtext; inside the lens the page is magnified {mag} with a slight barrel bulge, chromatic fringing near the rim, a dark rim, a glossy highlight arc and a soft shadow with a handle, so the microtext becomes readable as the lens passes; slow Lissajous path with gentle easing.',
+    prompt: 'A magnifying loupe glides over a cream book page: Georgia heading and two columns of body text, a big coral "Ag" specimen, and gray hairline rules that are really 4 px microtext; inside the lens the page is magnified {mag} with a slight barrel bulge, chromatic fringing near the rim, a dark rim, a glossy highlight arc and a soft shadow with a handle, so the microtext becomes readable as the lens passes; slow Lissajous path with gentle easing.',
     setup(cv, L) {
       const G = EX.G, gl = G.gl, ctx = cv.getContext('2d');
       if (!loupeGL) {
@@ -1199,6 +1199,7 @@
     use: 'stationery and craft brands, poetry and literature, calligraphy, organic or handmade moods',
     params: [{ key: 'spread', label: 'Wetness', min: 0.2, max: 1, step: 0.05, value: 0.7 }],
     prompt: 'Ink bleed type: the word "bleed" in heavy italic serif is stamped in wet indigo ink on cotton paper and feathers outward for 5 s along the paper fibers (wetness {spread}), water spreads faster than pigment so the edges go soft and blue while the cores stay near-black, granulation in the pigment, the spread slows as the paper dries; GPU simulation with water and pigment in a float texture, paper fades back and it restamps every 9 s.',
+    stepped: true,
     setup(cv, L) {
       const G = EX.G, gl = G.gl, ctx = cv.getContext('2d');
       if (!bleedGL) {
@@ -1284,7 +1285,7 @@
     notice: 'Three layers of type sit at different distances from a slowly drifting camera, so they slide past each other with parallax. A focus distance moves between the layers with eased holds, and each layer is blurred by how far its depth is from focus (the thin-lens circle of confusion). The lights in the background are drawn as discs that grow with that blur, which is what turns points into bokeh.',
     use: 'cinematic titles, interviews and documentaries, "focus" and clarity messages, premium product intros',
     params: [{ key: 'ap', label: 'Aperture (blur strength)', min: 0.2, max: 2, step: 0.05, value: 1 }],
-    prompt: 'Rack focus title: three layers of type at different depths (a huge coral "FOCUS" close to the lens, "on what matters" in cream in the middle, a far wall of small grey words with warm city lights), slow lateral camera drift with parallax, the focus pulls near, middle, far and back with eased holds, blur per layer from the thin-lens circle of confusion (aperture {ap}), background lights bloom into round bokeh discs when out of focus, small focus-distance readout.',
+    prompt: 'Rack focus title: three layers of type at different depths (a huge coral "FOCUS" close to the lens, "on what matters" in cream in the middle, a far wall of small gray words with warm city lights), slow lateral camera drift with parallax, the focus pulls near, middle, far and back with eased holds, blur per layer from the thin-lens circle of confusion (aperture {ap}), background lights bloom into round bokeh discs when out of focus, small focus-distance readout.',
     setup(cv, L) {
       const g = cv.getContext('2d'); const r = EX.rng(19);
       const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };

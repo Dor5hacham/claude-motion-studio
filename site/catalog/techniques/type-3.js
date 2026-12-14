@@ -495,6 +495,7 @@ void main(){
     ],
     prompt: 'Envelope warp (Photoshop Warp Text) on a retro coral badge that says "WARPED" in cream Bahnschrift with navy speed stripes: map the flat lockup between a top and a bottom cubic Bezier curve (each column is the line between matching points) and invert the map per pixel in a fragment shader. Cycle the styles none, arc, bulge, flag, rise, squeeze, arch and perspective every 2.1 s at {bend} bend; the 8 control points chase each style on springs with {wobble} wobble. Add a {depth} stepped extrusion, a soft shadow and slightly brighter shading where the type is stretched, on a deep navy dot grid. Overlay the envelope in cyan: outline, {mesh} mesh columns, square anchors and round handles you can drag.',
     setup(cv, L) {
+      if (!EX.G.gl) { const g0 = cv.getContext('2d'); g0.fillStyle = C.bg; g0.fillRect(0, 0, W, H); return () => {}; }
       const g = cv.getContext('2d'), E = envGL(), P = track(cv), chips = chipLayout(g);
       cv.style.touchAction = 'pan-y';
       const st = { clk: 0, k: 0, drag: -1, hold: 0, was: false, dirty: false, hover: -1, ov: 0.6, cur: '' };

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-// GPU shader demos for Motion Examples.html. All share one WebGL2 context (EX.G).
+// GPU shader demos: reaction-diffusion, stable fluids, fractal zoom, post-processing lab and more. All share one WebGL2 context (EX.G).
 (function () {
   const G = EX.G;
   if (!G.gl) { console.warn('WebGL2 not available: GPU demos skipped'); return; }
@@ -17,7 +17,7 @@
     use: 'organic textures, biology themes, logo "growth" reveals',
     prompt: "Reaction-diffusion (Gray-Scott, feed {f}, kill {k}) that grows patterns out of my logo shape, 15 s, lit by its own gradient, palette violet to coral.",
     controls: [{ label: 'Coral', on: true, fn: L => L.state.set(0.0545, 0.062) }, { label: 'Spots', fn: L => L.state.set(0.0367, 0.0649) }, { label: 'Maze', fn: L => L.state.set(0.029, 0.057) }, { label: 'Reseed', group: false, fn: L => L.state.seed() }],
-    params: [{"key": "f", "label": "Feed rate", "min": 0.01, "max": 0.08, "step": 0.0005, "value": 0.0545, "dec": 4}, {"key": "k", "label": "Kill rate", "min": 0.04, "max": 0.075, "step": 0.0005, "value": 0.062, "dec": 4}], setup(cv, L) {
+    params: [{"key": "f", "label": "Feed rate", "min": 0.01, "max": 0.08, "step": 0.0005, "value": 0.0545, "dec": 4}, {"key": "k", "label": "Kill rate", "min": 0.04, "max": 0.075, "step": 0.0005, "value": 0.062, "dec": 4}], stepped: true, setup(cv, L) {
       const ctx = cv.getContext('2d'); const SW = 320, SH = 180; const pp = G.pingpong(SW, SH, true, true);
       const init = G.prog(`uniform float uSeed; void main(){vec2 p=vUv*uRes; float b=0.; for(int i=0;i<18;i++){vec2 c=hash22(vec2(float(i),uSeed))*uRes; if(length(p-c)<3.+hash21(vec2(float(i),uSeed+3.))*7.) b=1.;} o=vec4(1.,b,0,1);}`);
       const step = G.prog(`uniform sampler2D uS; uniform float uF,uK; uniform vec3 uDrop;

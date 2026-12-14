@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-// More simulation and generative demos for Motion Examples.html (Canvas 2D, CPU).
+// More simulation and generative demos (Canvas 2D, CPU): slime mold, soft bodies, falling sand, lightning, fireworks, pendulum wave, isometric city, field lines and orrery.
 (function () {
   const { C, PAL, seg, lerp, ease, rng } = EX;
   const W = 640, H = 360;
@@ -91,6 +91,7 @@
     notice: 'The screen is a grid of cells. Each frame, every sand grain looks below it: if empty it falls, if blocked it tries to slide diagonally. Three spouts pour colored sand that piles into dunes, then the floor opens.',
     use: 'ambient loops, pixel-art games, "filling" transitions',
     prompt: 'Falling-sand cellular automaton: three moving spouts pour coral, amber and cyan sand that piles into striped dunes, then the floor opens and it all drains, pixel-art look, 12 s loop.',
+    stepped: true,
     setup(cv) {
       const g = cv.getContext('2d'); const SW = 160, SH = 90; let grid = new Uint8Array(SW * SH); const r = rng(77);
       const cols = [null, ...[C.coral, C.amber, C.cyan, C.violet].map(hexRGB)]; const img = g.createImageData(SW, SH); const oc = document.createElement('canvas'); oc.width = SW; oc.height = SH; const og = oc.getContext('2d');

@@ -3,14 +3,14 @@
  * SPDX-License-Identifier: MIT
  */
 
-// Text motion demos for Motion Examples.html (Canvas 2D).
+// Text motion demos (Canvas 2D): scramble decode, split-flap board, variable font wave, word-by-word captions and text on a path.
 (function () {
   const { C, seg, lerp, ease, clamp01 } = EX;
   const MONO = '"Cascadia Mono", Consolas, monospace', DISP = 'Bahnschrift, "Segoe UI", sans-serif', UI = '"Segoe UI", sans-serif';
   const bg = (g, w, h, col = C.bg) => { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = col; g.fillRect(0, 0, w, h); };
 
   EX.add({
-    cat: 'type', id: 'scramble', title: 'Scramble decode', aka: 'text decode, hacker text, cipher reveal', tool: 'Canvas 2D or CSS + JS', runs: 'CPU',
+    cat: 'type', id: 'scramble', title: 'Scramble decode', aka: 'text decode, hacker text, cipher reveal', tool: 'Canvas 2D or CSS + JavaScript', runs: 'CPU',
     notice: 'Each letter cycles random glyphs, then locks into place. The lock time is staggered left to right, so the word resolves like a wave.',
     use: 'tech product intros, loading states, title cards',
     prompt: "Scramble-decode the headline \"SHIP IT\": random glyphs for 0.5 s, letters lock in left to right {stg} apart, cyan monospace on near-black.",
@@ -92,7 +92,7 @@
   });
 
   EX.add({
-    cat: 'type', id: 'captions', title: 'Word-by-word captions', aka: 'karaoke captions, kinetic subtitles, TikTok/Reels captions', tool: 'Canvas 2D, Remotion', runs: 'CPU',
+    cat: 'type', id: 'captions', title: 'Word-by-word captions', aka: 'karaoke captions, kinetic subtitles, TikTok/Reels captions', tool: 'Canvas 2D (Remotion also works)', runs: 'CPU',
     notice: 'Words appear in sync with speech. The active word pops with overshoot and gets a highlight box; spoken words stay, upcoming words are dim.',
     use: 'short-form video, talking-head clips, accessibility',
     prompt: 'Add word-by-word captions to my video using the transcript timings: 3 to 4 words per page, active word pops (ease-out-back) with a coral highlight box, bold 64 px sans.',

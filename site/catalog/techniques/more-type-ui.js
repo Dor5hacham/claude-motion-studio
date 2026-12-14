@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-// More text and UI demos for Motion Examples.html.
+// More text and UI demos: liquid-filled type, typographic tunnel, jelly letters, magnetic button, toast stack, shared-element expand and day/night toggle.
 (function () {
   const { C, PAL, seg, lerp, ease, clamp01 } = EX;
   const W = 640, H = 360;

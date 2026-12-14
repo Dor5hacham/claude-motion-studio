@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-// Oscilloscope music demo for Motion Examples.html: the stereo signal is the picture.
+// Oscilloscope music card: the stereo signal is the picture.
 (function () {
   const { C } = EX;
   const W = 640, H = 360, SR = 48000, FREQ = 82.41, LOOP = 12;
@@ -26,12 +26,13 @@
   }
 
   EX.add({
-    cat: 'audio', id: 'oscilloscope', title: 'Oscilloscope music', aka: 'XY scope art, vector audio, sound you can see', tool: 'Web Audio (stereo buffer) + Canvas 2D', runs: 'CPU',
+    cat: 'audio', id: 'oscilloscope', title: 'Oscilloscope music', aka: 'XY scope art, vector audio, sound you can see', tool: 'Web Audio API (stereo buffer) + Canvas 2D', runs: 'CPU',
     notice: 'The left channel moves the beam left and right, the right channel moves it up and down. So the sound wave literally is the picture: a circle, a flower, a square, a spinning wireframe cube, a Lissajous knot. Press "Play sound" and you hear the shapes you see. Lower your volume first.',
     use: 'music videos, experimental art, sound-design explainers',
     prompt: 'Oscilloscope-music clip: generate a stereo audio track where left = x and right = y of a beam that draws a rotating wireframe logo, then render the matching green phosphor-glow XY scope video in sync.',
     controls: [{ label: 'Play sound', group: false, fn: L => L.state.play() }, { label: 'Stop', group: false, fn: L => L.state.stop() }],
     setup(cv, L) {
+      if (L.state) L.state.stop();
       const g = cv.getContext('2d'); let ac = null, src = null, t0 = 0;
       L.state = {
         play() {

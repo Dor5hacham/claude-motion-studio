@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-// Second set of 2D motion-graphics demos (Canvas 2D, CPU): procedural walk cycle and more.
+// Second set of 2D motion-graphics demos: procedural walk cycle and more (Canvas 2D, CPU, plus two shaders on the shared EX.G).
 (function () {
   const { C, lerp, ease, noise } = EX;
   const W = 640, H = 360;
@@ -243,7 +243,7 @@
     use: 'retro and pixel-art loops, game backgrounds, lightweight ambient scenes',
     params: [{ key: 'rate', label: 'Cycle speed', min: 1, max: 30, step: 1, value: 12, unit: ' steps/s' }],
     controls: [{ label: 'Scene', on: true, fn: L => { L.view = 0; } }, { label: 'Scene + palette', fn: L => { L.view = 1; } }, { label: 'Cycling off', fn: L => { L.view = 2; } }],
-    prompt: 'Pixel-art waterfall at dusk in the Mark Ferrari color-cycling style: a 320x180 indexed image built procedurally (Bayer-dithered violet-to-amber sky, cliffs with pines, a waterfall, spray, a lake with glints, twinkling stars), animated only by rotating palette ranges at {rate}, waterfall fastest and lake slowest, scaled 2x with no smoothing, plus a view that shows the 128-entry palette turning.',
+    prompt: 'Pixel-art waterfall at dusk in the Mark Ferrari color-cycling style: a 320 x 180 indexed image built procedurally (Bayer-dithered violet-to-amber sky, cliffs with pines, a waterfall, spray, a lake with glints, twinkling stars), animated only by rotating palette ranges at {rate}, waterfall fastest and lake slowest, scaled 2x with no smoothing, plus a view that shows the 128-entry palette turning.',
     setup(cv, L) {
       const g = cv.getContext('2d'); const SW = 320, SH = 180, LIP = 64, LAKE = 130;
       const idx = new Uint8Array(SW * SH), base = new Uint8Array(256 * 3), lut = new Uint32Array(256);

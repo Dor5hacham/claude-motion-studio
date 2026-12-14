@@ -125,9 +125,9 @@
 
   EX.add({
     cat: 'sim', id: 's2-attractors', title: 'Strange attractors', aka: 'Lorenz attractor, chaotic flow, Aizawa, Thomas, Halvorsen', tool: 'Canvas 2D (Euler integration + 3D projection + float light buffer)', runs: 'CPU',
-    notice: 'Six thousand particles ride a set of three equations, so they never settle and never repeat, yet stay on one shape. A slow orbit camera shows the 3D form, and colour shows depth. Every 10 s (or on a button) the particles fly to the next attractor.',
+    notice: 'Six thousand particles ride a set of three equations, so they never settle and never repeat, yet stay on one shape. A slow orbit camera shows the 3D form, and color shows depth. Every 10 s (or on a button) the particles fly to the next attractor.',
     use: 'science and math intros, tech brand backgrounds, ambient loops with depth',
-    prompt: "Strange attractor gallery: 6,000 glowing particles flow along the Lorenz, Aizawa, Thomas and Halvorsen attractors (Euler steps, flow speed {speed}), each leaving an additive trail that fades {fade} per frame. Slow orbit camera with perspective, colour by depth from amber (near) to violet (far). Every 10 s the particles fly to the next attractor with a 1.6 s ease-in-out morph; name and equations in small type.",
+    prompt: "Strange attractor gallery: 6,000 glowing particles flow along the Lorenz, Aizawa, Thomas and Halvorsen attractors (Euler steps, flow speed {speed}), each leaving an additive trail that fades {fade} per frame. Slow orbit camera with perspective, color by depth from amber (near) to violet (far). Every 10 s the particles fly to the next attractor with a 1.6 s ease-in-out morph; name and equations in small type.",
     params: [{ key: 'speed', label: 'Flow speed', min: 0.2, max: 3, step: 0.1, value: 1, unit: 'x' }, { key: 'fade', label: 'Trail fade', min: 0.02, max: 0.3, step: 0.01, value: 0.08 }],
     controls: ATTR.map((a, k) => ({ label: a.name, on: k === 0, fn: L => L.go && L.go(k, true) })),
     setup(cv, L) {
@@ -243,9 +243,9 @@
   });
   EX.add({
     cat: 'sim', id: 's2-diffgrowth', title: 'Differential growth', aka: 'growing curve, coral and brain folds, space-filling line', tool: 'Canvas 2D (node springs + spatial hash repulsion)', runs: 'CPU',
-    notice: 'A closed loop of points grows: long edges split in two, and random edges add new points. Each point pulls toward its two neighbours but pushes away from every other point nearby. With no room to stretch, the loop buckles into the folds of coral, brain or lettuce. It stays one closed loop: violet marks its inside.',
+    notice: 'A closed loop of points grows: long edges split in two, and random edges add new points. Each point pulls toward its two neighbors but pushes away from every other point nearby. With no room to stretch, the loop buckles into the folds of coral, brain or lettuce. It stays one closed loop: violet marks its inside.',
     use: 'organic brand textures, biology and growth stories, generative posters',
-    prompt: "Differential growth: a small closed loop grows into a brain-coral pattern inside a circle. Points attract their two neighbours, repel every point within {rad} (spatial hash), long edges split, about {grow} random splits per step add growth. Draw it as a ribbon: dark wide stroke, then a radial coral-to-amber stroke, then a thin cream highlight, inside of the loop filled violet. Grow for 16 s to 2,600 points, hold, fade and regrow from a new seed.",
+    prompt: "Differential growth: a small closed loop grows into a brain-coral pattern inside a circle. Points attract their two neighbors, repel every point within {rad} (spatial hash), long edges split, about {grow} random splits per step add growth. Draw it as a ribbon: dark wide stroke, then a radial coral-to-amber stroke, then a thin cream highlight, inside of the loop filled violet. Grow for 16 s to 2,600 points, hold, fade and regrow from a new seed.",
     params: [{ key: 'rad', label: 'Repulsion radius', min: 5, max: 14, step: 0.5, value: 8, unit: ' px' }, { key: 'grow', label: 'Random splits per step', min: 0, max: 6, step: 1, value: 2 }],
     setup(cv, L) {
       const g = cv.getContext('2d'); const MAX = 2600, CX = W / 2, CY = H / 2, RB = 168, LOOP = 21;
@@ -298,10 +298,10 @@
   });
   EX.add({
     cat: 'sim', id: 's2-snowflake', title: 'Snowflake growth', aka: 'Reiter snowflake model, hexagonal cellular automaton, ice crystal growth', tool: 'JavaScript hex grid (Reiter cellular automaton) + Canvas 2D affine draw', runs: 'CPU',
-    notice: 'A hexagonal grid holds water vapour. Cells that are ice, or touch ice, catch vapour and add a little more each step; all other cells share vapour with their six neighbours. Tips reach fresh vapour first, so arms grow and branch. Two numbers set the habit: background vapour (beta) and the steady supply (gamma).',
+    notice: 'A hexagonal grid holds water vapor. Cells that are ice, or touch ice, catch vapor and add a little more each step; all other cells share vapor with their six neighbors. Tips reach fresh vapor first, so arms grow and branch. Two numbers set the habit: background vapor (beta) and the steady supply (gamma).',
     use: 'winter and holiday visuals, science explainers, crystalline logo reveals',
-    prompt: "Snowflake growing on a 160-cell hexagonal grid with Reiter's cellular automaton: alpha 1, background vapour beta {beta}, vapour supply gamma {gamma}. Frozen cells and their neighbours are receptive and keep their water plus gamma; the rest diffuse to the mean of their six neighbours. Draw the grid sheared into hexagons, ice from white tips to pale blue cores by freeze time, a darker depletion halo in the vapour, soft bloom, deep navy background. Grow over about 13 s, hold, fade, then grow the next habit (fern, stellar, star, sectored plate).",
-    params: [{ key: 'beta', label: 'Background vapour (beta)', min: 0.25, max: 0.9, step: 0.01, value: 0.4 }, { key: 'gamma', label: 'Vapour supply (gamma)', min: 0, max: 0.02, step: 0.0001, value: 0.0001, dec: 4 }],
+    prompt: "Snowflake growing on a 160-cell hexagonal grid with Reiter's cellular automaton: alpha 1, background vapor beta {beta}, vapor supply gamma {gamma}. Frozen cells and their neighbors are receptive and keep their water plus gamma; the rest diffuse to the mean of their six neighbors. Draw the grid sheared into hexagons, ice from white tips to pale blue cores by freeze time, a darker depletion halo in the vapor, soft bloom, deep navy background. Grow over about 13 s, hold, fade, then grow the next habit (fern, stellar, star, sectored plate).",
+    params: [{ key: 'beta', label: 'Background vapor (beta)', min: 0.25, max: 0.9, step: 0.01, value: 0.4 }, { key: 'gamma', label: 'Vapor supply (gamma)', min: 0, max: 0.02, step: 0.0001, value: 0.0001, dec: 4 }],
     controls: [['Fern', 0.4, 0.0001], ['Stellar', 0.35, 0.001], ['Star', 0.8, 0.002], ['Plate', 0.4, 0.02]].map(([lab], k) => ({ label: /** @type {string} */ (lab), on: k === 0, fn: L => L.snow && L.snow(k, true) })),
     setup(cv, L) {
       const g = cv.getContext('2d'); const N = 161, CC = 80, RMAX = 70, GROW = 13, HOLD = 2.6, FADE = 1;
@@ -360,7 +360,7 @@
     cat: 'sim', id: 's2-dla', title: 'Lichtenberg growth (DLA)', aka: 'diffusion-limited aggregation, Lichtenberg figure, electrical treeing, dendritic growth', tool: 'JavaScript grid (random walkers) + Canvas 2D', runs: 'CPU',
     notice: 'Particles wander in from far away on random walks and freeze the moment they touch the cluster. Tips stick out further and catch walkers first, so the cluster grows into branching, lightning-like trees. Trunks get thicker with every branch they carry, and pulses of light run out from the seed along the tree.',
     use: 'energy and electricity themes, neural and network metaphors, organic reveals',
-    prompt: "Diffusion-limited aggregation as a Lichtenberg figure: random walkers launched on a circle just outside the cluster (big jumps while far away), stick with probability {stick} when they touch it, record their parent. Draw each particle as a line to its parent, width from the number of descendants, colour by depth from cream at the seed through coral to violet tips, soft bloom. Light pulses travel from the seed out along the branches every 1.4 s. Grow for 12 s, hold, fade and regrow.",
+    prompt: "Diffusion-limited aggregation as a Lichtenberg figure: random walkers launched on a circle just outside the cluster (big jumps while far away), stick with probability {stick} when they touch it, record their parent. Draw each particle as a line to its parent, width from the number of descendants, color by depth from cream at the seed through coral to violet tips, soft bloom. Light pulses travel from the seed out along the branches every 1.4 s. Grow for 12 s, hold, fade and regrow.",
     params: [{ key: 'stick', label: 'Stickiness', min: 0.05, max: 1, step: 0.05, value: 1, restart: true }],
     setup(cv, L) {
       const g = cv.getContext('2d'); const GW = 640, GH = 360, CX = 320, CY = 180, CS = 1, X0 = 0.5, Y0 = 0.5, RMAX = 170, MAXP = 14000, GROW = 13, LOOP = 19;
@@ -426,9 +426,9 @@
   });
   EX.add({
     cat: 'sim', id: 's2-magpend', title: 'Magnetic pendulum fractal', aka: 'basins of attraction, three-magnet pendulum, chaotic scattering', tool: 'WebGL2 fragment shader (one pendulum per pixel, shared context) + Canvas 2D', runs: 'GPU',
-    notice: 'A pendulum swings over three magnets and always comes to rest on one of them. Every pixel of the map is its own pendulum, released from that spot and simulated on the GPU, coloured by the magnet it ends on and darker the longer it took. Near the borders the outcome is chaotic, so the colours braid into fractals. The white bobs are live pendulums.',
+    notice: 'A pendulum swings over three magnets and always comes to rest on one of them. Every pixel of the map is its own pendulum, released from that spot and simulated on the GPU, colored by the magnet it ends on and darker the longer it took. Near the borders the outcome is chaotic, so the colors braid into fractals. The white bobs are live pendulums.',
     use: 'chaos and science explainers, hypnotic abstract backgrounds, "where you start matters" stories',
-    prompt: "Magnetic pendulum basin fractal: a pendulum (spring pull 0.45, friction {fric}, magnet height {h}) over three magnets in a triangle. A fragment shader simulates one pendulum per pixel for up to 600 steps and colours the pixel coral, amber or cyan by the magnet it ends on, darker the longer it took. Friction breathes slowly so the fractal borders morph. On top, five white bobs released at random leave glowing trails, then take the colour of the magnet they land on.",
+    prompt: "Magnetic pendulum basin fractal: a pendulum (spring pull 0.45, friction {fric}, magnet height {h}) over three magnets in a triangle. A fragment shader simulates one pendulum per pixel for up to 600 steps and colors the pixel coral, amber or cyan by the magnet it ends on, darker the longer it took. Friction breathes slowly so the fractal borders morph. On top, five white bobs released at random leave glowing trails, then take the color of the magnet they land on.",
     params: [{ key: 'fric', label: 'Friction', min: 0.06, max: 0.4, step: 0.01, value: 0.16 }, { key: 'h', label: 'Magnet height', min: 0.1, max: 0.6, step: 0.01, value: 0.25 }],
     setup(cv, L) {
       const ctx = cv.getContext('2d'); const G = EX.G; if (!G.gl) return () => {};
@@ -546,9 +546,9 @@ vec3 c=.5*(run(q+e)+run(q-e));float vg=1.-.35*dot(q/3.2,q/3.2);o=vec4(c*vg,1);}`
   });
   EX.add({
     cat: 'sim', id: 's2-fireflies', title: 'Fireflies that synchronize', aka: 'pulse-coupled oscillators, Mirollo-Strogatz, Kuramoto sync, emergent rhythm', tool: 'Canvas 2D (pulse-coupled phase oscillators)', runs: 'CPU',
-    notice: 'Each of 240 fireflies has its own clock and flashes when it runs out. Seeing a neighbour flash nudges its clock forward a little. Nobody leads, yet small groups lock together, flashes sweep across the meadow in waves, and after some seconds the whole field blinks as one. The strip at the bottom counts flashes over time.',
+    notice: 'Each of 240 fireflies has its own clock and flashes when it runs out. Seeing a neighbor flash nudges its clock forward a little. Nobody leads, yet small groups lock together, flashes sweep across the meadow in waves, and after some seconds the whole field blinks as one. The strip at the bottom counts flashes over time.',
     use: 'emergence and teamwork metaphors, nature scenes, ambient night loops',
-    prompt: "Fireflies in a night meadow that synchronize: 240 pulse-coupled oscillators (Mirollo-Strogatz), each with its own rate near 1 Hz; a flash advances the phase of every firefly within {rad} by about {eps} times its phase (shared among the neighbours), chains can fire in the same frame. Yellow-green glows with additive blending, grass silhouettes in front and behind, the meadow lights up a little with every flash, and a strip at the bottom plots flashes per frame. Random start, full sync in about 10 s, 26 s loop.",
+    prompt: "Fireflies in a night meadow that synchronize: 240 pulse-coupled oscillators (Mirollo-Strogatz), each with its own rate near 1 Hz; a flash advances the phase of every firefly within {rad} by about {eps} times its phase (shared among the neighbors), chains can fire in the same frame. Yellow-green glows with additive blending, grass silhouettes in front and behind, the meadow lights up a little with every flash, and a strip at the bottom plots flashes per frame. Random start, full sync in about 10 s, 26 s loop.",
     params: [{ key: 'eps', label: 'Coupling', min: 0, max: 0.3, step: 0.01, value: 0.06 }, { key: 'rad', label: 'Seeing distance', min: 30, max: 700, step: 10, value: 170, unit: ' px' }],
     setup(cv, L) {
       const g = cv.getContext('2d'); const N = 240, LOOP = 26, r = rng(23);
@@ -598,9 +598,9 @@ vec3 c=.5*(run(q+e)+run(q-e));float vg=1.-.35*dot(q/3.2,q/3.2);o=vec4(c*vg,1);}`
   });
   EX.add({
     cat: 'sim', id: 's2-ising', title: 'Magnet domains (Ising model)', aka: 'Ising model, Metropolis Monte Carlo, phase transition, critical point, coarsening', tool: 'JavaScript lattice (Metropolis sweeps) + Canvas 2D', runs: 'CPU',
-    notice: 'Every cell is a tiny magnet pointing up (warm) or down (cool) that prefers to agree with its four neighbours, while heat flips cells at random. Hot, it is noise. Cooled below the critical temperature of about 2.27, neighbours win: domains form, merge and grow. Right at the critical point, clusters of every size appear at once.',
+    notice: 'Every cell is a tiny magnet pointing up (warm) or down (cool) that prefers to agree with its four neighbors, while heat flips cells at random. Hot, it is noise. Cooled below the critical temperature of about 2.27, neighbors win: domains form, merge and grow. Right at the critical point, clusters of every size appear at once.',
     use: 'physics and emergence explainers, "order from chaos" stories, living abstract textures',
-    prompt: "2D Ising model on a 320 x 180 grid with Metropolis checkerboard sweeps (lookup table for exp(-dE/T)), external field {field}. Temperature drifts from 3.6 down through the critical point 2.27 to 1.4, holds while domains coarsen, then heats up again, 24 s loop. Up spins in a coral-amber gradient, down spins in deep violet-navy, upscaled with smoothing so domains look like soft liquid blobs. A thermometer bar marks the critical point and shows the magnetisation.",
+    prompt: "2D Ising model on a 320 x 180 grid with Metropolis checkerboard sweeps (lookup table for exp(-dE/T)), external field {field}. Temperature drifts from 3.6 down through the critical point 2.27 to 1.4, holds while domains coarsen, then heats up again, 24 s loop. Up spins in a coral-amber gradient, down spins in deep violet-navy, upscaled with smoothing so domains look like soft liquid blobs. A thermometer bar marks the critical point and shows the magnetization.",
     params: [{ key: 'field', label: 'External field', min: -0.3, max: 0.3, step: 0.01, value: 0 }],
     controls: [{ label: 'Auto sweep', on: true, fn: L => { L.ising = -1; } }, { label: 'Hot 3.5', fn: L => { L.ising = 3.5; } }, { label: 'Critical 2.27', fn: L => { L.ising = 2.269; } }, { label: 'Cold 1.5', fn: L => { L.ising = 1.5; } }],
     setup(cv, L) {
@@ -642,7 +642,7 @@ vec3 c=.5*(run(q+e)+run(q-e));float vg=1.-.35*dot(q/3.2,q/3.2);o=vec4(c*vg,1);}`
   });
   EX.add({
     cat: 'sim', id: 's2-sph', title: 'Water tank (SPH)', aka: 'smoothed particle hydrodynamics, dam break, particle fluid, double density relaxation', tool: 'JavaScript particles (Clavet double density relaxation) + density-field render', runs: 'CPU',
-    notice: 'The water is 1,200 particles. Each one measures how crowded it is within a small radius and pushes its neighbours apart when it is too crowded, which makes the swarm behave like a liquid. A gate lifts, the wall of water collapses, slams into the far side and sloshes, then a second blob drops in. The surface is drawn from a smoothed density field, with white foam where particles move fast.',
+    notice: 'The water is 1,200 particles. Each one measures how crowded it is within a small radius and pushes its neighbors apart when it is too crowded, which makes the swarm behave like a liquid. A gate lifts, the wall of water collapses, slams into the far side and sloshes, then a second blob drops in. The surface is drawn from a smoothed density field, with white foam where particles move fast.',
     use: 'liquid and product splash concepts, physics explainers, ambient loops',
     prompt: "2D SPH water tank: 1,200 particles with Clavet double density relaxation (rest density {rho}, stiffness 0.35, near stiffness 0.6), gravity, 3 substeps per frame, spatial hash. A gate lifts and a dam-break wall of water collapses, splashes against the right wall and sloshes; at 8 s a second blob falls in. Render a smoothed density field with a deep-blue to cyan gradient, a soft bright rim and white foam where speed is high, inside a dark glass tank. 17 s loop.",
     params: [{ key: 'rho', label: 'Rest density', min: 1, max: 4, step: 0.1, value: 2, restart: true }],
@@ -825,7 +825,7 @@ vec3 c=.5*(run(q+e)+run(q-e));float vg=1.-.35*dot(q/3.2,q/3.2);o=vec4(c*vg,1);}`
     cat: 'sim', id: 's2-traffic', title: 'Phantom traffic jam', aka: 'ring road experiment, optimal velocity model, stop-and-go waves, jamiton', tool: 'Canvas 2D (optimal velocity car-following model on a ring)', runs: 'CPU',
     notice: 'Cars drive around a ring road with no lights, no merges and no accident. Each driver eases toward the speed that feels safe for the gap ahead, but reacts with a lag. One gentle brake grows into a stop-and-go wave that travels backwards against the traffic. The chart in the middle stacks the ring over time: the coral bands are jams drifting backwards.',
     use: 'traffic and logistics explainers, "small delays add up" stories, data-viz motion',
-    prompt: "Ring-road phantom traffic jam with the optimal velocity model: {cars} cars on a 260 m loop, each accelerates toward V(gap) = 7 (tanh((gap - 8) / 3) + tanh(8 / 3)) m/s with driver sensitivity {sens} per second; one car brakes briefly at 3 s. Cars are small rounded rectangles on a dark elliptical road coloured by speed (coral stopped, cream medium, cyan fast), brake lights when stopped. Inside the ring, a scrolling space-time chart shows the stop-and-go waves as bands drifting backwards. 30 s loop.",
+    prompt: "Ring-road phantom traffic jam with the optimal velocity model: {cars} cars on a 260 m loop, each accelerates toward V(gap) = 7 (tanh((gap - 8) / 3) + tanh(8 / 3)) m/s with driver sensitivity {sens} per second; one car brakes briefly at 3 s. Cars are small rounded rectangles on a dark elliptical road colored by speed (coral stopped, cream medium, cyan fast), brake lights when stopped. Inside the ring, a scrolling space-time chart shows the stop-and-go waves as bands drifting backwards. 30 s loop.",
     params: [{ key: 'cars', label: 'Cars on the ring', min: 10, max: 36, step: 1, value: 22, restart: true }, { key: 'sens', label: 'Driver sensitivity', min: 0.3, max: 3, step: 0.1, value: 0.9, unit: ' /s' }],
     setup(cv, L) {
       const g = cv.getContext('2d'); const LEN = 260, CX = W / 2, CY = H / 2, RX = 268, RY = 140, LOOP = 30, V0 = 14, CL = 4.5;
@@ -869,9 +869,9 @@ vec3 c=.5*(run(q+e)+run(q-e));float vg=1.-.35*dot(q/3.2,q/3.2);o=vec4(c*vg,1);}`
   });
   EX.add({
     cat: 'sim', id: 's2-sandpile', title: 'Sandpile avalanches', aka: 'Abelian sandpile, self-organized criticality, Bak-Tang-Wiesenfeld model, sandpile fractal', tool: 'JavaScript grid (toppling stack) + Canvas 2D', runs: 'CPU',
-    notice: 'Grains of sand are dropped one by one on the centre cell. A cell holding four or more grains topples and gives one grain to each neighbour, which can make them topple too, so a single grain can set off an avalanche of any size. With 50,000 grains the pile settles into this fractal mandala; the colours show 0, 1, 2 or 3 grains, and white cells are toppling right now.',
+    notice: 'Grains of sand are dropped one by one on the center cell. A cell holding four or more grains topples and gives one grain to each neighbor, which can make them topple too, so a single grain can set off an avalanche of any size. With 50,000 grains the pile settles into this fractal mandala; the colors show 0, 1, 2 or 3 grains, and white cells are toppling right now.',
     use: 'emergence and "tipping point" stories, mathematical art, hypnotic loops',
-    prompt: "Abelian sandpile growing from the centre of a 179 x 179 grid: drop {rate} grains per second on the middle cell, topple every cell with 4 or more grains (one grain to each neighbour) using a stack, up to 50,000 grains. Colour by grain count: 0 amber, 1 coral, 2 violet, 3 deep indigo, toppling cells white, slight bloom. Show the grain counter and a colour legend beside the square. Hold the finished fractal, fade, repeat (18 s).",
+    prompt: "Abelian sandpile growing from the center of a 179 x 179 grid: drop {rate} grains per second on the middle cell, topple every cell with 4 or more grains (one grain to each neighbor) using a stack, up to 50,000 grains. Color by grain count: 0 amber, 1 coral, 2 violet, 3 deep indigo, toppling cells white, slight bloom. Show the grain counter and a color legend beside the square. Hold the finished fractal, fade, repeat (18 s).",
     params: [{ key: 'rate', label: 'Grains per second', min: 500, max: 8000, step: 100, value: 3600 }],
     setup(cv, L) {
       const g = cv.getContext('2d'); const GN = 179, CC = 89, MAXG = 50000, CPX = 2, LOOP = 18;
@@ -913,7 +913,7 @@ vec3 c=.5*(run(q+e)+run(q-e));float vg=1.-.35*dot(q/3.2,q/3.2);o=vec4(c*vg,1);}`
   });
   EX.add({
     cat: 'sim', id: 's2-crowd', title: 'Crowd at a narrow exit', aka: 'social force model, pedestrian dynamics, evacuation, faster-is-slower, clogging arches', tool: 'Canvas 2D (Helbing social force model + spatial hash)', runs: 'CPU',
-    notice: 'Two hundred people leave a room through one door. Each wants to walk straight to the exit, keeps a little personal space, and pushes back when bodies touch. At the door, arches of jammed bodies form and break, so people leave in bursts; colour shows how hard each one is squeezed. Raise the hurry and the room empties slower, not faster.',
+    notice: 'Two hundred people leave a room through one door. Each wants to walk straight to the exit, keeps a little personal space, and pushes back when bodies touch. At the door, arches of jammed bodies form and break, so people leave in bursts; color shows how hard each one is squeezed. Raise the hurry and the room empties slower, not faster.',
     use: 'safety and architecture explainers, queueing and bottleneck metaphors, crowd scenes',
     prompt: "Top-down evacuation with Helbing's social force model: 200 people (radius 4.5 to 6 px) in a room with one 30 px door; each accelerates toward the door at desired speed {hurry} with 0.5 s relaxation, repels others with an exponential social force, and gets a stiff body force when overlapping, walls likewise. Spatial hash, 4 substeps. People drawn as circles with a heading tick, cyan when relaxed to coral when squeezed, a glowing exit, an evacuated counter and timer. Loop when the room is empty.",
     params: [{ key: 'hurry', label: 'Hurry (desired speed)', min: 30, max: 220, step: 10, value: 110, unit: ' px/s' }],
@@ -967,7 +967,7 @@ vec3 c=.5*(run(q+e)+run(q-e));float vg=1.-.35*dot(q/3.2,q/3.2);o=vec4(c*vg,1);}`
   });
   EX.add({
     cat: 'sim', id: 's2-ecosystem', title: 'Foxes, rabbits and grass', aka: 'predator-prey, agent-based ecosystem, Lotka-Volterra cycles, population waves', tool: 'Canvas 2D (agent-based model on a regrowing grass grid)', runs: 'CPU',
-    notice: 'Rabbits wander, eat grass and multiply; grass grows back slowly. Foxes chase the nearest rabbit they can see, multiply when fed and starve when not. Neither side wins: rabbit booms feed fox booms, which crash the rabbits, which starve the foxes. On the map this plays out as travelling waves; the chart shows the classic lagging cycles.',
+    notice: 'Rabbits wander, eat grass and multiply; grass grows back slowly. Foxes chase the nearest rabbit they can see, multiply when fed and starve when not. Neither side wins: rabbit booms feed fox booms, which crash the rabbits, which starve the foxes. On the map this plays out as traveling waves; the chart shows the classic lagging cycles.',
     use: 'ecology and systems-thinking explainers, "boom and bust" metaphors, living data art',
     prompt: "Agent-based predator-prey ecosystem on a regrowing grass grid (128 x 72 cells, regrow {grow} per step): rabbits random-walk, eat grass, split when well fed, starve when not; foxes steer to the nearest rabbit within 34 px (spatial hash), eat, split and starve. Dark map with grass in deep green shades, rabbits as cream dots, foxes as glowing coral dots, a population chart along the bottom showing the lagging boom-and-bust cycles. Runs continuously.",
     params: [{ key: 'grow', label: 'Grass regrowth', min: 0.001, max: 0.01, step: 0.0005, value: 0.004, dec: 4 }],
@@ -1066,9 +1066,9 @@ vec3 c=.5*(run(q+e)+run(q-e));float vg=1.-.35*dot(q/3.2,q/3.2);o=vec4(c*vg,1);}`
   });
   EX.add({
     cat: 'sim', id: 's2-spirals', title: 'Spiral waves from noise', aka: 'cyclic cellular automaton, excitable medium, Belousov-Zhabotinsky look, Griffeath spirals', tool: 'JavaScript grid (cyclic cellular automaton) + Canvas 2D', runs: 'CPU',
-    notice: 'Each cell holds one of {n} colours arranged in a cycle. A cell moves on to the next colour as soon as a neighbour already shows it. From pure noise, small patches start to chase each other, the patches that loop on themselves win, and the whole field ends up ruled by rotating spirals, like the Belousov-Zhabotinsky chemical reaction.',
-    use: 'chemistry and biology visuals (heart tissue, slime moulds), hypnotic backgrounds, emergence explainers',
-    prompt: "Cyclic cellular automaton on a 320 x 180 grid: {n} states in a cycle, a cell advances to the next state when any of its 4 neighbours already has it, 80 steps per second, random start. Draw each wave front bright amber-white fading through coral and violet into dark navy, upscaled with smoothing and a soft bloom, so the noise organises into rotating spiral waves within seconds. A Disturb button scrambles a disc to seed new spirals. Reseed every 25 s.",
+    notice: 'Each cell holds one of {n} colors arranged in a cycle. A cell moves on to the next color as soon as a neighbor already shows it. From pure noise, small patches start to chase each other, the patches that loop on themselves win, and the whole field ends up ruled by rotating spirals, like the Belousov-Zhabotinsky chemical reaction.',
+    use: 'chemistry and biology visuals (heart tissue, slime molds), hypnotic backgrounds, emergence explainers',
+    prompt: "Cyclic cellular automaton on a 320 x 180 grid: {n} states in a cycle, a cell advances to the next state when any of its 4 neighbors already has it, 80 steps per second, random start. Draw each wave front bright amber-white fading through coral and violet into dark navy, upscaled with smoothing and a soft bloom, so the noise organizes into rotating spiral waves within seconds. A Disturb button scrambles a disc to seed new spirals. Reseed every 25 s.",
     params: [{ key: 'n', label: 'States in the cycle', min: 5, max: 24, step: 1, value: 15, restart: true }],
     controls: [{ label: 'Disturb', group: false, fn: L => L.disturb && L.disturb() }],
     setup(cv, L) {

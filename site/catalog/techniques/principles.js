@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-// Disney principles the Learn section does not cover yet: staging, exaggeration, straight ahead versus pose to pose.
+// Disney principles the Learn section does not cover yet: staging, exaggeration, straight ahead versus pose to pose, and solid drawing.
 // Each card plays the same short action twice in one stage: "without" on the left half, "with" on the right half.
 (function () {
   const { C, ease, seg } = EX;
@@ -29,7 +29,7 @@
     notice: 'Staging means showing one idea at a time so the eye knows where to look. On the left every shape moves at once and the coral hop gets lost. On the right the rest of the scene freezes and dims, a soft spotlight opens, and only then does the hero hop.',
     use: 'product reveals, explainer scenes, any frame where one thing must read first',
     params: [{ key: 'dim', label: 'Dim the rest', min: 0, max: 1, step: 0.05, value: 0.8 }],
-    prompt: 'Staging demo, 640x360 split screen on a near-black background. A coral rounded square hops among 14 amber, cyan, violet and cream shapes. Left half: every shape bobs and spins at the same time. Right half: the other shapes freeze and dim by {dim}, a soft spotlight opens on the hero, then it hops with a small squash on landing. Bahnschrift labels "without" and "with", 3 s loop.',
+    prompt: 'Staging demo, 640 x 360 split screen on a near-black background. A coral rounded square hops among 14 amber, cyan, violet and cream shapes. Left half: every shape bobs and spins at the same time. Right half: the other shapes freeze and dim by {dim}, a soft spotlight opens on the hero, then it hops with a small squash on landing. Bahnschrift labels "without" and "with", 3 s loop.',
     setup(cv, L) {
       const g = cv.getContext('2d'), r = EX.rng(11), cols = [C.amber, C.cyan, C.violet, C.cream];
       const HX = 160, FLOOR = 292;
@@ -72,7 +72,7 @@
     notice: 'Exaggeration pushes a real motion further so it reads clearly and feels alive. Both blocks do the same jump with the same timing, but the right one crouches deeper, stretches in the air, jumps higher and squashes harder on landing. Drag the slider to find the point where it reads well without turning to rubber.',
     use: 'mascots, game characters, playful UI, any motion that must read at a glance',
     params: [{ key: 'ex', label: 'Exaggeration', min: 0, max: 1.5, step: 0.05, value: 1 }],
-    prompt: 'Exaggeration demo, 640x360 split screen on a near-black background. A cream block character with two dot eyes jumps in place every 2.4 s. Left half: a realistic jump, small crouch, 60 px high, almost no squash. Right half: the same timing pushed by {ex}: deep anticipation crouch, stretch along the motion in the air, a higher jump and a big springy squash on landing. Thin tick lines mark each apex height. Bahnschrift labels, seamless loop.',
+    prompt: 'Exaggeration demo, 640 x 360 split screen on a near-black background. A cream block character with two dot eyes jumps in place every 2.4 s. Left half: a realistic jump, small crouch, 60 px high, almost no squash. Right half: the same timing pushed by {ex}: deep anticipation crouch, stretch along the motion in the air, a higher jump and a big springy squash on landing. Thin tick lines mark each apex height. Bahnschrift labels, seamless loop.',
     setup(cv, L) {
       const g = cv.getContext('2d'), FLOOR = 296, S = 64;
       // Returns height, x scale and y scale of the jump at cycle time c for exaggeration amount a.
@@ -116,7 +116,7 @@
     notice: 'Straight ahead means making frame 1, then frame 2, then frame 3, each one built from the last: the motion is lively but drifts, and it misses the goal a little differently every loop. Pose to pose sets the key poses first, then fills the in-betweens, so the move lands exactly where it was planned. Animators use straight ahead for fire, water and chaos, and pose to pose for acting and layout.',
     use: 'teaching keyframe workflows, choosing between simulation and keyframes, planning an animation',
     params: [{ key: 'keys', label: 'Key poses', min: 2, max: 5, step: 1, value: 3 }],
-    prompt: 'Straight ahead versus pose to pose demo, 640x360 split screen on a near-black background, a dashed goal ring in each half. Left half, straight ahead: a coral ball lays down 30 onion-skin frames one after another, each frame turned a little at random from the last, so the arc wanders and misses the goal differently every loop. Right half, pose to pose: {keys} numbered cream key poses pop in first along a planned arc, then eased in-betweens fill the gaps, then the ball plays through and lands on the goal. Bahnschrift labels, 4.5 s loop.',
+    prompt: 'Straight ahead versus pose to pose demo, 640 x 360 split screen on a near-black background, a dashed goal ring in each half. Left half, straight ahead: a coral ball lays down 30 onion-skin frames one after another, each frame turned a little at random from the last, so the arc wanders and misses the goal differently every loop. Right half, pose to pose: {keys} numbered cream key poses pop in first along a planned arc, then eased in-betweens fill the gaps, then the ball plays through and lands on the goal. Bahnschrift labels, 4.5 s loop.',
     setup(cv, L) {
       const g = cv.getContext('2d'), N = 30;
       const SX = 44, SY = 300, GX = 272, GY = 104, CX = 60, CY = 70;
@@ -172,7 +172,7 @@
     notice: 'Solid drawing means a shape keeps its volume, weight and perspective while it moves. The left box is a flat card that fakes a turn by squashing its width, so it goes paper thin halfway through. The right box is a real cube projected in 3D: its faces trade places, one light shades each side, and it gets wider, not thinner, at the diagonal.',
     use: 'product turns, isometric icons, logo spins, any object that rotates on screen',
     params: [{ key: 'tilt', label: 'Camera tilt', min: 0, max: 40, step: 1, value: 22, unit: ' deg' }],
-    prompt: 'Solid drawing demo, 640x360 split screen on a near-black background. A cream box makes a quarter turn every 2.4 s with ease in-out and a hold. Left half: a flat card fakes the turn by squashing its width to a sliver. Right half: a real cube projected in 3D with a {tilt} camera tilt, three faces shaded by one upper-left light, and a soft contact shadow. Bahnschrift labels, seamless loop.',
+    prompt: 'Solid drawing demo, 640 x 360 split screen on a near-black background. A cream box makes a quarter turn every 2.4 s with ease in-out and a hold. Left half: a flat card fakes the turn by squashing its width to a sliver. Right half: a real cube projected in 3D with a {tilt} camera tilt, three faces shaded by one upper-left light, and a soft contact shadow. Bahnschrift labels, seamless loop.',
     setup(cv, L) {
       const g = cv.getContext('2d'), S = 112, FLOOR = 292, FOC = 700, CR = 244, CG = 239, CB = 230;
       const V = [-1, -1, -1, 1, -1, -1, 1, 1, -1, -1, 1, -1, -1, -1, 1, 1, -1, 1, 1, 1, 1, -1, 1, 1];

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-// App and website motion demos for Motion Examples.html (SVG, CSS, DOM, Canvas 2D).
+// App and website motion demos (SVG, CSS, DOM, Canvas 2D): like burst, loaders, gooey merge, menu morph, skeleton loading and dashboard count-up.
 (function () {
   const { C, seg, lerp, ease, clamp01 } = EX;
   const NS = 'http://www.w3.org/2000/svg';
@@ -103,9 +103,9 @@
 
   EX.add({
     cat: 'ui', id: 'skeleton', kind: 'dom', title: 'Skeleton loading to content', aka: 'shimmer placeholder, content reveal, list stagger', tool: 'CSS gradients + JavaScript', runs: 'WEB',
-    notice: 'Grey placeholders with a moving shine show the layout while data loads. Then the real rows replace them, each one slightly later than the one above.',
+    notice: 'Gray placeholders with a moving shine show the layout while data loads. Then the real rows replace them, each one slightly later than the one above.',
     use: 'feeds, dashboards, any screen that loads data',
-    prompt: 'Skeleton loading state for the feed: grey blocks with a left-to-right shimmer every 1.2 s, then real cards fade and slide up 12 px, 60 ms stagger.',
+    prompt: 'Skeleton loading state for the feed: gray blocks with a left-to-right shimmer every 1.2 s, then real cards fade and slide up 12 px, 60 ms stagger.',
     setup(st) {
       const row = (i) => `<div class="sk-row"><div class="sk-av sk"></div><div class="sk-lines"><div class="sk l1"></div><div class="sk l2"></div></div>
         <div class="sk-real"><div class="sk-av" style="background:${EX.PAL[i]}"></div><div><b>${['Ray marching', 'GPU particles', 'Cloth sim'][i]}</b><span>${['GLSL fragment shader', 'WebGL2 vertex shader', 'Blender, Bullet'][i]}</span></div></div></div>`;
