@@ -12,9 +12,9 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MB = 1048576;
 const BUDGETS = [
-  { dir: 'readme/assets/', maxMb: 160, maxFileMb: 4, noExt: ['.gif'] },
+  { dir: 'readme/assets/', maxMb: 155, maxFileMb: 4, noExt: ['.gif'] },
   { dir: 'media/highlights/', maxMb: 4, maxFileMb: 1, noExt: ['.gif'] },
-  { dir: 'media/', maxMb: 500, maxFileMb: 45, noExt: [] },
+  { dir: 'media/', maxMb: 230, maxFileMb: 45, noExt: [] },
   { dir: 'site/', maxMb: 12, maxFileMb: 1.2, noExt: ['.gif'] },
 ];
 
