@@ -33,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "common"))
 import fonts
 
 OUT = "../../../media/tools/matplotlib.mp4"
-FPS, NF, SPF = 30, 240, 3                 # frames, optimizer steps per frame
+FPS, NF, SPF = 30, 240, 3
 BG, CREAM, MUTED = "#0b0b10", "#f4efe6", "#8f8da3"
 OPT = [("SGD", "#ffb020", "sgd", 0.0012), ("Momentum", "#2bc4e6", "mom", 0.0004),
        ("Adam", "#ff5a36", "adam", 0.06)]

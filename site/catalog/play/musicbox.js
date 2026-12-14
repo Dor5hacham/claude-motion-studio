@@ -6,11 +6,8 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360, TAU = Math.PI * 2;
-  /** '#rrggbb' and alpha to an rgba() string. */
   const rgba = (hex, a) => 'rgba(' + parseInt(hex.slice(1, 3), 16) + ',' + parseInt(hex.slice(3, 5), 16) + ',' + parseInt(hex.slice(5, 7), 16) + ',' + a + ')';
-  /** Closed polygon path from a flat [x0, y0, x1, y1, ...] list. */
   const poly = (c, p) => { c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.closePath(); };
-  /** Wavy wood-grain lines: they run along (ux, uy) for len and are spread across (vx, vy) over wid. */
   const grain = (c, ox, oy, ux, uy, vx, vy, len, wid, n, col, a) => {
     c.strokeStyle = col; c.lineWidth = 0.7;
     for (let i = 0; i < n; i++) {
@@ -25,7 +22,6 @@
     }
     c.globalAlpha = 1;
   };
-  /** Small soft glow sprite in one color, drawn with 'lighter'. */
   const glowSprite = (hex) => {
     const cv = document.createElement('canvas'); cv.width = cv.height = 48;
     const c = cv.getContext('2d'), gr = c.createRadialGradient(24, 24, 0, 24, 24, 24);
@@ -50,7 +46,6 @@
     setup(stage, L) {
       const g = stage.getContext('2d');
       const sc = stage.width / W;
-      // Oblique projection: x right, y up, z into the box (drawn up and to the right).
       const OX = 280, OY = 332, KX = 0.42, KY = 0.5;
       const PX = (x, z) => OX + x + KX * z, PY = (y, z) => OY - y - KY * z;
       const CY = 66, CZ = 86, R = 19.5, X0 = -180, X1 = 40, AP = -0.1, LW = 0.45, MAXL = 6, TIPZ = 64.5, COMBY = 64;
@@ -60,7 +55,6 @@
       const MX = 413, MY = 124, MRX = 44, MRY = 50;
       const TY = 236;
 
-      // ---------- static layer: wall, table, box, lid, mirror ----------
       const bg = document.createElement('canvas'); bg.width = stage.width; bg.height = stage.height;
       const b = bg.getContext('2d'); b.scale(sc, sc);
       b.fillStyle = C.navy; b.fillRect(0, 0, W, TY);
@@ -81,10 +75,8 @@
       b.fillStyle = gr; b.fillRect(0, TY, W, H - TY);
       gr = b.createRadialGradient(110, 20, 10, 110, 20, 540); gr.addColorStop(0, rgba(C.amber, 0.32)); gr.addColorStop(0.45, rgba(C.amber, 0.08)); gr.addColorStop(1, rgba(C.amber, 0));
       b.fillStyle = gr; b.fillRect(0, 0, W, H);
-      // box shadow on the table, thrown away from the lamp
       b.save(); b.filter = 'blur(12px)'; b.fillStyle = rgba(C.bg, 0.8);
       poly(b, [PX(-190, 0) + 24, PY(0, 0) + 5, PX(160, 0) + 44, PY(0, 0) + 5, PX(170, 140) + 50, PY(0, 140) - 2, PX(-180, 140) + 34, PY(0, 140) - 2]); b.fill(); b.restore();
-      // lid, open past upright, with velvet, an inlaid rosette and an oval mirror
       const la = 102 * Math.PI / 180, LZ = 130 - 130 * Math.cos(la), LYY = 60 + 130 * Math.sin(la);
       const lid = [PX(-200, 130), PY(60, 130), PX(150, 130), PY(60, 130), PX(150, LZ), PY(LYY, LZ), PX(-200, LZ), PY(LYY, LZ)];
       const wood = (p, light) => {
@@ -103,7 +95,6 @@
       b.beginPath(); b.arc(0, 0, 10, 0, TAU); b.stroke(); b.beginPath(); b.arc(0, 0, 40, 0, TAU); b.globalAlpha = 0.5; b.stroke(); b.restore();
       gr = b.createLinearGradient(MX - MRX, MY - MRY, MX + MRX, MY + MRY); gr.addColorStop(0, rgba(C.cyan, 0.22)); gr.addColorStop(0.5, C.navy); gr.addColorStop(1, C.bg);
       b.beginPath(); b.ellipse(MX, MY, MRX, MRY, 0, 0, TAU); b.fillStyle = gr; b.fill();
-      // box feet, front, side, top rim
       b.fillStyle = rgba(C.amber, 0.55);
       for (const [fx, fy] of [[88, 334], [422, 334], [478, 269]]) { b.beginPath(); b.ellipse(fx, fy, 7, 3.5, 0, 0, TAU); b.fill(); }
       const f0x = PX(-200, 0), f0y = PY(60, 0), f1x = PX(150, 0), f2y = PY(0, 0), s1x = PX(150, 130), s1y = PY(60, 130), s2y = PY(0, 130), bkx = PX(-200, 130);
@@ -121,7 +112,6 @@
       const top = [f0x, f0y, f1x, f0y, s1x, s1y, bkx, s1y];
       wood(top, 0.12);
       b.save(); poly(b, top); b.clip(); grain(b, f0x, f0y, 1, 0, 0.643, -0.766, 360, 86, 26, C.bg, 0.4); b.restore();
-      // the open interior: velvet floor, back and left walls, brass bedplate
       const open = [PX(-192, 8), PY(60, 8), PX(142, 8), PY(60, 8), PX(142, 122), PY(60, 122), PX(-192, 122), PY(60, 122)];
       b.save(); poly(b, open); b.clip();
       b.fillStyle = C.bg; b.fillRect(0, 0, W, H); b.fillStyle = rgba(C.coral, 0.22); b.fillRect(0, 0, W, H);
@@ -138,11 +128,9 @@
       b.restore();
       b.strokeStyle = rgba(C.amber, 0.4); b.lineWidth = 1.2;
       b.beginPath(); b.moveTo(f0x, f0y); b.lineTo(f1x, f0y); b.lineTo(s1x, s1y); b.stroke();
-      // vignette
       gr = b.createRadialGradient(330, 190, 140, 330, 190, 430); gr.addColorStop(0, rgba(C.bg, 0)); gr.addColorStop(1, rgba(C.bg, 0.6));
       b.fillStyle = gr; b.fillRect(0, 0, W, H);
 
-      // ---------- prepared paths and gradients ----------
       const capX = new Float32Array(24), capY = new Float32Array(24);
       for (let i = 0; i < 24; i++) { const a = i / 24 * TAU; capX[i] = -KX * R * Math.cos(a); capY[i] = -R * Math.sin(a) + KY * R * Math.cos(a); }
       const band = new Path2D(), aTop = Math.PI - Math.atan(1 / KY), aBot = -Math.atan(1 / KY);
@@ -161,7 +149,6 @@
       const glows = [glowSprite(C.amber), glowSprite(C.cream), glowSprite(C.cyan)];
       const toneCol = [C.amber, C.cream, C.cyan];
 
-      // ---------- state ----------
       const amp = new Float32Array(24), ph = new Float32Array(24), lift = new Float32Array(24);
       const MAXP = 160, pinT = new Int16Array(MAXP), pinA = new Float32Array(MAXP), pinPrev = new Float32Array(MAXP);
       let nPins = 0, seed = 3, tuneKey = -1;
@@ -211,7 +198,6 @@
       L.wind = () => { boost = 1; };
       L.retune = () => { seed++; retune(); };
 
-      // ---------- pointer ----------
       const pos = e => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
       const angleAt = (mx, my) => { const dz = (mx - HUBX - 9) / KX, dy = -(my - HUBY) - KY * dz; return Math.atan2(dz, dy); };
       const toothAt = (mx, my) => {
@@ -240,14 +226,12 @@
       };
       stage.onpointerup = stage.onpointercancel = () => { mode = 0; };
 
-      // ---------- dancer ----------
       const P3 = (x, y, z, c, s, sx0, flip, out, o) => { out[o] = sx0 + x * c + z * s; out[o + 1] = y; out[o + 2] = flip * (-x * s + z * c); };
       const pts = new Float32Array(30);
       const limb = (o0, o1, o2, w) => { g.lineWidth = w; g.beginPath(); g.moveTo(pts[o0], pts[o0 + 1]); g.lineTo(pts[o1], pts[o1 + 1]); g.lineTo(pts[o2], pts[o2 + 1]); g.stroke(); };
       const drawDancer = (cx, cy, s, a, flip, alpha, rate) => {
         const c = Math.cos(a), sn = Math.sin(a);
         g.save(); g.translate(cx, cy); g.scale(s, s); g.globalAlpha = alpha; g.lineCap = 'round'; g.lineJoin = 'round';
-        // 0 hip, 1 knee, 2 foot, 3 shoulder up, 4 elbow up, 5 hand up, 6 shoulder side, 7 elbow side, 8 hand side, 9 bun
         P3(1.5, -34, 0, c, sn, 0, flip, pts, 0); P3(11, -25, 1, c, sn, 0, flip, pts, 3); P3(1, -20, 1, c, sn, 0, flip, pts, 6);
         P3(4, -51, 0, c, sn, 0, flip, pts, 9); P3(8, -61, 1.5, c, sn, 0, flip, pts, 12); P3(1.5, -69, 1, c, sn, 0, flip, pts, 15);
         P3(-4, -51, 0, c, sn, 0, flip, pts, 18); P3(-13, -52, 2.5, c, sn, 0, flip, pts, 21); P3(-22, -55, 3, c, sn, 0, flip, pts, 24);
@@ -258,7 +242,6 @@
         limb(0, 3, 6, 2.2);
         if (backUp) limb(9, 12, 15, 1.7);
         if (backSide) limb(18, 21, 24, 1.7);
-        // tutu with rotating pleats
         g.fillStyle = rgba(C.coral, 0.85); g.beginPath(); g.ellipse(0, -34, 20, 5, 0, 0, TAU); g.fill();
         g.fillStyle = rgba(C.cream, 0.3); g.beginPath(); g.ellipse(0, -35.5, 15, 3.2, 0, 0, TAU); g.fill();
         g.strokeStyle = rgba(C.cream, 0.55); g.lineWidth = 0.8;
@@ -271,7 +254,6 @@
           g.strokeStyle = rgba(C.cream, Math.min(0.5, (Math.abs(rate) - 5) * 0.05)); g.lineWidth = 1;
           g.beginPath(); g.ellipse(0, -34, 26, 7, 0, 0.2, 2.6); g.stroke(); g.beginPath(); g.ellipse(0, -52, 24, 6, 0, 0.4, 2.4); g.stroke();
         }
-        // bodice and head
         const hw = 2.8 + 2.4 * Math.abs(c);
         g.fillStyle = C.coral; poly(g, [-2.6, -34, 2.6, -34, hw, -50, -hw, -50]); g.fill();
         g.strokeStyle = C.cream; g.lineWidth = 1.8; g.beginPath(); g.moveTo(0, -50); g.lineTo(0, -54); g.stroke();
@@ -287,7 +269,6 @@
       return (t, dt) => {
         const d = Math.min(dt, 0.05), N = nT(), ring = L.p.ring;
         if (tuneKey !== seed * 100000 + N * 1000 + (L.p.pins | 0)) retune();
-        // crank: the pointer turns it while dragging, otherwise the spring drives it
         if (mode === 1) { cv += (dragAcc / Math.max(d, 1e-3) - cv) * Math.min(1, d * 14); dragAcc = 0; }
         else {
           const target = L.p.speed / 60 * TAU * 3 * (1 + 3 * boost);
@@ -298,7 +279,6 @@
         idle += d;
         th += cv / 3 * d;
         psi += (cv * 0.9 + kick) * d; kick *= Math.exp(-d * 1.4);
-        // pins push teeth down, then let go
         for (let k = 0; k < N; k++) lift[k] = 0;
         for (let i = 0; i < nPins; i++) {
           const w = wrap(pinA[i] - th - AP), pv = pinPrev[i], k = pinT[i];
@@ -311,7 +291,6 @@
         g.setTransform(sc, 0, 0, sc, 0, 0);
         g.drawImage(bg, 0, 0, W, H);
 
-        // dust in the lamp light
         g.fillStyle = C.cream;
         for (let i = 0; i < ND; i++) {
           const x = (dxs[i] + t * 6 + Math.sin(t * 0.3 + dph[i]) * 10) % 360, y = (dys[i] + Math.sin(t * 0.21 + dph[i] * 2) * 14 + 230) % 230;
@@ -320,7 +299,6 @@
         }
         g.globalAlpha = 1;
 
-        // mirror: reflection of the dancer, sheen, brass ring
         g.save(); g.beginPath(); g.ellipse(MX, MY, MRX, MRY, 0, 0, TAU); g.clip();
         drawDancer(MX + 2, MY + 84, 1.1, psi, -1, 0.42, 0);
         g.fillStyle = rgba(C.cream, 0.07); poly(g, [MX - 30, MY + 60, MX - 6, MY + 60, MX + 26, MY - 60, MX + 2, MY - 60]); g.fill();
@@ -328,7 +306,6 @@
         g.restore();
         g.strokeStyle = ringG; g.lineWidth = 5; g.beginPath(); g.ellipse(MX, MY, MRX, MRY, 0, 0, TAU); g.stroke();
 
-        // left bearing, drum, seams, right gear and bearing
         g.fillStyle = rgba(C.amber, 0.6);
         poly(g, [PX(-188, CZ - 12), PY(54, CZ - 12), PX(-188, CZ + 12), PY(54, CZ + 12), PX(-188, CZ + 5), PY(CY + 4, CZ + 5), PX(-188, CZ - 5), PY(CY + 4, CZ - 5)]); g.fill();
         g.fillStyle = C.bg; g.fill(band); g.fillStyle = brass; g.fill(band);
@@ -355,7 +332,6 @@
         g.fillStyle = rgba(C.amber, 0.7);
         poly(g, [PX(50, CZ - 12), PY(54, CZ - 12), PX(50, CZ + 12), PY(54, CZ + 12), PX(50, CZ + 5), PY(CY - 6, CZ + 5), PX(50, CZ - 5), PY(CY - 6, CZ - 5)]); g.fill();
 
-        // pins on the visible half of the drum
         g.lineCap = 'round';
         for (let i = 0; i < nPins; i++) {
           const a = pinA[i] - th, v = KY * Math.sin(a) + Math.cos(a);
@@ -368,7 +344,6 @@
         }
         g.globalAlpha = 1;
 
-        // comb plate and teeth
         const zb0 = baseZ(0), zbN = baseZ(N - 1);
         poly(g, [PX(-186, 8), PY(COMBY, 8) + 4, PX(46, 8), PY(COMBY, 8) + 4, PX(46, 8), PY(COMBY, 8), PX(-186, 8), PY(COMBY, 8)]);
         g.fillStyle = rgba(C.cream, 0.3); g.fill();
@@ -402,7 +377,6 @@
         }
         g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
 
-        // dancer on her turning platform
         g.fillStyle = rgba(C.amber, 0.6); g.fillRect(DX - 4, DY, 8, 10);
         g.beginPath(); g.ellipse(DX, DY, 26, 9, 0, 0, TAU); g.fillStyle = C.bg; g.fill(); g.fillStyle = disc; g.fill();
         g.fillStyle = C.bg;
@@ -410,7 +384,6 @@
         g.globalAlpha = 1;
         drawDancer(DX, DY - 1, 1.4, psi, 1, 1, cv * 0.9 + kick);
 
-        // crank on the side of the box
         const sa = Math.sin(gam), ca = Math.cos(gam), ex = HUBX + KX * CR * sa, ey = HUBY - CR * ca - KY * CR * sa;
         g.setLineDash([4, 6]); g.lineDashOffset = -t * 12;
         g.strokeStyle = rgba(C.cream, mode === 1 ? 0.35 : 0.14 + 0.1 * Math.max(0, Math.sin(t * 2.5)) * Math.max(0, 1 - idle / 30)); g.lineWidth = 1.2; g.stroke(crankPath);
@@ -425,7 +398,6 @@
         g.strokeStyle = rgba(C.coral, 0.85); g.lineWidth = 11; g.stroke();
         g.strokeStyle = rgba(C.cream, 0.45); g.lineWidth = 2.5; g.beginPath(); g.moveTo(ex + 3, ey - 3); g.lineTo(ex + 19, ey - 3); g.stroke();
 
-        // sparks and drifting notes
         g.globalCompositeOperation = 'lighter';
         for (let i = 0; i < NS; i++) {
           if (sl[i] <= 0) continue;
@@ -444,7 +416,6 @@
         }
         g.globalAlpha = 1;
 
-        // hint and readout
         g.font = '600 20px system-ui, sans-serif'; g.textBaseline = 'alphabetic';
         g.fillStyle = rgba(C.cream, 0.6); g.textAlign = 'left';
         g.fillText('drag around the crank, tap the teeth or dancer', 14, 28);

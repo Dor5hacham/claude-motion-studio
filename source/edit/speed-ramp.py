@@ -40,14 +40,13 @@ OUT = "../../media/edit/speed-ramp.mp4"
 FONT = fonts.drawtext_font("mono")
 
 W, H, FPS = 1280, 720, 30
-IFPS = 150                 # interpolated frame rate
-SRC_IN = 22.25             # where the decoded segment starts in the master (s)
-SRC_START = 22.30          # source time of the first output frame (s)
-SRC_DUR = 6.0              # decoded length (s)
+IFPS = 150
+SRC_IN = 22.25
+SRC_START = 22.30
+SRC_DUR = 6.0
 
-# Speed curve keys in output time (s): hold, ramp, hold, ramp, hold.
-T1, T2 = 0.24, 0.54        # 1.0x -> 0.2x
-T3, T4 = 3.54, 4.14        # 0.2x -> 2.0x
+T1, T2 = 0.24, 0.54
+T3, T4 = 3.54, 4.14
 T_END = 6.2
 V0, V1, V2 = 1.0, 0.2, 2.0
 
@@ -66,7 +65,6 @@ def speed(t):
 
 
 def ff_speed_expr():
-    # Same curve as speed(), written as an ffmpeg expression of t.
     def ss(a, b):
         x = f"clip((t-{a})/{b - a},0,1)"
         return f"({x}*{x}*(3-2*{x}))"
@@ -75,7 +73,6 @@ def ff_speed_expr():
             f"{V1}+({V2 - V1})*{ss(T3, T4)}))")
 
 
-# Source time as a function of output time (numeric integral of the speed).
 DT = 1.0 / 3000
 tt = np.arange(0, T_END + 0.2, DT)
 src_t = SRC_START + np.concatenate([[0], np.cumsum(speed(tt[:-1]) * DT)])
@@ -88,7 +85,6 @@ def S(t):
 N_OUT = int(round(T_END * FPS))
 print("source range", S(0), S(T_END), "needs <=", SRC_IN + SRC_DUR)
 
-# ---- speed graph overlay (drawn once, playhead added per frame) ----
 GX, GY, GW, GH = 1280 - 300, 720 - 128, 270, 96
 font_s = fonts.pil_font("mono", 14)
 graph = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -113,7 +109,6 @@ graph_np = np.asarray(graph).astype(np.float32)
 g_alpha = graph_np[..., 3:4] / 255.0
 g_rgb = graph_np[..., :3]
 
-# ---- decoder: crop, scale, optical-flow interpolation to 150 fps ----
 dec = subprocess.Popen([
     "ffmpeg", "-nostdin", "-v", "error", "-ss", str(SRC_IN), "-t", str(SRC_DUR), "-i", SRC,
     "-vf", "crop=1380:776:280:90,scale=1280:720:flags=lanczos,"
@@ -138,7 +133,7 @@ assert dec.stdout is not None and enc.stdin is not None
 dec_out, enc_in = dec.stdout, enc.stdin
 
 FRAME = W * H * 3
-buf = {}          # interpolated index -> frame
+buf = {}
 next_read = 0
 
 
@@ -156,7 +151,7 @@ def get(i):
 for k in range(N_OUT):
     t = k / FPS
     a = (S(t) - SRC_IN) * IFPS
-    b = (S(t + 0.5 / FPS) - SRC_IN) * IFPS        # 180-degree shutter
+    b = (S(t + 0.5 / FPS) - SRC_IN) * IFPS
     i0 = int(round(a))
     i1 = max(i0 + 1, int(round(b)))
     acc = np.zeros((H, W, 3), np.float32)
@@ -165,7 +160,6 @@ for k in range(N_OUT):
     frame = acc / (i1 - i0)
     for old in [j for j in buf if j < i0]:
         del buf[old]
-    # graph + playhead
     frame = frame * (1 - g_alpha) + g_rgb * g_alpha
     px, py = gpt(t, float(speed(t)))
     x0, x1 = int(px) - 1, int(px) + 1
@@ -177,7 +171,6 @@ for k in range(N_OUT):
     patch[disk] = (255, 90, 54)
     enc_in.write(np.clip(frame, 0, 255).astype(np.uint8).tobytes())
 
-# Drain the few spare frames so the decoder exits cleanly.
 while dec_out.read(FRAME * 8):
     pass
 dec.wait()

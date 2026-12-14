@@ -44,9 +44,9 @@ SRC = "../../media/engine/shatter.mp4"
 OUT = "../../media/edit/track-callout.mp4"
 TMP = "../../_work/track-callout"
 W, H, FPS = 1280, 720, 30
-START = (80, 230)              # ball center in the first tracked frame
-F0 = 20                        # first tracked frame (60 fps index)
-R = 26                         # template half size
+START = (80, 230)
+F0 = 20
+R = 26
 
 os.makedirs(TMP, exist_ok=True)
 slow = f"{TMP}/shatter60.mp4"
@@ -62,8 +62,7 @@ N = len(src)
 gray = [cv2.cvtColor(f, cv2.COLOR_RGB2GRAY) for f in src]
 print("decoded", N, "frames")
 
-# ---- pass 1: track the ball ----
-KEYS = [(20, (80, 230), 26, +1),          # (frame, ball center, template half size, direction)
+KEYS = [(20, (80, 230), 26, +1),
         (120, (1065, 305), 40, -1),
         (120, (1065, 305), 40, +1)]
 
@@ -104,8 +103,6 @@ for f, p, r, step in KEYS:
         seen[k] = (q, sc, r)
 fr = sorted(seen)
 print("tracked", len(fr), "frames:", fr[0], "to", fr[-1])
-# Bridge the occlusion: cubic Hermite between the last and first good frames,
-# using the velocities on both sides.
 gaps = [(a, b) for a, b in zip(fr, fr[1:]) if b - a > 1]
 track = {k: (v[0], v[2], "TRACKING") for k, v in seen.items()}
 for a, b in gaps:
@@ -123,7 +120,6 @@ for a, b in gaps:
         if track[k][2] == "TRACKING":
             track[k] = (track[k][0], track[k][1], "REACQUIRED")
 FIRST, LAST = fr[0], fr[-1]
-# Past the last match the ball is cut by the frame edge: predict it out of frame.
 q, r = track[LAST][0], track[LAST][1]
 v = track[LAST][0] - track[LAST - 1][0]
 while q[0] - r * 1.3 < W and LAST < N - 1:
@@ -138,7 +134,6 @@ if "--track" in sys.argv:
             print(f, int(q[0]), int(q[1]), r, st)
     sys.exit()
 
-# ---- pass 2: feature points for the intro (Shi-Tomasi corners + Lucas-Kanade) ----
 PTS_END = 42
 pts = cv2.goodFeaturesToTrack(gray[0], maxCorners=260, qualityLevel=0.01, minDistance=14)
 paths = [[p] for p in pts.reshape(-1, 2)]
@@ -151,7 +146,6 @@ for f in range(1, PTS_END):
         paths[i].append(p if alive[i] else paths[i][-1])
     cur = nxt
 
-# ---- pass 3: draw ----
 BOLD = fonts.pil_font("display", 34)
 LAB = fonts.pil_font("display", 24)
 SMALL = fonts.pil_font("display", 20)
@@ -194,15 +188,14 @@ enc = subprocess.Popen([
 assert enc.stdin is not None
 enc_in = enc.stdin
 
-label = None                   # smoothed label anchor (lags the ball a little)
-side = 1.0                     # +1 label right of the ball, -1 left
+label = None
+side = 1.0
 n_tracked = sum(1 for v in track.values() if v[2] in ("TRACKING", "REACQUIRED"))
 n_bridged = sum(1 for v in track.values() if v[2] == "OCCLUDED")
 for f in range(N):
     im = Image.fromarray(src[f])
     dr = ImageDraw.Draw(im, "RGBA")
 
-    # Feature points with short tails, fading out.
     fa = 1 - clamp01((f - 26) / (PTS_END - 26)) if f < PTS_END else 0
     if fa > 0:
         for i, path in enumerate(paths):
@@ -214,7 +207,6 @@ for f in range(N):
             x, y = path[f]
             dr.ellipse((x - 3, y - 3, x + 3, y + 3), fill=CYAN + (int(230 * fa),))
 
-    # Fading motion path of the tracked ball.
     hist = [k for k in range(max(FIRST, f - 70), min(f, LAST) + 1) if k in track]
     end_fade = 1 - clamp01((f - LAST - 20) / 30)
     for a, b in zip(hist, hist[1:]):
@@ -229,7 +221,6 @@ for f in range(N):
         rb = r * (1.25 + 1.6 * (1 - lock))
         brackets(dr, cx, cy, rb, col + (int(255 * lock),), dashed=(st in ("OCCLUDED", "PREDICTED")))
         dr.ellipse((cx - 3, cy - 3, cx + 3, cy + 3), fill=col)
-        # Label: offset to one side, flips sides near the right edge, eased follow.
         want = -1.0 if cx > 820 else 1.0
         side += (want - side) * 0.12
         target = np.array([cx + side * (rb + 150), cy - rb - 110])

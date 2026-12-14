@@ -40,7 +40,6 @@ def srgb(h):
     return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c)
 
 
-# ---- Sky: a flat gradient for the camera, dim gray light for the shading ----
 world = bpy.data.worlds.new("World"); sc.world = world
 world.use_nodes = True
 wn, wl = world.node_tree.nodes, world.node_tree.links.new
@@ -64,9 +63,7 @@ wl(mix.outputs[0], wn["World Output"].inputs["Surface"])
 wn.remove(wn["Background"])
 
 
-# ---- Toon materials: lighting -> Shader to RGB -> constant ramp of hand-picked colors ----
 def toon(name, bands):
-    # bands: list of (threshold, hex) from darkest to brightest
     m = bpy.data.materials.new(name); m.use_nodes = True
     nt = m.node_tree; n = nt.nodes
     n.remove(n["Principled BSDF"])
@@ -133,7 +130,6 @@ def prim(kind, name, mat, loc, parent, smooth=False, **kw):
     return ob
 
 
-# ---- Island: polar rings from the grassy dome down to a jagged rock point ----
 isle = link(bpy.data.objects.new("Island", None))
 SEG = 30
 RINGS = [(0.0, 0.42), (0.3, 0.40), (0.6, 0.30), (0.84, 0.15), (1.0, 0.0), (1.03, -0.2), (0.95, -0.34),
@@ -181,7 +177,6 @@ for p in island.data.polygons:
 
 
 def top_z(x, y):
-    # Height of the grass dome at (x, y): interpolates the ring heights by radius fraction
     a = math.atan2(y, x) % (2 * math.pi)
     rf = math.hypot(x, y) / rim(a)
     for (r0, z0), (r1, z1) in zip(RINGS, RINGS[1:]):
@@ -190,7 +185,6 @@ def top_z(x, y):
     return 0.0
 
 
-# ---- Cottage ----
 HX, HY = -0.95, 0.55
 hz = top_z(HX, HY)
 house = link(bpy.data.objects.new("House", None), isle)
@@ -209,7 +203,6 @@ for x in (-0.3,):
     prim("cube", "Window", GLOW, (x, -0.452, 0.5), house, scale=(0.22, 0.02, 0.2))
 prim("cube", "WindowSide", GLOW, (-0.602, 0.0, 0.5), house, scale=(0.02, 0.22, 0.2))
 
-# ---- Windmill: tapered tower, cone cap and four sails on a turning hub ----
 MX, MY = 1.25, -0.2
 mz = top_z(MX, MY)
 mill = link(bpy.data.objects.new("Mill", None), isle)
@@ -229,7 +222,6 @@ hub.keyframe_insert("rotation_euler", frame=1)
 hub.rotation_euler = (0, math.radians(-200), 0)
 hub.keyframe_insert("rotation_euler", frame=FRAMES)
 
-# ---- Trees: trunk plus two or three smooth foliage blobs ----
 for (tx, ty, s, mat) in [(-2.1, -0.6, 1.0, LEAF), (0.1, 1.6, 1.15, LEAF2), (-1.1, -1.55, 0.8, LEAF), (2.0, 1.0, 0.9, LEAF2), (-1.9, 1.5, 0.7, LEAF)]:
     tz = top_z(tx, ty)
     tree = link(bpy.data.objects.new("Tree", None), isle)
@@ -238,7 +230,6 @@ for (tx, ty, s, mat) in [(-2.1, -0.6, 1.0, LEAF), (0.1, 1.6, 1.15, LEAF2), (-1.1
     for (bx, by, bz, br) in [(0, 0, 0.95, 0.5), (0.25, 0.1, 0.75, 0.34), (-0.22, -0.08, 0.78, 0.32)]:
         prim("ico", "Foliage", mat, (bx, by, bz), tree, smooth=True, sub=3, scale=(br, br, br * 0.92))
 
-# ---- Pond and waterfall that spills off the rim toward the camera side ----
 RA = math.radians(-80)
 px, py = 2.0 * math.cos(RA), 2.0 * math.sin(RA)
 prim("cone", "Pond", WATER, (px, py, top_z(px, py) + 0.03), isle, seg=20, r1=0.6, r2=0.6, depth=0.04, scale=(0.8, 1.0, 1), rot=(0, 0, RA))
@@ -297,7 +288,6 @@ mp.inputs["Location"].keyframe_insert("default_value", frame=1)
 mp.inputs["Location"].default_value = (0, -5.0, 0)
 mp.inputs["Location"].keyframe_insert("default_value", frame=FRAMES)
 
-# ---- Small rocks that bob around the island ----
 rocks = []
 for i, (rx, ry, rz, rs) in enumerate([(-4.3, -0.8, -0.6, 0.45), (3.9, 1.6, 0.4, 0.35), (4.1, -1.7, -1.6, 0.55), (-3.4, 2.6, -2.2, 0.3)]):
     holder = link(bpy.data.objects.new(f"RockHolder{i}", None))
@@ -314,7 +304,6 @@ for i, (rx, ry, rz, rs) in enumerate([(-4.3, -0.8, -0.6, 0.45), (3.9, 1.6, 0.4, 
     prim("ico", f"RockGrass{i}", GRASS, (0, 0, rs * 0.3), holder, smooth=True, sub=2, scale=(rs * 0.95, rs * 0.95, rs * 0.12))
     rocks.append((holder, i))
 
-# ---- Cloud puffs: a sea of clouds below and a few drifting in front ----
 def cloud(name, loc, size, puffs, drift):
     c = link(bpy.data.objects.new(name, None))
     c.location = loc
@@ -341,8 +330,6 @@ cloud("FrontB", (7.5, -3.0, 1.8), 1.3, 5, -1.2)
 cloud("BackA", (-7.0, 8.0, 3.2), 2.0, 6, 1.0)
 cloud("BackB", (6.0, 10.0, -1.0), 2.4, 6, -0.8)
 
-# ---- Three white birds that cross the sky, flapping ----
-# Wing: a tapered, swept blade from the shoulder outward (+X), mirrored for the left side
 def wing_mesh(side):
     bm = bmesh.new()
     vs = [bm.verts.new((side * x, y, 0)) for x, y in [(0.0, 0.09), (0.3, 0.05), (0.52, -0.06), (0.46, -0.1), (0.2, -0.06), (0.0, -0.06)]]
@@ -370,7 +357,6 @@ for i, (p0, p1, ph) in enumerate([((-4.5, 12.0, 4.0), (7.5, 4.5, 3.4), 0.0), ((-
             w.rotation_euler = (0, side * (-0.3 + 0.65 * math.sin(2 * math.pi * (f / 11.0) + ph)), 0)
             w.keyframe_insert("rotation_euler", frame=f)
 
-# ---- Gentle bob for the island and the rocks ----
 for f in range(1, FRAMES + 1, 6):
     t = (f - 1) / FPS
     isle.location.z = 0.12 * math.sin(2 * math.pi * t / 4.0)
@@ -384,13 +370,11 @@ for holder, i in rocks:
         holder.rotation_euler.z = 0.15 * math.sin(2 * math.pi * t / 7 + i)
         holder.keyframe_insert("location", frame=f); holder.keyframe_insert("rotation_euler", frame=f)
 
-# ---- Light: one crisp sun, so the toon ramp gets a clean terminator and cast shadows ----
 sun_d = bpy.data.lights.new("Sun", "SUN"); sun_d.energy = 3.2; sun_d.angle = math.radians(1.5)
 sun_d.color = (1.0, 0.97, 0.92)
 sun = link(bpy.data.objects.new("Sun", sun_d))
 sun.rotation_euler = (math.radians(48), math.radians(-8), math.radians(-38))
 
-# ---- Camera: orbit around the island with a slight push in ----
 cam_d = bpy.data.cameras.new("Cam"); cam_d.lens = 38; cam_d.clip_end = 300
 cam = link(bpy.data.objects.new("Cam", cam_d))
 sc.camera = cam
@@ -419,7 +403,6 @@ for fc in fcurves(hub) + fcurves(fm.node_tree):
     for kp in fc.keyframe_points:
         kp.interpolation = "LINEAR"
 
-# ---- Line Art: one Grease Pencil object draws navy outlines for the whole scene ----
 gpd = bpy.data.grease_pencils.new("Lines")
 lines = link(bpy.data.objects.new("Lines", gpd))
 ink = bpy.data.materials.new("Ink")

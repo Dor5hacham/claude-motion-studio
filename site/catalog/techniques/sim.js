@@ -97,7 +97,6 @@
         clear(g, 0.4);
         seg2[0].x = W / 2 + Math.sin(t * 1.3) * 220 + Math.sin(t * 3.1) * 30; seg2[0].y = H / 2 + Math.sin(t * 2.1) * 110;
         for (let i = 1; i < N; i++) {
-          // spring toward a point one rest length behind the segment ahead, plus gravity, then cap the stretch
           const a = seg2[i - 1], p = seg2[i]; let dx = p.x - a.x, dy = p.y - a.y; const d = Math.hypot(dx, dy) || 1;
           const tx = a.x + dx / d * 10, ty = a.y + dy / d * 10;
           p.vx = (p.vx + (tx - p.x) * L.p.k) * L.p.damp; p.vy = (p.vy + (ty - p.y) * L.p.k + L.p.grav) * L.p.damp; p.x += p.vx; p.y += p.vy;

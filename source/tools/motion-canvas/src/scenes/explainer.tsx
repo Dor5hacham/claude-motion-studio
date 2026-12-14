@@ -35,7 +35,6 @@ import {HighlightStyle} from '@codemirror/language';
 import {tags as t} from '@lezer/highlight';
 import {parser} from '@lezer/javascript';
 
-// Palette
 const INK = '#0b0b10';
 const PANEL = '#13131b';
 const CORAL = '#ff5a36';
@@ -46,7 +45,6 @@ const CREAM = '#f4efe6';
 const MONO = 'Cascadia Mono';
 const DISPLAY = 'Bahnschrift';
 
-// Syntax colors mapped onto the reel palette.
 const style = HighlightStyle.define([
   {tag: t.keyword, color: CORAL},
   {tag: [t.function(t.variableName), t.function(t.propertyName)], color: CYAN},
@@ -73,7 +71,6 @@ const AFTER = `async function loadUsers(ids: string[]) {
   return Promise.all(ids.map(fetchUser));
 }`;
 
-// Network timeline geometry (inside the right panel)
 const TRACK_X = -110; // left edge of the time axis
 const UNIT = 100; // px per 120 ms request
 const ROW_Y = [-60, 0, 60];
@@ -154,11 +151,9 @@ export default makeScene2D(function* (view) {
     </>,
   );
 
-  // Slow ambient drift under everything.
   yield glowA().position([-380, -220], 7.5, linear);
   yield glowB().position([420, 260], 7.5, linear);
 
-  // Panels rise in.
   codePanel().opacity(0).y(85);
   netPanel().opacity(0).y(85);
   yield* all(
@@ -167,10 +162,8 @@ export default makeScene2D(function* (view) {
     delay(0.12, all(netPanel().opacity(1, 0.6, easeOutCubic), netPanel().y(45, 0.7, easeOutCubic))),
   );
 
-  // 1. Highlight the loop that awaits one request at a time.
   yield* code().selection(lines(2, 4), 0.5);
 
-  // 2. Requests run back to back: the playhead sweeps 360 ms.
   playhead().opacity(1);
   yield* all(
     head(UNIT * 3, 1.5, linear),
@@ -179,7 +172,6 @@ export default makeScene2D(function* (view) {
   );
   yield* waitFor(0.25);
 
-  // 3. Morph the code into the parallel version; reset the timeline.
   yield* all(
     code().selection(DEFAULT, 0.4),
     code().code(AFTER, 1.0, easeInOutCubic),
@@ -190,7 +182,6 @@ export default makeScene2D(function* (view) {
     ...bars.map(b => all(b.width(0, 0.4, easeInOutCubic), b.x(TRACK_X, 0.6, easeInOutCubic))),
   );
 
-  // 4. Highlight Promise.all, then all three requests fire together.
   yield* code().selection(word(2, 9, 31), 0.5);
   yield* all(
     head(UNIT, 0.6, linear),
@@ -198,7 +189,6 @@ export default makeScene2D(function* (view) {
     ...bars.map(b => b.width(UNIT - 4, 0.6, linear)),
   );
 
-  // 5. Payoff badge, then let the result breathe.
   yield* all(badge().scale(1, 0.5, easeOutBack), badge().rotation(4, 0.5, easeOutCubic));
   yield* waitFor(0.9);
   yield* all(code().selection(DEFAULT, 0.6), badge().rotation(0, 0.6));

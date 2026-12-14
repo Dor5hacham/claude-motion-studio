@@ -8,12 +8,10 @@
   const { C, seg, lerp, ease, rng } = EX;
   const W = 640, H = 360;
   const hexRGB = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-  // Colour ramp through the house palette, k in [0,1]; returns [r,g,b].
   const RAMP = [C.coral, C.amber, C.cyan, C.violet].map(hexRGB);
   const mixHex = (a, b, k) => { const p = hexRGB(a), q = hexRGB(b); return `rgb(${lerp(p[0], q[0], k) | 0},${lerp(p[1], q[1], k) | 0},${lerp(p[2], q[2], k) | 0})`; };
   const ramp = k => { const x = Math.min(0.9999, Math.max(0, k)) * (RAMP.length - 1), i = x | 0, f = x - i, a = RAMP[i], b = RAMP[i + 1]; return [lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)]; };
 
-  // Float RGB light buffer for additive trails. dot/line add light, fade(f) dims it, flush() tone-maps it into .canvas.
   function lightBuf(w, h) {
     const acc = new Float32Array(w * h * 3), cv = document.createElement('canvas'); cv.width = w; cv.height = h;
     const cg = cv.getContext('2d'), img = cg.createImageData(w, h), px = img.data;
@@ -50,7 +48,6 @@
       const vig = g.createRadialGradient(OX, OY, 40, OX, OY, 420); vig.addColorStop(0, '#15131f'); vig.addColorStop(1, '#08080c');
       const hist = new Float32Array(240); let nh = 0, simT = 0, acc = 0, cyc = -1, nextH = 0;
       const d = [0, 0, 0, 0];
-      // Angular accelerations for unit masses and arms; d receives [w1', w2'].
       const accel = (a1, a2, v1, v2) => {
         const dd = a1 - a2, s = Math.sin(dd), c = Math.cos(dd), den = 3 - Math.cos(2 * dd);
         d[0] = (-3 * GR * Math.sin(a1) - GR * Math.sin(a1 - 2 * a2) - 2 * s * (v2 * v2 + v1 * v1 * c)) / den;
@@ -102,7 +99,6 @@
         for (let b = 0; b < NB; b++) { g.fillStyle = cols[b]; g.beginPath(); for (let i = B0(b); i < B1(b); i++) { g.moveTo(tx[i] + 2.2, ty[i]); g.arc(tx[i], ty[i], 2.2, 0, 6.3); } g.fill(); }
         g.globalCompositeOperation = 'source-over'; g.globalAlpha = fade;
         g.fillStyle = C.cream; g.beginPath(); g.arc(OX, OY, 3.5, 0, 6.3); g.fill();
-        // log-scale spread graph, bottom right
         const gx = 482, gy = 300, gw = 140, gh = 44;
         g.strokeStyle = 'rgba(244,239,230,0.18)'; g.lineWidth = 1; g.beginPath(); g.moveTo(gx, gy - gh); g.lineTo(gx, gy); g.lineTo(gx + gw, gy); g.stroke();
         g.strokeStyle = C.cream; g.lineWidth = 1.5; g.beginPath();
@@ -115,7 +111,6 @@
       };
     },
   });
-  // Strange attractors: flow field f(x, y, z, out), integration step h, sim time per second, label and formula.
   const ATTR = [
     { name: 'Lorenz', h: 0.004, rate: 0.55, up: 2, eq: "x' = 10(y - x)   y' = x(28 - z) - y   z' = xy - 8z/3", f: (x, y, z, o) => { o[0] = 10 * (y - x); o[1] = x * (28 - z) - y; o[2] = x * y - 8 / 3 * z; } },
     { name: 'Aizawa', h: 0.008, rate: 1.1, up: 2, eq: "x' = (z - 0.7)x - 3.5y   y' = 3.5x + (z - 0.7)y   z' = 0.6 + 0.95z - z^3/3 - ...", f: (x, y, z, o) => { o[0] = (z - 0.7) * x - 3.5 * y; o[1] = 3.5 * x + (z - 0.7) * y; o[2] = 0.6 + 0.95 * z - z * z * z / 3 - (x * x + y * y) * (1 + 0.25 * z) + 0.1 * z * x * x * x; } },
@@ -136,7 +131,6 @@
       const px = new Float64Array(N), py = new Float64Array(N), pz = new Float64Array(N);
       const fx = new Float32Array(N), fy = new Float32Array(N), fz = new Float32Array(N), sx = new Float32Array(N), sy = new Float32Array(N);
       const pools = [];
-      // Points spread along one long trajectory, plus centre and scale that fit the attractor in a unit box.
       const pool = k => {
         if (pools[k]) return pools[k];
         const a = ATTR[k]; let x = 0.1, y = 0, z = 0.2; const pts = new Float64Array(N * 3); let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
@@ -148,7 +142,6 @@
       const ux = new Float32Array(N), uy = new Float32Array(N), uz = new Float32Array(N);
       const LUT = new Float32Array(64 * 3); for (let i = 0; i < 64; i++) { const c = ramp(0.06 + i / 63 * 0.92); LUT[i * 3] = c[0] / 255; LUT[i * 3 + 1] = c[1] / 255; LUT[i * 3 + 2] = c[2] / 255; }
       const btns = () => /** @type {HTMLElement[]} */ ([...cv.closest('article').querySelectorAll('.ctl button')]);
-      // Switches to attractor k; particles fly from where they are drawn now to points on the new shape.
       L.go = (k, user) => {
         if (!first) { fx.set(ux); fy.set(uy); fz.set(uz); t0 = last; }
         cur = k; auto = last; const P = pool(k); for (let i = 0; i < N; i++) { px[i] = P.pts[i * 3]; py[i] = P.pts[i * 3 + 1]; pz[i] = P.pts[i * 3 + 2]; }
@@ -253,7 +246,6 @@
       const GW = 80, GH = 48, head = new Int32Array(GW * GH), next = new Int32Array(MAX);
       let n = 0, cyc = -1, r = rng(1), acc = 0;
       const reset = c => { r = rng(9 + c * 31); n = 40; for (let i = 0; i < n; i++) { const a = i / n * 6.283, rr = 14 + r() * 2; x[i] = CX + Math.cos(a) * rr; y[i] = CY + Math.sin(a) * rr; } };
-      // Inserts a point between i and i+1.
       const split = i => { if (n >= MAX) return; const j = (i + 1) % n; const mx = (x[i] + x[j]) / 2, my = (y[i] + y[j]) / 2; x.copyWithin(i + 2, i + 1, n); y.copyWithin(i + 2, i + 1, n); x[i + 1] = mx; y[i + 1] = my; n++; };
       const step = () => {
         const R = L.p.rad, cs = W / GW; head.fill(-1);
@@ -315,7 +307,6 @@
       let beta = 0, gamma = 0, steps = 0, R = 0, t0 = 0, last = 0, manual = false, pi = 0;
       const art = () => cv.closest('article');
       const restart = () => { beta = L.p.beta; gamma = L.p.gamma; s.fill(beta); u.fill(beta); fz.fill(0); ft.fill(0); const c = CC * N + CC; s[c] = 1; fz[c] = 1; steps = 0; R = 0; t0 = last; };
-      // Applies preset k by moving the sliders, so the prompt text follows.
       L.snow = (k, user) => {
         pi = k; const inputs = /** @type {HTMLInputElement[]} */ ([...art().querySelectorAll('.tweakpanel input')]);
         PRE[k].forEach((v, j) => { if (inputs[j]) { inputs[j].value = String(v); inputs[j].dispatchEvent(new Event('input')); } else L.p[j ? 'gamma' : 'beta'] = v; });
@@ -340,7 +331,6 @@
         if (lt > GROW + HOLD + FADE) { if (!manual) L.snow((pi + 1) % PRE.length); else restart(); lb = L.p.beta; lg = L.p.gamma; lt = 0; }
         const target = RMAX * Math.min(1, lt / GROW); let n = 0; const tStart = performance.now();
         while (R < target && R < RMAX && n < 40 && performance.now() - tStart < 5) { step(); n++; }
-        // outside cells keep beta and act as the vapour reservoir
         for (let k = 0; k < IN.length; k++) {
           const i = IN[k], o = i * 4;
           if (fz[i]) { const nb = fz[i + 1] + fz[i - 1] + fz[i + N] + fz[i - N] + fz[i + N - 1] + fz[i - N + 1], age = nb < 6 ? 0 : Math.pow(Math.min(1, (steps - ft[i]) / Math.max(60, steps * 0.8)), 0.7), rid = 0.5 + 0.5 * Math.cos(ft[i] * 0.09); px[o] = lerp(245, 70 + 40 * rid, age); px[o + 1] = lerp(252, 150 + 40 * rid, age); px[o + 2] = lerp(255, 215 + 25 * rid, age); px[o + 3] = 255; bpx[o] = px[o]; bpx[o + 1] = px[o + 1]; bpx[o + 2] = 255; bpx[o + 3] = 255; }
@@ -372,7 +362,6 @@
       const byD = [];
       const reset = c => { r = rng(5 + c * 17); grid.fill(0); n = 1; qx[0] = CX; qy[0] = CY; par[0] = -1; dep[0] = 0; desc.fill(0); grid[CY * GW + CX] = 1; Rc = 2; maxD = 1; byD.length = 0; byD.push([0]); alive = false; };
       const launch = () => { const a = r() * 6.283, rr = Rc + 5; wx = Math.round(CX + Math.cos(a) * rr); wy = Math.round(CY + Math.sin(a) * rr); alive = true; };
-      // Walks the current walker for up to budget steps; returns true when it stuck.
       const walk = budget => {
         for (let k = 0; k < budget; k++) {
           if (!alive) launch();
@@ -404,7 +393,6 @@
           for (let i = 1; i < n; i++) { const w = Math.min(4, Math.floor(Math.log2(desc[i] + 1) / 1.6)); if (w !== wb) continue; const cc = Math.min(5, Math.floor(dep[i] / (RMAX * 1.5) * 6)); if (cc !== cb) continue; seg2(tg, i); any = true; }
           if (any) { tg.strokeStyle = cols[cb]; tg.lineWidth = WID[wb]; tg.stroke(); }
         }
-        // light pulses running out along the tree
         tg.globalCompositeOperation = 'lighter'; tg.strokeStyle = '#fff6e6'; tg.lineCap = 'round';
         for (let k = 0; k < 3; k++) {
           const pt = lt - k * 1.4 - 0.6 - Math.floor((lt - 0.6) / 4.2) * 4.2; if (pt < 0) continue;
@@ -556,7 +544,6 @@ vec3 c=.5*(run(q+e)+run(q-e));float vg=1.-.35*dot(q/3.2,q/3.2);o=vec4(c*vg,1);}`
       for (let i = 0; i < N; i++) { fx[i] = 20 + r() * 600; fy[i] = 70 + Math.pow(r(), 0.7) * 230; om[i] = 0.92 + r() * 0.16; ns[i] = r() * 100; }
       const sprite = document.createElement('canvas'); sprite.width = sprite.height = 48; const sg = sprite.getContext('2d');
       const gr = sg.createRadialGradient(24, 24, 0, 24, 24, 24); gr.addColorStop(0, 'rgba(255,255,235,1)'); gr.addColorStop(0.07, 'rgba(240,255,170,1)'); gr.addColorStop(0.16, 'rgba(200,250,110,0.45)'); gr.addColorStop(0.45, 'rgba(150,230,80,0.12)'); gr.addColorStop(1, 'rgba(120,200,60,0)'); sg.fillStyle = gr; sg.fillRect(0, 0, 48, 48);
-      // grass silhouettes: one layer behind the fireflies and one in front
       const layer = (seed, base, hgt, col, n) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const q = c.getContext('2d'), rr = rng(seed); q.fillStyle = col; q.strokeStyle = col; q.lineCap = 'round';
         q.beginPath(); q.moveTo(0, H); for (let x = 0; x <= W; x += 16) q.lineTo(x, base + Math.sin(x * 0.012 + seed) * 8); q.lineTo(W, H); q.fill();
         for (let k = 0; k < n; k++) { const x = rr() * W, h = hgt * (0.4 + rr()), bend = (rr() - 0.5) * 40; q.lineWidth = 1 + rr() * 2.2; q.beginPath(); q.moveTo(x, base + 6); q.quadraticCurveTo(x + bend * 0.3, base - h * 0.6, x + bend, base - h); q.stroke(); }
@@ -588,7 +575,6 @@ vec3 c=.5*(run(q+e)+run(q-e));float vg=1.-.35*dot(q/3.2,q/3.2);o=vec4(c*vg,1);}`
         g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
         g.drawImage(front, 0, 0);
         g.fillStyle = `rgba(170,230,100,${0.05 * amb})`; g.fillRect(0, 280, W, 80);
-        // flashes per frame, newest on the right
         const bx = 400, by = 348, bw = 220; g.fillStyle = 'rgba(200,255,140,0.7)';
         for (let k = 0; k < hist.length; k++) { const v = hist[(hi + 1 + k) % hist.length]; if (v) { const h = Math.min(28, 1 + Math.sqrt(v) * 1.8); g.fillRect(bx + k / hist.length * bw, by - h, 1.2, h); } }
         g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '500 11px Cascadia Mono, Consolas'; g.fillText('flashes', bx - 58, by); g.fillText(`t ${lt.toFixed(1)} s`, 18, by); g.globalAlpha = 1;
@@ -611,7 +597,6 @@ vec3 c=.5*(run(q+e)+run(q-e));float vg=1.-.35*dot(q/3.2,q/3.2);o=vec4(c*vg,1);}`
       const pk = c => 0xff000000 | (Math.round(c[2]) << 16) | (Math.round(c[1]) << 8) | Math.round(c[0]);
       for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) { const k = (x / SW) * 0.7 + (y / SH) * 0.3; UP[y * SW + x] = pk(mix3(hexRGB(C.coral), hexRGB(C.amber), k)); DN[y * SW + x] = pk(mix3([44, 30, 104], [16, 20, 52], k)); }
       const pr = new Float32Array(20); let lastT = -1, lastH = 99, mag = 0, acc = 0;
-      // Probability table for accepting a flip, indexed by the neighbour sum (-4..4) and spin.
       const table = (T, h) => { for (let s0 = 0; s0 < 2; s0++) for (let k = -4; k <= 4; k += 2) { const s2 = s0 ? 1 : -1, dE = 2 * s2 * (k + h); pr[s0 * 10 + k + 4] = dE <= 0 ? 1 : Math.exp(-dE / T); } };
       const sweep = () => {
         for (let par = 0; par < 2; par++) for (let y = 0; y < SH; y++) {
@@ -628,7 +613,6 @@ vec3 c=.5*(run(q+e)+run(q-e));float vg=1.-.35*dot(q/3.2,q/3.2);o=vec4(c*vg,1);}`
         mag = lerp(mag, m / sp.length, 0.2);
         og.putImageData(img, 0, 0);
         g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.filter = 'blur(0.7px)'; g.drawImage(oc, -2, -2, W + 4, H + 4); g.filter = 'none';
-        // thermometer: 1 to 4.2, critical mark at 2.27
         const tx = 22, ty0 = 70, ty1 = 276, ty = v => lerp(ty1, ty0, (v - 1) / 3.2);
         g.fillStyle = 'rgba(10,10,18,0.86)'; g.beginPath(); g.roundRect(10, 26, 108, 300, 10); g.fill();
         g.fillStyle = 'rgba(244,239,230,0.15)'; g.fillRect(tx, ty0, 6, ty1 - ty0);
@@ -728,7 +712,6 @@ vec3 c=.5*(run(q+e)+run(q-e));float vg=1.-.35*dot(q/3.2,q/3.2);o=vec4(c*vg,1);}`
       for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const d = Math.hypot(a, b); if (d <= 2.2) { BO.push(a * MW + b); BWt.push(2.3 - d); bs += 2.3 - d; } }
       const BW = BWt.map(w => w / bs);
       const add = (x, y, v) => { const xi = x | 0, yi = y | 0, fx = x - xi, fy = y - yi, i = yi * MW + xi; hm[i] += v * (1 - fx) * (1 - fy); hm[i + 1] += v * fx * (1 - fy); hm[i + MW] += v * (1 - fx) * fy; hm[i + MW + 1] += v * fx * fy; };
-      // One droplet from a random spot, walking up to 40 cells downhill; erosion uses a radius-2 brush.
       const drop = () => {
         let x = 3 + r() * (MW - 8), y = 3 + r() * (MH - 8), dx = 0, dy = 0, sp = 1, wat = 1, sed = 0; const inert = L.p.inertia;
         for (let k = 0; k < 40; k++) {
@@ -774,7 +757,6 @@ vec3 c=.5*(run(q+e)+run(q-e));float vg=1.-.35*dot(q/3.2,q/3.2);o=vec4(c*vg,1);}`
       const ax = new Float32Array(NA), ay = new Float32Array(NA), alive = new Uint8Array(NA), nx = new Float32Array(MAXN), ny = new Float32Array(MAXN), par = new Int32Array(MAXN), desc = new Int32Array(MAXN);
       const sx = new Float32Array(MAXN), sy = new Float32Array(MAXN), cnt = new Int32Array(MAXN), head = new Int32Array(GW * GH), nxt = new Int32Array(MAXN);
       let n = 0, cyc = -1, acc = 0, outline = [], r = rng(1), shape = { len: 540, wid: 0.36, tilt: 0 };
-      // Leaf half-width along the midrib, u in [0,1] from stem to tip.
       const half = u => shape.len * shape.wid * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.75)), 1.1);
       const BX = 60, BY = H / 2;
       const toXY = (u, v) => { const x = BX + u * shape.len, y = BY + v + Math.sin(u * 3.1) * 14 * shape.tilt; return [x, y]; };
@@ -832,7 +814,6 @@ vec3 c=.5*(run(q+e)+run(q-e));float vg=1.-.35*dot(q/3.2,q/3.2);o=vec4(c*vg,1);}`
       const NP = 720, ex = new Float32Array(NP + 1), ey = new Float32Array(NP + 1), el = new Float32Array(NP + 1);
       for (let i = 0; i <= NP; i++) { const a = i / NP * 6.2832 - Math.PI / 2; ex[i] = CX + Math.cos(a) * RX; ey[i] = CY + Math.sin(a) * RY; if (i) el[i] = el[i - 1] + Math.hypot(ex[i] - ex[i - 1], ey[i] - ey[i - 1]); }
       const tot = el[NP], pt = [0, 0, 0];
-      // Point and heading on the ellipse at fraction f of its length.
       const at = f => { const d = ((f % 1) + 1) % 1 * tot; let lo = 0, hi = NP; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (el[m] < d) lo = m; else hi = m; } const k = (d - el[lo]) / (el[hi] - el[lo] || 1); pt[0] = lerp(ex[lo], ex[hi], k); pt[1] = lerp(ey[lo], ey[hi], k); pt[2] = Math.atan2(ey[hi] - ey[lo], ex[hi] - ex[lo]); return pt; };
       const N = L.p.cars, pos = new Float64Array(N), vel = new Float64Array(N), acc = new Float64Array(N); const r = rng(5);
       const reset = () => { const g0 = LEN / N - CL, v0 = V0 / 2 * (Math.tanh((g0 - 8) / 3) + Math.tanh(8 / 3)); for (let i = 0; i < N; i++) { pos[i] = i / N * LEN + (r() - 0.5) * 0.3; vel[i] = v0; } };
@@ -851,7 +832,6 @@ vec3 c=.5*(run(q+e)+run(q-e));float vg=1.-.35*dot(q/3.2,q/3.2);o=vec4(c*vg,1);}`
           if (!braked && lt > 3) { braked = true; vel[0] *= 0.35; }
           for (let i = 0; i < N; i++) { vel[i] = Math.max(0, vel[i] + acc[i] * h); pos[i] += vel[i] * h; if (pos[i] >= LEN) pos[i] -= LEN; }
         }
-        // space-time chart: newest row on top, one row about every 1/12 s
         rowAcc += dt; if (rowAcc > 1 / 12) { rowAcc = 0; sg.drawImage(sc, 0, 1); sg.fillStyle = '#0d0e18'; sg.fillRect(0, 0, SW, 1); for (let i = 0; i < N; i++) { sg.fillStyle = spdCol(vel[i]); sg.fillRect((pos[i] / LEN) * SW - 1, 0, 3, 1); } }
         g.fillStyle = '#0a0a12'; g.fillRect(0, 0, W, H);
         g.strokeStyle = '#1e1f2e'; g.lineWidth = 26; g.beginPath(); g.ellipse(CX, CY, RX, RY, 0, 0, 6.3); g.stroke();
@@ -880,7 +860,6 @@ vec3 c=.5*(run(q+e)+run(q-e));float vg=1.-.35*dot(q/3.2,q/3.2);o=vec4(c*vg,1);}`
       const pk = h => { const c = hexRGB(h); return 0xff000000 | (c[2] << 16) | (c[1] << 8) | c[0]; };
       const COLS = [pk(C.amber), pk(C.coral), pk(C.violet), pk('#211b4a')], HOT = pk('#ffffff');
       const push = i => { touched[i] = 1; if (sp < stack.length) stack[sp++] = i; };
-      // Topples unstable cells until the pile is stable or the time budget runs out.
       const relax = budget => {
         const t0 = performance.now(); let k = 0;
         while (sp > 0) {
@@ -1052,7 +1031,6 @@ vec3 c=.5*(run(q+e)+run(q-e));float vg=1.-.35*dot(q/3.2,q/3.2);o=vec4(c*vg,1);}`
         for (const [rv, lab] of /** @type {[number, string][]} */ ([[3, '3'], [3.449, '3.45'], [3.5699, 'chaos 3.57'], [3.8284, 'period 3']])) { const X = DX + (rv - R0) / (R1 - R0) * DW; g.fillRect(X, DY + DH, 1, 5); g.fillText(lab, X - 6, DY + DH + 16); }
         const r = R0 + col / DW * (R1 - R0);
         if (col < DW) { const X = DX + col, X0 = Math.max(DX, X - 30); const lg = g.createLinearGradient(X - 30, 0, X, 0); lg.addColorStop(0, 'rgba(43,196,230,0)'); lg.addColorStop(1, 'rgba(43,196,230,0.35)'); g.fillStyle = lg; g.fillRect(X0, DY, X - X0, DH); g.fillStyle = C.cyan; g.fillRect(X, DY, 1.5, DH); }
-        // cobweb for the current r
         const sx = v => CX0 + v * CS, sy = v => CY0 + CS - v * CS;
         g.strokeStyle = 'rgba(244,239,230,0.2)'; g.strokeRect(CX0 - 0.5, CY0 - 0.5, CS + 1, CS + 1); g.beginPath(); g.moveTo(sx(0), sy(0)); g.lineTo(sx(1), sy(1)); g.stroke();
         g.strokeStyle = C.amber; g.lineWidth = 1.5; g.beginPath(); for (let k = 0; k <= 40; k++) { const v = k / 40; k ? g.lineTo(sx(v), sy(r * v * (1 - v))) : g.moveTo(sx(v), sy(0)); } g.stroke();

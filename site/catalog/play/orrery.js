@@ -6,12 +6,10 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360, TAU = Math.PI * 2;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const wrap = a => { a = (a + Math.PI) % TAU; if (a < 0) a += TAU; return a - Math.PI; };
-  /** Angle of gear 2 that meshes with gear 1 (teeth n1, angle a1) along direction phi. */
   const mesh = (phi, a1, n1, n2) => phi + Math.PI + (phi - a1) * n1 / n2 - Math.PI / n2;
-  /** Traces a spur gear outline: n teeth, module m, angle a. */
   const gearPath = (g, x, y, n, m, a) => {
     const r = m * n / 2, ra = r + m, rr = r - m * 1.1, pa = TAU / n;
     g.beginPath();
@@ -24,7 +22,6 @@
     }
     g.closePath();
   };
-  /** Draws a see-through brass wheel: tooth outline, rim, spokes and hub. */
   const wheel = (g, x, y, n, m, a, col, spokes) => {
     const r = m * n / 2;
     gearPath(g, x, y, n, m, a);
@@ -60,7 +57,6 @@
       const NS = 48, NI = 20, MS = 2.4;
       const NA = 58, NB = 58, NC = 56, ND = 58, MM = 1.6, MC = MM * (NA + NB) / (NC + ND);
       const NR = 366, MR = 2 * (DOME - 4) / NR, NQ = 14;
-      // Fixed shaft positions.
       const phiI = 0.5, IX = OX + Math.cos(phiI) * (NS + NI) * MS / 2, IY = OY + Math.sin(phiI) * (NS + NI) * MS / 2;
       const phiL = 2.78, LX = OX + Math.cos(phiL) * (NA + NB) * MM / 2, LY = OY + Math.sin(phiL) * (NA + NB) * MM / 2;
       const phiQ = Math.PI, QX = OX + Math.cos(phiQ) * (NR + NQ) * MR / 2, QY = OY + Math.sin(phiQ) * (NR + NQ) * MR / 2;
@@ -71,7 +67,6 @@
       const S0 = S;
       const moonOff = 1.1;
       L.flick = () => { vel = 30; };
-      // Crank pinion centre depends on its tooth count.
       const pinPos = () => { const np = L.p.pinion | 0, d = (NI + np) * MS / 2; return [IX + d, IY, np]; };
       stage.addEventListener('pointerdown', e => {
         const [x, y] = at(stage, e); mx = x; my = y;
@@ -100,7 +95,6 @@
           S += vel * d / ratio;
         }
         vel = Math.max(-60, Math.min(60, vel));
-        // Gear angles from the exact mesh relation.
         const aS = S;
         const aI = mesh(phiI, aS, NS, NI);
         const aP = mesh(0, aI, NI, NP);
@@ -110,7 +104,6 @@
         const ringA = S * NR / (NR - 1);
         const aQ = mesh(Math.PI, ringA, NR, NQ);
         const alt = -Math.sin(sunA), day = Math.max(0, Math.min(1, (alt + 0.12) / 0.4));
-        // Background and sky dome.
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.save();
         g.beginPath(); g.arc(OX, OY, DOME, Math.PI, TAU); g.closePath(); g.clip();
@@ -122,7 +115,6 @@
           gr.addColorStop(0, C.coral); gr.addColorStop(1, 'rgba(255,90,54,0)');
           g.globalAlpha = dusk; g.fillStyle = gr; g.fillRect(0, 0, W, OY);
         }
-        // Stars ride the 366 tooth ring.
         const ns = L.p.stars | 0, night = 1 - day;
         g.fillStyle = C.cream;
         for (let i = 0; i < ns; i++) {
@@ -131,7 +123,6 @@
           g.globalAlpha = night * (0.45 + 0.4 * Math.sin(time * 3 + sp[i]));
           g.fillRect(x - ss[i] / 2, y - ss[i] / 2, ss[i], ss[i]);
         }
-        // Arms, sun and moon.
         const sx = OX + Math.cos(sunA) * 176, sy = OY + Math.sin(sunA) * 176;
         const mxp = OX + Math.cos(moonA) * 132, myp = OY + Math.sin(moonA) * 132;
         g.globalAlpha = 0.85; g.lineCap = 'round';
@@ -142,7 +133,6 @@
         g.strokeStyle = C.coral; g.lineWidth = 2; g.beginPath();
         for (let k = 0; k < 12; k++) { const b = k * TAU / 12 + time * 0.6; g.moveTo(sx + Math.cos(b) * 21, sy + Math.sin(b) * 21); g.lineTo(sx + Math.cos(b) * 26, sy + Math.sin(b) * 26); }
         g.stroke();
-        // Moon phase: lit half faces the sun, terminator is an ellipse.
         const psi = ((sunA - moonA) % TAU + TAU) % TAU, cp = Math.cos(psi), MRAD = 13;
         g.save(); g.translate(mxp, myp); g.rotate(Math.atan2(sy - myp, sx - mxp));
         g.fillStyle = C.bg; g.beginPath(); g.arc(0, 0, MRAD, 0, TAU); g.fill();
@@ -151,13 +141,11 @@
         g.strokeStyle = C.cream; g.globalAlpha = 0.5; g.lineWidth = 1; g.beginPath(); g.arc(0, 0, MRAD, 0, TAU); g.stroke();
         g.restore();
         g.restore();
-        // Star ring rim with 366 teeth and its pinion.
         g.save();
         g.beginPath(); g.rect(0, 0, W, OY + 1); g.clip();
         gearPath(g, OX, OY, NR, MR, ringA);
         g.strokeStyle = C.amber; g.globalAlpha = 0.7; g.lineWidth = 1; g.stroke();
         g.restore();
-        // Mechanism bay under the horizon.
         g.save();
         g.beginPath(); g.rect(0, OY, W, H - OY); g.clip();
         g.globalAlpha = 0.5; g.fillStyle = C.navy; g.fillRect(0, OY, W, H - OY);
@@ -173,15 +161,12 @@
         wheel(g, IX, IY, NI, MS, aI, C.amber, 4);
         wheel(g, PX, PY, NP, MS, aP, C.coral, 0);
         g.restore();
-        // Horizon plate.
         g.fillStyle = C.amber; g.globalAlpha = 0.9; g.fillRect(OX - DOME - 30, OY - 2, (DOME + 30) * 2, 4); g.globalAlpha = 1;
-        // Crank arm and handle.
         const HR = 46, hx = PX + Math.cos(aP) * HR, hy = PY + Math.sin(aP) * HR;
         g.strokeStyle = C.coral; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(PX, PY); g.lineTo(hx, hy); g.stroke();
         g.fillStyle = mode === 1 ? C.cream : C.amber; g.beginPath(); g.arc(hx, hy, 11, 0, TAU); g.fill();
         g.strokeStyle = C.coral; g.lineWidth = 3; g.stroke();
         g.fillStyle = C.coral; g.beginPath(); g.arc(PX, PY, 5, 0, TAU); g.fill();
-        // Day and night dial.
         const DX = 62, DY = 70, DR = 40;
         g.fillStyle = C.navy; g.beginPath(); g.arc(DX, DY, DR, 0, TAU); g.fill();
         g.fillStyle = C.amber; g.globalAlpha = 0.35; g.beginPath(); g.arc(DX, DY, DR, Math.PI, TAU); g.closePath(); g.fill();
@@ -193,7 +178,6 @@
         const hrs = (((sunA + Math.PI / 2) / TAU * 24 + 12) % 24 + 24) % 24, hh = Math.floor(hrs), mm = Math.floor((hrs - hh) * 60);
         g.fillStyle = C.cream; g.font = '17px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'top';
         g.fillText((hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm, DX, DY + DR + 6);
-        // Readout and hint.
         const dayN = Math.floor((S - S0) / TAU) + 1, age = Math.floor(psi / TAU * 29);
         g.textAlign = 'right'; g.globalAlpha = 0.85; g.font = '17px system-ui, sans-serif';
         g.fillText('day ' + dayN, W - 14, 14);

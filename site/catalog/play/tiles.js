@@ -6,7 +6,6 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Stage pixel position of a pointer event. */
   const pos = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.font = '600 16px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = C.cream; g.globalAlpha = 0.55; g.fillText(s, 12, H - 12); g.globalAlpha = 1; };
 
@@ -203,7 +202,6 @@
       const up = () => { drag = -1; };
       stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
       const tile = (ox, oy) => {
-        // edge A: O -> O+a, edge B: O+a -> O+a+b, then A and B again, moved across and reversed
         g.beginPath(); g.moveTo(ox, oy);
         g.bezierCurveTo(ox + cA[0], oy + cA[1], ox + ax - cA[0], oy - cA[1], ox + ax, oy);
         g.bezierCurveTo(ox + ax + cB[0], oy + cB[1], ox + ax + bx - cB[0], oy + by - cB[1], ox + ax + bx, oy + by);
@@ -233,7 +231,6 @@
             g.globalAlpha = 1; g.strokeStyle = C.bg; g.lineWidth = 2.5; g.stroke();
           }
         }
-        // the edited tile and its handles
         tile(ocx, ocy); g.strokeStyle = C.cream; g.lineWidth = 2; g.stroke();
         g.strokeStyle = 'rgba(255,176,32,0.6)'; g.lineWidth = 1; g.setLineDash([4, 4]);
         g.beginPath(); g.moveTo(ocx, ocy); g.lineTo(ocx + cA[0], ocy + cA[1]); g.moveTo(ocx + ax, ocy); g.lineTo(ocx + ax + cB[0], ocy + cB[1]); g.stroke(); g.setLineDash([]);

@@ -8,14 +8,8 @@
   const { C } = EX;
   const W = 640, H = 360, TAU = Math.PI * 2;
   const hex = s => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
-  // Color at x in [0,1] along a list of hex stops, as [r,g,b].
   const ramp = (stops, x) => { const n = stops.length - 1, k = Math.min(n - 1, Math.floor(x * n)), f = x * n - k, a = hex(stops[k]), b = hex(stops[k + 1]); return a.map((v, i) => Math.round(v + (b[i] - v) * f)); };
 
-  // Audio clock for one card. start() (call it from a click) makes the AudioContext, a compressor, a small
-  // reverb and an analyser; then every 25 ms it calls queue(A, from, to) to schedule the notes whose musical
-  // time falls in [from, to), using A.at(T) to turn musical time into audio time. A.time(t) is the musical
-  // time the listener hears right now, or the card time t while silent. The context is suspended while the
-  // card is paused or scrolled away, so picture and sound never drift apart.
   function clock(L, queue, wet = 0.25) {
     let timer = 0, t0 = 0, done = 0;
     const A = {
@@ -35,24 +29,20 @@
           if (!A.ac) return;
           if (!L.vis || L.paused) { if (ac.state === 'running') ac.suspend(); return; }
           if (ac.state === 'suspended') ac.resume();
-          // the musical clock takes over from the card time only once the audio device really runs
           if (!A.live) { if (ac.state !== 'running' || ac.currentTime === 0) return; t0 = ac.currentTime - L.t; done = L.t + 0.03; A.live = true; }
           const now = ac.currentTime - t0, to = now + 0.15; if (done < now) done = now;
           if (to > done) { queue(A, done, to); done = to; }
         }, 25);
       },
-      // keep: hand the current musical time back to the card so the silent picture carries on from it.
       stop(keep) { if (!A.ac) return; if (keep) L.t = A.time(L.t); clearInterval(timer); A.ac.close(); A.ac = null; A.live = false; },
     };
     if (L.state && L.state.kill) L.state.kill();
     L.state = { play: () => A.start(), stop: () => A.stop(true), kill: () => A.stop(false) };
     return A;
   }
-  // A fresh array per card: core.js rewraps each control's fn in place, so cards must not share one.
   const soundControls = () => [{ label: 'Play sound', group: false, fn: L => L.state.play() }, { label: 'Stop', group: false, fn: L => L.state.stop() }];
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 
-  // A struck note at musical time T: sine fundamental plus a quieter partial at ratio x f, exponential decay.
   function strike(A, T, f, vol, dec, pan = 0, ratio = 4, pv = 0.25) {
     const ac = A.ac, t = Math.max(ac.currentTime, A.at(T)), g = ac.createGain(), p = ac.createStereoPanner();
     p.pan.value = pan; g.connect(p); p.connect(A.out);
@@ -63,7 +53,6 @@
     });
   }
 
-  // ---------- 1. Polyrhythm arcs ----------
   const PENTA = [0, 2, 4, 7, 9];
   EX.add({
     cat: 'audio', id: 'au2-polyrhythm', title: 'Polyrhythm arcs', aka: 'polyrhythm visualizer, realignment, pendulum music, phase music', tool: 'Web Audio API (scheduled oscillators) + Canvas 2D', runs: 'CPU',
@@ -103,7 +92,6 @@
         for (let i = n - 1; i >= 0; i--) {
           const r = rad(i, n), m = 2 * (MAXN - i), um = u * m, k = Math.floor(um), since = (um - k) * P / m, fl = Math.exp(-since * 5), col = cols[i];
           g.strokeStyle = `rgba(${col},${0.13 + 0.55 * fl})`; g.lineWidth = 1.2 + 1.6 * fl; g.beginPath(); g.arc(cx, by, r, Math.PI, TAU); g.stroke();
-          // end keys: the one just hit lights up
           for (const s of [-1, 1]) { const hit = (k % 2 ? 1 : -1) === s ? fl : 0; g.fillStyle = `rgba(${col},${0.25 + 0.75 * hit})`; g.fillRect(cx + s * r - 4, by + 3, 8, 4 + 6 * hit); }
           const q = (u * (MAXN - i)) % 1 * 2, dir = q < 1 ? 1 : -1, th = q < 1 ? Math.PI + q * Math.PI : TAU - (q - 1) * Math.PI;
           for (let s = 0; s < 4; s++) {
@@ -123,7 +111,6 @@
     },
   });
 
-  // Shared drum and synth voices for the scored cards. Each plays at musical time T through A.out.
   const noiseOf = A => { if (!A.nb) { const ac = A.ac, b = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; A.nb = b; } return A.nb; };
   const env = (gn, t, a, peak, d) => { gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(peak, t + a); gn.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
   const V = {
@@ -136,7 +123,6 @@
     },
   };
 
-  // ---------- 2. Spectrum terrain ----------
   const BPM2 = 100, ST2 = 60 / BPM2 / 4, CH2 = [[57, 60, 64], [53, 57, 60], [55, 60, 64], [55, 59, 62]], ROOT2 = [33, 29, 36, 31];
   const BASS2 = [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0], ARP2 = [0, 1, 2, 3, 4, 5, 4, 2];
   const arpNote = (bar, st) => { const c = CH2[bar], k = ARP2[st % 8]; return c[k % 3] + 12 * (1 + Math.floor(k / 3)); };
@@ -168,7 +154,6 @@
         }
       }, 0.18);
       const add = (row, f, amp, w) => { const c = pos(f); for (let i = 0; i < NX; i++) { const d = (i / (NX - 1) - c) / w; if (d > -3 && d < 3) row[i] += amp * Math.exp(-d * d); } };
-      // Stand-in spectrum read straight from the score: what the analyser would show at musical time T.
       function score(row, T) {
         row.fill(0); const k0 = Math.floor(T / ST2);
         for (let k = k0; k > k0 - 18 && k >= 0; k--) {
@@ -216,7 +201,6 @@
     },
   });
 
-  // ---------- 3. Karaoke ----------
   const BEAT3 = 60 / 96, LOOPB3 = 32;
   const LYR3 = ['Sound |and |pic|ture |keep |one |time', 'Ev|ery |word |lands |on |its |note', 'Watch |the |ball |and |sing |a|long', 'One |clock |drives |the |whole |song'];
   const DUR3 = [[1, .5, .5, 1, 1, 1, 2], [.5, .5, 1, 1, .5, .5, 2.5], [1, .5, .5, 1, 1, 1, 2], [1, 1, 1, .5, .5, 3]];
@@ -224,7 +208,6 @@
   const VOW3 = ['aaieioa', 'eieaoio', 'oeoaiao', 'ooaeoo'];
   const FORM3 = { a: [800, 1200, 2500], e: [500, 1850, 2500], i: [320, 2300, 3000], o: [480, 850, 2400], u: [350, 750, 2300] };
   const CH3 = [[48, 52, 55], [45, 48, 52], [41, 45, 48], [43, 47, 50], [41, 45, 48], [48, 52, 55], [43, 47, 50], [48, 52, 55]];
-  // One loop of notes in beats: { l: line, j: syllable, s: start, d: length, m: MIDI pitch, v: vowel }.
   const NOTES3 = [];
   LYR3.forEach((ln, l) => { let s = l * 8; ln.split('|').forEach((txt, j) => { NOTES3.push({ l, j, txt, s, d: DUR3[l][j], m: MID3[l][j], v: VOW3[l][j] }); s += DUR3[l][j]; }); });
   const NN3 = NOTES3.length;
@@ -241,7 +224,6 @@
     setup(cv, L) {
       const g = cv.getContext('2d'), PX = 200, YL = 290, LH = 44, FONT = '600 32px Bahnschrift, Segoe UI', lay = [];
       g.font = FONT;
-      // Layout: x and width of each syllable, every line centered.
       LYR3.forEach((ln, l) => {
         const parts = ln.split('|'), ws = parts.map(p => g.measureText(p).width), tot = ws.reduce((a, b) => a + b, 0); let x = W / 2 - tot / 2;
         lay[l] = parts.map((p, j) => { const o = { x, w: g.measureText(p.trimEnd()).width, txt: p.trimEnd(), q: NOTES3.find(q => q.l === l && q.j === j) }; x += ws[j]; return o; });
@@ -250,7 +232,6 @@
       const noteAt = b => { const k = Math.floor(b / LOOPB3), r = b - k * LOOPB3; let i = NN3 - 1; while (i > 0 && NOTES3[i].s > r) i--; return k * NN3 + i; };
       const lineStart = gl => Math.floor(gl / 4) * LOOPB3 + (gl % 4) * 8;
       const lineEnd = gl => { const l = gl % 4, ln = lay[l], q = ln[ln.length - 1].q; return Math.floor(gl / 4) * LOOPB3 + q.s + q.d; };
-      // Sung pitch (MIDI, fractional) at beat b with glide and delayed vibrato; NaN between notes.
       const pitchAt = b => {
         const n = noteAt(b), { q, s } = nAbs(n); if (b >= s + q.d - 0.1) return NaN;
         const p = nAbs(n - 1), from = p.s + p.q.d > s - 0.05 ? p.q.m : q.m - 0.7, sec = (b - s) * BEAT3;
@@ -282,7 +263,6 @@
       return (t) => {
         const T = A.time(t), b = T / BEAT3, n = noteAt(b), cur = nAbs(n), nxt = nAbs(n + 1), pps = 380 / L.p.lead;
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // pitch lane
         g.fillStyle = 'rgba(29,27,58,0.45)'; g.beginPath(); g.roundRect(14, 30, W - 28, 172, 10); g.fill();
         g.font = '500 10px Cascadia Mono, Consolas'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
         for (const [m, nm] of /** @type {[number, string][]} */ ([[60, 'C4'], [64, 'E4'], [67, 'G4'], [72, 'C5']])) { g.fillStyle = 'rgba(244,239,230,0.07)'; g.fillRect(44, ym(m), W - 72, 1); g.fillStyle = 'rgba(244,239,230,0.35)'; g.fillText(nm, 22, ym(m) + 3); }
@@ -303,7 +283,6 @@
         g.fillStyle = 'rgba(244,239,230,0.25)'; g.fillRect(PX - 1, 34, 2, 164);
         const pn = pitchAt(b), since = (b - cur.s) * BEAT3;
         if (!isNaN(pn)) { const y = ym(pn); g.fillStyle = 'rgba(255,176,32,0.25)'; g.beginPath(); g.arc(PX, y, 9 + 8 * Math.exp(-since * 10), 0, TAU); g.fill(); g.fillStyle = C.cream; g.beginPath(); g.arc(PX, y, 4, 0, TAU); g.fill(); }
-        // lyric lines: S is the scroll position, it moves only during the rest between two lines
         const gl0 = cur.gl, le = lineEnd(gl0), ls = lineStart(gl0 + 1), pr = Math.min(1, Math.max(0, (b - le) / (ls - le))), S = gl0 + EX.ease.inOut(pr);
         const lineY = gl => YL + (gl - S) * LH, lineA = gl => { const d = gl - S; return d < 0 ? Math.max(0, 1 + d * 1.6) : d <= 1 ? 1 - 0.62 * d : Math.max(0, 0.38 * (2 - d)); };
         g.font = FONT;
@@ -317,7 +296,6 @@
           }
           g.globalAlpha = 1;
         }
-        // ball: rests on the sung syllable, then hops so it lands exactly on the next note start
         const p0 = lay[cur.q.l][cur.q.j], p1 = lay[nxt.q.l][nxt.q.j], x0 = p0.x + p0.w / 2, x1 = p1.x + p1.w / 2, y0 = YL - 36, y1 = y0;
         const gap = (nxt.s - cur.s) * BEAT3, hop = Math.min(gap, 0.62), u = Math.min(1, Math.max(0, ((b - cur.s) * BEAT3 - (gap - hop)) / hop));
         const bx = x0 + (x1 - x0) * u, by = y0 + (y1 - y0) * u - Math.min(34, 16 + Math.abs(x1 - x0) * 0.16) * L.p.hop * 4 * u * (1 - u), sq = Math.exp(-since * 14);
@@ -329,9 +307,7 @@
     },
   });
 
-  // ---------- 4. Sound of sorting ----------
   const N4 = 48;
-  // Each sort works on a copy and logs every step as [kind, i, j, pitch value]: kind 0 compare, 1 swap, 2 write (j holds the value).
   const SORTS4 = /** @type {[string, (a: number[]) => number[][]][]} */ ([
     ['Insertion sort', a => { const o = []; for (let i = 1; i < a.length; i++) for (let j = i; j > 0; j--) { o.push([0, j - 1, j, a[j]]); if (a[j - 1] <= a[j]) break; [a[j - 1], a[j]] = [a[j], a[j - 1]]; o.push([1, j - 1, j, a[j - 1]]); } return o; }],
     ['Quicksort', a => {
@@ -373,7 +349,6 @@
       const g = cv.getContext('2d'), NA = SORTS4.length, SW = 2 * N4, HOLD = 260, r = EX.rng(11);
       const pitch = v => 150 * Math.pow(2000 / 150, (v - 1) / (N4 - 1));
       const cols = []; for (let v = 1; v <= N4; v++) cols.push(`rgb(${ramp([C.coral, C.amber, C.cyan, C.violet], (v - 1) / (N4 - 1)).join(',')})`);
-      // Three rounds with different inputs; every algorithm's full step log is computed once here.
       const sorted = Array.from({ length: N4 }, (_, i) => i + 1), rand = sorted.slice();
       for (let i = N4 - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [rand[i], rand[j]] = [rand[j], rand[i]]; }
       const near = sorted.slice(); for (let k = 0; k < 5; k++) { const i = Math.floor(r() * (N4 - 3)), j = i + 1 + Math.floor(r() * 3); [near[i], near[j]] = [near[j], near[i]]; }
@@ -436,7 +411,6 @@
     },
   });
 
-  // ---------- 5. Doppler effect ----------
   EX.add({
     cat: 'audio', id: 'au2-doppler', title: 'Doppler effect, heard', aka: 'Doppler shift, passing siren, wavefronts, moving sound source', tool: 'Web Audio API (beeps scheduled at wave arrival) + Canvas 2D', runs: 'CPU',
     notice: 'The source beeps seven times a second, and every beep leaves a ring that spreads at the speed of sound. Each beep is scheduled to sound exactly when its ring reaches the listener, at the pitch that geometry gives, so you hear the beeps bunch up and rise as it approaches, then stretch out and drop as it leaves. Rings and dots are amber when they will be heard above 440 Hz and violet below, and the strip plots every beep the listener heard.',
@@ -448,11 +422,9 @@
     controls: soundControls(),
     setup(cv, L) {
       const g = cv.getContext('2d'), CS = 240, FB = 7, F0 = 440, TY = 128, LX = 320, LY = 222, X0 = -70, SPAN = 780;
-      // Motion segments: when the speed slider moves, a new segment starts so past positions stay where they were.
       const segs = [{ T0: 0, s0: 260, v: L.p.mach * CS }];
       const seg = te => { let i = segs.length - 1; while (i > 0 && segs[i].T0 > te) i--; return segs[i]; };
       const xs = te => { const q = seg(te), s = q.s0 + (te - q.T0) * q.v; return X0 + (s - Math.floor(s / SPAN) * SPAN); };
-      // Beep k: emitted at k / FB from the source position; returns where, when it arrives and at what pitch.
       const E = { x: 0, d: 0, ta: 0, f: 0 };
       const emit = k => { const te = k / FB, q = seg(te), x = xs(te), dx = LX - x, dy = LY - TY, d = Math.hypot(dx, dy); E.x = x; E.d = d; E.ta = te + d / CS; E.f = F0 / (1 - (q.v / CS) * (dx / d)); return E; };
       const A = clock(L, (A, a, b) => {
@@ -471,7 +443,6 @@
         if (M * CS !== segs[segs.length - 1].v) { const q = segs[segs.length - 1]; segs.push({ T0: T, s0: q.s0 + (T - q.T0) * q.v, v: M * CS }); if (segs.length > 4 && segs[1].T0 < T - 4) segs.splice(0, 1); }
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.fillStyle = 'rgba(244,239,230,0.06)'; g.fillRect(0, TY - 1, W, 2);
-        // wavefronts, brightest where they cross the listener
         g.lineWidth = 1.4;
         for (let k = Math.ceil((T - 3.2) * FB); k <= Math.floor(T * FB); k++) {
           const e = emit(k), r = (T - k / FB) * CS; if (r > 760) continue;
@@ -485,13 +456,11 @@
         const pulse = Math.exp(-((T * FB) % 1) / FB * 30);
         g.fillStyle = 'rgba(255,90,54,0.3)'; g.beginPath(); g.arc(sx, TY, 13 + 6 * pulse, 0, TAU); g.fill();
         g.fillStyle = C.coral; g.beginPath(); g.arc(sx, TY, 8, 0, TAU); g.fill();
-        // listener: last beep that has arrived
         let kl = Math.floor(T * FB); while (emit(kl).ta > T) kl--; const last = emit(kl), since = T - last.ta, fl = Math.exp(-since * 14), fNow = last.f;
         g.strokeStyle = `rgba(43,196,230,${0.3 + 0.7 * fl})`; g.lineWidth = 2; g.beginPath(); g.arc(LX, LY, 12 + 8 * fl, 0, TAU); g.stroke();
         g.fillStyle = C.cyan; g.beginPath(); g.arc(LX, LY, 6, 0, TAU); g.fill();
         g.font = '600 15px Bahnschrift, Segoe UI'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = C.cream; g.fillText(`hears ${Math.round(fNow)} Hz`, LX + 26, LY - 2);
         g.font = '500 11px Cascadia Mono, Consolas'; g.fillStyle = fNow > F0 ? C.amber : C.violet; g.fillText(fNow > F0 ? 'approaching: higher' : 'leaving: lower', LX + 26, LY + 15);
-        // strip chart of heard beeps, last 6 s
         g.fillStyle = 'rgba(29,27,58,0.5)'; g.beginPath(); g.roundRect(14, 280, W - 28, 72, 8); g.fill();
         g.strokeStyle = 'rgba(244,239,230,0.3)'; g.lineWidth = 1; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(60, fy(F0)); g.lineTo(W - 24, fy(F0)); g.stroke(); g.setLineDash([]);
         g.fillStyle = 'rgba(244,239,230,0.5)'; g.textBaseline = 'alphabetic'; g.fillText('440 Hz', 20, fy(F0) + 4); g.fillText('880', 20, fy(F0 * 2) + 9); g.fillText('220', 20, fy(F0 / 2) - 1);
@@ -506,10 +475,8 @@
     },
   });
 
-  // ---------- 6. Falling notes ----------
-  // Bach, Prelude in C major BWV 846, bars 1 to 8 (public domain): five chord tones per bar, broken the same way twice.
   const BACH6 = [[60, 64, 67, 72, 76], [60, 62, 69, 74, 77], [59, 62, 67, 74, 77], [60, 64, 67, 72, 76], [60, 64, 69, 76, 81], [60, 62, 66, 69, 74], [59, 62, 67, 74, 79], [59, 60, 64, 67, 72]];
-  const NOTES6 = []; // { m: MIDI, s: start, d: length (sixteenths), h: hand 0 left 1 right }
+  const NOTES6 = [];
   BACH6.forEach((ch, bar) => { for (let half = 0; half < 2; half++) { const b0 = bar * 16 + half * 8; NOTES6.push({ m: ch[0], s: b0, d: 8, h: 0 }, { m: ch[1], s: b0 + 1, d: 7, h: 0 }); [2, 3, 4, 2, 3, 4].forEach((c, i) => NOTES6.push({ m: ch[c], s: b0 + 2 + i, d: 1, h: 1 })); } });
   const LOOP6 = 128, LO6 = 48, HI6 = 84, isBlack = m => [1, 3, 6, 8, 10].includes(m % 12);
   EX.add({
@@ -524,12 +491,11 @@
     controls: soundControls(),
     setup(cv, L) {
       const g = cv.getContext('2d'), KY = 292, NW = 22, WW = W / NW, keys = [];
-      // Key geometry: white keys tile the width, black keys sit on the seams.
       let wi = 0; for (let m = LO6; m <= HI6; m++) { if (isBlack(m)) keys[m] = { x: wi * WW - WW * 0.3, w: WW * 0.6, b: true }; else { keys[m] = { x: wi * WW, w: WW, b: false }; wi++; } }
       const NN = NOTES6.length;
       let ph0 = 0, T0 = 0, BPM = L.p.bpm;
       const S16 = () => 60 / BPM / 4;
-      const pos = T => ph0 + (T - T0) / S16(); // musical position in sixteenths
+      const pos = T => ph0 + (T - T0) / S16();
       let wave = null;
       const A = clock(L, (A, a, b) => {
         const ac = A.ac;
@@ -550,12 +516,11 @@
       return (t) => {
         const T = A.time(t);
         if (L.p.bpm !== BPM) { ph0 = pos(T); T0 = T; BPM = L.p.bpm; }
-        const p = pos(T), sp = S16(), pxs = L.p.fall * sp; // pixels per sixteenth
+        const p = pos(T), sp = S16(), pxs = L.p.fall * sp;
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         for (let m = LO6; m <= HI6; m += 12) { g.fillStyle = 'rgba(244,239,230,0.05)'; g.fillRect(keys[m].x, 0, 1, KY); }
         lit.fill(0);
         const k0 = Math.floor((p - KY / pxs - 16) / LOOP6), k1 = Math.floor((p + KY / pxs) / LOOP6);
-        // note bars (black-key notes last so they sit on top)
         for (let pass = 0; pass < 2; pass++) for (let k = k0; k <= k1; k++) for (let i = 0; i < NN; i++) {
           const q = NOTES6[i]; if (isBlack(q.m) !== (pass === 1)) continue;
           const s = k * LOOP6 + q.s, e = s + q.d, kk = keys[q.m];
@@ -566,7 +531,6 @@
           g.fillStyle = `rgba(${c},${p >= s ? 1 : 0.85})`; g.beginPath(); g.roundRect(kk.x + 2, y0, kk.w - 4, y1 - y0, Math.min(5, (y1 - y0) / 2)); g.fill();
           g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(kk.x + 4, y0 + 2, 2, Math.max(0, y1 - y0 - 4));
         }
-        // sparks from hits in the last 0.5 s
         for (let k = k0; k <= k1; k++) for (let i = 0; i < NN; i++) {
           const q = NOTES6[i], s = k * LOOP6 + q.s, age = (p - s) * sp; if (age < 0 || age > 0.5) continue;
           const kk = keys[q.m], cx = kk.x + kk.w / 2, c = COL[q.h];
@@ -575,7 +539,6 @@
         }
         for (let m = LO6; m <= HI6; m++) if (lit[m]) { const kk = keys[m], c = COL[litH[m]], gr = g.createLinearGradient(0, KY - 70, 0, KY); gr.addColorStop(0, `rgba(${c},0)`); gr.addColorStop(1, `rgba(${c},${0.45 * lit[m]})`); g.fillStyle = gr; g.fillRect(kk.x - 6, KY - 70, kk.w + 12, 70); }
         g.fillStyle = 'rgba(255,90,54,0.35)'; g.fillRect(0, KY - 2, W, 2);
-        // keyboard: whites then blacks; pressed keys dip and glow
         for (const pass of [false, true]) for (let m = LO6; m <= HI6; m++) {
           const kk = keys[m]; if (kk.b !== pass) continue; const on = lit[m], dip = on ? 2 : 0, c = COL[litH[m]];
           if (!kk.b) { g.fillStyle = on ? `rgb(${c.map(v => Math.round(244 + (v - 244) * on * 0.8)).join(',')})` : C.cream; g.fillRect(kk.x + 0.5, KY + dip, kk.w - 1, H - KY - 4); }
@@ -589,16 +552,13 @@
     },
   });
 
-  // ---------- 7. Vinyl scratch ----------
   const SR7 = 32000, BEAT7 = 0.625, LOOP7 = 8 * BEAT7, LN7 = Math.round(LOOP7 * SR7);
-  // The routine as [beat, record position in seconds]: the hand moves the record between keys with a cosine ease.
   const K7 = /** @type {[number, number][]} */ ([[0, 0], [0.75, 0.6], [1, 0], [1.25, 0.22], [1.5, 0], [1.75, 0.22], [2, 0], [2.5, 0.42], [3, 0], [3.25, 0.2], [3.375, 0.12], [3.5, 0.34], [4, 0], [4.75, 0.6], [5, 0], [5.5, 0.3],
     [5.625, 0.24], [5.75, 0.3], [5.875, 0.24], [6, 0.3], [6.125, 0.24], [6.25, 0.3], [6.375, 0.24], [6.5, 0.3], [7, 0], [7.25, 0.3], [7.5, 0], [7.75, 0.3], [8, 0]]);
   const GATE7 = [[0.75, 1], [2.125, 2.25], [2.375, 2.5], [2.5, 3], [4.75, 5], [7.25, 7.5], [7.75, 8]];
   const NAME7 = /** @type {[number, string][]} */ ([[0, 'forward'], [1, 'baby scratch'], [2, 'transformer'], [3, 'tear'], [4, 'forward'], [5, 'drag'], [5.5, 'scribble'], [6.5, 'drag back'], [7, 'chirp']]);
   const pos7 = b => { b -= Math.floor(b / 8) * 8; let i = 0; while (i < K7.length - 2 && K7[i + 1][0] <= b) i++; const [b0, p0] = K7[i], [b1, p1] = K7[i + 1], u = (b - b0) / (b1 - b0); return p0 + (p1 - p0) * (0.5 - 0.5 * Math.cos(Math.PI * u)); };
   const cut7 = b => { b -= Math.floor(b / 8) * 8; return GATE7.some(([s, e]) => b >= s && b < e); };
-  // The record: a sung "ahh" made by additive synthesis, harmonics weighted by three vowel formants.
   function vowel7() {
     const n = Math.round(0.72 * SR7), out = new Float32Array(n), ph = new Float64Array(24), F = [[800, 90, 1], [1150, 110, 0.5], [2900, 160, 0.25]];
     for (let i = 0; i < n; i++) {
@@ -617,7 +577,6 @@
     controls: soundControls(),
     setup(cv, L) {
       const g = cv.getContext('2d'), CX = 196, CY = 186, R = 150, src = vowel7(), GX = 392, GW = 234;
-      // Waveform envelope for the strip, and the static notation graph (redrawn when cuts change).
       const envw = new Float32Array(GW); for (let i = 0; i < GW; i++) { let m = 0; const a = Math.floor(i / GW * src.length), b2 = Math.floor((i + 1) / GW * src.length); for (let j = a; j < b2; j++) m = Math.max(m, Math.abs(src[j])); envw[i] = m; }
       const graph = document.createElement('canvas'); graph.width = GW; graph.height = 118; const gg = graph.getContext('2d'); let drawnCuts = -1;
       const gy = p => 108 - p / 0.65 * 96;
@@ -632,7 +591,6 @@
       const A = clock(L, (A, a, b) => {
         const ac = A.ac;
         if (!rig || rig.ac !== ac) {
-          // Render one loop of the scratched record and one of the beat; both loop sample-locked from the same start.
           const sc = new Float32Array(LN7), dr = new Float32Array(LN7);
           for (let n = 0; n < LN7; n++) { const x = pos7(n / SR7 / BEAT7) * SR7, i = Math.floor(x), f = x - i; sc[n] = i + 1 < src.length ? src[i] * (1 - f) + src[i + 1] * f : 0; }
           const add = (st, fn, len) => { const s0 = Math.round(st * BEAT7 / 4 * SR7); for (let n = 0; n < len * SR7 && s0 + n < LN7; n++) dr[s0 + n] += fn(n / SR7); };
@@ -655,7 +613,6 @@
         const T = A.time(t), b = T / BEAT7, p = pos7(b), th = p * 0.555 * TAU, off = L.p.cuts && cut7(b), bl = b - Math.floor(b / 8) * 8;
         if (drawnCuts !== L.p.cuts) drawGraph();
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // deck, platter and record
         g.fillStyle = '#17161f'; g.beginPath(); g.roundRect(26, 16, 360, 330, 14); g.fill();
         g.fillStyle = '#26252f'; g.beginPath(); g.arc(CX, CY, R + 6, 0, TAU); g.fill();
         g.fillStyle = '#0d0d12'; g.beginPath(); g.arc(CX, CY, R, 0, TAU); g.fill();
@@ -670,7 +627,6 @@
         g.fillStyle = '#c9c4bb'; g.beginPath(); g.arc(CX, CY, 5, 0, TAU); g.fill();
         g.strokeStyle = '#b8b3aa'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(352, 48); g.lineTo(344, 200); g.lineTo(300, 262); g.stroke();
         g.fillStyle = '#d8d3ca'; g.beginPath(); g.arc(352, 48, 13, 0, TAU); g.fill(); g.save(); g.translate(300, 262); g.rotate(0.95); g.fillRect(-8, -5, 22, 12); g.restore();
-        // technique name, notation, waveform, crossfader
         let nm = NAME7[0][1]; for (const [s, n] of NAME7) if (bl >= s) nm = n;
         g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.font = '500 12px Cascadia Mono, Consolas'; g.fillStyle = 'rgba(244,239,230,0.55)';
         g.fillText(A.live ? 'LIVE AUDIO' : 'PREVIEW  press Play sound', GX, 30);
@@ -690,8 +646,6 @@
     },
   });
 
-  // ---------- 8. Talking formant synth ----------
-  // Phoneme specs: formants F1 F2 F3, voiced level, noise level, noise center.
   const PH8 = /** @type {Record<string, number[]>} */ ({
     a: [750, 1200, 2500, 1, 0, 0], e: [550, 1800, 2500, 1, 0, 0], i: [300, 2300, 3000, 1, 0, 0], o: [480, 850, 2400, 1, 0, 0], u: [330, 800, 2300, 1, 0, 0],
     m: [250, 1100, 2300, 0.3, 0, 0], n: [250, 1700, 2500, 0.3, 0, 0], l: [350, 1100, 2700, 0.6, 0, 0], r: [450, 1250, 1700, 0.7, 0, 0],
@@ -700,7 +654,7 @@
   });
   const WORDS8 = [['Hello!', 'h .07 0|e .09 178|l .07 165|o .22 135|_ .2 0'], ['I', 'a .12 160|i .1 170|_ .04 0'], ['am', 'a .1 150|m .14 140|_ .1 0'], ['Motion.', 'm .08 165|o .15 188|sh .1 0|a .07 140|n .14 120|_ .34 0'],
     ['Every', 'e .11 178|v .06 165|r .06 160|i .1 155'], ['sound', 's .12 0|a .1 172|u .08 165|n .06 150|d .05 0|_ .06 0'], ['has', 'h .06 0|a .12 150|z .1 140|_ .03 0'], ['a', 'a .08 140'], ['shape.', 'sh .12 0|e .15 168|i .06 150|p .08 0|_ .95 0']];
-  const SEQ8 = []; let t8 = 0, f8 = 150; // { p: phoneme, s: start, d: length, f: pitch target, w: word index }
+  const SEQ8 = []; let t8 = 0, f8 = 150;
   WORDS8.forEach(([, ph], w) => ph.split('|').forEach(tok => { const [p, d, f] = tok.split(' '); if (+f) f8 = +f; SEQ8.push({ p, s: t8, d: +d, f: f8, w }); t8 += +d; }));
   const LOOP8 = t8, VOW8 = /** @type {[string, number, number, string][]} */ ([['i', 300, 2300, 'see'], ['e', 550, 1850, 'bed'], ['a', 750, 1200, 'father'], ['o', 480, 850, 'go'], ['u', 330, 800, 'too']]);
   EX.add({
@@ -716,7 +670,6 @@
     setup(cv, L) {
       const g = cv.getContext('2d'), N8 = SEQ8.length, SPX = 352, SPY = 44, SPW = 272, SPH = 240, PXS = 110, FMAX = 4200;
       const at = u => { let i = N8 - 1; while (i > 0 && SEQ8[i].s > u) i--; return i; };
-      // Value of spec column j at loop time u, gliding from the previous phoneme with time constant tc (the same curve the audio follows).
       const val = (u, j, tc) => { const i = at(u), q = SEQ8[i], pv = SEQ8[(i + N8 - 1) % N8], a = PH8[q.p][j], b = PH8[pv.p][j]; return a + (b - a) * Math.exp(-(u - q.s) / tc); };
       const f0At = u => { const i = at(u), q = SEQ8[i], pv = SEQ8[(i + N8 - 1) % N8]; return (q.f + (pv.f - q.f) * Math.exp(-(u - q.s) / 0.03)) * L.p.pitch; };
       const loopU = T => T - Math.floor(T / LOOP8) * LOOP8;
@@ -743,7 +696,6 @@
           if (q.p === 'p' || q.p === 'd') V.noise(A, T + q.d * 0.7, q.p === 'p' ? 1200 : 3500, 'bandpass', 0.35, 0.03, 1);
         }
       }, 0.15);
-      // One spectrogram column at time T: the live analyser, or the same spectrum rebuilt from the phoneme script.
       function column(T) {
         const u = loopU(T), tc = L.p.glide / 1000, v = val(u, 3, 0.012), nz = val(u, 4, 0.012), nf = PH8[SEQ8[at(u)].p][5] || 3000, f0 = f0At(u), F = [val(u, 0, tc), val(u, 1, tc), val(u, 2, tc)];
         if (A.live) { A.an.getByteFrequencyData(bins); const k = 1024 / (A.ac.sampleRate / 2); for (let r = 0; r < SPH; r++) { const f = FMAX * (1 - r / SPH), b = f * k, j = b | 0; cd[r] = LUT[Math.min(255, (bins[j] * (1 - b + j) + bins[j + 1] * (b - j)) * 1.15 | 0)]; } }
@@ -755,12 +707,10 @@
       }
       return (t) => {
         const T = A.time(t), u = loopU(T), tc = L.p.glide / 1000, q = SEQ8[at(u)];
-        // scroll the spectrogram by elapsed time, then paint the new columns
         if (lastT < 0 || T < lastT || T - lastT > 1) { sg.fillStyle = '#15142a'; sg.fillRect(0, 0, SPW, SPH); lastT = T; }
         acc += (T - lastT) * PXS; lastT = T; const n = Math.min(SPW, Math.floor(acc)); acc -= n;
         if (n > 0) { sg.globalCompositeOperation = 'copy'; sg.drawImage(spec, -n, 0); sg.globalCompositeOperation = 'source-over'; for (let k = 0; k < n; k++) { column(T - (n - 1 - k) / PXS); sg.putImageData(col, SPW - n + k, 0); } }
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // vowel chart
         g.fillStyle = 'rgba(29,27,58,0.5)'; g.beginPath(); g.roundRect(14, 44, 322, 250, 8); g.fill();
         g.strokeStyle = 'rgba(244,239,230,0.14)'; g.setLineDash([4, 4]); g.beginPath(); VOW8.forEach(([, f1, f2], i) => { if (i) g.lineTo(X(f2), Y(f1)); else g.moveTo(X(f2), Y(f1)); }); g.closePath(); g.stroke(); g.setLineDash([]);
         g.font = '600 13px Bahnschrift, Segoe UI'; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -776,7 +726,6 @@
         const kind = q.p === '_' ? 'silence' : PH8[q.p][3] >= 0.9 ? 'vowel' : PH8[q.p][4] > 0 ? (PH8[q.p][3] > 0 ? 'buzzy hiss' : 'hiss') : PH8[q.p][3] > 0 ? 'hum or glide' : 'stop';
         g.textAlign = 'left'; g.font = '700 26px Bahnschrift, Segoe UI'; g.fillStyle = C.cream; g.fillText(q.p === '_' ? '-' : q.p, 40, 274); g.font = '500 10px Cascadia Mono, Consolas'; g.fillStyle = 'rgba(244,239,230,0.55)'; g.fillText(kind, 40 + (q.p.length > 1 ? 32 : 20), 276);
         g.fillStyle = 'rgba(244,239,230,0.4)'; g.fillText('F2 (front to back)', 220, 284); g.save(); g.translate(26, 190); g.rotate(-Math.PI / 2); g.fillText('F1 (open)', 0, 0); g.restore();
-        // spectrogram with formant tracks
         g.drawImage(spec, SPX, SPY); g.strokeStyle = 'rgba(244,239,230,0.18)'; g.lineWidth = 1; g.strokeRect(SPX - 0.5, SPY - 0.5, SPW + 1, SPH + 1);
         const fy = f => SPY + SPH * (1 - f / FMAX);
         for (let j = 0; j < 3; j++) {
@@ -785,7 +734,6 @@
           g.stroke(); g.fillStyle = 'rgba(244,239,230,0.6)'; g.fillText('F' + (j + 1), SPX + SPW - 16, fy(val(u, j, tc)) - 7);
         }
         g.fillStyle = 'rgba(244,239,230,0.4)'; for (const f of [1000, 2000, 3000, 4000]) g.fillText(f / 1000 + 'k', SPX - 2 - 14, fy(f) + 3);
-        // sentence
         g.font = '600 17px Bahnschrift, Segoe UI'; let x = 16; const y = 330;
         WORDS8.forEach(([wd], i) => { g.fillStyle = i === q.w && q.p !== '_' ? C.coral : i < q.w ? C.cream : 'rgba(244,239,230,0.35)'; g.fillText(wd, x, y); x += g.measureText(wd + ' ').width; });
         g.font = '500 12px Cascadia Mono, Consolas'; g.fillStyle = 'rgba(244,239,230,0.55)'; g.textBaseline = 'alphabetic'; g.fillText(A.live ? 'LIVE AUDIO' : 'PREVIEW  press Play sound', 16, 26);
@@ -794,8 +742,6 @@
     },
   });
 
-  // ---------- 9. Data sonification ----------
-  // Hours of daylight on day d (0 = 1 January) at latitude lat, from the solar declination.
   const daylight = (lat, d) => { const dec = 23.44 * Math.PI / 180 * Math.sin(TAU * (284 + d + 1) / 365), x = -Math.tan(lat * Math.PI / 180) * Math.tan(dec); return x <= -1 ? 24 : x >= 1 ? 0 : 24 / Math.PI * Math.acos(x); };
   const CITY9 = /** @type {[string, number, string][]} */ ([['Quito 0°', 0, C.cyan], ['Madrid 40°N', 40.4, C.amber], ['Reykjavik 64°N', 64.1, C.coral]]);
   const MON9 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], EVT9 = /** @type {[number, string][]} */ ([[79, 'equinox'], [171, 'solstice'], [265, 'equinox'], [354, 'solstice']]);
@@ -815,7 +761,7 @@
       const data = CITY9.map(([, lat]) => { const a = new Float32Array(DAYS + 1); for (let d = 0; d <= DAYS; d++) a[d] = daylight(lat, d); return a; });
       const midi = h => { const m = 48 + h * 1.5; if (!L.p.snap) return m; const o = Math.floor((m - 48) / 12), r = m - 48 - o * 12; let best = 0; for (const p of [0, 2, 4, 7, 9, 12]) if (Math.abs(p - r) < Math.abs(best - r)) best = p; return 48 + o * 12 + best; };
       let ph0 = 0, T0 = 0, SW = L.p.sweep;
-      const cyc = () => SW + HOLD, U = T => ph0 + (T - T0) / cyc(); // U counts loops; the year runs over the first SW / cyc of each loop
+      const cyc = () => SW + HOLD, U = T => ph0 + (T - T0) / cyc();
       const dayAt = u => Math.min(DAYS, (u - Math.floor(u)) * cyc() / SW * DAYS);
       const A = clock(L, (A, a, b) => {
         const ua = U(a), ub = U(b), fr = SW / cyc();
@@ -836,13 +782,11 @@
         for (let h = 0; h <= 24; h += 6) { g.fillStyle = 'rgba(244,239,230,0.07)'; g.fillRect(X0, yh(h), X1 - X0, 1); g.fillStyle = 'rgba(244,239,230,0.4)'; g.fillText(h + ' h', X0 - 8, yh(h)); }
         g.textAlign = 'center';
         MON9.forEach((m, i) => { const x = xd(i * 30.4 + 15); g.fillStyle = 'rgba(244,239,230,0.4)'; g.fillText(m, x, Y1 + 16); });
-        // event flags
         for (const [ed, nm] of EVT9) {
           if (ed > d) continue; const age = (d - ed) / DAYS * SW, fl = Math.exp(-age * 2.5), x = xd(ed);
           g.strokeStyle = `rgba(244,239,230,${0.15 + 0.6 * fl})`; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(x, Y0 - 4); g.lineTo(x, Y1); g.stroke(); g.setLineDash([]);
           g.fillStyle = `rgba(244,239,230,${0.35 + 0.65 * fl})`; g.fillText(nm, x, Y0 - 12 - 6 * fl);
         }
-        // lines drawn up to the playhead, with a dot and value on each
         g.lineWidth = 2.5; g.lineJoin = 'round'; g.lineCap = 'round';
         data.forEach((arr, i) => {
           const col = CITY9[i][2]; g.strokeStyle = col; g.beginPath(); for (let k = 0; k <= Math.floor(d); k += 2) { const x = xd(k), y = yh(arr[k]); if (k) g.lineTo(x, y); else g.moveTo(x, y); } g.lineTo(xp, yh(arr[Math.floor(d)])); g.stroke();
@@ -850,13 +794,11 @@
           g.globalAlpha = 0.3 * pl; g.fillStyle = col; g.beginPath(); g.arc(xp, y, 6 + 12 * (1 - pl), 0, TAU); g.fill(); g.globalAlpha = 1;
           g.fillStyle = col; g.beginPath(); g.arc(xp, y, 5, 0, TAU); g.fill();
         });
-        // value labels, pushed apart so they never overlap where the lines cross
         const lab = data.map((arr, i) => ({ i, y: yh(arr[Math.floor(d)]) - 9 })).sort((p, q) => p.y - q.y);
         for (let j = 1; j < lab.length; j++) if (lab[j].y < lab[j - 1].y + 14) lab[j].y = lab[j - 1].y + 14;
         g.textAlign = 'left'; g.font = '600 11px Cascadia Mono, Consolas';
         if (xp < X1 - 60) for (const o of lab) { g.fillStyle = CITY9[o.i][2]; g.fillText(data[o.i][Math.floor(d)].toFixed(1) + ' h', xp + 12, o.y); }
         g.fillStyle = 'rgba(244,239,230,0.35)'; g.fillRect(xp, Y0 - 4, 1, Y1 - Y0 + 4);
-        // legend and status
         g.textBaseline = 'alphabetic'; g.textAlign = 'left'; let lx = 18;
         CITY9.forEach(([nm, , col], i) => { g.fillStyle = col; g.fillRect(lx, 16, 10, 10); g.font = '600 12px Bahnschrift, Segoe UI'; g.fillStyle = C.cream; g.fillText(`${nm}  ${data[i][Math.floor(d)].toFixed(1)} h`, lx + 16, 26); lx += g.measureText(`${nm}  00.0 h`).width + 34; });
         g.font = '500 12px Cascadia Mono, Consolas'; g.textAlign = 'right'; g.fillStyle = 'rgba(244,239,230,0.55)'; g.fillText(A.live ? 'LIVE AUDIO' : 'PREVIEW  press Play sound', W - 14, 26);
@@ -865,12 +807,10 @@
     },
   });
 
-  // ---------- 10. Drum hits as motion ----------
   const ST10 = 60 / 104 / 4, NS10 = 32;
   const KICK10 = [0, 7, 10, 16, 23, 26, 29], SNARE10 = [4, 12, 20, 28], CLAP10 = [12, 28], OPEN10 = [14, 30];
   const HAT10 = []; for (let s = 0; s < NS10; s += 2) if (!OPEN10.includes(s)) HAT10.push(s);
   const BASS10 = /** @type {[number, number][]} */ ([[0, 36], [3, 36], [7, 39], [10, 41], [16, 36], [19, 36], [23, 43], [26, 41], [29, 39]]);
-  // Last and next hit of a pattern around step position p (in steps, any loop): returns [last, next] in steps.
   const around = (pat, p) => { const k = Math.floor(p / NS10), r = p - k * NS10; let last = -1e9, next = 1e9; for (const s of pat) { if (s <= r) last = k * NS10 + s; else { next = k * NS10 + s; break; } } if (last < -1e8) last = (k - 1) * NS10 + pat[pat.length - 1]; if (next > 1e8) next = (k + 1) * NS10 + pat[0]; return [last, next]; };
   EX.add({
     cat: 'audio', id: 'au2-drummotion', title: 'Drum hits as motion', aka: 'beat-synced animation, sound to motion mapping, drum visualizer, motion vocabulary', tool: 'Web Audio API (synth drums) + Canvas 2D', runs: 'CPU',
@@ -902,21 +842,17 @@
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.save(); g.translate(Math.sin(T * 91) * shake, Math.cos(T * 77) * shake);
         g.fillStyle = 'rgba(244,239,230,0.1)'; g.fillRect(20, FY, 600, 1.5);
-        // bass wave along the floor
         const bAge = sec(b0), bn = BASS10.find(q => q[0] === ((b0 % NS10) + NS10) % NS10), bAmp = 9 * Math.exp(-bAge * 5), wl = 40 - (bn ? bn[1] - 36 : 0) * 3;
         g.strokeStyle = 'rgba(122,92,255,0.8)'; g.lineWidth = 2; g.beginPath(); for (let x = 20; x <= 620; x += 4) { const y = FY + 12 + Math.sin((x - T * 120) / wl * TAU) * bAmp; if (x === 20) g.moveTo(x, y); else g.lineTo(x, y); } g.stroke();
-        // kick: thrown so gravity lands it on the next kick
         const gap = (k1 - k0) * ST10, u = Math.min(1, kAge / gap), hgt = Math.min(150, 420 * gap * gap), y = FY - 22 - hgt * 4 * u * (1 - u), vy = Math.abs(1 - 2 * u);
         const sq = L.p.squash * Math.exp(-kAge * 16), sx = (1 + sq) * (1 - 0.12 * vy * (u > 0.15 ? 1 : 0)), sy = (1 - sq) * (1 + 0.16 * vy * (u > 0.15 ? 1 : 0));
         g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.ellipse(100, FY + 1, 22 * (1 - 0.4 * (1 - u) * u * 4), 4, 0, 0, TAU); g.fill();
         g.fillStyle = `rgba(255,90,54,${0.5 * Math.exp(-kAge * 10)})`; g.fillRect(40, FY - 1, 120, 3);
         g.fillStyle = C.coral; g.beginPath(); g.ellipse(100, y + 22 - 22 * sy, 22 * sx, 22 * sy, 0, 0, TAU); g.fill();
-        // snare: ring burst and shards
         const sAge = sec(s0), cx = 250, cy = 150, pop = sAge < 0.4 ? 1 + 0.35 * Math.exp(-sAge * 12) * Math.cos(sAge * 30) : 1;
         if (sAge < 0.6) { g.strokeStyle = `rgba(255,176,32,${1 - sAge / 0.6})`; g.lineWidth = 3 * (1 - sAge / 0.6) + 0.5; g.beginPath(); g.arc(cx, cy, 26 + 90 * (1 - Math.exp(-sAge * 6)), 0, TAU); g.stroke();
           for (const [a, v, r0] of shard) { const d = 30 + sAge * 140 * v, x = cx + Math.cos(a) * d, yy = cy + Math.sin(a) * d + 90 * sAge * sAge; g.save(); g.translate(x, yy); g.rotate(r0 + sAge * 8); g.fillStyle = `rgba(255,176,32,${1 - sAge / 0.6})`; g.fillRect(-5, -2, 10, 4); g.restore(); } }
         g.fillStyle = C.amber; g.beginPath(); g.arc(cx, cy, 22 * pop, 0, TAU); g.fill(); g.fillStyle = C.bg; g.beginPath(); g.arc(cx, cy, 9 * pop, 0, TAU); g.fill();
-        // clap: anticipation, slam on the hit, spring back open
         const toNext = (c1 - p) * ST10, cAge = sec(c0), an = L.p.antic, REST = 34;
         let half = REST;
         if (an > 0 && toNext < an) { const v = 1 - toNext / an; half = v < 0.5 ? REST + 16 * Math.sin(v / 0.5 * Math.PI / 2) : (REST + 16) * (1 - Math.pow((v - 0.5) / 0.5, 2)); }
@@ -925,7 +861,6 @@
         const hx = 400; g.fillStyle = C.cyan;
         for (const sd of [-1, 1]) { g.save(); g.translate(hx + sd * (half + 14), 150); g.rotate(sd * 0.12 * Math.min(1, half / REST)); g.beginPath(); g.roundRect(-14, -36, 28, 72, 12); g.fill(); g.restore(); }
         if (cAge < 0.25) { g.strokeStyle = `rgba(244,239,230,${1 - cAge / 0.25})`; g.lineWidth = 2; for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, r0 = 46 + cAge * 120; g.beginPath(); g.moveTo(hx + Math.cos(a) * r0, 150 + Math.sin(a) * r0); g.lineTo(hx + Math.cos(a) * (r0 + 12), 150 + Math.sin(a) * (r0 + 12)); g.stroke(); } }
-        // hats: the dial steps with no easing; open hats flare
         const kk = Math.floor(p / NS10), rp = p - kk * NS10; let n = kk * HAT10.length; for (const s of HAT10) if (s <= rp) n++;
         const oAge = sec(o0), flare = oAge < 0.3 ? 1 + 0.6 * (1 - oAge / 0.3) : 1, ang = n * Math.PI / 6;
         g.strokeStyle = 'rgba(244,239,230,0.12)'; g.lineWidth = 2; g.beginPath(); g.arc(550, 150, 44, 0, TAU); g.stroke();
@@ -934,7 +869,6 @@
         g.fillStyle = C.violet; g.beginPath(); g.arc(550, 150, 6 * flare, 0, TAU); g.fill();
         g.restore();
         label('KICK', 'land, squash, shake', 100); label('SNARE', 'burst', 250); label('CLAP', 'anticipate, slam', 400); label('HATS', 'stepped stutter', 550);
-        // read-only pattern lane
         const LX = 70, LW = 550, rows = /** @type {[string, number[], string][]} */ ([['kick', KICK10, C.coral], ['snare', SNARE10, C.amber], ['clap', CLAP10, C.cyan], ['hats', HAT10.concat(OPEN10), C.cream]]);
         g.font = '500 9px Cascadia Mono, Consolas'; g.textAlign = 'right';
         rows.forEach(([nm, pat, col], ri) => {
@@ -949,7 +883,6 @@
     },
   });
 
-  // ---------- 11. Echoes by image sources ----------
   EX.add({
     cat: 'audio', id: 'au2-echoes', title: 'Echoes from mirror sources', aka: 'room acoustics, image-source method, reverb explained, echogram', tool: 'Web Audio API (scheduled echo taps) + Canvas 2D', runs: 'CPU',
     notice: 'A clap in a canyon-sized box: every wall reflection acts like a copy of the source mirrored behind that wall, so each echo is a circle centered on a mirror source and clipped to the room. Each echo sounds when its circle reaches the listener, quieter and duller with every bounce, and the echogram on the right marks every arrival. Change the bounce count or the wall reflectivity to hear the room change.',
@@ -964,7 +897,6 @@
       const g = cv.getContext('2d'), RX0 = 22, RY0 = 44, LXr = 360, LYr = 290, SX = 92, SY = 86, LX = 268, LY = 214, CS = 343, PER = 4, SPAN = 4;
       const COLS = ['244,239,230', '255,176,32', '255,90,54', '122,92,255', '43,196,230'];
       const img = (i, n, Ln) => (i % 2 === 0 ? i * Ln + n : (i + 1) * Ln - n);
-      // All mirror sources up to 4 bounces: position, bounce count, distance and arrival delay at the listener.
       const ims = [];
       for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) { const o = Math.abs(i) + Math.abs(j); if (o > 4) continue; const x = img(i, SX, LXr), y = img(j, SY, LYr), d = Math.hypot(x - LX, y - LY); ims.push({ x, y, o, d, t: d / CS }); }
       ims.sort((a, b) => a.t - b.t);
@@ -984,7 +916,6 @@
         const T = A.time(t), k = Math.floor(T / PER), age = T - k * PER;
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.fillStyle = '#121120'; g.fillRect(RX0, RY0, LXr, LYr);
-        // wavefronts from this clap and the one before, clipped to the room
         g.save(); g.beginPath(); g.rect(RX0, RY0, LXr, LYr); g.clip();
         for (const ag of [age, age + PER]) {
           if (ag > SPAN + 1) continue; const R = ag * CS;
@@ -997,7 +928,6 @@
         }
         g.restore();
         g.strokeStyle = 'rgba(244,239,230,0.5)'; g.lineWidth = 3; g.strokeRect(RX0, RY0, LXr, LYr);
-        // source and listener
         const sp = Math.exp(-age * 10);
         g.fillStyle = `rgba(244,239,230,${0.25 * sp})`; g.beginPath(); g.arc(RX0 + SX, RY0 + SY, 10 + 20 * (1 - sp), 0, TAU); g.fill();
         g.fillStyle = C.cream; g.beginPath(); g.arc(RX0 + SX, RY0 + SY, 7, 0, TAU); g.fill();
@@ -1006,7 +936,6 @@
         g.strokeStyle = last ? `rgba(${COLS[last.o]},${0.3 + 0.7 * lf})` : 'rgba(43,196,230,0.3)'; g.lineWidth = 2; g.beginPath(); g.arc(RX0 + LX, RY0 + LY, 11 + 8 * lf, 0, TAU); g.stroke();
         g.fillStyle = C.cyan; g.beginPath(); g.arc(RX0 + LX, RY0 + LY, 6, 0, TAU); g.fill();
         g.font = '500 10px Cascadia Mono, Consolas'; g.textAlign = 'center'; g.fillStyle = 'rgba(244,239,230,0.6)'; g.fillText('clap', RX0 + SX, RY0 + SY - 14); g.fillText('listener', RX0 + LX, RY0 + LY + 26);
-        // echogram
         const EX0 = 404, EW = 222, EY = 196, EH = 120;
         g.fillStyle = 'rgba(29,27,58,0.55)'; g.beginPath(); g.roundRect(EX0, 70, EW, 260, 8); g.fill();
         g.textAlign = 'left'; g.font = '600 13px Bahnschrift, Segoe UI'; g.fillStyle = C.cream; g.fillText('Echogram', EX0 + 12, 92);
@@ -1027,9 +956,7 @@
     },
   });
 
-  // ---------- 12. FM synthesis, explained ----------
   const ST12 = 60 / 90 / 2, SEQ12 = [48, 55, 64, 67, 71, 74, 71, 67, 45, 52, 60, 64, 67, 71, 67, 64], RING12 = 1.4;
-  // Bessel function J_n(x) by Simpson integration of its integral form; sideband k of an FM tone has amplitude J_k(index).
   const besselJ = (n, x) => { const M = 32; let s = 0; for (let i = 0; i <= M; i++) { const t = i / M * Math.PI, w = i === 0 || i === M ? 1 : i % 2 ? 4 : 2; s += w * Math.cos(n * t - x * Math.sin(t)); } return s * (Math.PI / M / 3) / Math.PI; };
   EX.add({
     cat: 'audio', id: 'au2-fm', title: 'FM synthesis, explained', aka: 'frequency modulation, DX7 sound, sidebands, Bessel spectrum, FM bells', tool: 'Web Audio API (oscillator driving another oscillator\'s frequency) + Canvas 2D', runs: 'CPU',
@@ -1058,23 +985,19 @@
       return (t) => {
         const T = A.time(t), k = Math.floor(T / ST12), u = T - k * ST12, nn = SEQ12[((k % 16) + 16) % 16], fc = mtof(nn), r = L.p.ratio, fm = fc * r, I = idxAt(u), amp = Math.exp(-u / 0.45);
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // modulator and carrier scopes, over three periods of the slower wave
         box(14, 38, 200, 116, 'MODULATOR', `sine at ${r} x carrier`, C.cyan); box(262, 38, 364, 116, 'CARRIER', 'sine whose frequency is pushed', C.amber);
         const span = 3 / Math.min(fc, fm);
         g.strokeStyle = C.cyan; g.lineWidth = 1.8; g.beginPath(); for (let i = 0; i <= 160; i++) { const x = i / 160 * span, y = 104 - Math.sin(TAU * fm * x) * 30 * Math.min(1, I / 6 + 0.15); if (i) g.lineTo(24 + i / 160 * 180, y); else g.moveTo(24, y); } g.stroke();
         g.strokeStyle = C.amber; g.beginPath(); for (let i = 0; i <= 320; i++) { const x = i / 320 * span, y = 104 - Math.sin(TAU * fc * x + I * Math.sin(TAU * fm * x)) * 34 * (0.3 + 0.7 * amp); if (i) g.lineTo(272 + i / 320 * 344, y); else g.moveTo(272, y); } g.stroke();
         g.strokeStyle = 'rgba(244,239,230,0.4)'; g.setLineDash([5, 5]); g.lineDashOffset = -T * 40; g.lineWidth = 2; g.beginPath(); g.moveTo(214, 96); g.lineTo(262, 96); g.stroke(); g.setLineDash([]);
         g.font = '600 10px Cascadia Mono, Consolas'; g.fillStyle = C.cream; g.textAlign = 'center'; g.fillText(`x ${I.toFixed(1)}`, 238, 88);
-        // index envelope with the note's position
         box(14, 168, 200, 150, 'INDEX ENVELOPE', 'how hard the push is', C.coral);
         const ex = s => 26 + s / RING12 * 176, ey = v => 300 - v / 8 * 100;
         g.strokeStyle = 'rgba(255,90,54,0.6)'; g.lineWidth = 2; g.beginPath(); for (let i = 0; i <= 60; i++) { const s = i / 60 * RING12; if (i) g.lineTo(ex(s), ey(idxAt(s))); else g.moveTo(ex(s), ey(idxAt(s))); } g.stroke();
         g.fillStyle = C.coral; g.beginPath(); g.arc(ex(Math.min(u, RING12)), ey(I), 5, 0, TAU); g.fill();
         g.font = '700 24px Bahnschrift, Segoe UI'; g.textAlign = 'left'; g.fillStyle = C.cream; g.fillText(['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][nn % 12] + (Math.floor(nn / 12) - 1), 150, 206);
-        // sideband spectrum: Bessel amplitudes at fc + k fm (negative frequencies fold back)
         box(228, 168, 398, 150, 'SPECTRUM', 'sidebands at carrier +/- k x modulator, height |J_k(index)|', C.cream);
         const FMX = fc + 9 * fm, sx = f => 240 + Math.min(1, f / FMX) * 374, BY0 = 304;
-        // components at fc + j fm; a negative frequency folds back with its sign flipped, and equal frequencies add up
         let nb = 0;
         for (let j = -8; j <= 8; j++) {
           const f0 = fc + j * fm, a = besselJ(Math.abs(j), I) * (j < 0 && j % 2 ? -1 : 1) * (f0 < 0 ? -1 : 1), f = Math.abs(f0); let m = 0;
@@ -1092,7 +1015,6 @@
     },
   });
 
-  // ---------- 13. Shepard tone ----------
   const NP13 = 8, FMIN13 = 32.7;
   EX.add({
     cat: 'audio', id: 'au2-shepard', title: 'Endless rising tone', aka: 'Shepard tone, Shepard-Risset glissando, auditory illusion, pitch helix', tool: 'Web Audio API (8 oscillators with frequency and gain automation) + Canvas 2D', runs: 'CPU',
@@ -1107,7 +1029,7 @@
     setup(cv, L) {
       const g = cv.getContext('2d'), HX = 170, HB = 318, HH = 34, HR = 92;
       let ph0 = 0, T0 = 0, RATE = L.p.dir / L.p.oct;
-      const U = T => ph0 + (T - T0) * RATE; // position in octaves; partial k sits at (k + U) mod NP13
+      const U = T => ph0 + (T - T0) * RATE;
       const bell = p => 0.5 - 0.5 * Math.cos(TAU * p / NP13);
       let osc = null;
       const A = clock(L, (A, a, b) => {
@@ -1128,7 +1050,6 @@
         if (r !== RATE) { ph0 = U(T); T0 = T; RATE = r; }
         const u = U(T);
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // helix: back half first, then partial dots, then front half
         for (const back of [true, false]) {
           g.lineWidth = back ? 1.2 : 2;
           for (let i = 0; i < 200; i++) {
@@ -1143,7 +1064,6 @@
             g.fillStyle = `rgba(244,239,230,${0.25 + 0.75 * a})`; g.beginPath(); g.arc(P[0], P[1], 3 + 4 * a, 0, TAU); g.fill();
           }
         }
-        // spectrum with the bell
         const SX = 330, SW = 290, SY = 300, SH = 190, sx = p => SX + SW * p / NP13;
         g.fillStyle = 'rgba(29,27,58,0.45)'; g.beginPath(); g.roundRect(SX - 10, SY - SH - 20, SW + 20, SH + 46, 8); g.fill();
         g.strokeStyle = 'rgba(255,90,54,0.6)'; g.lineWidth = 2; g.beginPath(); for (let i = 0; i <= 80; i++) { const p = i / 80 * NP13, x = sx(p), y = SY - bell(p) * SH; if (i) g.lineTo(x, y); else g.moveTo(x, y); } g.stroke();
@@ -1157,7 +1077,6 @@
     },
   });
 
-  // ---------- 14. 3D sound orbit ----------
   const PENT14 = [0, 3, 5, 7, 10, 12, 10, 7];
   EX.add({
     cat: 'audio', id: 'au2-orbit3d', title: '3D sound orbit (headphones)', aka: 'binaural audio, HRTF panning, spatial audio, 8D audio', tool: 'Web Audio API (PannerNode with HRTF) + Canvas 2D 3D projection', runs: 'CPU',
@@ -1175,7 +1094,6 @@
       let ph0 = 0, T0 = 0, P = L.p.orbit;
       const ang = T => ph0 + (T - T0) / P * TAU;
       const pos = (T, o) => { const a = ang(T), r = 2.3 + 1.1 * Math.sin(a * 2), y = L.p.lift * Math.sin(a * 3 + 0.6); o[0] = r * Math.sin(a); o[1] = y; o[2] = -r * Math.cos(a); return o; };
-      // Projects a world point (meters, listener at the origin facing -z) to the screen: [x, y, depth].
       const proj = (x, y, z, o) => { const vx = x - CAM[0], vy = y - CAM[1], vz = z - CAM[2], d = vy * fw[1] + vz * fw[2]; o[0] = CX + F * vx / d; o[1] = CY - F * (vy * up[1] + vz * up[2]) / d; o[2] = d; return o; };
       const S = [0, 0, 0], Pp = [0, 0, 0], Q = [0, 0, 0], O = [0, 0, 0], O2 = [0, 0, 0];
       let rig = null;
@@ -1199,12 +1117,10 @@
         const T = A.time(t);
         if (L.p.orbit !== P) { ph0 = ang(T); T0 = T; P = L.p.orbit; }
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // floor: distance rings and spokes
         g.lineWidth = 1;
         for (let r = 1; r <= 4; r++) { g.strokeStyle = `rgba(122,92,255,${0.32 - r * 0.05})`; g.beginPath(); for (let i = 0; i <= 64; i++) { const a = i / 64 * TAU; proj(Math.sin(a) * r, FL, -Math.cos(a) * r, Q); if (i) g.lineTo(Q[0], Q[1]); else g.moveTo(Q[0], Q[1]); } g.stroke(); }
         for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; proj(Math.sin(a) * 0.6, FL, -Math.cos(a) * 0.6, Pp); proj(Math.sin(a) * 4, FL, -Math.cos(a) * 4, Q); g.strokeStyle = 'rgba(122,92,255,0.12)'; g.beginPath(); g.moveTo(Pp[0], Pp[1]); g.lineTo(Q[0], Q[1]); g.stroke(); }
         proj(0, FL, -0.7, Pp); proj(0, FL, -1.5, Q); g.strokeStyle = 'rgba(43,196,230,0.6)'; g.lineWidth = 2; g.beginPath(); g.moveTo(Pp[0], Pp[1]); g.lineTo(Q[0], Q[1]); g.stroke();
-        // orbit path, then the source and head in depth order
         g.strokeStyle = 'rgba(255,176,32,0.22)'; g.lineWidth = 1.5; g.beginPath(); const o = O;
         for (let i = 0; i <= 120; i++) { pos(T + (i / 120 - 0.5) * P, o); proj(o[0], o[1], o[2], Q); if (i) g.lineTo(Q[0], Q[1]); else g.moveTo(Q[0], Q[1]); } g.stroke();
         pos(T, o); proj(o[0], o[1], o[2], S); proj(o[0], FL, o[2], Pp);
@@ -1225,7 +1141,6 @@
         g.fillStyle = 'rgba(255,176,32,0.25)'; g.beginPath(); g.arc(S[0], S[1], sr * 2, 0, TAU); g.fill();
         g.fillStyle = C.amber; g.beginPath(); g.arc(S[0], S[1], sr, 0, TAU); g.fill(); g.fillStyle = C.cream; g.beginPath(); g.arc(S[0] - sr * 0.3, S[1] - sr * 0.3, sr * 0.35, 0, TAU); g.fill();
         if (!nearer) drawHead();
-        // radar and readouts
         const RXc = 560, RYc = 250, RR = 58, dist = Math.hypot(o[0], o[1], o[2]), az = (Math.atan2(o[0], -o[2]) * 180 / Math.PI + 360) % 360, el = Math.asin(o[1] / dist) * 180 / Math.PI;
         g.fillStyle = 'rgba(29,27,58,0.55)'; g.beginPath(); g.arc(RXc, RYc, RR + 8, 0, TAU); g.fill();
         g.strokeStyle = 'rgba(244,239,230,0.12)'; g.lineWidth = 1; for (const r of [RR / 2, RR]) { g.beginPath(); g.arc(RXc, RYc, r, 0, TAU); g.stroke(); }
@@ -1239,9 +1154,7 @@
     },
   });
 
-  // ---------- 15. Music box ----------
   const TEETH15 = [60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79, 81];
-  // Twinkle, Twinkle, Little Star (traditional): melody in quarter beats, a bass note every two beats. Pins: [beat, MIDI].
   const PINS15 = /** @type {[number, number][]} */ ([]);
   {
     const L1 = [72, 72, 79, 79, 81, 81, 79], L2 = [77, 77, 76, 76, 74, 74, 72], L3 = [79, 79, 77, 77, 76, 76, 74];
@@ -1280,12 +1193,10 @@
         const bn = beat(T), sec = 60 / BPM;
         g.fillStyle = wood; g.fillRect(0, 0, W, H);
         g.strokeStyle = 'rgba(255,200,150,0.04)'; g.lineWidth = 2; for (let i = 0; i < 9; i++) { g.beginPath(); g.moveTo(0, 30 + i * 38); g.bezierCurveTo(200, 20 + i * 38 + 14, 440, 44 + i * 38 - 14, 640, 30 + i * 38); g.stroke(); }
-        // cylinder body and end caps
         g.fillStyle = '#1a1209'; g.fillRect(CX0 - 26, CY - 8, 18, 16); g.fillRect(CX1 + 8, CY - 8, 18, 16);
         g.fillStyle = brass; g.fillRect(CX0, CY - R, CX1 - CX0, 2 * R);
         for (const x of [CX0, CX1]) { g.fillStyle = '#4a3410'; g.beginPath(); g.ellipse(x, CY, 9, R, 0, 0, TAU); g.fill(); }
         g.fillStyle = 'rgba(40,26,6,0.35)'; for (const x of [CX0 + 10, CX1 - 12]) g.fillRect(x, CY - R, 2, 2 * R);
-        // pins: angle 0 faces the viewer; a pin reaches the comb at angle PC
         hit.fill(9); lift.fill(0);
         for (let k = Math.floor(bn / LOOPB15) - 1; k <= Math.floor(bn / LOOPB15) + 1; k++) for (const [pb, m] of PINS15) {
           const B = k * LOOPB15 + pb, i = ti(m), ps = PC + (B - bn) * DPS, c = Math.cos(ps);
@@ -1295,7 +1206,6 @@
           g.fillStyle = `rgba(40,26,6,${0.5 * c})`; g.beginPath(); g.ellipse(x + 1, y + 1.5, r, r * c * 0.8 + 0.6, 0, 0, TAU); g.fill();
           g.fillStyle = bn >= B ? '#b9bdc6' : '#eef0f5'; g.beginPath(); g.ellipse(x, y, r, r * c + 0.5, 0, 0, TAU); g.fill();
         }
-        // comb: base plate and one tooth per note, longer for low notes
         const tipY = CY - R * Math.sin(PC) + 4;
         g.fillStyle = steel; g.fillRect(CX0 - 10, 268, CX1 - CX0 + 20, 26); g.fillStyle = 'rgba(255,255,255,0.3)'; g.fillRect(CX0 - 10, 268, CX1 - CX0 + 20, 1.5);
         for (let i = 0; i < NT; i++) {
@@ -1315,9 +1225,7 @@
     },
   });
 
-  // ---------- 16. Granular cloud ----------
   const SR16 = 24000, LEN16 = 2.5, GD16 = 0.14;
-  // The source sound: an A minor 9 chord whose notes enter one by one and swell, so the strip has a shape to scan.
   function chord16() {
     const n = Math.round(LEN16 * SR16), out = new Float32Array(n), notes = [220, 261.63, 329.63, 392, 493.88];
     notes.forEach((f, k) => { let p = 0; const t0 = k * 0.35; for (let i = 0; i < n; i++) { const t = i / SR16; if (t < t0) continue; p += TAU * f * (1 + 0.003 * Math.sin(t * 5 + k)) / SR16; const e = Math.min(1, (t - t0) / 0.15) * (0.55 + 0.45 * Math.sin(t * 2.2 + k)) * Math.min(1, (LEN16 - t) / 0.2); out[i] += e * (Math.sin(p) + 0.35 * Math.sin(2 * p) + 0.18 * Math.sin(3 * p)) * 0.16; } });
@@ -1339,8 +1247,7 @@
       const g = cv.getContext('2d'), src = chord16(), SX = 20, SW = 600, SY = 288, SH = 48, NW = 300, env = new Float32Array(NW), SHIFTS = [0, 0, 0, 7, 12, -5];
       for (let i = 0; i < NW; i++) { let m = 0; const a = Math.floor(i / NW * src.length), b2 = Math.floor((i + 1) / NW * src.length); for (let j = a; j < b2; j++) m = Math.max(m, Math.abs(src[j])); env[i] = m; }
       let ph0 = 0, T0 = 0, ST = L.p.stretch, DEN = L.p.density;
-      const scan = T => ph0 + (T - T0) / ST; // source position in seconds, wraps over LEN16
-      // Grain k starts at k / density; its source position, pitch shift and pan come from a hash of k, so sound and picture agree.
+      const scan = T => ph0 + (T - T0) / ST;
       let kb = 0, Tb = 0;
       const grain = (k, o) => { const T = Tb + (k - kb) / DEN, p = scan(T) + (hash16(k, 1) - 0.5) * 2 * L.p.spray, sh = SHIFTS[Math.floor(hash16(k, 2) * SHIFTS.length)]; o.T = T; o.pos = ((p % LEN16) + LEN16) % LEN16; o.sh = sh; o.pan = hash16(k, 3) * 2 - 1; return o; };
       const G = { T: 0, pos: 0, sh: 0, pan: 0 };
@@ -1361,12 +1268,10 @@
         if (L.p.density !== DEN) { kb = Math.ceil(kb + (T - Tb) * DEN); Tb = T; DEN = L.p.density; }
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         const xs = p => SX + SW * p / LEN16, head = ((scan(T) % LEN16) + LEN16) % LEN16;
-        // waveform strip, spray window and scan head
         g.fillStyle = 'rgba(29,27,58,0.6)'; g.beginPath(); g.roundRect(SX - 6, SY - SH / 2 - 8, SW + 12, SH + 16, 8); g.fill();
         g.fillStyle = 'rgba(122,92,255,0.18)'; const s0 = xs(head - L.p.spray), s1 = xs(head + L.p.spray); g.fillRect(s0, SY - SH / 2, s1 - s0, SH); if (s0 < SX) g.fillRect(s0 + SW, SY - SH / 2, SX - s0, SH); if (s1 > SX + SW) g.fillRect(SX, SY - SH / 2, s1 - SX - SW, SH);
         for (let i = 0; i < NW; i++) { const h = env[i] * SH * 0.9; g.fillStyle = 'rgba(244,239,230,0.4)'; g.fillRect(SX + i * SW / NW, SY - h / 2, SW / NW - 0.6, Math.max(1, h)); }
         g.fillStyle = C.cream; g.fillRect(xs(head) - 1, SY - SH / 2 - 10, 2, SH + 20);
-        // grains born in the last 1.6 s
         const kNow = Math.floor(kb + (T - Tb) * DEN);
         for (let k = kNow - Math.ceil(1.6 * DEN); k <= kNow; k++) {
           grain(k, G); const age = T - G.T; if (age < 0 || age > 1.6) continue;
@@ -1376,7 +1281,6 @@
           g.fillStyle = `rgba(${col},${0.35 + 0.65 * Math.max(w, fade * 0.6)})`; g.beginPath(); g.arc(x, y, 2 + 2.5 * w, 0, TAU); g.fill();
           if (on) { g.strokeStyle = `rgba(244,239,230,${0.7 * w})`; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, SY - SH / 2); g.lineTo(x, y); g.stroke(); }
         }
-        // legend and status
         g.font = '500 11px Cascadia Mono, Consolas'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
         const leg = /** @type {[string, string][]} */ ([['43,196,230', 'same pitch'], ['255,90,54', '+ fifth'], ['255,176,32', '+ octave'], ['122,92,255', '- fourth']]);
         leg.forEach(([c, l], i) => { g.fillStyle = `rgb(${c})`; g.beginPath(); g.arc(24 + i * 104, 346, 4, 0, TAU); g.fill(); g.fillStyle = 'rgba(244,239,230,0.55)'; g.fillText(l, 34 + i * 104, 350); });
@@ -1386,9 +1290,7 @@
     },
   });
 
-  // ---------- 17. Marble xylophone ----------
   const BARS17 = [60, 64, 67, 72, 74, 76, 77, 79], FLY17 = 1.0, GRAV17 = 900;
-  // Ode to Joy (Beethoven, public domain), melody and a bass note per bar: [beat, MIDI, launcher 0 left / 1 right].
   const HITS17 = /** @type {[number, number, number][]} */ ([]);
   {
     const P1 = [[76, 1], [76, 1], [77, 1], [79, 1], [79, 1], [77, 1], [76, 1], [74, 1], [72, 1], [72, 1], [74, 1], [76, 1]], E1 = [[76, 1.5], [74, 0.5], [74, 2]], E2 = [[74, 1.5], [72, 0.5], [72, 2]];
@@ -1416,14 +1318,12 @@
         }
       }, 0.15);
       const tgt = [0, 0], ring = new Float32Array(BARS17.length), aim = new Int8Array(2), aimT = new Float64Array(2), last = new Float64Array(2);
-      // Launch velocity that lands on bar i after FLY17 seconds.
       const vel = (li, i) => { const [lx, ly] = LP[li], tx = bx(i), ty = BY - 8; tgt[0] = (tx - lx) / FLY17; tgt[1] = (ty - ly - 0.5 * GRAV17 * FLY17 * FLY17) / FLY17; return tgt; };
       return (t) => {
         const T = A.time(t);
         if (L.p.bpm !== BPM) { ph0 = beat(T); T0 = T; BPM = L.p.bpm; }
         const bn = beat(T), k0 = Math.floor(bn / LOOPB17);
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // bars and resonators
         ring.fill(0); aim[0] = aim[1] = -1; aimT[0] = aimT[1] = 1e9; last[0] = last[1] = -1e9;
         for (let k = k0 - 1; k <= k0 + 1; k++) for (const [hb, m] of HITS17) { const age = (T - timeOf(k * LOOPB17 + hb)); if (age >= 0 && age < 1.2) { const i = BARS17.indexOf(m); ring[i] = Math.max(ring[i], 1 - age / 1.2); } }
         for (let i = 0; i < NB; i++) {
@@ -1434,7 +1334,6 @@
           g.fillStyle = `rgba(${cols[i]},0.9)`; g.fillRect(x - BW / 2 + 4, BY + dip + 13, BW - 8, 3);
           g.font = '500 9px Cascadia Mono, Consolas'; g.textAlign = 'center'; g.fillStyle = 'rgba(244,239,230,0.5)'; const m = BARS17[i]; g.fillText(['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][m % 12] + (Math.floor(m / 12) - 1), x, BY + 32 + bl(i));
         }
-        // marbles in flight, and after the hit bouncing away
         for (let k = k0 - 1; k <= k0 + 1; k++) for (const [hb, m, li] of HITS17) {
           const th = timeOf(k * LOOPB17 + hb), tl = th - FLY17, i = BARS17.indexOf(m), [lx, ly] = LP[li];
           if (tl > T && tl < aimT[li]) { aimT[li] = tl; aim[li] = i; }
@@ -1447,7 +1346,6 @@
           g.fillStyle = `rgba(${cols[i]},0.25)`; g.beginPath(); g.arc(x, y, 10, 0, TAU); g.fill();
           g.fillStyle = `rgb(${cols[i]})`; g.beginPath(); g.arc(x, y, 6, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,0.7)'; g.beginPath(); g.arc(x - 2, y - 2, 2, 0, TAU); g.fill();
         }
-        // launchers: aim at the next shot with an eased swing, recoil after each shot
         for (let li = 0; li < 2; li++) {
           const [lx, ly] = LP[li]; let ang = li ? -2.2 : -0.9;
           if (aim[li] >= 0) { const [vx, vy] = vel(li, aim[li]); ang = Math.atan2(vy, vx); }

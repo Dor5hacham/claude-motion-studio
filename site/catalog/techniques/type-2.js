@@ -67,7 +67,6 @@
       const wall = mk(W, H), wg = wall.getContext('2d'); wg.drawImage(alb, 0, 0); wg.fillStyle = 'rgba(5,5,9,0.88)'; wg.fillRect(0, 0, W, H);
       const vg = wg.createRadialGradient(320, 190, 120, 320, 190, 420); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.7)'); wg.fillStyle = vg; wg.fillRect(0, 0, W, H);
       const PINK = '#ff2f78', CYAN = '#2bd4ff', AMB = '#ffb020';
-      // A tube: one glyph (or a straight rule) with its unlit and lit layers and its own timing.
       const items = [], P = 42;
       function glyph(c, it, mode) {
         c.font = it.font; c.textBaseline = 'alphabetic'; c.lineJoin = 'round'; c.lineCap = 'round';
@@ -101,7 +100,6 @@
       add({ rule: true, x: span[0] - 92, y: 270, w: 66, font: '10px sans-serif', col: AMB, core: '#fff3d6', lw: 3.4, grp: 1, on: 2.0 });
       add({ rule: true, x: span[1] + 26, y: 270, w: 66, font: '10px sans-serif', col: AMB, core: '#fff3d6', lw: 3.4, grp: 1, on: 2.05 });
       const fail = 2, bursts = [[3.8, 0.5], [5.4, 0.2], [6.3, 0.6]];
-      // Light spill: brick albedo multiplied by a wide blur of each lit word.
       const spill = [0, 1].map(gi => {
         const sh = mk(W, H), sg = sh.getContext('2d'); for (const it of items) if (it.grp === gi) { sg.fillStyle = sg.strokeStyle = it.col; glyph(sg, it, 'glow'); }
         const lc = mk(W, H), lg = lc.getContext('2d'); lg.fillStyle = '#000'; lg.fillRect(0, 0, W, H);
@@ -159,7 +157,6 @@
           hu[k] = Math.floor((0.5 - 0.5 * Math.cos(u)) * 7.999);
         }
       }
-      // Glyph atlas: one row per color (8 along the knot plus cream highlight), one column per ramp character.
       const stops = [[255, 90, 54], [255, 176, 32], [122, 92, 255]];
       const hueRGB = k => { const x = k / 7 * 2, i = Math.min(1, Math.floor(x)), f = x - i; return stops[i].map((v, c) => v + (stops[i + 1][c] - v) * f); };
       const atlas = document.createElement('canvas'), ag = atlas.getContext('2d'); let built = 0;
@@ -178,7 +175,6 @@
         const cw = L.p.cell | 0, ch = Math.round(cw * 1.75), cols = Math.floor(W / cw), rows = Math.floor((H - 22) / ch);
         if (built !== cw) build(cw, ch);
         const ox = (W - cols * cw) / 2, oy = 6; zb.fill(0, 0, cols * rows);
-        // Rotation matrix M = Ry(a) * Rx(b) * Rz(c): spin in the knot plane, a slow tilt and a sway.
         const a = Math.sin(t * 0.41) * 0.55, b = 0.2 + Math.sin(t * 0.29) * 0.3, c0 = t * 0.45;
         const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cc = Math.cos(c0), sc = Math.sin(c0);
         const m00 = ca * cc + sa * sb * sc, m01 = -ca * sc + sa * sb * cc, m02 = sa * cb, m10 = cb * sc, m11 = cb * cc, m12 = -sb, m20 = -sa * cc + ca * sb * sc, m21 = sa * sc + ca * sb * cc, m22 = ca * cb;
@@ -198,7 +194,6 @@
         g.fillStyle = '#07070b'; g.fillRect(0, 0, W, H);
         for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
           const idx = r * cols + c, z = zb[idx]; if (z === 0) continue;
-          // A cell just behind a nearer strand stays blank, which outlines every crossing.
           if ((c > 0 && zb[idx - 1] - z > 0.006) || (c < cols - 1 && zb[idx + 1] - z > 0.006) || (r > 0 && zb[idx - cols] - z > 0.006) || (r < rows - 1 && zb[idx + cols] - z > 0.006)) continue;
           g.drawImage(atlas, ci[idx] * cw, crow[idx] * ch, cw, ch, ox + c * cw, oy + r * ch, cw, ch);
         }
@@ -209,7 +204,6 @@
     },
   });
 
-  // GPU card: shares the one WebGL2 context EX.G, so it is skipped when WebGL2 is missing.
   let meltGL = null;
   if (EX.G.gl) EX.add({
     cat: 'type', id: 't2-melt', title: 'Melting type', aka: 'dripping text, hot wax type, liquid letters, drip effect', tool: 'WebGL2 fragment shaders (vertical smear field + height-field shading) on a canvas-drawn texture', runs: 'GPU',
@@ -269,7 +263,6 @@
     prompt: 'Handwritten "hello" write-on like the Apple hello: one continuous cursive stroke drawn by a moving pen over {dur}, the pen slows in tight curves, the line is thicker on downstrokes and thinner on upstrokes with tapered ends, a coral-to-amber-to-cyan gradient along the stroke with a soft glow and a bright pen tip on deep navy, hold, then fade and loop.',
     setup(cv, L) {
       const g = cv.getContext('2d');
-      // The word as pen pieces; a new piece starts at every cusp (unslanted design space, baseline y=240).
       const pieces = [
         [[40, 240], [62, 226], [84, 196], [99, 156], [106, 118], [104, 95], [96, 87], [88, 95], [85, 125], [86, 175], [88, 240]],
         [[88, 240], [92, 216], [102, 194], [116, 183], [129, 186], [136, 202], [137, 224], [140, 238], [152, 242], [168, 232], [186, 214], [202, 198], [206, 187], [199, 180], [188, 182], [180, 196], [179, 216], [185, 233], [198, 242], [214, 239], [230, 225], [245, 200], [258, 160], [265, 118], [264, 95], [256, 87], [247, 95], [243, 125], [242, 175], [244, 222], [251, 239], [263, 242], [278, 232], [294, 210], [308, 175], [318, 128], [320, 98], [313, 87], [304, 95], [300, 125], [299, 175], [301, 222], [308, 239], [320, 242], [334, 232], [348, 210], [362, 190], [378, 181]],
@@ -289,7 +282,6 @@
         }
       }
       { const lp = pieces[pieces.length - 1], e = lp[lp.length - 1]; pts.push([e[0] + (240 - e[1]) * 0.24, e[1]]); }
-      // Fit to the stage, then give every point a width, a color and a time (slower where the path bends).
       let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
       const sc = Math.min(520 / (x1 - x0), 230 / (y1 - y0)), ox = W / 2 - (x0 + x1) / 2 * sc, oy = H / 2 + 6 - (y0 + y1) / 2 * sc;
       const N = pts.length, X = new Float32Array(N), Y = new Float32Array(N), Wd = new Float32Array(N), T = new Float32Array(N), COL = [];
@@ -366,7 +358,6 @@
         }
         order.sort(byZ); let firstFront = 0; while (firstFront < N && FC[order[firstFront]] < 0) firstFront++;
         g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = bgG; g.fillRect(0, 0, W, H);
-        // Far half first, then the beam on the axis, then the near half; each half in depth order.
         for (let pass = 0; pass < 2; pass++) for (let j = 0; j < N; j++) {
           const i = order[j], G0 = gl[i], f = FC[i], back = f < 0;
           if (back !== (pass === 0)) continue;
@@ -439,7 +430,6 @@
     },
   });
 
-  // Exact Euclidean distance transform (Felzenszwalb and Huttenlocher), used to turn glyph bitmaps into signed distance fields.
   function edt(grid, S) {
     const f = new Float64Array(S), d = new Float64Array(S), v = new Int32Array(S), z = new Float64Array(S + 1);
     const pass = (get, set) => {
@@ -539,13 +529,11 @@
         g.strokeStyle = 'rgba(90,50,40,0.07)'; g.lineWidth = 1; g.beginPath(); for (let i = -8; i <= 8; i++) { g.moveTo(W / 2 + i * 12, HZ); g.lineTo(W / 2 + i * 150, H); } g.stroke();
         const wx = sx < 0 ? 0 : W, wash = g.createRadialGradient(wx, HZ, 0, wx, HZ, 520); wash.addColorStop(0, `rgba(255,200,120,${0.45 * (1 - day * 0.6)})`); wash.addColorStop(1, 'rgba(255,200,120,0)');
         g.fillStyle = wash; g.fillRect(0, 0, W, H);
-        // Shadow: height above the baseline becomes depth away from the camera, sheared by the sun direction.
         g.font = font; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
         g.setTransform(1, 0, -dx, -K * dz, dx * BY, BY + K * dz * BY);
         g.filter = `blur(${(0.8 + Math.hypot(dx, dz) * 0.9).toFixed(1)}px)`; g.globalAlpha = 0.4 + 0.3 * clamp01(sy * 3);
         g.fillStyle = 'rgb(70,30,34)'; g.fillText(WORD, W / 2, BY);
         g.setTransform(1, 0, 0, 1, 0, 0); g.filter = 'none'; g.globalAlpha = 1;
-        // Letters: a darker edge for thickness, then the face lit by the sun.
         const lit = 0.35 + 0.65 * clamp01(sz * 0.6 + sy * 0.6);
         g.setTransform(1, 0, 0, CP, 0, BY * (1 - CP));
         g.fillStyle = mix([70, 24, 26], [150, 44, 32], lit); for (let k = 1; k <= 6; k++) g.fillText(WORD, W / 2, BY + k * 1.2);
@@ -602,7 +590,6 @@
       wg.font = `700 158px ${DISP}`; wg.textAlign = 'center'; wg.textBaseline = 'middle';
       const gr = wg.createLinearGradient(0, 110, 0, 250); gr.addColorStop(0, '#ff7a4f'); gr.addColorStop(1, '#e8401f'); wg.fillStyle = gr; wg.fillText('BREAK', W / 2, H / 2 + 6);
       const m = wg.measureText('BREAK'), bx0 = W / 2 - m.actualBoundingBoxLeft - 8, bx1 = W / 2 + m.actualBoundingBoxRight + 8, by0 = H / 2 + 6 - m.actualBoundingBoxAscent - 8, by1 = H / 2 + 6 + m.actualBoundingBoxDescent + 8;
-      // Voronoi cells: clip the box by the bisector half-plane of every other seed.
       const N = L.p.n | 0, seeds = []; for (let i = 0; i < N; i++) seeds.push([bx0 + r() * (bx1 - bx0), by0 + r() * (by1 - by0)]);
       const clip = (poly, nx, ny, d) => { const out = []; for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length], da = a[0] * nx + a[1] * ny - d, db = b[0] * nx + b[1] * ny - d; if (da <= 0) out.push(a); if ((da <= 0) !== (db <= 0)) { const k = da / (da - db); out.push([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]); } } return out; };
       const IX = bx0 + (bx1 - bx0) * 0.38, IY = H / 2 + 10;
@@ -694,7 +681,6 @@
         pg.setTransform(1, 0, 0, 1, 0, 0); pg.globalAlpha = 1; pg.fillStyle = '#f3ede0'; pg.fillRect(0, 0, PW, PH);
         const rr = EX.rng(4); pg.globalAlpha = 0.05; for (let i = 0; i < 1600; i++) { pg.fillStyle = rr() < 0.5 ? '#7a6a50' : '#fff'; pg.fillRect(rr() * PW, rr() * PH, 1 + rr() * 2, 1); } pg.globalAlpha = 1;
       };
-      // Keystroke schedule: per character its time, column, line and stamp jitter.
       const keys = []; const spk = 60 / (L.p.wpm * 5); let tk = 0.9, col = 0, line = 0;
       for (const ch of TEXT) {
         if (ch === '\n') { tk += 0.7; col = 0; line++; continue; }
@@ -714,7 +700,6 @@
           pg.globalAlpha = k.ink; pg.fillText(k.ch, 0, 0); pg.globalAlpha = 1;
         }
         pg.setTransform(1, 0, 0, 1, 0, 0);
-        // carriage position: eased between keystrokes and returns
         const prev = drawn > 0 ? keys[drawn - 1] : null, next = keys[drawn];
         let cx = 0, cl = 0;
         if (!prev) cx = 0; else { cx = prev.col + 1; cl = prev.line; }
@@ -725,7 +710,6 @@
         g.fillStyle = '#17151c'; g.fillRect(0, 0, W, H);
         g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(ox + 6, oy + 8, PW, PH);
         g.drawImage(paper, ox, oy);
-        // machine: platen roller, paper bail and type guide
         const lamp = g.createRadialGradient(SX, SY - 120, 40, SX, SY - 80, 420); lamp.addColorStop(0, 'rgba(255,214,150,0.10)'); lamp.addColorStop(1, 'rgba(0,0,0,0.45)'); g.fillStyle = lamp; g.fillRect(0, 0, W, SY + 12);
         const rg = g.createLinearGradient(0, SY + 12, 0, SY + 46); rg.addColorStop(0, '#3a3840'); rg.addColorStop(0.35, '#121116'); rg.addColorStop(1, '#050507');
         g.fillStyle = rg; g.fillRect(0, SY + 12, W, 34); g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(0, SY + 17, W, 1.5);
@@ -815,7 +799,6 @@
         g.globalAlpha = 1; g.fillStyle = '#04040a'; g.fillRect(0, 0, W, H);
         for (const s of stars) { g.globalAlpha = 0.4 + 0.4 * Math.sin(t * 1.5 + s[3]); g.fillStyle = '#e8e6ff'; g.fillRect(s[0], s[1], s[2], s[2]); }
         const A = NH / (L.p.tilt * 1.25);
-        // One-pixel rows near the camera, two-pixel rows in the distance where the text is tiny.
         for (let yy = H - 1; yy > HZ;) {
           const q = (yy - HZ) / NH; if (q < 0.06) break;
           const step = q > 0.5 ? 1 : 2, v = A / q - A, dv = A / (q * q) / NH * step, s = 1.25 * q;
@@ -854,7 +837,6 @@
       kg.globalCompositeOperation = 'destination-out'; kg.drawImage(hole, 0, 0); kg.globalCompositeOperation = 'source-over';
       kg.strokeStyle = 'rgba(70,45,20,0.55)'; kg.lineWidth = 1.5; kg.globalCompositeOperation = 'source-atop';
       const paint = mk(), pg = paint.getContext('2d'), tmp = mk(), tg = tmp.getContext('2d');
-      // Drips start at the lowest painted pixel of a few columns.
       const hd = hg.getImageData(0, 0, W, H).data, drips = [];
       for (const x of [118, 196, 262, 341, 409, 488, 540]) { let yb = -1; for (let y = H - 1; y > 0; y--) if (hd[(y * W + x) * 4 + 3] > 200) { yb = y; break; } if (yb > 0) drips.push({ x, y: yb, len: 18 + r() * 46, t0: 5.0 + r() * 0.6 }); }
       const nozzle = lt => { const k = clamp01((lt - 0.7) / 3.0), pass = Math.min(2, Math.floor(k * 3)), f = k * 3 - pass, x = pass % 2 ? 600 - f * 560 : 40 + f * 560; return [x, CY0 + 34 + pass * 52 + Math.sin(f * 9) * 6]; };
@@ -956,7 +938,6 @@
     prompt: 'Flip-dot display: a 60 x 17 board of round discs, yellow on one side and black on the other, on a dark panel with rivets; two-line messages in a 5 x 7 pixel font ("NEXT STOP / STUDIO 7", "MOTION / ON TIME", "GATE 7 / DEPARTS") change every 3 s, only changed discs flip, in a wave from left to right ({wave} per column plus a little random delay), each flip 0.14 s with a slight rattle, a soft glare sweeps across the board.',
     setup(cv, L) {
       const g = cv.getContext('2d'); const COLS = 60, ROWS = 17, P = 10, R = 4.4, X0 = (W - COLS * P) / 2 + P / 2, Y0 = (H - ROWS * P) / 2 + P / 2 + 4;
-      // 5 x 7 pixel font, one string of 35 bits per glyph (row by row).
       const FONT = { N: '10001110011010110011100011000110001', E: '11111100001000011110100001000011111', X: '10001100010101000100010101000110001', T: '11111001000010000100001000010000100', S: '01111100001000001110000010000111110', O: '01110100011000110001100011000101110', P: '11110100011000111110100001000010000', M: '10001110111010110101100011000110001', I: '01110001000010000100001000010001110', U: '10001100011000110001100011000101110', D: '11110100011000110001100011000111110', G: '01110100011000010111100011000101111', A: '01110100011000111111100011000110001', R: '11110100011000111110101001001010001', 7: '11111000010001000100010000100001000', ' ': '00000000000000000000000000000000000' };
       const msgs = [['NEXT STOP', 'STUDIO 7'], ['MOTION', 'ON TIME'], ['GATE 7', 'DEPARTS']];
       const bits = msgs.map(lines => {
@@ -1154,7 +1135,6 @@
       if (!scapeGL) {
         const S = 1024, hc = document.createElement('canvas'); hc.width = S; hc.height = S; const h = hc.getContext('2d');
         h.fillStyle = '#000'; h.fillRect(0, 0, S, S); h.textAlign = 'center'; h.textBaseline = 'middle';
-        // height = red channel; letters at different heights read as a skyline
         h.fillStyle = '#fff'; h.font = `700 250px ${DISP}`; h.fillText('MOTION', S / 2, 170);
         h.fillStyle = '#b0b0b0'; h.font = `700 210px ${DISP}`; h.fillText('TYPE', S * 0.3, 450); h.fillStyle = '#d0d0d0'; h.fillText('FORM', S * 0.72, 640);
         h.fillStyle = '#909090'; h.font = `700 190px ${DISP}`; h.fillText('LIGHT', S / 2, 870);
@@ -1295,7 +1275,6 @@
       const lights = /** @type {[number, number, number, string][]} */ ([...Array(26)].map(() => [r() * (W + 120), 40 + r() * 280, 0.4 + r() * 0.6, r() < 0.5 ? '255,176,32' : '255,120,80']));
       const mid = mk(W + 60, H), mg2 = mid.getContext('2d'); mg2.font = `500 44px Georgia, serif`; mg2.textAlign = 'center'; mg2.fillStyle = C.cream; mg2.fillText('on what matters', (W + 60) / 2, 236);
       const near = mk(W + 240, H), ng = near.getContext('2d'); ng.font = `700 190px ${DISP}`; ng.textAlign = 'center'; ng.fillStyle = C.coral; ng.fillText('FOCUS', (W + 240) / 2, 160);
-      // depths in meters; the drift moves near layers more than far ones
       const D = [0.7, 2.2, 9], FK = [0.7, 2.2, 9, 2.2];
       const focusAt = tt => { const cyc = 8, k = Math.floor(tt / 2) % 4, f = (tt % cyc) % 2, a = FK[k], b = FK[(k + 1) % 4]; return a + (b - a) * ease.inOut(seg(f, 1.2, 2)); };
       const coc = (d, f) => Math.min(26, L.p.ap * 14 * Math.abs(1 / d - 1 / f) / (1 / 0.5));
@@ -1341,7 +1320,6 @@
         }
         pieces.push(row);
       });
-      // Lay out each line centered with small overlaps, then give every piece an arrival time.
       const all = [];
       pieces.forEach((row, li) => {
         const tot = row.reduce((s, p) => s + (p ? p.w - 10 : 26), 0); let x = W / 2 - tot / 2;

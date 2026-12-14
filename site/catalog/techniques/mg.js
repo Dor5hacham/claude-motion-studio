@@ -23,14 +23,12 @@
       const pts = {};
       let ph = 0, scroll = 0;
       const rot = (x, y, a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
-      // Foot pose for phase p in [0,1): x relative to the hip, lift above ground, angle (+ toe up, - heel up).
       function footPose(p, S) {
         const c = S * D / 2;
         if (p < D) { const u = p / D; return [c - p * S, 0, u < 0.2 ? 0.32 * (1 - smooth(u / 0.2)) : u > 0.55 ? -0.8 * smooth((u - 0.55) / 0.45) : 0]; }
         const u = (p - D) / (1 - D), e = u * u * u * (u * (u * 6 - 15) + 10);
         return [c + S * e - p * S, LIFT * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.8)), 1.3), lerp(-0.8, 0.32, smooth(u * 1.15))];
       }
-      // Ankle position and foot angle: heel-up rotates around the toe, toe-up around the heel.
       function ankle(p, S) {
         const [x, lift, ang] = footPose(p, S), ax = HX + x, ay = G - 9 - lift;
         const px = ang < 0 ? ax + 27 : ax - 8, py = G - lift, [rx, ry] = rot(ax - px, ay - py, -ang);
@@ -43,7 +41,6 @@
         return [kx, ky, hx + Math.cos(base) * dd, hy + Math.sin(base) * dd];
       }
       const bob = (p, b) => b * Math.pow(0.5 + 0.5 * Math.cos(2 * TAU * (p - 0.125)), 2);
-      // Hip height: as high as the planted legs reach (so it rises on passing and up), plus the designer's dip on down.
       const hipY = (p, S, b) => {
         let y = G - 30 - REACH;
         for (const q of [p, (p + 0.5) % 1]) { const [ax, ay] = ankle(q, S); const dx = ax - HX, lim = ay - Math.sqrt(Math.max(0, Math.pow(REACH * 0.985, 2) - dx * dx)); y = (y + lim + Math.sqrt((y - lim) * (y - lim) + 16)) / 2; }
@@ -158,7 +155,6 @@
       const ORDER = ['Overshoot', 'Ease', 'Bounce', 'Anticipate', 'Linear'];
       let name = 'Overshoot', keys = PRE[name], prev = null, sw = -9, drag = null, custom = null, hover = null;
       if (L.auto === undefined) L.auto = true;
-      // Effective handle offsets after the influence slider, clamped inside the segment so time never runs backward.
       const eff = (ks, i, side, f) => {
         const a = ks[i], seg = side ? (ks[i + 1] ? ks[i + 1].t - a.t : 0) : (i ? a.t - ks[i - 1].t : 0);
         const dt = side ? a.ot : a.it, dv = side ? a.ov : a.iv; if (!dt) return [0, 0];
@@ -250,7 +246,6 @@
       const oc = document.createElement('canvas'); oc.width = SW; oc.height = SH; const og = oc.getContext('2d');
       const img = og.createImageData(SW, SH), buf = new Uint32Array(img.data.buffer);
       const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-      // Fills palette entries [at, at+n) with a gradient through the given hex stops.
       const ramp = (at, n, stops) => { const c = stops.map(hex); for (let i = 0; i < n; i++) { const u = n > 1 ? i / (n - 1) * (c.length - 1) : 0, k = Math.min(c.length - 2, Math.floor(u)), f = u - k; for (let j = 0; j < 3; j++) base[(at + i) * 3 + j] = Math.round(lerp(c[k][j], c[k + 1] ? c[k + 1][j] : c[k][j], f)); } };
       const list = (at, hs) => hs.forEach((h, i) => { const c = hex(h); base[(at + i) * 3] = c[0]; base[(at + i) * 3 + 1] = c[1]; base[(at + i) * 3 + 2] = c[2]; });
       ramp(0, 24, ['#120b26', '#2a1648', '#5a2560', '#a8405e', '#f0744c', '#ffb867']);
@@ -265,7 +260,6 @@
       const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
       const dith = (x, y) => (B4[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
       const r = EX.rng(9), MX = 262, MY = 26;
-      // Cliff top per column: a notch for the fall, a high left cliff, a lower right cliff that slopes down to the shore.
       const cliffTop = x => { if (Math.abs(x - 160) < 21) return LIP; if (x < 160) return LIP - 8 - noise(x * 0.05, 2.2) * 14 - Math.min(10, (139 - x) * 0.25); const tp = LIP - 4 - noise(x * 0.06, 7.7) * 10; return x < 236 ? tp : tp + Math.pow((x - 236) / 60, 1.6) * 90; };
       const fallW = y => 15 + (y - LIP) * 0.07;
       for (let y = 0; y < LAKE; y++) for (let x = 0; x < SW; x++) {
@@ -336,7 +330,6 @@
       const DATA = [['Solar', 31, C.amber], ['Wind', 24, C.cyan], ['Hydro', 17, C.violet], ['Nuclear', 13, C.green], ['Gas', 9, C.coral], ['Coal', 6, '#8c8798']];
       const M = DATA.length, NS = 24, N = NS * 4, CX = 320, CY = 192, TOTAL = 4200;
       const FORMS = ['Pie', 'Donut', 'Bars', 'Line', 'Stacked bar'], PCT = [1, 1, 0, 0, 1], LIN = 3;
-      // Closed outline of N points from four sides; side(k, u) returns the point at u in [0,1) along side k.
       const outline = side => { const a = new Float32Array(N * 2); for (let k = 0; k < 4; k++) for (let j = 0; j < NS; j++) { const [x, y] = side(k, j / NS); a[(k * NS + j) * 2] = x; a[(k * NS + j) * 2 + 1] = y; } return a; };
       const sector = (cx, cy, r0, r1, a0, a1) => outline((k, u) => { const [a, r] = k === 0 ? [lerp(a0, a1, u), r1] : k === 1 ? [a1, lerp(r1, r0, u)] : k === 2 ? [lerp(a1, a0, u), r0] : [a0, lerp(r0, r1, u)]; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; });
       const rect = (x0, y0, x1, y1) => outline((k, u) => k === 0 ? [lerp(x0, x1, u), y0] : k === 1 ? [x1, lerp(y0, y1, u)] : k === 2 ? [lerp(x1, x0, u), y1] : [x0, lerp(y1, y0, u)]);
@@ -381,7 +374,6 @@
           const p = P[i], ln = (k === LIN ? 1 - p : 0) + (k2 === LIN ? p : 0), raw = DATA[i][1];
           const [, va, na] = forms[k][i], [, vb, nb] = forms[k2][i], x = lerp(va[0], vb[0], p), y = lerp(va[1], vb[1], p) + 5;
           if (ln > 0.01) { const d = forms[LIN][i][1]; g.globalAlpha = ln; g.fillStyle = C.bg; g.beginPath(); g.arc(d[0], d[1] + 18, 7.5, 0, TAU); g.fill(); g.fillStyle = DATA[i][2]; g.beginPath(); g.arc(d[0], d[1] + 18, 5, 0, TAU); g.fill(); g.globalAlpha = 1; }
-          // Same unit: the label just rides along. New unit: the old label fades, then the new one counts up from zero.
           const label = (f, v, al) => { g.globalAlpha = al; g.fillStyle = PCT[f] ? C.bg : C.cream; g.fillText(fmt(PCT[f] ? v : v * 42, !!PCT[f]), x, y); g.globalAlpha = 1; };
           g.textAlign = 'center'; g.font = '700 15px Bahnschrift';
           if (PCT[k] === PCT[k2]) label(p < 0.5 ? k : k2, raw, 1);
@@ -408,7 +400,6 @@
       if (L.auto === undefined) L.auto = true;
       const rings = (cx, cy, gap) => { g.beginPath(); for (let r = gap / 2; r < 760; r += gap) { g.moveTo(cx + r, cy); g.arc(cx, cy, r, 0, TAU); } g.lineWidth = gap / 2; g.stroke(); };
       const burst = (cx, cy, n, rot) => { g.beginPath(); for (let k = 0; k < n; k += 2) { const a0 = rot + k / n * TAU, a1 = rot + (k + 1) / n * TAU; g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a0) * 900, cy + Math.sin(a0) * 900); g.lineTo(cx + Math.cos(a1) * 900, cy + Math.sin(a1) * 900); g.closePath(); } g.fill(); };
-      // Each piece paints the whole frame at time t.
       const PIECES = [
         t => {
           const gap = L.p.gap; g.fillStyle = BK; g.fillRect(0, 0, W, H); g.strokeStyle = CR;
@@ -468,10 +459,8 @@
         for (let i = 0; i < 9000; i++) { q.fillStyle = `rgba(90,60,30,${0.03 + r() * 0.07})`; q.fillRect(r() * W, r() * H, 1 + r() * 1.5, 1); }
         q.lineWidth = 0.6; for (let i = 0; i < 600; i++) { const x = r() * W, y = r() * H, a = r() * TAU, l = 4 + r() * 10; q.strokeStyle = `rgba(110,80,50,${0.05 + r() * 0.06})`; q.beginPath(); q.moveTo(x, y); q.quadraticCurveTo(x + Math.cos(a + 1) * l * 0.5, y + Math.sin(a + 1) * l * 0.5, x + Math.cos(a) * l, y + Math.sin(a) * l); q.stroke(); } }
       const shadow = on => { o.shadowColor = on ? 'rgba(60,30,10,0.32)' : 'transparent'; o.shadowBlur = on ? 9 : 0; o.shadowOffsetX = on ? 2 : 0; o.shadowOffsetY = on ? 4 : 0; };
-      // Draws one paper piece: a white torn rim with a shadow, then the colored sheet. path(grow) traces the outline.
       const paper = (path, col, rim = true) => { if (rim) { shadow(true); o.fillStyle = '#fffaf0'; o.beginPath(); path(1); o.fill(); shadow(false); } else shadow(true); o.fillStyle = col; o.beginPath(); path(0); o.fill(); shadow(false); };
       let n = 0, rnd = EX.rng(1);
-      // Boil: each piece lands slightly off on every new drawing.
       const boil = (id, cx, cy, draw) => { rnd = EX.rng(n * 131 + id * 977 + 7); const b = L.p.boil; o.save(); o.translate(cx + (rnd() - 0.5) * 2 * b, cy + (rnd() - 0.5) * 2 * b); o.rotate((rnd() - 0.5) * 0.01 * b); o.translate(-cx, -cy); draw(); o.restore(); };
       const waveY = (x, base, amp, k, ph) => base + amp * Math.sin(x * k + ph);
       const wave = (id, base, amp, k, ph, col) => boil(id, W / 2, base, () => paper(gr => { o.moveTo(-20, H + 10); for (let x = -20; x <= W + 20; x += 5) o.lineTo(x, waveY(x, base, amp, k, ph) + (noise(x * 0.21, id) - 0.5) * 2.6 - gr * (2 + noise(x * 0.6, id + 3) * 2.5)); o.lineTo(W + 20, H + 10); o.closePath(); }, col));
@@ -541,7 +530,6 @@
       const ORDER = [2, 0, 1, 3];
       if (L.auto === undefined) L.auto = true;
       const seg = EX.seg;
-      // Pose of the bean at time t: feet position, squash scale and lean.
       function pose(t) {
         const lt = ((t % LOOP) + LOOP) % LOOP; let x = 110, y = 0, sx = 1, sy = 1, lean = 0;
         if (lt < 0.5) { sy = 1 + Math.sin(lt * 9) * 0.02; }
@@ -704,7 +692,6 @@ void main(){
       cv.onpointerdown = e => { const [x, y] = pos(e); for (let i = 3; i < NP; i++) if (Math.hypot(qx[i] - x, qy[i] - y) < 16) { drag = i; hold[i].on = true; hold[i].x = x; hold[i].y = y; cv.setPointerCapture(e.pointerId); break; } };
       cv.onpointermove = e => { const [x, y] = pos(e); if (drag >= 0) { hold[drag].x = x; hold[drag].y = y; } let near = false; for (let i = 3; i < NP; i++) if (Math.hypot(qx[i] - x, qy[i] - y) < 16) near = true; cv.style.cursor = drag >= 0 ? 'grabbing' : near ? 'grab' : ''; };
       cv.onpointerup = () => { if (drag >= 0) { hold[drag].on = false; hold[drag].rel = L.t; } drag = -1; };
-      // Rigid moving least squares: where the rest point (x, y) goes, given pins PINS -> (qx, qy).
       function mls(x, y, a, out, k) {
         let sw = 0, px = 0, py = 0, cx = 0, cy = 0;
         for (let i = 0; i < NP; i++) { const dx = PINS[i][0] - x, dy = PINS[i][1] - y, d2 = dx * dx + dy * dy; if (d2 < 1e-6) { out[0][k] = qx[i]; out[1][k] = qy[i]; return; } const w = 1 / Math.pow(d2, a); sw += w; px += w * PINS[i][0]; py += w * PINS[i][1]; cx += w * qx[i]; cy += w * qy[i]; }
@@ -829,7 +816,6 @@ void main(){
       const mk = (c, rr, n) => { const [bg, fg] = pair(); tiles.push({ c, r: rr, n, m: Math.floor(r() * 8), m0: 0, rot: Math.floor(r() * 4), rot0: 0, bg, fg, bg0: bg, fg0: fg, kind: -1, st: -9 }); };
       for (const [c, rr] of big) { mk(c, rr, 2); for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) taken.add((rr + j) * NC + c + i); }
       for (let rr = 0; rr < NR; rr++) for (let c = 0; c < NC; c++) if (!taken.has(rr * NC + c)) mk(c, rr, 1);
-      // Draws motif m in a square of side s centered on the origin.
       function motif(m, s, col) {
         const h = s / 2; g.fillStyle = col; g.beginPath();
         if (m === 0) { g.moveTo(-h, -h); g.arc(-h, -h, s, 0, Math.PI / 2); }
@@ -950,7 +936,6 @@ void main(){
       const KEYS = [], WORDS = []; let tt = T0;
       SEQ.forEach(([w, vs], wi) => { const a = tt; vs.forEach(([v, d]) => { KEYS.push({ v, a: tt, d, wi }); tt += d; }); WORDS.push([w, a, tt]); });
       const END = tt;
-      // Draws mouth shape P = [width, open, roundness, teeth, tongue, bite] centered at (cx, cy).
       function mouth(cx, cy, s, P) {
         const [w, h, r, teeth, tongue] = P, X = w * 46 * s, Hh = h * 60 * s;
         g.save(); g.translate(cx, cy); g.lineCap = 'round'; g.lineJoin = 'round';
@@ -1025,7 +1010,6 @@ void main(){
       const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
       const RIB = [[C.coral, C.amber], [C.cyan, C.violet], [C.cream, '#3a3670']].map(([a, b]) => [a, b].map(h => { const c = hex(h); return [...Array(24).keys()].map(i => { const k = 0.35 + 0.65 * i / 23; return `rgb(${c[0] * k | 0},${c[1] * k | 0},${c[2] * k | 0})`; }); }));
       const px = new Float32Array(N), py = new Float32Array(N), hx = new Float32Array(M), hy = new Float32Array(M), hl = new Float32Array(M);
-      // Head path of ribbon k; the ribbon body is this path walked backward and resampled to a fixed length.
       const path = (k, tau, i) => { hx[i] = 320 + 240 * Math.sin(0.62 * tau + k * 2.1) + 50 * Math.sin(1.9 * tau + k * 1.3); hy[i] = 180 + 112 * Math.sin(0.93 * tau + k * 1.7) * Math.cos(0.31 * tau + k) + 30 * Math.sin(2.7 * tau + k); };
       const body = () => { hl[0] = 0; for (let i = 1; i < M; i++) hl[i] = hl[i - 1] + Math.hypot(hx[i] - hx[i - 1], hy[i] - hy[i - 1]); const total = Math.min(LEN, hl[M - 1]); let j = 0; for (let i = 0; i < N; i++) { const d = i / (N - 1) * total; while (j < M - 2 && hl[j + 1] < d) j++; const u = (d - hl[j]) / (hl[j + 1] - hl[j] || 1); px[i] = lerp(hx[j], hx[j + 1], u); py[i] = lerp(hy[j], hy[j + 1], u); } };
       return t => {
@@ -1062,7 +1046,6 @@ void main(){
     prompt: 'Teaching card for the After Effects wiggle expression: four identical coral rounded squares side by side with wiggle frequencies 0.5, 2, 6 and 15 per second, all with amount {amp} and {oct} octaves of 1D Perlin noise on x, y and rotation, each with a fading 1.5 s trail, a crosshair at its rest position, a label for the feel (drift, float, nervous, shake), a scrolling graph of its x value underneath, and the expression shown as code at the top.',
     setup(cv, L) {
       const g = cv.getContext('2d'); const F = [[0.5, 'drift'], [2, 'float'], [6, 'nervous'], [15, 'shake']], CW = 160, CY = 150;
-      // wiggle(freq, amp) at time t on its own noise channel ch, with octaves halving amp and doubling freq.
       const wig = (t, f, a, ch, oct) => { let s = 0, aa = a, ff = f; for (let k = 0; k < oct; k++) { s += aa * (noise(t * ff, ch * 9.7 + k * 3.1, 0.37) - 0.5) * 2.8; aa *= 0.5; ff *= 2; } return s; };
       return t => {
         const A = L.p.amp, O = L.p.oct;
@@ -1177,7 +1160,6 @@ void main(){
         polys.push({ x: ox, y: oy, v: [...Array(8).keys()].map(k => [ox + Math.cos(Math.PI / 8 + k * Math.PI / 4) * RO, oy + Math.sin(Math.PI / 8 + k * Math.PI / 4) * RO]), oct: true });
         polys.push({ x: ox + S / 2, y: oy + S / 2, v: [...Array(4).keys()].map(k => [ox + S / 2 + Math.cos(k * Math.PI / 2) * RS, oy + S / 2 + Math.sin(k * Math.PI / 2) * RS]), oct: false });
       }
-      // Star outline for one tile at contact angle th: [M0, P0, M1, P1, ...].
       function star(p, th) {
         const n = p.v.length, out = [];
         for (let i = 0; i < n; i++) {

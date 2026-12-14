@@ -7,7 +7,6 @@
   const { C } = EX;
   const W = 640, H = 360;
 
-  /** Pointer state in stage pixels (pointer events, so touch works). */
   const track = stage => {
     const P = { x: W / 2, y: H / 2, down: false, in: false, last: -1e9, sx: 0, sy: 0 };
     const at = e => { const r = stage.getBoundingClientRect(); P.x = (e.clientX - r.left) * W / r.width; P.y = (e.clientY - r.top) * H / r.height; P.last = performance.now(); };
@@ -58,7 +57,6 @@
       return (t, dt) => {
         const d = Math.min(dt, 0.05), n = L.p.count | 0, Z = L.p.zone, herd = L.p.herd;
         timer += d;
-        // dog: follows the pointer, or herds by itself (collect the farthest straggler, else drive the flock to the gate)
         const live = P.in && performance.now() - P.last < 2500;
         let tx, ty;
         if (live) { tx = P.x; ty = P.y; } else {
@@ -82,7 +80,6 @@
         const dsp = Math.hypot(dvx, dvy);
         if (dsp > 8) dh = Math.atan2(dvy, dvx);
         wag += d * (8 + dsp * 0.1);
-        // sheep
         for (let i = 0; i < n; i++) {
           let ax = (rnd() - 0.5) * 60, ay = (rnd() - 0.5) * 60;
           const ddx = sx[i] - dgx, ddy = sy[i] - dgy, dd = Math.hypot(ddx, ddy) || 1;
@@ -117,7 +114,6 @@
         let pen = 0; for (let i = 0; i < n; i++) if (inPen(i)) pen++;
         if (pen !== lastPen) { lastPen = pen; stall = 0; } else stall += d;
         if (pen === n) { done += d; if (done > 3) L.rebuild(); } else { done = 0; if (stall > 12 && pen * 2 >= n) L.rebuild(); }
-        // draw
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.fillStyle = C.green; g.globalAlpha = 0.18;
         for (const [x, y] of tufts) { g.fillRect(x, y, 2, 4); g.fillRect(x + 3, y + 1, 2, 3); }
@@ -129,7 +125,6 @@
         g.globalAlpha = 0.25; g.strokeStyle = C.coral; g.lineWidth = 1.5; g.setLineDash([5, 6]);
         g.beginPath(); g.arc(dgx, dgy, Z, 0, 7); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
         for (let i = 0; i < n; i++) drawSheep(sx[i], sy[i], hd[i], Math.sin(t * 3 + ph[i]) * 0.8);
-        // dog
         g.save(); g.translate(dgx, dgy); g.rotate(dh);
         g.strokeStyle = C.amber; g.lineWidth = 2.5;
         g.beginPath(); g.moveTo(-9, 0); g.lineTo(-16, Math.sin(wag) * 5); g.stroke();
@@ -137,7 +132,6 @@
         g.fillStyle = C.coral; g.beginPath(); g.arc(10, 0, 4.5, 0, 7); g.fill();
         g.fillStyle = C.cream; g.beginPath(); g.arc(-2, 0, 2.5, 0, 7); g.fill();
         g.restore();
-        // score
         g.fillStyle = C.cream; g.font = '600 19px system-ui, sans-serif'; g.textAlign = 'right'; g.textBaseline = 'alphabetic';
         g.fillText(pen + ' / ' + n + ' penned', PX1, PY0 - 12);
         if (done > 0) { g.fillStyle = C.green; g.globalAlpha = Math.min(1, done * 2); g.font = '600 26px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('All in, ' + timer.toFixed(1) + ' s', 250, 46); g.globalAlpha = 1; }
@@ -201,7 +195,6 @@
         for (let k = 0; k < N; k++) if (st[k] === 3) { st[k] = 1; age[k] = 0; }
         quiet = upN ? 0 : quiet + d;
         if (quiet > 1.5) { quiet = 0; L.rebuild(); }
-        // draw
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.fillStyle = C.navy;
         g.beginPath(); g.ellipse(CX, CY, 270, 150, 0, 0, 7); g.ellipse(CX, CY, 140, 54, 0, 0, 7); g.fill('evenodd');
@@ -275,7 +268,6 @@
               const spj = Math.hypot(vx[j], vy[j]) || 1;
               const wi = 0.25 + 0.75 * (1 + ex * nx + ey * ny) / 2, wj = 0.25 + 0.75 * (1 - (vx[j] * nx + vy[j] * ny) / spj) / 2;
               fx[i] -= nx * f * wi; fy[i] -= ny * f * wi; fx[j] += nx * f * wj; fy[j] += ny * f * wj;
-              // walkers that meet head-on both step sideways, away from each other
               if (dir[i] !== dir[j] && ox * dir[i] > 0 && Math.abs(oy) < rad * 2 + 8) {
                 const e = 160 * (1 - Math.abs(ox) / cut), s = oy >= 0 ? 1 : -1;
                 fy[i] -= s * e; fy[j] += s * e;
@@ -303,12 +295,10 @@
             y[i] = Math.min(Math.max(y[i], Y0 + rad * 0.6), Y1 - rad * 0.6);
           }
         }
-        // lane strip: which way each horizontal band flows
         bins.fill(0);
         for (let i = 0; i < n; i++) { const b = Math.min(BINS - 1, Math.max(0, ((y[i] - Y0) / (Y1 - Y0) * BINS) | 0)); bins[b] += vx[i] > 0 ? 1 : -1; }
         let lanes = 0, last = 0;
         for (let b = 0; b < BINS; b++) { const s = Math.abs(bins[b]) >= 3 ? Math.sign(bins[b]) : 0; if (s && s !== last) { lanes++; last = s; } }
-        // draw
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.fillStyle = C.navy; g.fillRect(0, Y0 - 14, W, 14); g.fillRect(0, Y1, W, 14);
         g.strokeStyle = 'rgba(244,239,230,0.05)'; g.lineWidth = 1; g.beginPath();

@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '19px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 14); g.globalAlpha = 1; };
 
@@ -30,7 +30,7 @@
       const ground = x => { const u = Math.max(0, Math.min(1, (HALF - Math.abs(x - CX)) / (HALF - CR))); return BASE - (BASE - TOP) * u; };
       const N = 2400;
       const px = new Float32Array(N), py = new Float32Array(N), vx = new Float32Array(N), vy = new Float32Array(N);
-      const temp = new Float32Array(N), life = new Float32Array(N), sz = new Float32Array(N), kind = new Uint8Array(N); // 0 off, 1 bomb, 2 flow, 3 ash
+      const temp = new Float32Array(N), life = new Float32Array(N), sz = new Float32Array(N), kind = new Uint8Array(N);
       let head = 0, down = false, aimX = CX, auto = 1.5, rumble = 0, glow = 0, time = 0;
       const spawn = (k, x, y, ux, uy, t, s) => {
         const i = head; head = (head + 1) % N;
@@ -91,25 +91,20 @@
         g.save();
         g.translate((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh);
         g.fillStyle = C.bg; g.fillRect(-10, -10, W + 20, H + 20);
-        // sky glow
         const sky = g.createRadialGradient(CX, TOP, 10, CX, TOP, 300);
         sky.addColorStop(0, 'rgba(255,140,60,' + (0.12 + glow * 0.3).toFixed(3) + ')'); sky.addColorStop(1, 'rgba(255,140,60,0)');
         g.fillStyle = sky; g.fillRect(-10, -10, W + 20, H + 20);
-        // ash behind the cone
         g.fillStyle = '#6f6a72';
         for (let i = 0; i < N; i++) if (kind[i] === 3) {
           const a = Math.max(0, 0.32 * (1 - life[i] / 7)); g.globalAlpha = a;
           g.beginPath(); g.arc(px[i], py[i], sz[i], 0, 6.283); g.fill();
         }
         g.globalAlpha = 1;
-        // cone
         g.fillStyle = C.navy;
         g.beginPath(); g.moveTo(CX - HALF - 20, H + 10); g.lineTo(CX - HALF, BASE); g.lineTo(CX - CR, TOP); g.lineTo(CX - CR * 0.5, TOP + 8); g.lineTo(CX + CR * 0.5, TOP + 8); g.lineTo(CX + CR, TOP); g.lineTo(CX + HALF, BASE); g.lineTo(CX + HALF + 20, H + 10); g.closePath(); g.fill();
         g.fillStyle = '#141220'; g.fillRect(-10, BASE, W + 20, 40);
-        // crater glow
         g.fillStyle = C.amber; g.globalAlpha = 0.5 + glow * 0.5 + Math.sin(time * 5) * 0.1;
         g.beginPath(); g.ellipse(CX, TOP + 5, CR * 0.75, 4, 0, 0, 6.283); g.fill(); g.globalAlpha = 1;
-        // flows by temperature band
         for (let b = 0; b < flowCol.length; b++) {
           g.fillStyle = flowCol[b];
           g.beginPath();
@@ -119,7 +114,6 @@
           }
           g.fill();
         }
-        // bombs with glow
         g.globalCompositeOperation = 'lighter';
         g.fillStyle = C.coral; g.globalAlpha = 0.35;
         g.beginPath();
@@ -152,7 +146,7 @@
       const g = stage.getContext('2d');
       stage.style.touchAction = 'none';
       const VX = 300, GY = 250, N = 1800;
-      const px = new Float32Array(N), py = new Float32Array(N), vx = new Float32Array(N), vy = new Float32Array(N), life = new Float32Array(N), sz = new Float32Array(N), kind = new Uint8Array(N); // 1 drop, 2 steam
+      const px = new Float32Array(N), py = new Float32Array(N), vx = new Float32Array(N), vy = new Float32Array(N), life = new Float32Array(N), sz = new Float32Array(N), kind = new Uint8Array(N);
       let head = 0, pressure = 0, capped = false, gush = 0, gushP = 0, time = 0, shake = 0;
       const spawn = (k, x, y, ux, uy, s) => { const i = head; head = (head + 1) % N; kind[i] = k; px[i] = x; py[i] = y; vx[i] = ux; vy[i] = uy; life[i] = 0; sz[i] = s; };
       const blast = () => { gushP = Math.max(0.35, pressure); gush = 0.6 + gushP * 0.9; pressure = 0; shake = gushP; };
@@ -196,10 +190,8 @@
         g.save();
         g.translate((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh);
         g.fillStyle = C.bg; g.fillRect(-10, -10, W + 20, H + 20);
-        // ground cutaway
         g.fillStyle = '#1c1a2a'; g.fillRect(-10, GY, W + 20, H - GY + 10);
         g.fillStyle = C.navy; g.fillRect(-10, GY, W + 20, 8);
-        // chamber
         const cx = VX, cy = 318, rw = 120, rh = 30;
         g.fillStyle = '#0c0b14'; g.beginPath(); g.ellipse(cx, cy, rw, rh, 0, 0, 6.283); g.fill();
         g.fillRect(VX - 6, GY, 12, cy - GY);
@@ -217,19 +209,14 @@
           if (byp > top) { g.globalAlpha = 0.3 + heat * 0.4; g.beginPath(); g.arc(bxp, byp, 1.5 + heat * 2, 0, 6.283); g.fill(); }
         }
         g.restore(); g.globalAlpha = 1;
-        // mound
         g.fillStyle = '#3a3646'; g.beginPath(); g.moveTo(VX - 60, GY + 1); g.quadraticCurveTo(VX - 20, GY - 18, VX - 8, GY - 12); g.lineTo(VX + 8, GY - 12); g.quadraticCurveTo(VX + 20, GY - 18, VX + 60, GY + 1); g.closePath(); g.fill();
-        // steam
         g.fillStyle = C.cream;
         for (let i = 0; i < N; i++) if (kind[i] === 2) { g.globalAlpha = Math.max(0, 0.12 * (1 - life[i] / 3.5)); g.beginPath(); g.arc(px[i], py[i], sz[i], 0, 6.283); g.fill(); }
         g.globalAlpha = 1;
-        // drops
         g.fillStyle = C.cyan; g.beginPath();
         for (let i = 0; i < N; i++) if (kind[i] === 1) { g.moveTo(px[i] + sz[i], py[i]); g.arc(px[i], py[i], sz[i], 0, 6.283); }
         g.fill();
-        // cap
         if (capped) { g.fillStyle = C.violet; g.fillRect(VX - 22, GY - 22, 44, 10); }
-        // gauge
         const gx = 540, gyc = 120, gr = 50;
         g.lineWidth = 8; g.lineCap = 'round';
         g.strokeStyle = 'rgba(255,255,255,0.12)'; g.beginPath(); g.arc(gx, gyc, gr, Math.PI * 0.75, Math.PI * 2.25); g.stroke();

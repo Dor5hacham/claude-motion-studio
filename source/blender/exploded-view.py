@@ -33,8 +33,8 @@ for attr, val in [("use_raytracing", True), ("use_shadows", True), ("use_gtao", 
     if hasattr(ee, attr):
         setattr(ee, attr, val)
 if hasattr(ee, "ray_tracing_options"):
-    ee.ray_tracing_options.resolution_scale = "1"     # full-res refraction
-    ee.ray_tracing_options.trace_max_roughness = 0.3        # rough plastics use the smooth probe fallback (no grain)
+    ee.ray_tracing_options.resolution_scale = "1"
+    ee.ray_tracing_options.trace_max_roughness = 0.3
 if hasattr(sc.render, "use_motion_blur"):
     sc.render.use_motion_blur = True
     sc.render.motion_blur_shutter = 0.5
@@ -49,7 +49,6 @@ world.use_nodes = True
 world.node_tree.nodes["Background"].inputs[0].default_value = (0.32, 0.31, 0.30, 1)
 world.node_tree.nodes["Background"].inputs[1].default_value = 0.4
 
-# ---- Materials ----
 def principled(name, color, rough, metal=0.0, coat=0.0):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
@@ -75,7 +74,6 @@ clear_mat.thickness_mode = "SLAB"
 cyc_mat, cyp = principled("Cyc", (0.42, 0.41, 0.39, 1), 0.5)
 if "Specular IOR Level" in cyp.inputs:
     cyp.inputs["Specular IOR Level"].default_value = 0.2
-# A constant glow evens out the light falloff, so the backdrop reads as one seamless tone
 cyp.inputs["Emission Color"].default_value = (0.62, 0.6, 0.57, 1)
 cyp.inputs["Emission Strength"].default_value = 0.55
 
@@ -97,7 +95,6 @@ def flat_mat(name, color):
 ink_mat = flat_mat("Ink", (0.012, 0.013, 0.018, 1))
 dot_mat = flat_mat("Dot", (1.0, 0.16, 0.05, 1))
 
-# ---- Part builders (all geometry in assembled world coordinates, object origin at 0) ----
 def mesh_obj(name, bm, mat, smooth=True):
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me); bm.free()
@@ -128,7 +125,6 @@ def bevel(ob, width, seg=3, angle=40):
     b.use_clamp_overlap = True; b.harden_normals = True
     return b
 
-# Keycap: tapered cap with a soft rounded profile
 bm = bmesh.new()
 for v in add_box(bm, -0.49, 0.49, -0.49, 0.49, 0.92, 1.34):
     if v.co.z > 1.0:
@@ -136,7 +132,6 @@ for v in add_box(bm, -0.49, 0.49, -0.49, 0.49, 0.92, 1.34):
 keycap = mesh_obj("Keycap", bm, cap_mat)
 bevel(keycap, 0.07, 5, 30)
 
-# Top housing: open shell with a square hole for the stem, given wall thickness by Solidify
 bm = bmesh.new()
 add_box(bm, -0.5, 0.5, -0.5, 0.5, 0.34, 0.64)
 for v in bm.verts:
@@ -147,11 +142,10 @@ top = [f for f in bm.faces if f.normal.z > 0.9]
 bmesh.ops.inset_individual(bm, faces=top, thickness=0.26)
 bmesh.ops.delete(bm, geom=bot + top, context="FACES_ONLY")
 housing = mesh_obj("TopHousing", bm, clear_mat, smooth=False)
-housing.visible_shadow = False      # its dithered shadow speckled the base top seen through it
+housing.visible_shadow = False
 so = housing.modifiers.new("Solidify", "SOLIDIFY"); so.thickness = 0.04; so.offset = -1.0
 bevel(housing, 0.012, 2, 40)
 
-# Stem: amber body plate, cross-shaped mount on top, guide post below
 bm = bmesh.new()
 add_box(bm, -0.21, 0.21, -0.15, 0.15, 0.46, 0.60)
 add_box(bm, -0.13, 0.13, -0.035, 0.035, 0.60, 1.10)
@@ -160,7 +154,6 @@ add_cyl(bm, 0, 0, 0.22, 0.46, 0.055)
 stem = mesh_obj("Stem", bm, stem_mat, smooth=False)
 bevel(stem, 0.012, 2)
 
-# Spring: helix curve with a round bevel, origin at its base so scaling Z compresses it
 SPRING_Z0, SPRING_H, COILS = 0.06, 0.40, 7
 cu = bpy.data.curves.new("Spring", "CURVE"); cu.dimensions = "3D"
 cu.bevel_depth = 0.016; cu.bevel_resolution = 3
@@ -175,7 +168,6 @@ spring = bpy.data.objects.new("Spring", cu); sc.collection.objects.link(spring)
 cu.materials.append(steel_mat)
 spring.location.z = SPRING_Z0
 
-# Bottom housing: dark base with a centre post underneath
 bm = bmesh.new()
 add_box(bm, -0.5, 0.5, -0.5, 0.5, 0.0, 0.34)
 add_cyl(bm, 0, 0, -0.18, 0.0, 0.09)
@@ -184,20 +176,17 @@ add_cyl(bm, 0.3, 0.3, -0.12, 0.0, 0.05, 16)
 base = mesh_obj("BottomHousing", bm, base_mat, smooth=False)
 bevel(base, 0.02, 3)
 
-# Contact leaves: two thin gold plates standing on the base, inside the clear housing
 bm = bmesh.new()
 add_box(bm, -0.36, -0.33, -0.2, 0.02, 0.34, 0.56)
 add_box(bm, -0.30, -0.27, 0.06, 0.26, 0.34, 0.50)
 contacts = mesh_obj("Contacts", bm, gold_mat, smooth=False)
 bevel(contacts, 0.006, 1)
 
-# Pins: two gold legs under the base
 bm = bmesh.new()
 add_cyl(bm, -0.22, 0.24, -0.34, 0.02, 0.024, 16)
 add_cyl(bm, 0.18, -0.08, -0.34, 0.02, 0.024, 16)
 pins = mesh_obj("Pins", bm, gold_mat)
 
-# ---- Keyframe helpers ----
 def all_fcurves(idb):
     ad = idb.animation_data
     if not ad or not ad.action:
@@ -225,9 +214,7 @@ def key(ob, path, frame, value):
     setattr(ob, path, value)
     ob.keyframe_insert(path, frame=frame)
 
-# ---- Choreography ----
-D = 32                    # frames per part move
-# (object, explode start, reassemble start, offset (dx, dz))
+D = 32
 PARTS = [
     (keycap,   22, 188, (0.0, 2.05)),
     (housing,  27, 183, (0.0, 1.95)),
@@ -246,7 +233,6 @@ for ob, t_out, t_in, (dx, dz) in PARTS:
     ease(ob, "location", t_out, "QUINT")
     ease(ob, "location", t_in, "QUINT")
 
-# The keycap press: cap and stem travel 0.22 down fast, spring compresses, release with overshoot
 PRESS, DOWN, UP = 230, 236, 254
 for ob in (keycap, stem):
     key(ob, "location", PRESS, (0, 0, 0))
@@ -260,7 +246,6 @@ key(spring, "scale", UP, (1, 1, 1))
 ease(spring, "scale", PRESS, "QUAD", "EASE_IN")
 ease(spring, "scale", DOWN, "BACK", "EASE_OUT", back=2.4)
 
-# ---- Cyc: floor curving up into a back wall, no horizon line ----
 cbm = bmesh.new()
 CW, CD, CH = 90.0, 12.0, 40.0
 cv = [cbm.verts.new(v) for v in [(-CW / 2, -40, FLOOR), (CW / 2, -40, FLOOR), (CW / 2, CD, FLOOR),
@@ -270,7 +255,6 @@ cbm.faces.new([cv[3], cv[2], cv[4], cv[5]])
 cyc = mesh_obj("Cyc", cbm, cyc_mat)
 cbv = cyc.modifiers.new("Bevel", "BEVEL"); cbv.width = 9.0; cbv.segments = 48; cbv.limit_method = "ANGLE"
 
-# ---- Camera rig: a pivot that orbits at constant speed; the camera dollies on its arm ----
 pivot = bpy.data.objects.new("Pivot", None); sc.collection.objects.link(pivot)
 cam_d = bpy.data.cameras.new("Cam"); cam_d.lens = 50
 cam_d.dof.use_dof = True; cam_d.dof.aperture_fstop = 4.0; cam_d.dof.focus_object = pivot
@@ -282,7 +266,6 @@ tc.track_axis = "TRACK_NEGATIVE_Z"; tc.up_axis = "UP_Y"
 key(pivot, "rotation_euler", 1, (0, 0, math.radians(-38)))
 key(pivot, "rotation_euler", FRAMES, (0, 0, math.radians(26)))
 ease(pivot, "rotation_euler", 1, "LINEAR")
-# (frame, pivot z, arm distance, arm height)
 for f, pz, dist, h in [(1, 0.52, 5.6, 1.45), (6, 0.52, 5.5, 1.45), (66, 1.25, 13.4, 3.0),
                        (172, 1.25, 13.9, 3.1), (226, 0.52, 5.9, 1.5), (FRAMES, 0.52, 5.5, 1.35)]:
     key(pivot, "location", f, (0, 0, pz))
@@ -291,9 +274,8 @@ for f in (6, 172):
     ease(pivot, "location", f, "CUBIC")
     ease(cam, "location", f, "CUBIC")
 
-# ---- Call-out labels: dot on the part, leader line, billboard text ----
 font = fonts.blender_font("display")
-LABELS = [  # (text, anchor x, anchor z, side, appear frame)
+LABELS = [
     ("01  Keycap", 0.56, 3.18, 1, 66),
     ("02  Top housing", 0.6, 2.44, 1, 71),
     ("03  Stem", 0.3, 1.53, 1, 76),
@@ -307,19 +289,16 @@ HIDE = 148
 for i, (txt, ax, az, side, t0) in enumerate(LABELS):
     end_x = LINE_END * side if side > 0 else -1.95
     length = abs(end_x - ax)
-    # Dot
     bm = bmesh.new()
     bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=8, radius=0.03)
     dot = mesh_obj(f"Dot_{i}", bm, dot_mat)
     dot.location = (ax, -0.0, az)
-    # Line: a thin rod from x=0 to x=1, scaled to its length (scale X animates the draw-on)
     bm = bmesh.new()
     add_cyl(bm, 0, 0, 0, 1, 0.0065, 8)
     for v in bm.verts:
         v.co = (v.co.z * side, v.co.y, v.co.x)
     line = mesh_obj(f"Line_{i}", bm, ink_mat)
     line.location = (ax, 0, az)
-    # Text: billboard that copies the camera rotation
     tcu = bpy.data.curves.new(f"Label_{i}", "FONT")
     tcu.body = txt; tcu.font = font; tcu.size = 0.2
     tcu.align_x = "LEFT" if side > 0 else "RIGHT"; tcu.align_y = "CENTER"
@@ -344,7 +323,6 @@ for i, (txt, ax, az, side, t0) in enumerate(LABELS):
     key(text, "location", t0 + 16, (tx, 0, az))
     ease(text, "location", t0 + 4, "CUBIC", "EASE_OUT")
 
-# ---- Lights ----
 aim = bpy.data.objects.new("Aim", None); sc.collection.objects.link(aim)
 aim.location = (0, 0, 1.0)
 def area(name, loc, color, power, size, size_y=None, spec=1.0):
@@ -365,7 +343,6 @@ area("RimL", (-4.5, 4, 3.5), (1.0, 0.97, 0.94), 900, 0.6, 5)
 area("RimR", (4.5, 4, 3.5), (1.0, 0.97, 0.94), 900, 0.6, 5)
 area("Top", (0, 0.5, 8), (1.0, 1.0, 1.0), 300, 3)
 
-# ---- Render ----
 if TESTS:
     for f in TESTS:
         sc.frame_set(f)

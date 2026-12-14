@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360, GX0 = 135;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
 
   EX.add({
@@ -31,7 +31,6 @@
       const x = new Float32Array(MAX), y = new Float32Array(MAX), vx = new Float32Array(MAX), vy = new Float32Array(MAX), age = new Float32Array(MAX);
       const st = new Uint8Array(MAX), col = new Uint8Array(MAX);
       const COL = [C.coral, C.amber, C.cyan, C.violet, C.green, C.cream];
-      // Track segments: ramp, ramp, bumper, ramp, bumper, tray wall, tray floor, tray wall.
       const SEG = [[198, 222, 390, 245], [490, 255, 300, 285], [492, 212, 492, 255], [235, 312, 425, 334], [233, 272, 233, 312], [425, 334, 425, 350], [425, 350, 628, 350], [628, 296, 628, 350]];
       const rnd = EX.rng(11);
       let n = 0, ka = 0, acc = 0, idle = 9, drag = false, pa = 0, served = 0, pop = 0;
@@ -76,7 +75,6 @@
       stage.addEventListener('pointerup', up);
       stage.addEventListener('pointercancel', up);
       const step = (h, r, e) => {
-        // Drag as a rate per second, so the balls roll the same at 60 Hz and at 240 Hz.
         const fw = Math.exp(-2.4 * h), fa = Math.exp(-0.48 * h), ft = Math.exp(-0.72 * h);
         for (let i = 0; i < n; i++) {
           vy[i] += GRAV * h; x[i] += vx[i] * h; y[i] += vy[i] * h;
@@ -127,11 +125,9 @@
           if (y[i] > H + 30 || x[i] < -30 || x[i] > W + 30) { toGlobe(i); continue; }
           if (x[i] > 425 && y[i] > 296) { tray++; if (old < 0 || age[i] > age[old]) old = i; }
         }
-        // A full tray, or a nearly empty globe, sends the oldest tray ball back to the globe.
         if ((tray > 7 || (inGlobe < 5 && tray > 1)) && old >= 0) toGlobe(old);
 
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // Track and tray.
         g.lineCap = 'round'; g.lineJoin = 'round';
         g.strokeStyle = C.navy; g.lineWidth = 2; g.beginPath();
         g.moveTo(390, 247); g.lineTo(390, 350); g.moveTo(300, 287); g.lineTo(300, 350); g.moveTo(492, 255); g.lineTo(492, 350); g.moveTo(235, 314); g.lineTo(235, 350);
@@ -140,12 +136,10 @@
         for (let s = 0; s < 5; s++) { const q = SEG[s]; g.moveTo(q[0], q[1] + 2); g.lineTo(q[2], q[3] + 2); }
         g.stroke(); g.globalAlpha = 1;
         g.strokeStyle = C.amber; g.lineWidth = 5; g.beginPath(); g.moveTo(425, 336); g.lineTo(425, 353); g.lineTo(631, 353); g.lineTo(631, 296); g.stroke();
-        // Machine base, chute and lid.
         g.fillStyle = C.coral; g.beginPath(); g.roundRect(72, 182, 126, 160, 12); g.fill();
         g.beginPath(); g.roundRect(GX - 26, 8, 52, 16, 6); g.fill();
         g.fillStyle = C.navy; g.beginPath(); g.roundRect(58, 338, 154, 14, 5); g.fill();
         g.fillStyle = C.bg; g.beginPath(); g.roundRect(178, 192 - pop * 3, 26, 30 + pop * 3, 6); g.fill();
-        // Globe and gumballs.
         g.fillStyle = 'rgba(255,255,255,0.05)'; g.beginPath(); g.arc(GX, GY, GR, 0, 6.2832); g.fill();
         for (let i = 0; i < n; i++) {
           g.fillStyle = COL[col[i]]; g.beginPath(); g.arc(x[i], y[i], r, 0, 6.2832); g.fill();
@@ -153,14 +147,12 @@
         }
         g.strokeStyle = C.cream; g.globalAlpha = 0.7; g.lineWidth = 3; g.beginPath(); g.arc(GX, GY, GR, 0, 6.2832); g.stroke();
         g.globalAlpha = 0.35; g.lineWidth = 5; g.beginPath(); g.arc(GX, GY, GR - 12, 3.5, 4.4); g.stroke(); g.globalAlpha = 1;
-        // Knob.
         g.fillStyle = C.navy; g.beginPath(); g.arc(KX, KY, 34, 0, 6.2832); g.fill();
         g.strokeStyle = C.amber; g.lineWidth = 4; g.beginPath(); g.arc(KX, KY, 34, -1.5708, -1.5708 + 6.2832 * Math.min(1, acc / need)); g.stroke();
         g.save(); g.translate(KX, KY); g.rotate(ka);
         g.fillStyle = C.cream; g.beginPath(); g.roundRect(-27, -8, 54, 16, 8); g.fill();
         g.fillStyle = C.coral; g.beginPath(); g.arc(18, 0, 4, 0, 6.2832); g.fill();
         g.restore();
-        // Text.
         g.fillStyle = C.cream; g.textBaseline = 'alphabetic'; g.textAlign = 'right';
         g.globalAlpha = 0.5; g.font = '19px system-ui, sans-serif'; g.fillText('drag around the knob, click the globe', 626, 28);
         g.globalAlpha = 0.85; g.font = '16px system-ui, sans-serif'; g.fillText('served ' + served, 626, 52);

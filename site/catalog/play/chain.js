@@ -7,10 +7,8 @@
   const { C } = EX;
   const W = 640, H = 360;
   const PAL = [C.coral, C.amber, C.cyan, C.violet, C.green];
-  /** Maps a pointer event to stage pixels. */
   const toStage = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
 
-  // 1. Chain blast: one click sets off a blast, every dot it touches becomes a blast too.
   EX.add({
     cat: 'play', id: 'chain-blast', title: 'Chain blast', aka: 'chain reaction game, explosion cascade, catch the dots, popping chain, blast radius', tool: 'Canvas 2D', runs: 'CPU',
     notice: 'Colored dots drift and bounce around the stage. A click sets off a blast that grows, holds and fades, and any dot it touches bursts into a new blast of its own, so one click can clear the whole field. Click anywhere to start a chain, and watch the counter to see how far it went.',
@@ -55,7 +53,6 @@
       return (t, dt) => {
         const d = Math.min(dt, 0.05), n = L.p.dots | 0, R = L.p.size, sp = L.p.drift;
         idle += d;
-        // move dots and fade in respawned ones
         for (let i = 0; i < n; i++) {
           if (st[i] !== 0) continue;
           fa[i] = Math.min(1, fa[i] + d * 2);
@@ -63,7 +60,6 @@
           if (x[i] < 6) { x[i] = 6; ux[i] = Math.abs(ux[i]); } else if (x[i] > W - 6) { x[i] = W - 6; ux[i] = -Math.abs(ux[i]); }
           if (y[i] < 6) { y[i] = 6; uy[i] = Math.abs(uy[i]); } else if (y[i] > H - 6) { y[i] = H - 6; uy[i] = -Math.abs(uy[i]); }
         }
-        // age blasts and catch dots
         for (let k = 0; k < MB; k++) {
           if (!bon[k]) continue;
           ba[k] += d;
@@ -76,12 +72,10 @@
           }
         }
         if (chain > best) best = chain;
-        // round end: report, then respawn the caught dots
         if (live === 0) {
           if (chain > 0) { lastChain = chain; msg = 2.2; chain = 0; }
           quiet += d;
           if (quiet > 1.2) for (let i = 0; i < n; i++) if (st[i] === 1) spawn(i);
-          // demo mode: fire by itself when nobody plays
           if (idle > 3 && quiet > 2.2) {
             let i = (rnd() * n) | 0; for (let k = 0; k < n && st[i] !== 0; k++) i = (i + 1) % n;
             fire(x[i] + 12, y[i] - 8); idle = 1.5;
@@ -119,7 +113,6 @@
     },
   });
 
-  // 2. Branching domino run seen from above: swipe through it and waves race both ways down every fork.
   EX.add({
     cat: 'play', id: 'chain-domino-tree', title: 'Branching domino run', aka: 'domino tree, top-down dominoes, toppling wave, fork race, chain reaction map', tool: 'Canvas 2D', runs: 'CPU',
     notice: 'Hundreds of dominoes stand on a winding run that forks again and again, seen from straight above. A falling domino lengthens as it tips, and once it leans far enough it pushes the next one, so the wave splits at every fork and races down each branch. Click a domino to send waves both ways, or swipe across the run to knock dominoes over in the swipe direction.',
@@ -157,7 +150,6 @@
             const i = tp.i;
             let A = a[i] + tp.turn;
             tp.turn = Math.max(-0.06, Math.min(0.06, tp.turn * 0.96 + (rnd() - 0.5) * 0.03));
-            // steer away from the walls
             const cx = W / 2 - x[i], cy = (H + 26) / 2 - y[i];
             if (x[i] < 70 || x[i] > W - 70 || y[i] < 96 || y[i] > H - 70) { const want = Math.atan2(cy, cx); let da = want - A; da = Math.atan2(Math.sin(da), Math.cos(da)); A += Math.sign(da) * 0.12; }
             const split = rnd() < bp && n < MAX - 40;
@@ -189,7 +181,6 @@
         idle = 0; if (!down) return;
         const [X, Y] = toStage(stage, e), mx = X - lx, my = Y - ly, ml = Math.hypot(mx, my);
         if (ml < 2) return;
-        // tip every standing domino near the swipe segment, in the swipe direction
         for (let i = 0; i < n; i++) {
           if (st[i] !== 0) continue;
           const tt = Math.max(0, Math.min(1, ((x[i] - lx) * mx + (y[i] - ly) * my) / (ml * ml))), dx = x[i] - lx - mx * tt, dy = y[i] - ly - my * tt;
@@ -234,7 +225,6 @@
           g.globalAlpha = 0.35 + 0.65 * (sn / Math.sin(TILT));
           g.fillStyle = c;
           g.beginPath(); g.moveTo(bx + nx, by + ny); g.lineTo(ex + nx, ey + ny); g.lineTo(ex - nx, ey - ny); g.lineTo(bx - nx, by - ny); g.closePath(); g.fill(); if (f[i] > 0.2) { g.strokeStyle = C.bg; g.stroke(); }
-          // the top edge, bright while standing
           g.globalAlpha = 0.9 - 0.5 * f[i]; g.strokeStyle = C.cream;
           g.beginPath(); g.moveTo(ex + nx, ey + ny); g.lineTo(ex - nx, ey - ny); g.stroke();
         }
@@ -248,7 +238,6 @@
     },
   });
 
-  // 3. A tiny Rube Goldberg machine: ramp, lever, flying ball, bell, and it resets itself.
   EX.add({
     cat: 'play', id: 'chain-goldberg', title: 'Tiny Rube Goldberg machine', aka: 'contraption, chain of events, catapult lever, ball and bell, cause and effect machine', tool: 'Canvas 2D', runs: 'CPU',
     notice: 'A coral ball rolls down a ramp and drops onto a lever, the lever flicks a cyan ball into the air, and the cyan ball rings the bell before the machine resets and runs again. The balls are simple circles that collide with line segments under gravity, and the lever fires when something lands hard on its left end. Drag and throw any ball, or click empty space to drop a new ball onto the machine; turn the lever power down and the cyan ball falls short of the bell.',
@@ -281,11 +270,9 @@
       L.state = { reset };
       const fire = () => {
         loaded = false; target = -0.32; om = -9;
-        // aim the flick so that at 100 % power the ball flies into the bell
         const G = 600 * L.p.grav, T = 0.62 / Math.sqrt(L.p.grav), k = L.p.power / 100;
         B.vx = (BELLX - 6 - B.x) / T * k; B.vy = ((BELLY + 8 - B.y) / T - 0.5 * G * T) * k;
       };
-      /** Pushes ball b out of segment s; returns the normal speed of the hit (0 if no contact). */
       const hitSeg = (b, s, e) => {
         const dx = s[2] - s[0], dy = s[3] - s[1], l2 = dx * dx + dy * dy;
         const tt = Math.max(0, Math.min(1, ((b.x - s[0]) * dx + (b.y - s[1]) * dy) / l2));
@@ -314,7 +301,6 @@
         if (!grab) run += d;
         if ((rang >= 0 && run - rang > 2.6) || run > 14) reset();
         for (let s = 0; s < SUB; s++) {
-          // lever: a damped spring toward its target angle
           om += (-(phi - target) * 160 - om * 9) * h; phi += om * h;
           const lv = lever();
           if (loaded) [B.x, B.y] = cupPos();
@@ -325,7 +311,6 @@
             for (const sg of segs) hitSeg(b, sg, e);
             const hit = hitSeg(b, lv, e);
             if (hit > 90 * Math.sqrt(L.p.grav) && loaded && b.x < PX - 10) fire();
-            // the bell is a round obstacle that rings when struck
             const bx = b.x - BELLX, by = b.y - BELLY, bd = Math.hypot(bx, by);
             if (bd < R + BR && bd > 1e-6) {
               const nx = bx / bd, ny = by / bd, vn = b.vx * nx + b.vy * ny;
@@ -336,7 +321,6 @@
               }
             }
           }
-          // ball against ball, equal masses
           for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) {
             const p = balls[i], q = balls[j];
             if ((p === B || q === B) && loaded) continue;
@@ -353,13 +337,11 @@
 
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.lineCap = 'round';
-        // ramp, floor and supports
         g.strokeStyle = C.cream; g.lineWidth = 4;
         g.beginPath(); g.moveTo(16, 20); g.lineTo(16, 46); g.lineTo(200, 110); g.stroke();
         g.lineWidth = 2; g.globalAlpha = 0.4;
         g.beginPath(); g.moveTo(40, 54); g.lineTo(40, 346); g.moveTo(180, 103); g.lineTo(180, 346); g.moveTo(0, 347); g.lineTo(W, 347); g.stroke();
         g.globalAlpha = 1;
-        // lever
         const lv = lever();
         g.fillStyle = C.navy; g.strokeStyle = C.cyan; g.lineWidth = 2;
         g.beginPath(); g.moveTo(PX, PY); g.lineTo(PX - 22, 346); g.lineTo(PX + 22, 346); g.closePath(); g.fill(); g.stroke();
@@ -367,7 +349,6 @@
         const ux = Math.cos(phi), uy = Math.sin(phi);
         g.lineWidth = 3; g.beginPath(); g.moveTo(lv[2], lv[3]); g.lineTo(lv[2] + uy * 16, lv[3] - ux * 16); g.moveTo(lv[2] - ux * 22, lv[3] - uy * 22); g.lineTo(lv[2] - ux * 22 + uy * 9, lv[3] - uy * 22 - ux * 9); g.stroke();
         g.fillStyle = C.cream; g.beginPath(); g.arc(PX, PY, 4, 0, 7); g.fill();
-        // bell on its bracket
         g.strokeStyle = C.cream; g.lineWidth = 3; g.beginPath(); g.moveTo(BELLX + 60, 16); g.lineTo(BELLX, 16); g.lineTo(BELLX, 40); g.stroke();
         g.save(); g.translate(BELLX, 40); g.rotate(swing * 0.25);
         g.fillStyle = C.amber; g.beginPath(); g.moveTo(-6, 4); g.quadraticCurveTo(-16, 6, -17, 34); g.lineTo(-24, 52); g.lineTo(24, 52); g.lineTo(17, 34); g.quadraticCurveTo(16, 6, 6, 4); g.closePath(); g.fill();
@@ -378,7 +359,6 @@
           for (let k = 0; k < 2; k++) { g.beginPath(); g.arc(BELLX, BELLY, 34 + w * 120 + k * 16, k ? -0.6 : Math.PI - 0.6, k ? 0.6 : Math.PI + 0.6); g.stroke(); }
         }
         g.globalAlpha = 1;
-        // balls
         for (const b of balls) {
           g.fillStyle = b.c; g.beginPath(); g.arc(b.x, b.y, R, 0, 7); g.fill();
           g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.arc(b.x - 3, b.y - 3, 3, 0, 7); g.fill();
@@ -392,7 +372,6 @@
     },
   });
 
-  // 4. A floor of armed mousetraps, each loaded with balls: one dropped ball sets the whole room off.
   EX.add({
     cat: 'play', id: 'chain-mousetraps', title: 'Mousetrap chain reaction', aka: 'mousetrap fission demo, ping pong balls on traps, runaway reaction, critical mass, popping floor', tool: 'Canvas 2D', runs: 'CPU',
     notice: 'A floor of armed mousetraps, each one loaded with balls, seen at a slant so every ball casts a shadow. A ball that lands on an armed trap snaps it and throws that trap\'s balls in random directions, so one dropped ball can set off the whole room. Click anywhere on the floor to drop a ball onto the nearest trap, and change the balls per trap to see the reaction fizzle out or run away.',
@@ -431,7 +410,6 @@
       };
       stage.style.touchAction = 'none';
       stage.addEventListener('pointerdown', e => {
-        // aim the ball at the trap nearest the click, so every click lands on one
         const [X, Y] = toStage(stage, e); if (!nt) return;
         const c = Math.max(0, Math.min(cols - 1, Math.round((X - X0) / dx))), r = Math.max(0, Math.min(rows - 1, Math.round((Y - Y0) / dy))), i = r * cols + c;
         drop(tx[i] + (rnd() - 0.5) * 8, ty[i] + (rnd() - 0.5) * 6);
@@ -473,7 +451,6 @@
 
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.fillStyle = C.navy; g.globalAlpha = 0.5; g.fillRect(10, 60, W - 20, H - 66); g.globalAlpha = 1;
-        // traps: a wooden base and a spring bar that flips over when the trap snaps
         g.lineCap = 'round';
         for (let i = 0; i < nt; i++) {
           const X = tx[i], Y = ty[i];
@@ -484,7 +461,6 @@
           g.beginPath(); g.moveTo(X + bxo, Y - 6 + lift); g.lineTo(X + bxo, Y + 6 + lift); g.stroke();
           if (armed[i]) { g.fillStyle = C.cream; for (let m = 0; m < nb; m++) { g.beginPath(); g.arc(X - 3 + m * 5, Y - 2, 2.6, 0, 7); g.fill(); } }
         }
-        // shadows, then balls in the air
         g.fillStyle = 'rgba(0,0,0,0.45)';
         for (let k = 0; k < MAXB; k++) { if (!on[k] || bz[k] < 1) continue; const s = Math.max(1.2, 4 - bz[k] * 0.012); g.beginPath(); g.ellipse(bx[k], by[k] + 2, s * 1.4, s * 0.7, 0, 0, 7); g.fill(); }
         for (let k = 0; k < MAXB; k++) {

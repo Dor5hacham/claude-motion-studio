@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '19px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 14); g.globalAlpha = 1; };
 
@@ -33,7 +33,6 @@
       const PS = 60;
       const sx = new Float32Array(PS), sy = new Float32Array(PS), sa = new Float32Array(PS), sr = new Float32Array(PS);
       let sp = 0, puff = 0;
-      /** Resamples raw points (closed) into the track at even spacing. */
       const setTrack = (ax, ay, m) => {
         let total = 0;
         for (let i = 0; i < m; i++) { const j = (i + 1) % m; total += Math.hypot(ax[j] - ax[i], ay[j] - ay[i]); }
@@ -47,7 +46,6 @@
           tx[k] = ax[seg] + (ax[j] - ax[seg]) * u; ty[k] = ay[seg] + (ay[j] - ay[seg]) * u;
         }
         n = cnt; len = cnt * step; s = 0;
-        // light smoothing so a shaky hand still gives a clean rail
         for (let pass = 0; pass < 3; pass++) for (let k = 0; k < n; k++) {
           const a = (k + n - 1) % n, b = (k + 1) % n;
           tx[k] = tx[k] * 0.5 + (tx[a] + tx[b]) * 0.25; ty[k] = ty[k] * 0.5 + (ty[a] + ty[b]) * 0.25;
@@ -85,7 +83,6 @@
         if (!down) return;
         down = false;
         if (drawn > 160 && ni > 8) {
-          // an open stroke becomes a long oval loop around it: out on one side, back on the other
           if (Math.hypot(ix[ni - 1] - ix[0], iy[ni - 1] - iy[0]) > 70 && ni * 2 <= MAXP) {
             const m = ni, R2 = 22;
             for (let i = 0; i < m; i++) {
@@ -108,7 +105,6 @@
         s += v * d;
         const gap = 30, cars = Math.min(L.p.cars | 0, Math.max(1, Math.floor(len / gap) - 1));
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // track: sleepers then two rails
         g.strokeStyle = C.navy; g.lineWidth = 3; g.lineCap = 'round';
         g.beginPath();
         for (let k = 0; k < n; k += 2) {
@@ -128,14 +124,12 @@
           g.stroke();
         }
         g.globalAlpha = 1;
-        // ink of the loop being drawn
         if (down && ni > 1) {
           g.strokeStyle = C.amber; g.lineWidth = 3; g.setLineDash([8, 6]);
           g.beginPath(); g.moveTo(ix[0], iy[0]);
           for (let i = 1; i < ni; i++) g.lineTo(ix[i], iy[i]);
           g.stroke(); g.setLineDash([]);
         }
-        // smoke
         puff -= d * v / 18;
         if (puff <= 0) { puff = 1; posAt(s + 10, P); sx[sp] = P[0]; sy[sp] = P[1]; sa[sp] = 1; sr[sp] = 4; sp = (sp + 1) % PS; }
         for (let i = 0; i < PS; i++) {
@@ -145,7 +139,6 @@
           g.beginPath(); g.arc(sx[i], sy[i], sr[i], 0, Math.PI * 2); g.fill();
         }
         g.globalAlpha = 1;
-        // cars from last to engine
         const lean = L.p.lean;
         for (let c = cars; c >= 0; c--) {
           const ds = s - c * gap;
@@ -156,7 +149,6 @@
           const tilt = Math.max(-1, Math.min(1, -turn * v / 60 * lean));
           const cx = (P[0] + Q[0]) / 2, cy = (P[1] + Q[1]) / 2;
           g.save(); g.translate(cx, cy); g.rotate(ang);
-          // shadow on the rail, body shifted outward by the lean
           g.fillStyle = 'rgba(0,0,0,0.45)'; g.fillRect(-12, -8, 24, 16);
           g.translate(0, tilt * 6);
           g.scale(1, 1 - Math.abs(tilt) * 0.18);
@@ -203,7 +195,6 @@
       const SEG = 30, N = (K - 1) * SEG + 1;
       const px = new Float32Array(N), py = new Float32Array(N), cum = new Float32Array(N), spd = new Float32Array(N);
       let s = 0, v = 0, time = 0, grab = -1, hover = -1, wait = 0, cheer = 0, stall = 0, flips = 0, lastSign = 0, lastI = 0, msg = 'again!';
-      /** Sends the car back to the lift with a short cheer. */
       const restart = (w, m) => { s = 0; v = 0; wait = w; stall = 0; flips = 0; lastSign = 0; lastI = 0; cheer = 1.2; msg = m; };
       const build = () => {
         let k = 0;
@@ -257,7 +248,6 @@
         const d = Math.min(dt, 0.05);
         time += d; cheer = Math.max(0, cheer - d);
         const total = cum[N - 1];
-        // physics in substeps
         const sub = 4, h = d / sub;
         for (let k = 0; k < sub; k++) {
           if (wait > 0) { wait -= h; continue; }
@@ -269,20 +259,16 @@
           if (s < 0) { s = 0; v = 0; }
           if (s >= total) restart(0.6, 'again!');
         }
-        // a car stuck in a valley goes back to the lift
         if (wait <= 0 && s > liftEnd() && Math.abs(v) < 20) stall += d; else stall = 0;
-        // a car that rolls back and forth (hill too tall for its energy) also goes back to the lift
         if (stall > 1.2 || flips >= 4) restart(0.4, 'too tall, back to the lift');
         const ii = idx(s); if (Math.abs(ii - lastI) > 60) lastI = ii;
         for (let i = Math.min(lastI, ii); i <= Math.max(lastI, ii); i++) spd[i] = Math.max(spd[i] * 0.5, Math.abs(v));
         lastI = ii;
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // supports
         g.strokeStyle = C.navy; g.lineWidth = 2;
         g.beginPath();
         for (let i = 0; i < N; i += 6) { g.moveTo(px[i], py[i] + 4); g.lineTo(px[i], H); }
         g.stroke();
-        // track colored by speed memory
         g.lineWidth = 5; g.lineCap = 'round'; g.lineJoin = 'round';
         g.strokeStyle = C.cream; g.globalAlpha = 0.4;
         g.beginPath(); g.moveTo(px[0], py[0]); for (let i = 1; i < N; i++) g.lineTo(px[i], py[i]); g.stroke();
@@ -297,17 +283,14 @@
           g.beginPath(); g.moveTo(px[i], py[i]); g.lineTo(px[i + 1], py[i + 1]); g.stroke();
         }
         g.globalAlpha = 1;
-        // chain lift dashes
         g.strokeStyle = C.bg; g.lineWidth = 2; g.setLineDash([3, 5]); g.lineDashOffset = -time * L.p.lift / 4;
         g.beginPath(); g.moveTo(px[0], py[0]); for (let i = 1; i <= SEG; i++) g.lineTo(px[i], py[i]); g.stroke();
         g.setLineDash([]); g.lineDashOffset = 0;
-        // handles
         for (let i = 0; i < K; i++) {
           g.fillStyle = i === grab ? C.amber : i === hover ? C.cyan : C.violet;
           g.globalAlpha = 0.85; g.beginPath(); g.arc(cx[i], cy[i], i === grab ? 11 : 8, 0, Math.PI * 2); g.fill();
         }
         g.globalAlpha = 1;
-        // car
         sample(s);
         const ang = Math.atan2(out[3], out[2]), nx = out[3], ny = -out[2];
         g.save(); g.translate(out[0] + nx * 9, out[1] + ny * 9); g.rotate(ang);
@@ -320,7 +303,6 @@
         }
         g.fillStyle = C.navy; g.beginPath(); g.arc(-10, 7, 3.5, 0, Math.PI * 2); g.arc(10, 7, 3.5, 0, Math.PI * 2); g.fill();
         g.restore();
-        // speed bar
         const q = Math.min(1, Math.abs(v) / 700);
         g.fillStyle = C.navy; g.fillRect(470, 14, 156, 12);
         g.fillStyle = q > 0.6 ? C.coral : q > 0.3 ? C.amber : C.cyan; g.fillRect(470, 14, 156 * q, 12);

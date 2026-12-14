@@ -6,9 +6,8 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360, GH = 318, TAU = Math.PI * 2;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
-  // 3 x 5 pixel digits for the clock, one 15-bit string per glyph, row by row.
   const DIG = ['111101101101111', '010110010010111', '111001111100111', '111001111001111', '101101111001001', '111100111001111', '111100111101111', '111001010010010', '111101111101111', '111101111001111'];
 
   EX.add({
@@ -54,7 +53,6 @@
         for (let i = 0; i < msgW * msgH; i++) msk[i] = id[i * 4 + 3] > 120 ? 1 : 0;
         heat.fill(0); clockStr = '';
       };
-      // Draws the clock digits into the base layer.
       const drawClock = s => {
         for (let r = 0; r < Math.floor(rows * 0.5); r++) for (let c = 0; c < cols; c++) base[r * cols + c] = 0;
         const glyphW = ch => (ch === ':' ? 1 : 3);
@@ -73,7 +71,6 @@
           cx += (glyphW(ch) + 1) * k;
         }
       };
-      // Sets trail heat on every disc within the magnet radius of a segment.
       const stamp = (x0, y0, x1, y1) => {
         const R = L.p.brush, n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / (P * 0.5))), lin = L.p.linger;
         for (let s = 0; s <= n; s++) {
@@ -105,7 +102,6 @@
         const d = Math.min(dt, 0.05);
         time += d;
         if ((L.p.pitch | 0) !== P) layout();
-        // Clock, refreshed a few times per second.
         clockT += d;
         if (clockT > 0.25) {
           clockT = 0;
@@ -113,20 +109,17 @@
           const s = p2(now.getHours()) + ':' + p2(now.getMinutes()) + (useSec ? ':' + p2(now.getSeconds()) : '');
           if (s !== clockStr) { clockStr = s; drawClock(s); }
         }
-        // Scrolling message.
         const off = Math.floor(time * 9);
         for (let r = 0; r < msgH && msgTop + r < rows; r++) {
           const row = (msgTop + r) * cols, mrow = r * msgW;
           for (let c = 0; c < cols; c++) base[row + c] = msk[mrow + (c + off) % msgW];
         }
-        // An idle ghost magnet wanders so the wall never sleeps.
         if (time - lastMove > 2.5) {
           const x = W / 2 + 250 * Math.sin(time * 0.83), y = GH / 2 + 120 * Math.sin(time * 1.31 + 1);
           if (gx >= 0) stamp(gx, gy, x, y);
           gx = x; gy = y; ghostRing += d;
           if (ghostRing > 4.5) { ghostRing = 0; L.wave(x, y); }
         } else gx = -1;
-        // Targets and flips.
         const n = cols * rows, rate = L.p.flip * d, band = P * 0.8, rs = 300;
         for (let i = 0; i < n; i++) {
           let tgt = base[i];
@@ -139,7 +132,6 @@
           const a = ang[i];
           if (tgt && a < 1) ang[i] = Math.min(1, a + rate); else if (!tgt && a > 0) ang[i] = Math.max(0, a - rate);
         }
-        // Draw: discs bucketed by face and how edge-on they are.
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.fillStyle = '#141327'; g.beginPath(); g.roundRect(X0 - P * 0.75, Y0 - P * 0.75, cols * P + P * 0.5, rows * P + P * 0.5, 8); g.fill();
         const fr = [new Path2D(), new Path2D(), new Path2D()], bk = [new Path2D(), new Path2D(), new Path2D()], edge = new Path2D();
@@ -156,7 +148,6 @@
           g.fillStyle = grad; g.fill(fr[lv]);
         }
         g.globalAlpha = 0.55; g.fillStyle = C.cream; g.fill(edge);
-        // Magnet ring and hint.
         if (hover && mx > -50) { g.globalAlpha = 0.35; g.strokeStyle = C.cyan; g.lineWidth = 2; g.beginPath(); g.arc(mx, my, L.p.brush, 0, TAU); g.stroke(); }
         g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '18px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
         g.fillText('hover or drag the magnet, click for a wave', 14, H - 14);
@@ -195,7 +186,6 @@
         }
       };
       L.reset = layout;
-      // Adds spin to every disc near a point, signed by the stroke direction.
       const push = (x, y, rad, amt) => {
         const c0 = Math.max(0, Math.floor((x - rad - X0) / P)), c1 = Math.min(cols - 1, Math.ceil((x + rad - X0) / P));
         const r0 = Math.max(0, Math.floor((y - rad - Y0) / P)), r1 = Math.min(rows - 1, Math.ceil((y + rad - Y0) / P));
@@ -225,7 +215,6 @@
         const d = Math.min(dt, 0.05);
         time += d;
         if ((L.p.pitch | 0) !== P) layout();
-        // Gusts: a soft vertical band that sweeps across and spins what it touches.
         gustT -= d * Math.max(L.p.gust, time - lastMove > 6 ? 8 : 0) / 60;
         if (gustT <= 0 && gustX < -500) { gustT = 1; gustDir = Math.random() < 0.5 ? -1 : 1; gustX = gustDir > 0 ? -40 : W + 40; }
         if (gustX > -500) {
@@ -234,9 +223,7 @@
           for (let k = 0; k < 6; k++) push(gustX, yy + (k - 2.5) * 52, 40, gustDir * 26 * d * 6);
           if (gustX < -60 || gustX > W + 60) gustX = -999;
         }
-        // An idle eddy wanders so the wall never sleeps.
         if (time - lastMove > 6) push(W / 2 + 240 * Math.sin(time * 0.7), GH / 2 + 110 * Math.sin(time * 1.13), 34, 140 * d * Math.sign(Math.cos(time * 0.7) || 1));
-        // Spin with friction and a two-face detent (stable at 0 and pi).
         const n = cols * rows, fr = Math.exp(-L.p.fric * d), K = 38;
         for (let i = 0; i < n; i++) {
           let a = th[i], v = w[i];

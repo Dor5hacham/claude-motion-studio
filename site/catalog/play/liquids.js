@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '19px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 12); g.globalAlpha = 1; };
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -48,7 +48,6 @@
         tilt += (wantT - tilt) * Math.min(1, d * 7);
         const cs = Math.cos(tilt), sn = Math.sin(tilt);
         const spx = jx + 34 * cs + 44 * sn, spy = JY + 34 * sn - 44 * cs;
-        // emit the stream from the spout
         const over = tilt - 0.58;
         if (over > 0) {
           acc += d * flow * (40 + 260 * over);
@@ -58,7 +57,6 @@
             px[i] = spx + vx[i] * f; py[i] = spy + vy[i] * f;
           }
         } else acc = 0;
-        // particles
         const top = TABLE - 4 - level, drop = 15 * L.p.thick / 4;
         for (let i = 0; i < MP; i++) {
           if (!st[i]) continue;
@@ -76,20 +74,16 @@
             else { st[i] = 3; py[i] = TABLE; vy[i] *= -0.22 * (0.5 + rnd()); vx[i] = vx[i] * 0.4 + (rnd() - 0.5) * 140; }
           }
         }
-        // glass state
         if (level >= GH - 8) { fullT += d; if (fullT > 2) draining = true; } else fullT = 0;
         if (draining) { level -= 130 * d; if (level <= 0) { level = 0; draining = false; } }
-        // surface springs
         const k = 60 + 240 * L.p.slosh, damp = Math.exp(-d * (5 - 3.6 * L.p.slosh));
         for (let s = 0; s < 2; s++) {
           const h = d / 2;
           for (let i = 0; i < NC; i++) { const a = sh[i > 0 ? i - 1 : 0], b = sh[i < NC - 1 ? i + 1 : NC - 1]; sv[i] += (-12 * sh[i] + k * (a + b - 2 * sh[i])) * h * (0.4 + L.p.slosh); }
           for (let i = 0; i < NC; i++) { sv[i] *= damp; sh[i] = clamp(sh[i] + sv[i] * h, -14, 14); }
         }
-        // draw
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.strokeStyle = C.navy; g.lineWidth = 4; g.beginPath(); g.moveTo(0, TABLE + 2); g.lineTo(W, TABLE + 2); g.stroke();
-        // water in the glass
         if (level > 0.5) {
           g.beginPath(); g.moveTo(gl + 3, TABLE - 4);
           for (let i = 0; i < NC; i++) g.lineTo(gl + 3 + (gw - 6) * i / (NC - 1), Math.min(TABLE - 4, top + sh[i] * Math.min(1, level / 12)));
@@ -99,7 +93,6 @@
           for (let i = 0; i < NC; i++) { const x = gl + 3 + (gw - 6) * i / (NC - 1), y = Math.min(TABLE - 4, top + sh[i] * Math.min(1, level / 12)); if (i) g.lineTo(x, y); else g.moveTo(x, y); }
           g.stroke(); g.globalAlpha = 1;
         }
-        // stream ribbon and drops
         g.strokeStyle = C.cyan; g.fillStyle = C.cyan; g.lineCap = 'round'; g.lineWidth = L.p.thick;
         g.beginPath();
         for (let i = 0; i < MP; i++) {
@@ -112,11 +105,9 @@
         g.beginPath();
         for (let i = 0; i < MP; i++) if (st[i] > 1) { g.moveTo(px[i] + 2.2, py[i]); g.arc(px[i], py[i], 2.2, 0, 6.283); }
         g.fill();
-        // glass
         g.strokeStyle = C.cream; g.lineWidth = 3; g.lineJoin = 'round'; g.globalAlpha = 0.85;
         g.beginPath(); g.moveTo(gl, TABLE - GH); g.lineTo(gl, TABLE - 1); g.lineTo(gr, TABLE - 1); g.lineTo(gr, TABLE - GH); g.stroke();
         g.globalAlpha = 0.25; g.lineWidth = 2; g.beginPath(); g.moveTo(gl + 9, TABLE - GH + 14); g.lineTo(gl + 9, TABLE - 40); g.stroke(); g.globalAlpha = 1;
-        // jug
         g.save(); g.translate(jx, JY); g.rotate(tilt);
         g.save(); jugPath(); g.clip(); g.rotate(-tilt); g.globalAlpha = 0.8; g.fillStyle = C.cyan; g.fillRect(-90, -12 + 2 * Math.sin(time * 3), 180, 140); g.restore();
         g.strokeStyle = C.cream; g.lineWidth = 3; jugPath(); g.stroke();
@@ -161,7 +152,6 @@
         dx += (clamp(tx, 30, 610) - dx) * Math.min(1, d * 6);
         dy += (clamp(ty - 30, 36, 190) - dy) * Math.min(1, d * 6);
         const tipX = dx, tipY = dy + 26;
-        // strand: index 0 is the oldest, lowest point
         if (n >= MS) { sx.copyWithin(0, 1, n); sy.copyWithin(0, 1, n); svy.copyWithin(0, 1, n); n--; }
         sx[n] = tipX; sy[n] = tipY; svy[n] = 50 / visc; n++;
         const term = 330 / visc, grav = 620 / visc;
@@ -172,7 +162,6 @@
         let cut = 0;
         while (cut < n && sy[cut] >= topAt(sx[cut]) - 1) { landX = sx[cut]; landT = time; cut++; }
         if (cut) { sx.copyWithin(0, cut, n); sy.copyWithin(0, cut, n); svy.copyWithin(0, cut, n); n -= cut; }
-        // coil and pool
         const landing = time - landT < 0.12;
         if (landing) {
           phase += d * 16 / Math.sqrt(visc);
@@ -182,20 +171,16 @@
           chead = (chead + 1) % MC;
         }
         const kd = Math.min(0.45, d * 9 / visc), keep = 1 - 0.07 * d;
-        // tall honey slumps faster, so a mound cannot grow into a spike
         tmp.set(ph);
         for (let i = 0; i < NH - 1; i++) { const f = Math.min(0.45, kd * (1 + (ph[i] + ph[i + 1]) / 30)) * (ph[i + 1] - ph[i]); tmp[i] += f; tmp[i + 1] -= f; }
         for (let i = 0; i < NH; i++) ph[i] = tmp[i] * keep;
-        // draw
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.strokeStyle = C.cream; g.globalAlpha = 0.5; g.lineWidth = 3; g.lineCap = 'round';
         g.beginPath(); g.moveTo(24, PLATE + 2); g.lineTo(W - 24, PLATE + 2); g.stroke();
         g.globalAlpha = 0.2; g.beginPath(); g.moveTo(90, PLATE + 9); g.lineTo(W - 90, PLATE + 9); g.stroke(); g.globalAlpha = 1;
-        // pool
         g.beginPath(); g.moveTo(0, PLATE);
         for (let i = 0; i < NH; i++) g.lineTo((i + 0.5) * CW, PLATE - ph[i]);
         g.lineTo(W, PLATE); g.closePath(); g.fillStyle = C.amber; g.fill();
-        // coils riding on the pool
         const life = 1.3 * visc + 0.5;
         g.lineWidth = 2 + 1.6 * flow; g.lineJoin = 'round';
         for (let q = 0; q < MC - 1; q++) {
@@ -209,7 +194,6 @@
         g.strokeStyle = C.cream; g.globalAlpha = 0.35; g.lineWidth = 1.5; g.beginPath();
         for (let i = 0; i < NH; i++) { if (ph[i] < 1.5) continue; g.moveTo((i + 0.5) * CW - 2, PLATE - ph[i] + 1.5); g.lineTo((i + 0.5) * CW + 2, PLATE - ph[i] + 1.5); }
         g.stroke(); g.globalAlpha = 1;
-        // strand, thinner where it is stretched
         g.strokeStyle = C.amber;
         const base = 4 + 5 * flow;
         for (let i = 0; i < n - 1; i++) {
@@ -217,7 +201,6 @@
           g.lineWidth = Math.max(1.4, base * (0.45 + 0.55 * u) * Math.min(1, 5 / (len + 0.5) + 0.35));
           g.beginPath(); g.moveTo(sx[i], sy[i]); g.lineTo(sx[i + 1], sy[i + 1]); g.stroke();
         }
-        // dipper: stick and ribbed head coated in honey
         g.strokeStyle = C.cream; g.lineWidth = 7; g.beginPath(); g.moveTo(dx + 3, dy - 22); g.lineTo(dx + 74, dy - 120); g.stroke();
         g.save(); g.translate(dx, dy); g.rotate(0.62);
         for (let i = 0; i < 5; i++) {

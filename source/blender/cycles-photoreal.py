@@ -21,7 +21,6 @@ sc.frame_start, sc.frame_end = 1, FRAMES
 sc.render.resolution_x, sc.render.resolution_y = 1280, 720
 sc.render.engine = "CYCLES"
 
-# ---- GPU setup: first backend with a device, or CYCLES_DEVICE ----
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common"))
 from cycles_gpu import pick_gpu
 
@@ -40,7 +39,7 @@ if hasattr(cy, "denoising_use_gpu"):
 cy.max_bounces = 16
 cy.transmission_bounces = 12
 cy.glossy_bounces = 8
-cy.diffuse_bounces = 1          # less bounce fill: the shadow (and the caustic in it) keeps its contrast
+cy.diffuse_bounces = 1
 cy.caustics_reflective = True
 cy.caustics_refractive = True
 cy.blur_glossy = 0.5
@@ -70,7 +69,6 @@ def smooth(obj):
     for poly in obj.data.polygons:
         poly.use_smooth = True
 
-# ---- Seamless cyc backdrop (floor curving up into a back wall) ----
 bm = bmesh.new()
 W, D, H = 40.0, 14.0, 14.0
 verts = [bm.verts.new(v) for v in [(-W / 2, -20, 0), (W / 2, -20, 0), (W / 2, D, 0), (-W / 2, D, 0),
@@ -85,7 +83,6 @@ smooth(cyc)
 cyc_mat, cp = principled("Cyc", (0.02, 0.02, 0.022, 1), 0.6)
 cyc.data.materials.append(cyc_mat)
 
-# ---- Pedestal: honed cream stone cylinder with a soft bevel ----
 bpy.ops.mesh.primitive_cylinder_add(vertices=128, radius=2.2, depth=0.7, location=(0, 0, 0.35))
 ped = bpy.context.object
 pb = ped.modifiers.new("Bevel", "BEVEL"); pb.width = 0.05; pb.segments = 6; pb.limit_method = "ANGLE"
@@ -96,7 +93,6 @@ TOP = 0.7
 
 turn = bpy.data.objects.new("Turntable", None); sc.collection.objects.link(turn)
 
-# ---- Glass sphere ----
 bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=0.62, location=(-0.55, -0.55, TOP + 0.62))
 glass = bpy.context.object
 smooth(glass)
@@ -105,7 +101,6 @@ gp.inputs["Transmission Weight"].default_value = 1.0
 gp.inputs["IOR"].default_value = 1.5
 glass.data.materials.append(glass_mat)
 
-# ---- Brushed metal ring standing on edge ----
 bpy.ops.mesh.primitive_torus_add(major_radius=0.72, minor_radius=0.13, major_segments=128, minor_segments=40,
                                  location=(0.75, 0.55, TOP + 0.85), rotation=(math.radians(90), 0, math.radians(25)))
 ring = bpy.context.object
@@ -118,10 +113,7 @@ mnt = metal_mat.node_tree
 tang = mnt.nodes.new("ShaderNodeTangent"); tang.direction_type = "RADIAL"; tang.axis = "Z"
 if "Tangent" in mp.inputs:
     mnt.links.new(tang.outputs["Tangent"], mp.inputs["Tangent"])
-# Brushing streaks around the ring: noise stretched along the circumference (object Z is the
-# ring axis) drives a wide roughness range, a slight brightness change and fine groove bumps
 tc = mnt.nodes.new("ShaderNodeTexCoord")
-# about 20 streaks across the tube (object Z), each running a long way around the ring (X, Y)
 mapn = mnt.nodes.new("ShaderNodeMapping"); mapn.inputs["Scale"].default_value = (0.15, 0.15, 12.0)
 mnt.links.new(tc.outputs["Object"], mapn.inputs["Vector"])
 nz = mnt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 6.0; nz.inputs["Detail"].default_value = 10.0
@@ -141,7 +133,6 @@ mnt.links.new(nz.outputs["Fac"], gbump.inputs["Height"])
 mnt.links.new(gbump.outputs["Normal"], mp.inputs["Normal"])
 ring.data.materials.append(metal_mat)
 
-# ---- Coral ceramic pill (glossy coated) ----
 bpy.ops.mesh.primitive_uv_sphere_add(segments=64, ring_count=32, radius=0.3, location=(0.55, -0.85, TOP + 0.3))
 pill = bpy.context.object
 pill.scale = (1.0, 1.0, 1.0)
@@ -157,14 +148,12 @@ for o in (glass, ring, pill):
     o.parent = turn
     o.matrix_world = mw
 
-# Caustics: glass casts, pedestal receives
 for o, cast, recv in ((glass, True, False), (ped, False, True), (cyc, False, True)):
     if hasattr(o.cycles, "is_caustics_caster"):
         o.cycles.is_caustics_caster = cast
         o.cycles.is_caustics_receiver = recv
         print("MNEE flags set on", o.name)
 
-# ---- Studio lights: big key softbox, two strip rims, a top fill ----
 def area(name, loc, rot, color, power, size, size_y=None, caustic=False):
     d = bpy.data.lights.new(name, "AREA"); d.color = color; d.energy = power
     if size_y:
@@ -177,15 +166,11 @@ def area(name, loc, rot, color, power, size, size_y=None, caustic=False):
     o = bpy.data.objects.new(name, d); sc.collection.objects.link(o)
     o.location = loc; o.rotation_euler = [math.radians(a) for a in rot]
     return o
-# The key and the two rims skip the pedestal (light linking, set below), so the glass sphere's
-# shadow on the pedestal stays dark and the caustic focused into it reads clearly; the objects and
-# the cyc still get these lights
 key = area("Key", (-4.5, -3.0, 6.0), (38, 0, -55), (1.0, 0.94, 0.88), 220, 3.0)
 key_rx = bpy.data.collections.new("KeyReceivers")
 key_rx.objects.link(ped)
 key_rx.collection_objects[0].light_linking.link_state = "EXCLUDE"
 key.light_linking.receiver_collection = key_rx
-# Small hard back light: the only caustic light, so the glass focuses it onto the pedestal in front
 caus_d = bpy.data.lights.new("Caustic", "POINT"); caus_d.energy = 4500; caus_d.color = (1.0, 0.92, 0.8)
 caus_d.shadow_soft_size = 0.05
 if hasattr(caus_d.cycles, "is_caustics_light"):
@@ -197,9 +182,6 @@ for rim in (area("RimL", (-5.5, 3.5, 2.5), (80, 0, -125), (0.55, 0.85, 1.0), 700
             area("RimR", (5.5, 3.0, 2.5), (80, 0, 120), (1.0, 0.55, 0.35), 700, 0.5, 3.0)):
     rim.light_linking.receiver_collection = key_rx
 area("Top", (0, 0.5, 7.5), (0, 0, 0), (1.0, 0.98, 0.95), 10, 4.0)
-# Side lights for the pedestal only (light linking): low, flat softboxes whose whole emitter sits
-# below the pedestal top, so they shape the curved sides but cannot reach the top surface where
-# the shadow and the caustic are. A warm fill from the front left, a cool rim from the right.
 ped_rx = bpy.data.collections.new("PedestalOnly")
 ped_rx.objects.link(ped)
 side_aim = bpy.data.objects.new("SideAim", None); sc.collection.objects.link(side_aim)
@@ -210,10 +192,8 @@ for nm, loc, col, pw, sx in (("SideFill", (-4.5, -6.0, 0.32), (1.0, 0.9, 0.8), 1
     c = s.constraints.new("TRACK_TO"); c.target = side_aim
     c.track_axis = "TRACK_NEGATIVE_Z"; c.up_axis = "UP_Y"
     s.light_linking.receiver_collection = ped_rx
-# Violet glow on the back wall, hidden behind the pedestal and aimed away from it
 area("Wall", (0, 4.0, 0.25), (90, 0, 0), (0.55, 0.38, 1.0), 500, 4.2, 0.6)
 
-# ---- Camera: 70mm, f/3.5 focused between the glass sphere and the ring, slow push-in ----
 cam_d = bpy.data.cameras.new("Cam"); cam_d.lens = 70
 cam_d.dof.use_dof = True; cam_d.dof.aperture_fstop = 3.5
 cam = bpy.data.objects.new("Cam", cam_d); sc.collection.objects.link(cam)
@@ -221,7 +201,7 @@ sc.camera = cam
 target = bpy.data.objects.new("Target", None); sc.collection.objects.link(target)
 target.location = (0.05, 0.0, TOP + 0.62)
 focus = bpy.data.objects.new("Focus", None); sc.collection.objects.link(focus)
-focus.location = (0.05, 0.0, TOP + 0.62)   # between sphere and ring, so the brushing stays sharp
+focus.location = (0.05, 0.0, TOP + 0.62)
 cam_d.dof.focus_object = focus
 tcn = cam.constraints.new("TRACK_TO"); tcn.target = target
 tcn.track_axis = "TRACK_NEGATIVE_Z"; tcn.up_axis = "UP_Y"

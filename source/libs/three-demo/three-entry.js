@@ -17,14 +17,12 @@ const FINISHES = [
   { name: 'Ceramic', transmission: 0, roughness: 0.32, clearcoat: 1, sheen: 0, tint: 0.8 },
   { name: 'Velvet', transmission: 0, roughness: 1, clearcoat: 0, sheen: 1, tint: 1, dark: 0.45 },
 ];
-// Finish and color pairs shown one after another until someone clicks a button.
 const AUTO = [[0, 0], [1, 2], [2, 1], [3, 3], [0, 1], [2, 4], [3, 0], [1, 3]];
 const TWEEN = 0.65;
 const WHITE = new THREE.Color('#ffffff');
 const ease = x => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const smooth = pts => new THREE.SplineCurve(pts.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(90);
 
-// Builds renderer, scene and drag handling once per stage element, so Replay reuses the same WebGL context.
 function build() {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(1); renderer.setSize(640, 360);
@@ -39,7 +37,6 @@ function build() {
   const camera = new THREE.PerspectiveCamera(30, 640 / 360, 0.1, 100);
   camera.position.set(0, 2.0, 8.2); camera.lookAt(0, 1.35, 0);
 
-  // Studio: gradient backdrop, two light strips (the glass bends them), glossy pedestal.
   const back = new THREE.SphereGeometry(30, 32, 16), bc = [], top = new THREE.Color('#24204a'), bot = new THREE.Color('#0b0b10');
   for (let i = 0; i < back.attributes.position.count; i++) { const y = back.attributes.position.getY(i) / 30; const c = bot.clone().lerp(top, Math.max(0, Math.min(1, y * 1.6 + 0.35))); bc.push(c.r, c.g, c.b); }
   back.setAttribute('color', new THREE.Float32BufferAttribute(bc, 3));
@@ -51,7 +48,6 @@ function build() {
   const ped = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.2, 0.24, 96), new THREE.MeshPhysicalMaterial({ color: '#0e0e16', roughness: 0.55, clearcoat: 0.6, clearcoatRoughness: 0.12, envMapIntensity: 0.35 }));
   ped.position.y = -0.12; scene.add(ped);
 
-  // Soft contact shadow: a radial gradient drawn into a canvas texture.
   const sc = document.createElement('canvas'); sc.width = sc.height = 128;
   const sg = sc.getContext('2d'), gr = sg.createRadialGradient(64, 64, 4, 64, 64, 64);
   gr.addColorStop(0, 'rgba(0,0,0,0.85)'); gr.addColorStop(0.45, 'rgba(0,0,0,0.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
@@ -63,7 +59,6 @@ function build() {
   const rimA = new THREE.PointLight('#ff5a36', 25, 12), rimB = new THREE.PointLight('#2bc4e6', 25, 12);
   rimA.position.set(-3, 2.5, -2); rimB.position.set(3, 2, -2); scene.add(rimA, rimB);
 
-  // The product: one lathe profile for the glass, one for the liquid, one for the cap.
   const spin = new THREE.Group(); scene.add(spin);
   const bottle = new THREE.Group(); bottle.scale.z = 0.62; spin.add(bottle);
   const body = new THREE.MeshPhysicalMaterial({ color: '#ffffff', transmission: 1, thickness: 1.2, ior: 1.5, roughness: 0.03, metalness: 0, clearcoat: 0, clearcoatRoughness: 0.05, sheen: 0, sheenRoughness: 0.35, sheenColor: '#ffffff', specularIntensity: 1 });
@@ -150,5 +145,4 @@ function setup(stage, L) {
   };
 }
 
-// THREE is the whole namespace, for other cards that build their own scene (techniques/libs-2.js, card l2-three-flight).
 window.LIBS_THREE = { setup, version: THREE.REVISION, THREE };

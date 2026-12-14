@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360, FY = 318, M = 100, G = 400, KL = 0.0165, STALL = 0.3;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
 
   EX.add({
@@ -26,7 +26,6 @@
       const MT = 600, tx = new Float32Array(MT), ty = new Float32Array(MT);
       const sx = new Float32Array(8), sy = new Float32Array(8), stt = new Float64Array(8);
       let tn = 0, sn = 0;
-      // st: 0 ready, 1 held, 2 flying, 3 landed
       let st = 0, x = 130, y = 150, vx = 0, vy = 0, th = 0.1, om = 0, x0 = 130, camX = 0, camY = 0;
       let idle = 0, best = 0, dist = 0, loops = 0, spin = 0, user = false, stalled = false, pop = 0, time = 0, mx = 0, my = 0, air = 0, seed = 7;
       const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -54,7 +53,6 @@
         if (st !== 1) return;
         const now = performance.now(), n = Math.min(sn, 8);
         let lx = 0, ly = 0, oldest = -1, ot = now;
-        // The oldest sample inside the last 110 ms gives the flick speed.
         for (let i = 0; i < n; i++) if (now - stt[i] < 110 && stt[i] <= ot) { ot = stt[i]; oldest = i; }
         if (oldest >= 0) {
           const dtm = Math.max(16, now - ot) / 1000;

@@ -9,13 +9,11 @@
   const { C, ease, seg } = EX;
   const DIM = '#6d6a76';
 
-  // Clears the stage and draws the split view: dark halves, a divider and the two Bahnschrift labels.
   function split(g, left, right) {
     g.fillStyle = C.bg; g.fillRect(0, 0, 640, 360);
     g.fillStyle = '#0e0e16'; g.fillRect(320, 0, 320, 360);
     labels(g, left, right);
   }
-  // Draws the divider and labels only; call again after anything that paints over them.
   function labels(g, left, right) {
     g.strokeStyle = '#2a2a38'; g.lineWidth = 2; g.beginPath(); g.moveTo(320, 0); g.lineTo(320, 360); g.stroke();
     g.font = '600 14px Bahnschrift'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
@@ -75,7 +73,6 @@
     prompt: 'Exaggeration demo, 640 x 360 split screen on a near-black background. A cream block character with two dot eyes jumps in place every 2.4 s. Left half: a realistic jump, small crouch, 60 px high, almost no squash. Right half: the same timing pushed by {ex}: deep anticipation crouch, stretch along the motion in the air, a higher jump and a big springy squash on landing. Thin tick lines mark each apex height. Bahnschrift labels, seamless loop.',
     setup(cv, L) {
       const g = cv.getContext('2d'), FLOOR = 296, S = 64;
-      // Returns height, x scale and y scale of the jump at cycle time c for exaggeration amount a.
       const pose = (c, a, o) => {
         const H = 60 + 76 * a, cr = 0.06 + 0.3 * a, st = 0.05 + 0.3 * a, ld = 0.07 + 0.36 * a;
         let y = 0, s = 0;
@@ -123,7 +120,6 @@
       const free = new Float32Array((N + 1) * 2), plan = new Float32Array(64 * 2);
       let cycle = -1, nPlan = 0, nKeys = 0;
       const bez = (u, o, i) => { const v = 1 - u; o[i] = v * v * SX + 2 * v * u * CX + u * u * GX; o[i + 1] = v * v * SY + 2 * v * u * CY + u * u * GY; };
-      // Rebuilds the wandering straight-ahead path (new seed each loop) and the planned key and in-between frames.
       const build = c => {
         const r = EX.rng(101 + c * 7);
         let x = SX, y = SY, a = -1.42; free[0] = x; free[1] = y;
@@ -140,14 +136,12 @@
         const fade = 1 - seg(cyc, 4.05, 4.45);
         goal(320);
         g.globalAlpha = fade;
-        // Left: frames appear one by one, the newest is the ball.
         const shown = Math.min(N, Math.floor(seg(cyc, 0.25, 3.0) * N + 0.0001));
         g.lineWidth = 1.5;
         for (let i = 0; i < shown; i++) { g.strokeStyle = `rgba(255,90,54,${0.15 + 0.5 * i / N})`; g.beginPath(); g.arc(free[i * 2], free[i * 2 + 1], 11, 0, 6.29); g.stroke(); }
         g.fillStyle = C.coral; g.beginPath(); g.arc(free[shown * 2], free[shown * 2 + 1], 12, 0, 6.29); g.fill();
         goal(0);
         g.font = '12px Bahnschrift'; g.fillStyle = DIM; g.fillText('frame ' + (shown + 1) + ' of ' + (N + 1), 20, 340);
-        // Right: keys pop in, then in-betweens, then the ball plays through.
         const IB = 6, ib = seg(cyc, 0.9, 1.7), play = seg(cyc, 1.8, 3.2);
         for (let i = 0; i < nPlan; i++) {
           if (i % IB === 0) continue;
@@ -182,11 +176,9 @@
         split(g, 'WITHOUT: flat card', 'WITH: solid form');
         const cyc = t % 2.4, a = Math.PI / 2 * ease.inOut(seg(cyc, 0.35, 1.45)), tl = L.p.tilt * Math.PI / 180;
         for (const ox of [0, 320]) { g.fillStyle = '#1e1e2a'; g.fillRect(ox + 30, FLOOR, 260, 3); }
-        // Left: a card that only scales its width.
         const k = Math.cos(2 * a), w = S * Math.max(0.03, Math.abs(k));
         g.globalAlpha = 0.4; g.fillStyle = '#000'; g.beginPath(); g.ellipse(160, FLOOR + 1, w * 0.6, 6, 0, 0, 6.29); g.fill(); g.globalAlpha = 1;
         g.fillStyle = C.cream; rbox(g, 160 - w / 2, FLOOR - S, w, S, Math.min(6, w / 2));
-        // Right: a cube turned by yaw a, tilted toward the camera, then projected.
         const ca = Math.cos(a), sa = Math.sin(a), ct = Math.cos(tl), st = Math.sin(tl);
         let maxY = -1e9;
         for (let i = 0; i < 8; i++) {

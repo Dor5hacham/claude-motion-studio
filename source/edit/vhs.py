@@ -37,7 +37,7 @@ import fonts
 SRC = "../../media/engine/particles-fur.mp4"
 OUT = "../../media/edit/vhs.mp4"
 W, H, FPS = 1280, 720, 30
-VW, VH = 480, 360              # working resolution of the "tape"
+VW, VH = 480, 360
 NOUT = 9 * FPS
 
 dec = subprocess.run([
@@ -86,13 +86,11 @@ def deck(img, t, band_y, band_h, band_amt, wobble):
     sh[hs] += (np.linspace(4, 26, 7) + rng.integers(0, 6, 7)).astype(int)
     out = np.concatenate([y[..., None], iq], axis=2)
     out = shift_rows(out, sh)
-    # Snow in the tracking band and the head-switching lines.
     snow = (rng.random((VH, VW)) > 0.88).astype(np.float32)
     snow = hblur(snow, 3) * 2.2
     amt = np.clip(inb * 1.1, 0, 1) + hs * 0.6
     out[..., 0] = out[..., 0] * (1 - amt[:, None] * 0.5) + snow * amt[:, None] * 0.9
     out[..., 1:] *= (1 - amt[:, None] * 0.7)[..., None]
-    # Dropouts: short white streaks.
     for _ in range(rng.integers(0, 4)):
         yy, xx, ll = rng.integers(0, VH), rng.integers(0, VW), rng.integers(8, 60)
         out[yy, xx:xx + ll, 0] += 0.7
@@ -102,7 +100,6 @@ def deck(img, t, band_y, band_h, band_amt, wobble):
     return rgb
 
 
-# Up-scale to 960x720 inside a 1280x720 pillarbox, with scanlines and vignette.
 SCAN = np.where(np.arange(720) % 2 == 0, 1.0, 0.86).astype(np.float32)[:, None, None]
 yy, xx = np.mgrid[0:720, 0:960].astype(np.float32)
 VIG = (1 - 0.32 * (((xx - 480) / 480) ** 2 + ((yy - 360) / 360) ** 2) ** 1.5)[..., None].clip(0, 1)
@@ -116,7 +113,6 @@ def present(rgb):
     return frame
 
 
-# ---- the tape's script: (start time, mode) ----
 def mode_at(t):
     if t < 0.7:
         return "blue"
@@ -167,7 +163,7 @@ enc_in = enc.stdin
 BLUE = np.zeros((VH, VW, 3), np.float32)
 BLUE[:] = (0.05, 0.12, 0.72)
 pause_frame = None
-counter = 0.0                  # tape counter in seconds
+counter = 0.0
 for f in range(NOUT):
     t = f / FPS
     m = mode_at(t)
@@ -180,7 +176,7 @@ for f in range(NOUT):
         settle = max(0.0, 1 - (t - 0.7) / 0.9)
         band_y, band_h, band_amt = VH * (0.95 - 0.7 * (1 - settle)), 26 + 40 * settle, 1.6 * settle
         wobble = 1 + 5 * settle
-        if 2.6 < t < 3.3:      # a tracking roll passes through
+        if 2.6 < t < 3.3:
             k = (t - 2.6) / 0.7
             band_y, band_h, band_amt = VH * (1.1 - 1.3 * k), 14, 0.9
         counter += 1 / FPS
@@ -204,9 +200,9 @@ for f in range(NOUT):
         band_y, band_h, band_amt = VH * 0.78, 6, 0.8
         wobble = 0.6
     rgb = deck(img, t, band_y, band_h, band_amt, wobble)
-    if m == "rew":             # a second noise bar during the fast scan
+    if m == "rew":
         rgb = deck(rgb, t, (band_y + VH / 2) % VH, 7, 1.2, 1.0)
-    if m == "pause":           # paused frames jump up and down by a line
+    if m == "pause":
         rgb = np.roll(rgb, int(rng.integers(-2, 3)), axis=0)
     frame = present(rgb)
     im = Image.fromarray(frame)

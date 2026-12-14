@@ -66,7 +66,7 @@ def _repair_png(data):
         if kind == b"IEND":
             break
         if len(body) < length or pos + 12 + length > len(data):
-            if kind == b"IDAT" and body:      # keep what arrived of the last data chunk
+            if kind == b"IDAT" and body:
                 out.append(len(body).to_bytes(4, "big") + kind + body
                            + zlib.crc32(kind + body).to_bytes(4, "big"))
             break
@@ -130,7 +130,7 @@ class UnrealMCP:
             raise MCPError(f"HTTP {e.code}: {e.read().decode('utf8', 'replace')[:500]}") from None
         if not raw.strip():
             return None
-        if "text/event-stream" in ctype:     # only used when a progress token is sent
+        if "text/event-stream" in ctype:
             data = [ln[5:].strip() for ln in raw.splitlines() if ln.startswith("data:")]
             return json.loads(data[-1]) if data else None
         try:
@@ -161,7 +161,6 @@ class UnrealMCP:
             out = json.loads(text) if text else {}
         except ValueError:
             return text
-        # CaptureViewport and similar tools return {"returnValue": {"image": {"data": <base64>}}}
         rv = out.get("returnValue") if isinstance(out, dict) else None
         if isinstance(rv, dict) and isinstance(rv.get("image"), dict) and "data" in rv["image"]:
             images.append(rv["image"].pop("data"))

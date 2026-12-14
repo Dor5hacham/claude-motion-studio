@@ -6,10 +6,9 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Pointer position in stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const pos = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s, al = 0.5) => { g.globalAlpha = al; g.fillStyle = C.cream; g.font = '600 16px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 14); g.globalAlpha = 1; };
-  /** A wandering pen that paints by itself: its heading is steered by noise and pulled back toward the middle. */
   const makePen = seed => {
     const p = {
       x: W / 2, y: H / 2, a: seed * 6.28, t: 0,
@@ -89,7 +88,6 @@
       return (t, dt) => {
         const d = Math.min(dt, 0.05);
         time += d;
-        // the auto-pen plants vines while nobody draws
         if (!cur) {
           idle += d;
           if (idle > 2.5) {
@@ -108,7 +106,6 @@
           v.grown = Math.min(total, v.grown + L.p.speed * d);
           if (v.dying) { v.fade -= d * 0.6; if (v.fade <= 0) { vines.splice(vi, 1); continue; } }
           g.globalAlpha = Math.max(0, v.fade);
-          // stem: thick at the root, thin at the growing tip
           let tipX = v.xs[0], tipY = v.ys[0], tipA = 0;
           for (let i = 1; i < n; i++) {
             if (v.ls[i - 1] >= v.grown) break;
@@ -118,7 +115,6 @@
             g.beginPath(); g.moveTo(v.xs[i - 1], v.ys[i - 1]); g.lineTo(x1, y1); g.stroke();
             tipX = x1; tipY = y1; tipA = Math.atan2(v.ys[i] - v.ys[i - 1], v.xs[i] - v.xs[i - 1]);
           }
-          // leaves and tendrils at even arc-length steps
           let i = 1;
           for (let k = 1; k * gap < v.grown; k++) {
             const s = k * gap;
@@ -130,7 +126,6 @@
             if (curl > 0 && k % 4 === 3) tendril(x, y, a, side, sc, curl, k);
             else leaf(x, y, a + side * (0.85 + 0.25 * Math.sin(time * 2.2 + k * 0.9)), (10 + 7 * hash(k)) * sc, k);
           }
-          // a bud at the growing tip, a flower once the stroke is done and fully grown
           if (v.grown < total || v.open) { g.fillStyle = C.cream; g.beginPath(); g.arc(tipX, tipY, 2.6, 0, 7); g.fill(); }
           else { v.bloom = Math.min(1, v.bloom + d * 1.6); flower(tipX, tipY, EX.ease.back(v.bloom), tipA); }
         }
@@ -191,7 +186,6 @@
           }
         }
         const spin = L.p.spin, tw = L.p.twist, folds = Math.round(L.p.folds), mirror = L.p.mirror >= 0.5;
-        // soft clear leaves a short glowing trail behind the turning strokes
         g.globalCompositeOperation = 'source-over';
         g.globalAlpha = 0.28; g.fillStyle = C.bg; g.fillRect(0, 0, W, H); g.globalAlpha = 1;
         g.globalCompositeOperation = 'source-over';
@@ -264,7 +258,6 @@
       return (t, dt) => {
         const d = Math.min(dt, 0.05);
         time += d;
-        // the auto-pen writes a looping cursive line while nobody paints
         if (!drawing) {
           idle += d;
           if (idle > 2.5) {
@@ -274,7 +267,6 @@
             if (ax0 + 125 * autoT > 560) { autoOn = false; idle = 2.1; }
           }
         }
-        // melt the oldest ink into particles
         const delay = L.p.delay, life = L.p.life, flow = L.p.flow;
         while (qh < qtl && time - qt[qh % PN] > delay) {
           const i = qh % PN, w = qw[i], c = qs[i] % cols.length, k = 2 + Math.round(w / 4);
@@ -287,7 +279,6 @@
         }
         mvx *= Math.pow(0.02, d); mvy *= Math.pow(0.02, d);
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // particles drift along a slowly changing noise field
         const z = time * 0.15;
         for (let i = 0; i < PM; i++) {
           if (pa[i] >= pl[i]) continue;
@@ -306,7 +297,6 @@
           }
         }
         g.globalAlpha = 1;
-        // the solid ink that has not melted yet, one path per stroke
         g.lineCap = 'round'; g.lineJoin = 'round';
         let i = qh;
         while (i < qtl) {

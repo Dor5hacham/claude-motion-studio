@@ -8,7 +8,6 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360, RW = 320, RH = 180;
-  // Low-res buffer plus a scanline overlay; blit() scales the buffer to the stage with no smoothing.
   const lowres = g => {
     const oc = document.createElement('canvas'); oc.width = RW; oc.height = RH; const og = oc.getContext('2d');
     const img = og.createImageData(RW, RH), px = new Uint32Array(img.data.buffer);
@@ -18,7 +17,6 @@
     return { px, blit };
   };
 
-  // ---------------- rotozoomer ----------------
   EX.add({
     cat: 'scratch', id: 'ds-rotozoom', title: 'Rotozoomer', aka: 'rotozoom, rotating zooming texture, affine texture mapping, Amiga and PC demo effect', tool: 'Plain JavaScript writing pixels into an ImageData (no WebGL)', runs: 'CPU',
     notice: 'A small 128 x 128 tile spins and zooms across the whole screen with no 3D at all. For each screen pixel the code runs the rotation backwards to find which texel lands there, and since that mapping is linear, moving one pixel right just adds the same two numbers to the texture position. Wrapping the coordinates with a bit mask makes the tile repeat forever.',
@@ -28,7 +26,6 @@
     setup(cv, L) {
       const g = cv.getContext('2d');
       const { px, blit } = lowres(g);
-      // Tile: drawn once, read back as packed RGBA words. The checker period divides 128, so it wraps.
       const TS = 128, tc = document.createElement('canvas'); tc.width = TS; tc.height = TS; const tg = tc.getContext('2d', { willReadFrequently: true });
       for (let y = 0; y < TS; y += 16) for (let x = 0; x < TS; x += 16) { tg.fillStyle = ((x + y) / 16) & 1 ? '#2a2450' : C.navy; tg.fillRect(x, y, 16, 16); }
       tg.fillStyle = C.cyan; for (const [x, y] of [[0, 0], [TS, 0], [0, TS], [TS, TS]]) { tg.beginPath(); tg.moveTo(x, y - 10); tg.lineTo(x + 10, y); tg.lineTo(x, y + 10); tg.lineTo(x - 10, y); tg.fill(); }
@@ -36,11 +33,11 @@
       tg.strokeStyle = C.amber; tg.lineWidth = 6; tg.beginPath(); tg.arc(64, 64, 46, 0, Math.PI * 2); tg.stroke();
       tg.fillStyle = C.cream; tg.font = '700 34px Bahnschrift, Segoe UI'; tg.textAlign = 'center'; tg.textBaseline = 'middle'; tg.fillText('MS', 64, 66);
       const tex = new Uint32Array(tg.getImageData(0, 0, TS, TS).data.buffer);
-      const OFF = 1 << 20;   // keeps texture coordinates positive so |0 and the mask never flip at zero
+      const OFF = 1 << 20;
       let ang = 0;
       return (t, dt) => {
         ang += (dt || 0) * L.p.spin * 0.7;
-        const s = 0.18 + L.p.zoom * 0.55 * (1 + Math.sin(t * 0.6));   // texels per screen pixel
+        const s = 0.18 + L.p.zoom * 0.55 * (1 + Math.sin(t * 0.6));
         const ca = Math.cos(ang) * s, sa = Math.sin(ang) * s;
         const cu = OFF + 64 + 220 * Math.sin(t * 0.21), cv2 = OFF + 64 + 160 * Math.sin(t * 0.17 + 1);
         for (let y = 0, k = 0; y < RH; y++) {

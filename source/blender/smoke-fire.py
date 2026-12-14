@@ -14,7 +14,7 @@ OUT = os.path.abspath(argv[0])
 TEST = [int(x) for x in argv[1].split(",")] if len(argv) > 1 else None
 CACHE = os.path.join(OUT, "cache")
 FPS = 30
-PREROLL = 20                  # sim frames before the first rendered frame, so the fire is already lit
+PREROLL = 20
 F0, F1 = 1 + PREROLL, 150 + PREROLL
 RES = 128
 
@@ -36,7 +36,6 @@ for attr, val in [("use_raytracing", True), ("use_shadows", True), ("use_gtao", 
             setattr(ee, attr, val)
         except (TypeError, ValueError) as e:
             print("eevee setting skipped:", attr, e)
-# Standard keeps fire saturated (AgX pushes bright red-orange emission toward pink)
 sc.view_settings.view_transform = "Standard"
 sc.render.image_settings.file_format = "PNG"
 sc.render.filepath = OUT + "/f_"
@@ -65,7 +64,6 @@ ring_mat, _ = principled("Ring", (0.05, 0.045, 0.045, 1), 0.3, metal=1.0)
 bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 0, 0))
 bpy.context.object.data.materials.append(floor_mat)
 
-# Burning torus: the fire emitter, also visible as a dark metal ring
 bpy.ops.mesh.primitive_torus_add(major_radius=0.62, minor_radius=0.11, major_segments=96,
                                  minor_segments=24, location=(0, 0, 0.32))
 ring = bpy.context.object
@@ -85,7 +83,6 @@ fs.smoke_color = (0.12, 0.11, 0.11)
 fs.subframes = 1
 fs.use_initial_velocity = True
 fs.velocity_coord = (0, 0, 1.0)
-# Break the even emission into licks of flame with a cloud texture
 tex = bpy.data.textures.new("FlameNoise", "CLOUDS")
 tex.noise_scale = 0.22
 fs.use_texture = True
@@ -96,14 +93,12 @@ ring.keyframe_insert("rotation_euler", frame=1)
 ring.rotation_euler.z = math.radians(50)
 ring.keyframe_insert("rotation_euler", frame=F1)
 
-# Gentle turbulence so the plume rolls instead of rising as a column
 bpy.ops.object.effector_add(type="TURBULENCE", location=(0, 0, 1.5))
 turb = bpy.context.object
 turb.field.strength = 1.6
 turb.field.size = 0.6
 turb.field.flow = 0.0
 
-# Domain: 3.2 x 3.2 x 4.4 m, adaptive so empty space is skipped
 bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, 2.2 - 0.04))
 dom = bpy.context.object
 dom.name = "GasDomain"
@@ -131,7 +126,6 @@ ds.cache_type = "ALL"
 ds.cache_data_format = "OPENVDB"
 ds.cache_frame_start, ds.cache_frame_end = 1, F1
 
-# Volume shader: smoke from the density grid, blackbody-colored emission from the flame grid
 mat = bpy.data.materials.new("FireSmoke")
 mat.use_nodes = True
 nt = mat.node_tree
@@ -140,15 +134,14 @@ for n in list(nt.nodes):
 outn = nt.nodes.new("ShaderNodeOutputMaterial")
 vol = nt.nodes.new("ShaderNodeVolumePrincipled")
 nt.links.new(vol.outputs[0], outn.inputs["Volume"])
-vol.inputs["Color"].default_value = (0.55, 0.53, 0.52, 1)   # light grey: reads on near-black
+vol.inputs["Color"].default_value = (0.55, 0.53, 0.52, 1)
 if "Anisotropy" in vol.inputs:
-    vol.inputs["Anisotropy"].default_value = 0.35            # forward scattering: back light glows through
+    vol.inputs["Anisotropy"].default_value = 0.35
 a_den = nt.nodes.new("ShaderNodeAttribute"); a_den.attribute_name = "density"
 a_fl = nt.nodes.new("ShaderNodeAttribute"); a_fl.attribute_name = "flame"
 dmul = nt.nodes.new("ShaderNodeMath"); dmul.operation = "MULTIPLY"; dmul.inputs[1].default_value = 8.0
 nt.links.new(a_den.outputs["Fac"], dmul.inputs[0])
 nt.links.new(dmul.outputs[0], vol.inputs["Density"])
-# Flame value -> blackbody temperature (1200 K deep red to 3000 K yellow-orange)
 tmap = nt.nodes.new("ShaderNodeMapRange")
 tmap.inputs["From Min"].default_value = 0.0; tmap.inputs["From Max"].default_value = 1.0
 tmap.inputs["To Min"].default_value = 1200.0; tmap.inputs["To Max"].default_value = 3000.0
@@ -163,17 +156,14 @@ nt.links.new(fpow.outputs[0], fmul.inputs[0])
 nt.links.new(fmul.outputs[0], vol.inputs["Emission Strength"])
 dom.data.materials.append(mat)
 
-# Lights: a flickering amber point light in the ring stands in for the fire's bounce light
 def area(name, loc, rot, color, power, size):
     d = bpy.data.lights.new(name, "AREA"); d.color = color; d.energy = power; d.size = size
     o = bpy.data.objects.new(name, d); sc.collection.objects.link(o)
     o.location = loc; o.rotation_euler = [math.radians(a) for a in rot]
     return d
-# Rim: a dim cyan edge on the ring. Smoke lights: behind and above the plume, volume only
-# (no diffuse or specular), so they light the smoke without colored pools on the floor.
 rim_d = area("Rim", (3.0, 2.5, 3.2), (60, 0, 130), (0.45, 0.85, 1.0), 260, 2.0)
 rim_d.specular_factor = 0.3
-rim_rx = bpy.data.collections.new("RimReceivers")   # light linking: the rim lights the ring only
+rim_rx = bpy.data.collections.new("RimReceivers")
 rim_rx.objects.link(ring)
 bpy.data.objects["Rim"].light_linking.receiver_collection = rim_rx
 for nm, loc, rot, col, pw in [("SmokeBack", (0.6, 4.2, 4.6), (-50, 0, 8), (0.85, 0.9, 1.0), 2600),
@@ -194,7 +184,6 @@ if fcs is None:
 for fc in fcs:
     nm = fc.modifiers.new("NOISE"); nm.scale = 3.0; nm.strength = 500
 
-# Backdrop: a faint cool-grey glow far behind the fire, so the smoke has something to read against
 bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 9, 3), rotation=(math.radians(90), 0, 0))
 bd = bpy.context.object
 bd.scale = (30, 14, 1)
@@ -211,7 +200,6 @@ bpw = bnt.nodes.new("ShaderNodeMath"); bpw.operation = "POWER"; bpw.inputs[1].de
 bnt.links.new(bgr.outputs["Fac"], bpw.inputs[0])
 bst = bnt.nodes.new("ShaderNodeMath"); bst.operation = "MULTIPLY"; bst.inputs[1].default_value = 0.03
 bnt.links.new(bpw.outputs[0], bst.inputs[0])
-# fade to black toward the floor, so the floor line behind the fire does not show
 bgeo = bnt.nodes.new("ShaderNodeNewGeometry")
 bsz = bnt.nodes.new("ShaderNodeSeparateXYZ")
 bnt.links.new(bgeo.outputs["Position"], bsz.inputs["Vector"])
@@ -225,7 +213,6 @@ bnt.links.new(bfm.outputs[0], bem.inputs["Strength"])
 bnt.links.new(bem.outputs["Emission"], bnt.nodes["Material Output"].inputs["Surface"])
 bd.data.materials.append(bdm)
 
-# Camera: slightly low front view, slow push-in with a small drift
 cam_d = bpy.data.cameras.new("Cam"); cam_d.lens = 45
 cam_d.dof.use_dof = False
 cam = bpy.data.objects.new("Cam", cam_d); sc.collection.objects.link(cam)
@@ -238,8 +225,6 @@ for f, loc in [(F0, (-1.3, -5.8, 0.75)), (F1, (-0.3, -5.1, 0.7))]:
 for f, loc in [(F0, (0, 0, 1.08)), (F1, (0, 0, 1.05))]:
     target.location = loc; target.keyframe_insert("location", frame=f)
 
-# Bake the fluid cache. A fresh process treats an old cache as unbaked and resets it,
-# so every run bakes before rendering.
 print("Baking fluid...")
 t0 = time.time()
 bpy.ops.object.select_all(action="DESELECT")

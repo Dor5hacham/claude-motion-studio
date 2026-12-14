@@ -8,22 +8,19 @@
   const G = EX.G;
   if (!G || !G.gl) { console.warn('WebGL2 not available: shader toys skipped'); return; }
 
-  // Pointer in stage pixels (640 x 360). idle counts seconds since the last pointer input.
   function track(cv) {
     const m = { x: 320, y: 180, down: false, idle: 99, clicks: 0 };
     cv.style.touchAction = 'none';
     const at = e => { const r = cv.getBoundingClientRect(); m.x = (e.clientX - r.left) * 640 / r.width; m.y = (e.clientY - r.top) * 360 / r.height; m.idle = 0; };
-    cv.addEventListener('pointerdown', e => { at(e); m.down = true; m.clicks++; try { cv.setPointerCapture(e.pointerId); } catch { /* capture is optional */ } });
+    cv.addEventListener('pointerdown', e => { at(e); m.down = true; m.clicks++; try { cv.setPointerCapture(e.pointerId); } catch { } });
     cv.addEventListener('pointermove', at);
     const up = () => { m.down = false; };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     return m;
   }
   const hint = (g, s, x, y) => { g.font = '600 19px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.globalAlpha = 0.6; g.fillStyle = C.cream; g.fillText(s, x, y); g.globalAlpha = 1; };
-  // Critically damped follow, so the shader objects glide after the pointer.
   const follow = (s, tx, ty, k, d) => { const c = 2 * Math.sqrt(k) * 0.8; s.vx += ((tx - s.x) * k - s.vx * c) * d; s.vy += ((ty - s.y) * k - s.vy * c) * d; s.x += s.vx * d; s.y += s.vy * d; };
 
-  // ---------------- plasma globe ----------------
   const PLASMA = `uniform vec2 uF; uniform float uGrab,uCount,uVolt,uHue,uSurge;
   void main(){
     vec2 asp=vec2(uRes.x/uRes.y,1.); vec2 p=vUv*asp; vec2 c=vec2(.5,.53)*asp; float R=.4; vec2 f=uF*asp;
@@ -78,7 +75,6 @@
         let tx = m.x, ty = m.y, want = 0;
         if (m.down || m.idle < 1.5) { want = Math.hypot(m.x - CX, m.y - CY) < R * 1.1 ? 1 : 0; }
         else {
-          // A ghost finger touches the glass now and then, so the card shows its trick on its own.
           const ph = (t % 7) / 7; if (t > ghostT && ph > 0.55 && ph < 0.9) { want = 1; const a = Math.floor(t / 7) * 2.4 + ph * 2.2; tx = CX + Math.cos(a) * R * 0.85; ty = CY + Math.sin(a) * R * 0.85; }
         }
         const dx = tx - CX, dy = ty - CY, dl = Math.hypot(dx, dy); if (dl > R * 0.97) { tx = CX + dx / dl * R * 0.97; ty = CY + dy / dl * R * 0.97; }
@@ -92,7 +88,6 @@
     },
   });
 
-  // ---------------- ferrofluid ----------------
   const FERRO = `uniform vec2 uMg,uFc; uniform float uStr,uFreq,uVol,uPulse;
   float base(){return .16+.12*uVol;}
   float H(float x){
@@ -158,7 +153,6 @@
     },
   });
 
-  // ---------------- thermal camera ----------------
   const HEAT_STEP = `uniform sampler2D uS; uniform vec2 uP,uQ; uniform vec4 uB0,uB1,uB2,uK; uniform float uHeat,uCool,uSpread;
   float blob(vec2 p,vec4 b){vec2 d=p-b.xy; return b.w*exp(-dot(d,d)/(b.z*b.z));}
   void main(){vec2 px=1./uRes; vec2 uv=vUv-vec2(0.,px.y*.12);
@@ -213,7 +207,6 @@
         B1[0] = 170 + Math.sin(t * 0.5 + 2) * 125; B1[1] = 95 + Math.cos(t * 0.9 + 1) * 55 + Math.sin(t * 3.1) * 6;
         K[0] = st.kx; K[1] = st.ky; K[3] = st.kt < 0.35 ? 1.6 * L.p.hand : 0;
         U.uCool = L.p.cool; U.uSpread = L.p.spread;
-        // 180 simulation steps per second whatever the screen refresh rate; the finger stroke goes into the first step.
         acc = Math.min(acc + d * 180, 6); const n = Math.floor(acc); acc -= n;
         for (let i = 0; i < n; i++) { U.uS = pp.read; G.draw(step, pp.write, U); pp.swap(); U.uHeat = 0; }
         if (n > 0) { lx = sx; ly = sy; }

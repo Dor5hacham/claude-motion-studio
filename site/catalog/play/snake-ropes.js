@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '19px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 14); g.globalAlpha = 1; };
 
@@ -37,7 +37,6 @@
       ];
       let n = 0, kn = 0, grab = -1, mx = 0, my = 0, time = 0;
       const base = [[0, 0], [0, 0]], endIdx = [0, 0], dirX = [-1, 1];
-      // build a polyline, then resample it at equal spacing SP
       /** @type {number[][]} */
       const path = [];
       const tie = (k) => {
@@ -65,7 +64,6 @@
         for (let i = 0; i < 20; i++) { const u = i / 20; path.push([ancA[0] + (a[0] - ancA[0]) * u, ancA[1] + (a[1] - ancA[1]) * u, a[2] * u]); }
         for (let i = gap; i <= M - gap; i++) path.push(loop[(bi + i) % M]);
         for (let i = 1; i <= 20; i++) { const u = i / 20; path.push([b[0] + (ancB[0] - b[0]) * u, b[1] + (ancB[1] - b[1]) * u, b[2] * (1 - u)]); }
-        // resample
         n = 0;
         px[0] = path[0][0]; py[0] = path[0][1]; pz[0] = path[0][2]; n = 1;
         let carry = 0;
@@ -108,7 +106,6 @@
         }
         const pull = L.p.tug * 35 * (1 - Math.cos(time * 1.1));
         for (let it = 0; it < 10; it++) {
-          // pinned ends
           for (let k = 0; k < 2; k++) {
             const i = endIdx[k];
             if (grab === i) { px[i] = mx; py[i] = my; } else { px[i] = base[k][0] + dirX[k] * pull; py[i] = base[k][1]; }
@@ -143,7 +140,6 @@
           }
         }
       };
-      // one continuous strand: dark rim from ra to rb, then amber body, coral twist stripes and a soft highlight from a to b
       const line = (a, b, o) => { g.beginPath(); g.moveTo(px[a] + o, py[a] + o); for (let i = a + 1; i <= b; i++) g.lineTo(px[i] + o, py[i] + o); };
       const strand = (ra, rb, a, b, th) => {
         g.setLineDash([]); g.lineCap = ra === 0 && rb === n - 1 ? 'round' : 'butt';
@@ -157,18 +153,15 @@
         const d = Math.min(dt, 0.05);
         if (d > 0) { time += d; step(d * 0.5); step(d * 0.5); }
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // table grain
         g.strokeStyle = C.navy; g.lineWidth = 1; g.globalAlpha = 0.5;
         g.beginPath(); for (let y = 20; y < H; y += 40) { g.moveTo(0, y); g.lineTo(W, y); } g.stroke(); g.globalAlpha = 1;
         const th = L.p.thick;
         g.lineJoin = 'round';
-        // shadow
         g.strokeStyle = 'rgba(0,0,0,0.55)'; g.lineWidth = th + 2; g.lineCap = 'round';
         g.beginPath(); g.moveTo(px[0] + 3, py[0] + 5);
         for (let i = 1; i < n; i++) g.lineTo(px[i] + 3 + pz[i] * 0.25, py[i] + 5 + pz[i] * 0.35);
         g.stroke();
         strand(0, n - 1, 0, n - 1, th);
-        // strands lifted off the table cross over the rest: redraw each raised run on top
         const thr = th * 0.55;
         let run = -1;
         for (let i = 0; i <= n; i++) {
@@ -176,7 +169,6 @@
           if (hi && run < 0) run = i;
           else if (!hi && run >= 0) { strand(Math.max(0, run - 1), Math.min(n - 1, i), Math.max(0, run - 3), Math.min(n - 1, i + 2), th); run = -1; }
         }
-        // end handles
         for (let k = 0; k < 2; k++) {
           const i = endIdx[k], held = grab === i;
           g.strokeStyle = k ? C.cyan : C.violet; g.lineWidth = 3;
@@ -184,7 +176,6 @@
           g.beginPath(); g.arc(px[i], py[i], th * 0.5 + 9 + (held ? 3 : 0), 0, Math.PI * 2); g.stroke();
           g.globalAlpha = 1;
         }
-        // tightness gauge: end to end distance over rope length
         const e0 = endIdx[0], e1 = endIdx[1];
         const tight = Math.min(1, Math.hypot(px[e1] - px[e0], py[e1] - py[e0]) / ((n - 1) * SP));
         g.font = '17px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'top';

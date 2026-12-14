@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
 
   EX.add({
@@ -33,7 +33,6 @@
       const head = new Int16Array(64 * 72);
       const cols = [C.coral, C.amber, C.cyan, C.violet, C.green, C.cream];
       const rnd = EX.rng(41);
-      // splash rings: x, y, age
       const ring = new Float32Array(6 * 3).fill(9);
       let n = 0, size = L.p.size, acc = 0, time = 0, idle = 9, autoT = 1.5, ri = 0;
       let dx = 320, dy = 120, tx = 320, ty = 120, lx = 1, ly = 0;
@@ -69,7 +68,6 @@
       stage.addEventListener('pointerleave', () => { idle = Math.max(idle, 1.5); });
       const step = () => {
         const G = L.p.gravity * STEP * STEP;
-        // the diver chases its target with a speed limit, so it never teleports through the balls
         let mx = (tx - dx) * 0.2, my = (ty - dy) * 0.2;
         const ms = Math.hypot(mx, my);
         if (ms > 11) { mx *= 11 / ms; my *= 11 / ms; }
@@ -120,7 +118,6 @@
         for (let k = 0; k < 6 && n < want; k++) { drop(n); n++; }
         for (let i = 0; i < n; i++) rr[i] = rb[i] * size;
         if (idle > 2.5) {
-          // no input: the diver swims by itself and the pit splashes now and then
           tx = 320 + 250 * Math.sin(time * 0.62); ty = Math.min(H - 34, 236 + 100 * Math.sin(time * 1.45));
           autoT -= d;
           if (autoT <= 0) { autoT = 3.2 + rnd() * 1.6; splash(80 + rnd() * 480, H - 40, L.p.splash * 0.9, 120); }
@@ -141,7 +138,6 @@
         g.fillStyle = C.cream; g.globalAlpha = 0.45; g.beginPath();
         for (let i = 0; i < n; i++) { const r = rr[i]; g.moveTo(x[i] - r * 0.1, y[i] - r * 0.36); g.arc(x[i] - r * 0.32, y[i] - r * 0.36, r * 0.22, 0, 6.2832); }
         g.fill(); g.globalAlpha = 1;
-        // the diver
         g.fillStyle = C.cream; g.beginPath(); g.arc(dx, dy, DR - 1, 0, 6.2832); g.fill();
         g.strokeStyle = C.coral; g.lineWidth = 3; g.beginPath(); g.arc(dx, dy, DR - 2.5, 0, 6.2832); g.stroke();
         g.fillStyle = C.bg; g.beginPath();
@@ -223,7 +219,6 @@
             const ex = x[i] - CX, ey = y[i] - CY, lim = R - rr[i] - 2, d = Math.hypot(ex, ey);
             if (d > lim) {
               const k = lim / d;
-              // the wall drags the ball along a little, so the pile climbs with the drum
               x[i] = CX + ex * k - ey * k * turn * 0.12; y[i] = CY + ey * k + ex * k * turn * 0.12;
             }
           }

@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.55; g.fillStyle = C.cream; g.font = '19px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 14); g.globalAlpha = 1; };
   const rgb = hex => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
@@ -49,7 +49,6 @@
       L.smooth = smooth;
       smooth();
       const nearStone = (x, y) => { for (const s of stones) if ((x - s.x) ** 2 + (y - s.y) ** 2 < (s.r + L.p.gap * 3) ** 2) return true; return false; };
-      // Stamp a rake stroke from (ax, ay) to (bx, by): a cosine ripple across the tines.
       const rake = (ax, ay, bx, by) => {
         const dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy);
         if (len < 0.5) return;
@@ -95,15 +94,12 @@
       return (t, dt) => {
         const d = Math.min(dt, 0.05);
         time += d; idle += d;
-        // Ghost rake while idle.
         if (idle > 2.5 && !down) {
           const [x, y] = ghostPos(time * 0.9);
           if (gStarted) rake(gx, gy, x, y);
           gx = x; gy = y; gStarted = true;
         } else gStarted = false;
-        // Keep the rings around each stone crisp; settling only softens the open sand.
         for (let s = 0; s < stones.length; s++) ring(stones[s], s === grabbed ? 0.35 : 0.05);
-        // Settling: a light blur toward flat.
         const k = L.p.settle * d * 0.9;
         if (k > 0) {
           tmp.set(h);
@@ -112,7 +108,6 @@
             h[i] += (avg - tmp[i]) * k * 3 - tmp[i] * k * 0.15;
           }
         }
-        // Shade the heightfield.
         for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
           const i = y * GW + x;
           const sx = h[x > 0 ? i - 1 : i] - h[x < GW - 1 ? i + 1 : i], sy = h[y > 0 ? i - GW : i] - h[y < GH - 1 ? i + GW : i];
@@ -126,7 +121,6 @@
         og.putImageData(img, 0, 0);
         g.imageSmoothingEnabled = true;
         g.drawImage(off, 0, 0, W, H);
-        // Stones with soft shadows.
         for (let s = 0; s < stones.length; s++) {
           const st = stones[s], lift = s === grabbed ? 6 : 0;
           g.fillStyle = 'rgba(11,11,16,0.28)';
@@ -138,7 +132,6 @@
           g.fillStyle = 'rgba(95,211,141,0.35)';
           g.beginPath(); g.arc(st.x + st.r * 0.35, st.y + st.r * 0.25, st.r * 0.18, 0, Math.PI * 2); g.fill();
         }
-        // Rake head at the pointer or the ghost.
         const showGhost = idle > 2.5 && !down;
         const hx = showGhost ? gx : rx, hy = showGhost ? gy : ry;
         if (hx > -50 && grabbed < 0) {
@@ -175,7 +168,6 @@
       const x = new Float32Array(MAX), y = new Float32Array(MAX), vx = new Float32Array(MAX), vy = new Float32Array(MAX), age = new Float32Array(MAX), ph = new Float32Array(MAX), hue = new Uint8Array(MAX), on = new Uint8Array(MAX);
       const rnd = EX.rng ? EX.rng(7) : Math.random;
       const stars = []; for (let i = 0; i < 110; i++) stars.push([rnd() * W, rnd() * (LAKE - 20), 0.4 + rnd() * 1.2, rnd() * 6]);
-      // Pre-rendered glow and lantern sprites (amber and coral).
       const sprite = (col) => {
         const c = document.createElement('canvas'); c.width = 96; c.height = 96;
         const cg = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d'));
@@ -215,7 +207,6 @@
         acc += d * L.p.rate / 60;
         while (acc >= 1) { acc -= 1; spawn(60 + rnd() * (W - 120), LAKE - 4); }
         if (down) { hold += d; while (hold > 0.18) { hold -= 0.18; spawn(px + (rnd() - 0.5) * 10, Math.min(py, LAKE - 4)); } }
-        // Sky.
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         const sky = g.createLinearGradient(0, 0, 0, LAKE);
         sky.addColorStop(0, C.bg); sky.addColorStop(1, C.navy);
@@ -223,7 +214,6 @@
         g.fillStyle = C.cream;
         for (const s of stars) { g.globalAlpha = 0.25 + 0.25 * Math.sin(time * 1.3 + s[3]); g.fillRect(s[0], s[1], s[2], s[2]); }
         g.globalAlpha = 1;
-        // Hills.
         g.fillStyle = '#121128';
         g.beginPath(); g.moveTo(0, LAKE);
         for (let i = 0; i <= 32; i++) { const hx = i * W / 32; g.lineTo(hx, LAKE - 18 - 14 * Math.sin(i * 0.7) - 8 * Math.sin(i * 1.9)); }
@@ -251,7 +241,6 @@
         }
         g.globalCompositeOperation = 'source-over';
         g.globalAlpha = 1;
-        // Lake with rippled reflection: copy sky rows in strips.
         g.fillStyle = C.bg; g.fillRect(0, LAKE, W, H - LAKE);
         for (let ry = 0; ry < H - LAKE; ry += 3) {
           const src = LAKE - 2 - ry * 2.2;

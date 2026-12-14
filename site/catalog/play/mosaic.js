@@ -6,12 +6,10 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const PAL = [C.navy, C.cream, C.coral, C.amber, C.cyan, C.violet, C.green];
-  // Each picture maps a point (x from -1.78 to 1.78, y from -1 to 1) and a tile cell to a palette index.
   const PICS = [
-    // Sunset over water.
     (x, y) => {
       if (y < 0.12) {
         if (x * x + (y - 0.12) * (y - 0.12) < 0.3) return 3;
@@ -21,13 +19,11 @@
       if (Math.abs(x) < 0.6 - (y - 0.12) * 0.45 && band) return 3;
       return Math.sin(y * 34 + x * 3) > 0.2 ? 4 : 0;
     },
-    // Heart inside rings.
     (x, y) => {
       const u = x / 0.72, v = -(y - 0.1) / 0.72, q = u * u + v * v - 1;
       if (q * q * q - u * u * v * v * v <= 0) return (u + 0.42) * (u + 0.42) + (v - 0.5) * (v - 0.5) < 0.035 ? 1 : 2;
       return Math.floor(Math.hypot(x, y) * 5) % 2 ? 5 : 0;
     },
-    // Smiling face on stripes.
     (x, y) => {
       const r2 = x * x + y * y;
       if (r2 < 0.66) {
@@ -38,7 +34,6 @@
       }
       return Math.floor((x + y + 4) * 3.5) % 2 ? 4 : 6;
     },
-    // Ringed planet with stars.
     (x, y, c, r) => {
       const xr = x * 0.95 + y * 0.31, yr = y * 0.95 - x * 0.31, e = (xr / 1.35) * (xr / 1.35) + (yr / 0.26) * (yr / 0.26), p2 = x * x + y * y;
       if (e > 0.55 && e < 1 && (yr > 0 || p2 > 0.36)) return 3;
@@ -104,7 +99,6 @@
       };
       L.next = () => next(false);
       L.rebuild = launch;
-      // Pushes the landed tiles near (x, y): out from the point by "out" and along (dx, dy).
       const push = (x, y, dx, dy, R, out) => {
         const c0 = Math.max(0, Math.floor((x - R - x0) / ts)), c1 = Math.min(cols - 1, Math.floor((x + R - x0) / ts));
         const r0 = Math.max(0, Math.floor((y - R - y0) / ts)), r1 = Math.min(rows - 1, Math.floor((y + R - y0) / ts));
@@ -135,7 +129,6 @@
         else if (L.p.fly !== pFly || L.p.stagger !== pStag) launch();
         pFly = L.p.fly; pStag = L.p.stagger;
         const fly = L.p.fly, R = L.p.reach;
-        // The pointer scatters tiles; with no pointer on the stage a slow ghost pointer does it.
         let px = mx, py = my;
         const nx = W / 2 + 235 * Math.sin(t * 0.55), ny = H / 2 + 115 * Math.sin(t * 0.83 + 1);
         if (inside) {

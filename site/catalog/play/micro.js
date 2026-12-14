@@ -6,7 +6,6 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to 640 x 360 stage pixels. */
   const pt = (el, e) => { const r = el.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '16px Segoe UI, sans-serif'; g.textAlign = 'center'; g.fillText(s, W / 2, H - 14); g.globalAlpha = 1; };
   const rrect = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
@@ -73,7 +72,6 @@
           for (let j = 0; j < n; j++) {
             let fx, fy;
             if (drag && drag.s === s && drag.moved) {
-              // Follow the pointer through a stiff spring, with rubber-band resistance outside the track.
               const gx = drag.px + drag.ox, gy = drag.py + drag.oy;
               const cx = Math.min(X0 + TRAV, Math.max(X0, gx)), ox = gx - cx, oy = gy - s.ky;
               const rx = cx + Math.sign(ox) * 60 * (1 - Math.exp(-Math.abs(ox) / 60)), ry = s.ky + Math.sign(oy) * 70 * (1 - Math.exp(-Math.abs(oy) / 70));
@@ -84,7 +82,6 @@
             const before = tx - s.x;
             s.vx += fx * h; s.vy += fy * h; s.x += s.vx * h; s.y += s.vy * h;
             if (!drag || drag.s !== s) {
-              // Impact: the knob crossed its rest point fast, so it splats.
               if (Math.sign(before) !== Math.sign(tx - s.x) && Math.abs(s.vx) > 120) {
                 s.wv -= Math.abs(s.vx) * 0.012 * sq;
                 spray(s, Math.sign(s.vx), Math.min(14, Math.floor(Math.abs(s.vx) / 60)), cols[i]);
@@ -111,14 +108,12 @@
           g.fillStyle = C.cream; g.font = '600 15px Segoe UI, sans-serif';
           g.globalAlpha = 0.3 + 0.6 * (1 - f); g.textAlign = 'right'; g.fillText('OFF', left - 16, s.ky + 5);
           g.globalAlpha = 0.3 + 0.6 * f; g.textAlign = 'left'; g.fillText('ON', left + TW + 16, s.ky + 5); g.globalAlpha = 1;
-          // Knob: an ellipse stretched along the motion, with the same area.
           const a = s.stretch, b = 1 / a;
           g.save(); g.translate(s.x, s.y); g.rotate(s.ang);
           g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.ellipse(0, 6, R * a, R * b, 0, 0, Math.PI * 2); g.fill();
           g.fillStyle = C.cream; g.beginPath(); g.ellipse(0, 0, R * a, R * b, 0, 0, Math.PI * 2); g.fill();
           g.fillStyle = 'rgba(255,255,255,0.7)'; g.beginPath(); g.ellipse(-R * a * 0.3, -R * b * 0.4, R * a * 0.28, R * b * 0.16, -0.3, 0, Math.PI * 2); g.fill();
           g.restore();
-          // Eyes look toward the velocity.
           const lx = Math.max(-1, Math.min(1, s.vx / 400)), ly = Math.max(-1, Math.min(1, s.vy / 400));
           const eh = s.blink < 0 ? 0.8 : 6;
           g.fillStyle = C.navy;
@@ -174,7 +169,6 @@
         ghost += ((held && t - lastUser > 3 ? 1 : 0) - ghost) * Math.min(1, d * 10);
         born = Math.min(1, born + d * 1.5);
         if (held) { hp += d / L.p.hold; if (hp >= 1) pop(); } else hp = Math.max(0, hp - d * 1.8);
-        // Scale rides a spring toward the inflated size, so release gives an elastic wobble.
         const target = born < 1 ? 1 : 1 + hp * hp * L.p.inflate + 0.03 * Math.sin(t * 3) * (1 - hp);
         const n = Math.max(1, Math.ceil(d / 0.004)), h = d / n;
         for (let j = 0; j < n; j++) {
@@ -185,7 +179,6 @@
         bits.forEach(b => { if (b.life <= 0) return; b.vx *= 1 - 1.2 * d; b.vy += 520 * d; b.vy *= 1 - 0.8 * d; b.x += b.vx * d; b.y += b.vy * d; b.a += b.va * d; b.life -= d; });
 
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // Pressure ring behind the button.
         g.strokeStyle = C.violet; g.globalAlpha = 0.25 + hp * 0.5; g.lineWidth = 3;
         g.beginPath(); g.arc(CX, CY, 70 + hp * 110, -Math.PI / 2, -Math.PI / 2 + hp * Math.PI * 2); g.stroke(); g.globalAlpha = 1;
         const shake = hp * hp * hp * 7 * L.p.inflate;
@@ -196,7 +189,6 @@
         g.fillStyle = 'rgba(0,0,0,0.4)'; rrect(g, -BW / 2, -BH / 2 + 8, BW, BH, rad); g.fill();
         rrect(g, -BW / 2, -BH / 2, BW, BH, rad); g.fillStyle = C.navy; g.fill();
         g.save(); rrect(g, -BW / 2, -BH / 2, BW, BH, rad); g.clip();
-        // Liquid with a sloshing surface.
         const lev = BH / 2 - hp * BH * 1.05;
         g.beginPath(); g.moveTo(-BW / 2, BH / 2);
         for (let x = -BW / 2; x <= BW / 2 + 1; x += 8) g.lineTo(x, lev + Math.sin(x * 0.06 + t * 7) * 3 * (0.3 + hp) + x * slosh * 0.08);
@@ -210,7 +202,6 @@
         g.fillText(labels[Math.min(labels.length - 1, Math.floor(hp * labels.length))], 0, 1);
         g.restore();
         g.textBaseline = 'alphabetic';
-        // Confetti.
         bits.forEach(b => {
           if (b.life <= 0) return;
           g.save(); g.translate(b.x, b.y); g.rotate(b.a); g.scale(1, Math.cos(b.a * 1.7));
@@ -279,7 +270,6 @@
       stage.addEventListener('pointerup', up);
       stage.addEventListener('pointercancel', up);
 
-      /** Two circles joined by a goo bridge whose waist narrows with distance. */
       const goo = (x0, y0, r0, x1, y1, r1) => {
         const dx = x1 - x0, dy = y1 - y0, D = Math.hypot(dx, dy) || 1, nx = -dy / D, ny = dx / D;
         const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, waist = Math.min(r0, r1) * 0.35;
@@ -294,7 +284,6 @@
 
       return (t, dt) => {
         const d = Math.min(dt, 0.05); now = t;
-        // A ghost finger demonstrates while nobody touches the card.
         if (!drag && t - lastUser > 3) {
           if (ghost) {
             ghost.t += d; const b = ghost.b, u = Math.min(1, ghost.t / 0.9), e = 1 - Math.pow(1 - u, 3);
@@ -413,7 +402,6 @@
       stage.addEventListener('pointerup', up);
       stage.addEventListener('pointercancel', up);
       stage.addEventListener('pointerleave', () => { hover = -1; });
-      /** Bounces ball b off a fixed point (a bin rim) of radius 4. */
       const rim = (b, x, y) => {
         const dx = b.bx - x, dy = b.by - y, D = Math.hypot(dx, dy);
         if (D < BR + 4 && D > 0) { const nx = dx / D, ny = dy / D, vn = b.vx * nx + b.bvy * ny; b.bx = x + nx * (BR + 4); b.by = y + ny * (BR + 4); if (vn < 0) { b.vx -= 1.6 * vn * nx; b.bvy -= 1.6 * vn * ny; b.vr += vn * 0.02; } }
@@ -422,7 +410,6 @@
       return (t, dt) => {
         const d = Math.min(dt, 0.05); now = t;
         if (t - lastUser > 3) { auto -= d; if (auto < 0) { auto = 1.1 + Math.random() * 0.8; const open = rows.filter(r => r.state === 'list'); if (open.length) finish(open[Math.floor(Math.random() * open.length)]); } }
-        // Row life cycle: check, crumple, then throw; rows below slide up on springs.
         for (let i = rows.length - 1; i >= 0; i--) {
           const r = rows[i];
           r.tt += d;
@@ -442,7 +429,6 @@
             if (b.bx > BRx - 6 - BR) { b.bx = BRx - 6 - BR; b.vx = -Math.abs(b.vx) * 0.5; }
             if (b.by > BB - BR) { b.by = BB - BR; b.bvy = -Math.abs(b.bvy) * 0.3; b.vx *= 0.8; b.vr *= 0.8; }
           } else {
-            // The bin walls from outside.
             if (b.by > BT && Math.abs(b.bx - BL) < BR + 4 && b.bx < BL) { b.bx = BL - BR - 4; b.vx = -Math.abs(b.vx) * 0.5; }
             if (b.by > BT && Math.abs(b.bx - BRx) < BR + 4 && b.bx > BRx) { b.bx = BRx + BR + 4; b.vx = Math.abs(b.vx) * 0.5; }
             if (b.by > FLOOR - BR) { b.by = FLOOR - BR; b.bvy = -Math.abs(b.bvy) * 0.45; b.vx *= 0.85; b.vr = b.vx / BR; }
@@ -478,7 +464,6 @@
           g.globalAlpha = 1;
         });
         g.textBaseline = 'alphabetic';
-        // Rows mid crumple morph from a flat row into a ball.
         rows.forEach(r => {
           if (r.state !== 'crumple') return;
           const u = Math.min(1, r.tt / L.p.crumple), e = u * u * (3 - 2 * u), cx = LX + RW / 2, cy = r.y + RH / 2;
@@ -489,7 +474,6 @@
           for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(-w / 2 + w * (k + 0.5) / 4, -hh / 2); g.lineTo(-w / 2 + w * (k + 1) / 4 * (1 - e * 0.5), hh / 2); g.stroke(); }
           g.restore();
         });
-        // Bin back, balls, then bin front so balls sit inside.
         g.fillStyle = '#16142c'; g.beginPath(); g.moveTo(BL, BT); g.lineTo(BRx, BT); g.lineTo(BRx - 8, BB + 4); g.lineTo(BL + 8, BB + 4); g.closePath(); g.fill();
         balls.forEach(b => {
           g.save(); g.translate(b.bx, b.by); g.rotate(b.rot); g.globalAlpha = Math.max(0, b.a);

@@ -34,7 +34,6 @@ import fonts
 
 OUT = "../../media/edit/match-cut.mp4"
 W, H, FPS = 1280, 720, 30
-# (clip, start s, frames, radius search range px, guess (x, y), label)
 SHOTS = [("engine/ocean", 0.6, 26, (22, 45), (704, 59), "sun"),
          ("engine/3d-logo", 2.3, 26, (36, 64), (508, 409), "letter O"),
          ("engine/cycles-photoreal", 0.4, 26, (90, 140), (534, 376), "chrome sphere"),
@@ -78,7 +77,6 @@ for name, start, n, rr, guess, label in SHOTS:
     shots.append((fr, tr, label))
     print(f"{name:28s} median circle x {np.median(tr[:, 0]):.0f} y {np.median(tr[:, 1]):.0f} r {np.median(tr[:, 2]):.0f}")
 
-# Virtual radius: log-linear between the shots' median radii, hitting each at its middle.
 starts = np.cumsum([0] + [len(s[0]) for s in shots])
 mids = np.array([(starts[i] + starts[i + 1]) / 2 for i in range(len(shots))])
 radii = np.array([np.median(s[1][:, 2]) for s in shots])
@@ -109,11 +107,10 @@ for f in range(N):
     R = virtual_r(f)
     s = R / r
     M = np.float32([[s, 0, W / 2 - s * x], [0, s, H / 2 - s * y]])
-    # Replicate the edge (the sun sits near the top, so its sky has to be extended).
     img = cv2.warpAffine(fr[j], M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     im = Image.fromarray(img)
     dr = ImageDraw.Draw(im, "RGBA")
-    pulse = max(0.0, 1 - j / 8)                                    # the guide flashes at each cut
+    pulse = max(0.0, 1 - j / 8)
     dr.ellipse((W / 2 - R - 6, H / 2 - R - 6, W / 2 + R + 6, H / 2 + R + 6),
                outline=(255, 90, 54, int(90 + 165 * pulse)), width=2)
     for a in range(4):

@@ -10,8 +10,6 @@
 
 
 
-  // ---------------- Lenia ----------------
-  // Orbium, the classic Lenia glider (Bert Chan), 20x20 cells for kernel radius 13.
   const ORB = [
     0, 0, 0, 0, 0, 0, .1, .14, .1, 0, 0, .03, .03, 0, 0, .3, 0, 0, 0, 0,
     0, 0, 0, 0, 0, .08, .24, .3, .3, .18, .14, .15, .16, .15, .09, .2, 0, 0, 0, 0,
@@ -87,7 +85,6 @@
         acc = Math.min(acc + dt * 80, 4);
         for (; acc >= 1; acc--) { G.draw(step, pp.write, { uS: pp.read, uM: L.p.mu, uSg: L.p.sigma, uKn: 1 / ks }); pp.swap(); steps++; }
         if (t > nextDrop) { nextDrop = t + 10; st.drop(); }
-        // Twice a second, sum the grid in 48 blocks to spot a dead dish or a runaway bloom.
         if (t > nextCensus && reseedAt < 0) {
           nextCensus = t + 0.5; G.draw(census, cen, { uS: pp.read }); G.gl.readPixels(0, 0, 8, 6, G.gl.RGBA, G.gl.UNSIGNED_BYTE, buf);
           let full = 0; mass = 0; for (let i = 0; i < 48; i++) { mass += buf[i * 4]; if (buf[i * 4] > 40) full++; }
@@ -104,7 +101,6 @@
       };
     },
   });
-  // ---------------- ripple tank ----------------
   const RIP_MODES = ['Double slit', 'Two sources', 'Single slit'];
   EX.add({
     cat: 'gpu', id: 'h2-ripple', title: 'Ripple tank', aka: 'wave equation, double-slit interference, diffraction, wave tank', tool: 'WebGL2 fragment shaders, ping-pong float textures (finite-difference wave equation)', runs: 'GPU',
@@ -166,8 +162,6 @@
     },
   });
 
-  // ---------------- burn-away transition ----------------
-  // Draws the three title cards that burn into each other (plain Canvas 2D, uploaded once as textures).
   const burnCards = () => [0, 1, 2].map(i => {
     const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); const r = EX.rng(11 + i);
     if (i === 0) {
@@ -235,7 +229,6 @@
     },
   });
 
-  // ---------------- ink drop in water ----------------
   EX.add({
     cat: 'gpu', id: 'h2-ink', title: 'Ink drop in water', aka: 'volumetric ink, vortex ring, ink in water macro, absorbing volume', tool: 'GLSL fragment shader (volume ray marching, Beer-Lambert absorption, 3D noise)', runs: 'GPU',
     notice: 'Two drops of ink sink into clear water in front of a white backdrop. Each drop is a density field: a vortex ring that rolls, widens and breaks into hanging lobes, plus a thin wake. A ray steps through the volume and each ink absorbs some colors more than others, so thin veils look pastel, thick cores look deep, and where violet and coral overlap the colors subtract.',
@@ -289,8 +282,6 @@
     },
   });
 
-  // ---------------- grass field in wind ----------------
-  // Builds a program from a custom vertex shader (the shared helpers only cover full-screen passes).
   const progVF = (vs, fs) => {
     const gl = G.gl; const p = gl.createProgram();
     /** @type {[number, string][]} */ ([[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]).forEach(([k, src]) => { const sh = gl.createShader(k); gl.shaderSource(sh, src); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(sh)); gl.attachShader(p, sh); });
@@ -337,7 +328,6 @@
       const grass = progVF(vs, `#version 300 es
         precision highp float; in vec3 vC; out vec4 o; void main(){o=vec4(vC,1.);}`);
       const U = { t: gl.getUniformLocation(grass, 'uT'), w: gl.getUniformLocation(grass, 'uWind'), g: gl.getUniformLocation(grass, 'uGust'), m: gl.getUniformLocation(grass, 'uM') };
-      // The pointer is projected onto the ground plane with the same camera as the shaders.
       const mouse = [0, 0, 0]; let mT = 0;
       cv.addEventListener('pointermove', e => {
         const r = cv.getBoundingClientRect(), nx = ((e.clientX - r.left) / r.width) * 2 - 1, ny = 1 - ((e.clientY - r.top) / r.height) * 2, P = 0.1;
@@ -355,7 +345,6 @@
         gl.bindVertexArray(G.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 9, N);
         gl.disable(gl.DEPTH_TEST);
         ctx.drawImage(G.canvas, 0, 0, RW, RH, 0, 0, W, H);
-        // Drifting seeds catch the low sun; they ride the same wind direction as the gusts.
         for (const q of SEED) {
           const x = ((q[0] + t * 34 * q[2] * (0.3 + L.p.wind)) % (W + 40)) - 20, y = q[1] + Math.sin(t * 0.9 + q[3]) * 14 + 8 * Math.sin(t * 2.1 + q[3] * 2);
           ctx.fillStyle = `rgba(255,214,150,${0.25 + 0.35 * q[2] / 2.2})`; ctx.beginPath(); ctx.arc(x, y, q[2] * 0.9, 0, 7); ctx.fill();
@@ -364,7 +353,6 @@
     },
   });
 
-  // ---------------- oil paint (anisotropic Kuwahara) ----------------
   EX.add({
     cat: 'gpu', id: 'h2-oilpaint', title: 'Living oil painting', aka: 'anisotropic Kuwahara filter, painterly rendering, NPR, brush-stroke shader', tool: 'GLSL multi-pass: ray-marched scene, structure tensor, anisotropic Kuwahara, canvas and impasto pass', runs: 'GPU',
     notice: 'A ray-marched still life is rendered first, while the window light sweeps across it like a day passing. Then a filter finds the direction of every edge (structure tensor) and averages colors inside a small ellipse stretched along it, keeping only the calmest of eight sectors. Edges stay crisp and flat areas turn into strokes that follow the forms. A canvas weave and a fake paint relief finish the look. Use Split to compare.',
@@ -442,7 +430,6 @@
 
 
 
-  // ---------------- video feedback ----------------
   const FB_PRESETS = [['Spiral', 1.035, 0.035, 0], ['Tunnel', 0.965, -0.02, 0], ['Mirror', 1.02, 0.012, 1]];
   EX.add({
     cat: 'gpu', id: 'h2-feedback', title: 'Video feedback echoes', aka: 'feedback loop, camera pointed at its own monitor, Droste trails, VJ feedback', tool: 'WebGL2 fragment shader (feedback through ping-pong float textures)', runs: 'GPU',
@@ -483,7 +470,6 @@
   });
 
 
-  // ---------------- paper marbling ----------------
   EX.add({
     cat: 'gpu', id: 'h2-marbling', title: 'Paper marbling (ebru)', aka: 'suminagashi, marbled paper, ink drop and comb patterns, mathematical marbling', tool: 'GLSL fragment shader (exact inverse of every drop, comb and wave stroke, applied per pixel)', runs: 'GPU',
     notice: 'Ink drops land on a bath and push the older ink outward into rings; then combs and waves drag through it, the way marbled paper is made. Nothing is simulated on a grid: each drop, comb and wave is a formula with an exact inverse, so every pixel walks back through all the strokes, newest first, until it lands inside a drop and takes its color. That is why the lines stay razor sharp however much they are stretched.',
@@ -507,7 +493,6 @@
       const A = new Float32Array(MAX * 4), B = new Float32Array(MAX * 4), C = new Float32Array(MAX * 3);
       const COLS = [[0.96, 0.94, 0.9], [1, 0.35, 0.21], [1, 0.69, 0.13], [0.17, 0.77, 0.9], [0.48, 0.36, 1], [0.96, 0.94, 0.9], [0.95, 0.5, 0.42]];
       let ops = [], seed = 3;
-      // One marbling session: drops first, then two opposing combs, a fine comb and a wave. Each op lasts dur seconds.
       const build = () => {
         const r = EX.rng(seed++); ops = []; const asp = W / H; const nd = Math.round(L.p.drops);
         const cells = []; for (let j = 0; j < 4; j++) for (let i = 0; i < 6; i++) cells.push([(i + 0.2 + r() * 0.6) / 6 - 0.5, (j + 0.2 + r() * 0.6) / 4 - 0.5]);
@@ -539,7 +524,6 @@
     },
   });
 
-  // ---------------- watercolor bloom ----------------
   EX.add({
     cat: 'gpu', id: 'h2-watercolor', title: 'Watercolor blooms', aka: 'wet-in-wet watercolor, pigment bleeding, edge darkening, paint simulation', tool: 'WebGL2 fragment shaders on ping-pong float textures (water flow over a paper height map, pigment transport and deposition)', runs: 'GPU',
     notice: 'Every cell of the paper holds water, pigment floating in the water, and pigment already stuck to the fibers. Water spreads to neighbors only when it can climb the paper\'s random fiber height, so edges grow ragged. Pigment rides along with the water and is pushed toward drier ground, so it piles up at the rim and dries into the dark edge real watercolor has. New drops land in wet paint and bloom into it.',
@@ -554,7 +538,6 @@
       const drop = G.prog(`uniform sampler2D uS; uniform vec4 uP; uniform vec3 uA; ${PAPER}
         void main(){vec4 s=texture(uS,vUv); vec2 q=gl_FragCoord.xy; vec2 d=(q-uP.xy)/uP.z; float an=atan(d.y,d.x); float r=length(d)*(1.+.07*sin(an*3.+uP.w)+.05*sin(an*7.-uP.w*2.));
           float m=smoothstep(1.,.75,r); o=vec4(s.rgb+uA*m*.9,s.a+m*1.3);}`);
-      // One water and pigment update for cell p; both passes below run it, one keeps the water, the other the pigment that sticks.
       const CORE = `uniform sampler2D uS; uniform float uEdge; ${PAPER}
         vec4 S(ivec2 p){return texelFetch(uS,clamp(p,ivec2(0),ivec2(uRes)-1),0);}
         void core(ivec2 p,out vec3 pig,out float w2,out vec3 dep){vec4 c=S(p); float hc=paper(vec2(p)); pig=c.rgb; float w=c.a;

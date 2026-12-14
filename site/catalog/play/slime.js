@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s, y) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '19px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, y); g.globalAlpha = 1; };
 
@@ -33,7 +33,6 @@
       let n = 1, down = false, mx = 0, my = 0, time = 0, lastIn = -9, auto = 1, si = 0;
       bx[0] = 320; by[0] = 180; br[0] = L.p.size; bvx[0] = 40; bvy[0] = -20;
       const slash = (x0, y0, x1, y1) => { const o = si * 5; sl[o] = x0; sl[o + 1] = y0; sl[o + 2] = x1; sl[o + 3] = y1; sl[o + 4] = time; si = (si + 1) % MS; };
-      /** Splits blob i along direction (ux, uy); s is the signed cut offset from -1 to 1. */
       const split = (i, ux, uy, s) => {
         if (n >= MB || br[i] < 13) return false;
         const A = br[i] * br[i], f = 0.5 + 0.38 * s, r1 = Math.sqrt(A * f), r2 = Math.sqrt(A * (1 - f)), nx = -uy, ny = ux, j = n++;
@@ -98,7 +97,6 @@
       return (t, dt) => {
         const d = Math.min(dt, 0.05), pull = L.p.pull;
         time += d;
-        // keep the total amount of slime equal to the size slider
         let A = 0; for (let i = 0; i < n; i++) A += br[i] * br[i];
         const sc = Math.sqrt(L.p.size * L.p.size / A); if (Math.abs(sc - 1) > 0.002) for (let i = 0; i < n; i++) br[i] *= sc;
         if (time - lastIn > 2.5) {
@@ -129,7 +127,6 @@
           if (bx[i] < r) { bx[i] = r; bvx[i] = Math.abs(bvx[i]) * 0.6; } else if (bx[i] > W - r) { bx[i] = W - r; bvx[i] = -Math.abs(bvx[i]) * 0.6; }
           if (by[i] < r) { by[i] = r; bvy[i] = Math.abs(bvy[i]) * 0.6; } else if (by[i] > H - r) { by[i] = H - r; bvy[i] = -Math.abs(bvy[i]) * 0.6; }
         }
-        // merge on contact
         for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
           if (cool[i] > 0 || cool[j] > 0) continue;
           if (Math.hypot(bx[j] - bx[i], by[j] - by[i]) > (br[i] + br[j]) * 0.6) continue;
@@ -138,7 +135,6 @@
           bvx[i] = (bvx[i] * mi + bvx[j] * mj) / tot; bvy[i] = (bvy[i] * mi + bvy[j] * mj) / tot; br[i] = Math.sqrt(tot);
           n--; bx[j] = bx[n]; by[j] = by[n]; bvx[j] = bvx[n]; bvy[j] = bvy[n]; br[j] = br[n]; cool[j] = cool[n]; j--;
         }
-        // field
         for (let j = 0; j <= GH; j++) for (let i = 0; i <= GW; i++) {
           const x = i * CS, y = j * CS; let v = 0;
           for (let b = 0; b < n; b++) { const ex = x - bx[b], ey = y - by[b]; v += br[b] * br[b] / (ex * ex + ey * ey + 1); }
@@ -150,7 +146,6 @@
         g.globalAlpha = 0.7;
         for (let i = 0; i < n; i++) { const r = br[i]; g.beginPath(); g.ellipse(bx[i] - r * 0.36, by[i] - r * 0.42, r * 0.2, r * 0.1, -0.6, 0, 6.2832); g.fill(); }
         g.globalAlpha = 1;
-        // slashes
         g.strokeStyle = C.cream; g.lineCap = 'round';
         for (let s = 0; s < MS; s++) {
           const o = s * 5, age = time - sl[o + 4];

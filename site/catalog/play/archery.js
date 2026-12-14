@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
@@ -41,7 +41,6 @@
         ax[i] = BX + c * td; ay[i] = BY + s * td; avx[i] = c * v; avy[i] = s * v; aang[i] = ang; aage[i] = 0; aamp[i] = pull; ast[i] = 1;
         twang = pull; twT = 0; pull = 0; shots++;
       };
-      // Low ballistic angle that reaches the target for a given pull, or 45 degrees when it is out of range.
       const solve = p => {
         const v = speed(p), v2 = v * v, dx = TX - BX - 60, dy = BY - ty, disc = v2 * v2 - GR * (GR * dx * dx + 2 * dy * v2);
         return disc < 0 ? -0.78 : -Math.atan((v2 - Math.sqrt(disc)) / (GR * dx));
@@ -59,7 +58,6 @@
       const up = () => { if (!down) return; down = false; idle = 0; if (pull > 0.1) shoot(); else pull = 0; };
       stage.addEventListener('pointerup', up);
       stage.addEventListener('pointercancel', up);
-      // Point on a bent shaft: u = 0 at the tip, 1 at the tail, n = sideways offset.
       const pt = (x, y, c, s, bend, fixed, u, n) => {
         const off = bend * (fixed ? u * u : Math.sin(Math.PI * u) - 0.64) + n, al = -AL * u;
         ptx = x + c * al - s * off; pty = y + s * al + c * off;
@@ -88,7 +86,6 @@
         const d = Math.min(dt, 0.05), wind = L.p.wind, flex = L.p.flex;
         time += d; twT += d; popT += d;
         ty = 176 + Math.sin(time * 0.45) * 46;
-        // the bow shoots by itself when nobody plays
         if (!down) {
           idle += d;
           if (idle > 2.2) {
@@ -101,10 +98,8 @@
             }
           } else ang += Math.sin(time * 1.3) * 0.02 * d;
         }
-        // target spring
         shakeV += (-700 * shake - 9 * shakeV) * d; shake += shakeV * d;
         const fx = TX + shake;
-        // arrows
         for (let i = 0; i < MA; i++) {
           if (!ast[i]) continue;
           aage[i] += d;
@@ -128,9 +123,7 @@
         }
         for (let q = 0; q < MP; q++) { if (ql[q] <= 0) continue; ql[q] -= d; qvy[q] += 600 * d; qx[q] += qvx[q] * d; qy[q] += qvy[q] * d; }
 
-        // draw
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // wind streaks
         if (Math.abs(wind) > 0.02) {
           g.strokeStyle = C.cyan; g.lineWidth = 2; g.globalAlpha = 0.4; g.beginPath();
           for (let i = 0; i < MS; i++) {
@@ -141,9 +134,7 @@
           }
           g.stroke(); g.globalAlpha = 1;
         }
-        // ground
         g.fillStyle = C.navy; g.fillRect(0, GY, W, H - GY);
-        // wind pennant
         g.strokeStyle = C.cream; g.globalAlpha = 0.6; g.lineWidth = 3; g.lineCap = 'round';
         g.beginPath(); g.moveTo(330, GY); g.lineTo(330, GY - 72); g.stroke(); g.globalAlpha = 1;
         g.strokeStyle = C.coral; g.lineWidth = 6; g.beginPath(); g.moveTo(330, GY - 68);
@@ -152,7 +143,6 @@
           g.lineTo(330 + wind * 44 * u + Math.sin(time * 2 + k) * 1.5 * (1 - m), GY - 68 + (1 - m) * 30 * u + Math.sin(time * (5 + m * 6) - k * 1.1) * 5 * m * u);
         }
         g.stroke();
-        // target rail and target
         g.strokeStyle = C.violet; g.globalAlpha = 0.35; g.lineWidth = 6; g.beginPath(); g.moveTo(TX + 14, GY); g.lineTo(TX + 14, 56); g.stroke(); g.globalAlpha = 1;
         const tilt = shake * 0.012;
         g.save(); g.translate(fx, ty); g.rotate(tilt);
@@ -160,7 +150,6 @@
         g.fillStyle = C.violet; g.beginPath(); g.ellipse(8, 0, 15, TR, 0, 0, 6.2832); g.fill();
         for (let k = 0; k < 5; k++) { const u = 1 - k / 5; g.fillStyle = ring[k]; g.beginPath(); g.ellipse(0, 0, 15 * u, TR * u, 0, 0, 6.2832); g.fill(); }
         g.restore();
-        // trajectory preview while the player aims
         const ca = Math.cos(ang), sa = Math.sin(ang), td = tipDist();
         if (down && pull > 0.1) {
           let x = BX + ca * td, y = BY + sa * td, vx = ca * speed(pull), vy = sa * speed(pull);
@@ -171,7 +160,6 @@
           }
           g.globalAlpha = 1;
         }
-        // arrows in flight, in the target and in the ground
         for (let i = 0; i < MA; i++) {
           const st = ast[i]; if (!st) continue;
           const a = aage[i];
@@ -179,13 +167,10 @@
           else if (st === 2) arrow(fx + 7, ty + aoff[i], aang[i] + tilt, flex * 9 * aamp[i] * Math.exp(-4 * a) * Math.sin(55 * a), true, clamp(14 - a, 0, 1));
           else arrow(ax[i], ay[i], aang[i], flex * 8 * aamp[i] * Math.exp(-5 * a) * Math.sin(55 * a), true, clamp(5 - a, 0, 1));
         }
-        // straw bits
         g.fillStyle = C.amber;
         for (let q = 0; q < MP; q++) { if (ql[q] <= 0) continue; g.globalAlpha = clamp(ql[q] * 2, 0, 1); g.fillRect(qx[q] - 2, qy[q] - 1, 5, 2); }
         g.globalAlpha = 1;
-        // bow stand
         g.strokeStyle = C.violet; g.globalAlpha = 0.35; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(BX, BY + 12); g.lineTo(BX, GY); g.stroke(); g.globalAlpha = 1;
-        // bow: limbs bend back with the draw, string runs tip to nock to tip
         const tw = pull > 0 ? 0 : twang * 10 * Math.exp(-9 * twT) * Math.sin(75 * twT);
         const tpx = -12 - pull * 14, tpy = 64 - pull * 10, nx = -12 - pull * 34 + tw;
         g.save(); g.translate(BX, BY); g.rotate(ang);
@@ -195,9 +180,7 @@
         g.beginPath(); g.moveTo(tpx, -tpy); g.quadraticCurveTo(20 - pull * 6, -36, 0, -9); g.lineTo(0, 9); g.quadraticCurveTo(20 - pull * 6, 36, tpx, tpy); g.stroke();
         g.strokeStyle = C.coral; g.lineWidth = 8; g.beginPath(); g.moveTo(0, -9); g.lineTo(0, 9); g.stroke();
         g.restore();
-        // nocked arrow, shown while drawing and after the string settles
         if (pull > 0 || twT > 0.45) arrow(BX + ca * td, BY + sa * td, ang, 0, false, pull > 0 ? 1 : clamp((twT - 0.45) * 4, 0, 1));
-        // score and popup
         g.font = '19px system-ui, sans-serif'; g.textBaseline = 'alphabetic'; g.fillStyle = C.cream;
         g.textAlign = 'right'; g.globalAlpha = 0.8; g.fillText('score ' + score + ' / ' + shots + ' shots', W - 14, 28);
         if (popT < 1.1) { g.globalAlpha = clamp(1.1 - popT, 0, 1); g.fillStyle = C.amber; g.fillText(popS, TX - 24, popY - 10 - popT * 26); }

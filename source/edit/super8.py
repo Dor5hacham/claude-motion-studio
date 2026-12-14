@@ -37,7 +37,7 @@ SRC = "../../media/engine/ocean.mp4"
 OUT = "../../media/edit/super8.mp4"
 W, H, FPS, FILM_FPS = 1280, 720, 30, 18
 NOUT = 8 * FPS
-GW, GH = 1060, 624                     # visible gate (picture area) on screen
+GW, GH = 1060, 624
 GX, GY = (W - GW) // 2 + 34, (H - GH) // 2 - 8
 
 dec = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", SRC, "-vf", f"scale={GW + 40}:{GH + 24}",
@@ -52,7 +52,6 @@ def clamp01(x):
     return min(1.0, max(0.0, x))
 
 
-# Rounded gate mask with soft edges, and the sprocket hole.
 gate = np.zeros((H, W), np.uint8)
 cv2.rectangle(gate, (GX + 18, GY), (GX + GW - 18, GY + GH), 255, -1)
 cv2.rectangle(gate, (GX, GY + 18), (GX + GW, GY + GH - 18), 255, -1)
@@ -66,7 +65,7 @@ VIG = (1 - 0.45 * (((xx - GX - GW / 2) / (GW / 2)) ** 2 + ((yy - GY - GH / 2) / 
 def stock(img):
     """Film-stock tone and color: lifted warm blacks, soft shoulder, cyan shadows, less saturation."""
     x = img / 255
-    x = 1 - np.exp(-x * 1.6)                                   # soft highlight shoulder
+    x = 1 - np.exp(-x * 1.6)
     x = x / (1 - np.exp(-1.6))
     luma = x @ np.array([0.299, 0.587, 0.114], np.float32)
     x = luma[..., None] + (x - luma[..., None]) * 0.86
@@ -96,7 +95,7 @@ def film_frame(k):
     return np.clip(x, 0, 1)
 
 
-scratch = None                                          # (x, frames left)
+scratch = None
 frames = []
 for k in range(int(NOUT / FPS * FILM_FPS) + 1):
     frames.append(film_frame(k))
@@ -117,7 +116,7 @@ dirt = []
 for n in range(NOUT):
     t = n / FPS
     k = int(t * FILM_FPS)
-    if k != last_k:                                       # new film frame: new dust, maybe a scratch
+    if k != last_k:
         last_k = k
         dirt = [(rng.integers(0, GW), rng.integers(0, GH), rng.integers(1, 4), rng.random() < 0.3)
                 for _ in range(rng.integers(2, 9))]
@@ -139,13 +138,11 @@ for n in range(NOUT):
     frame = np.zeros((H, W, 3), np.float32)
     frame[GY:GY + GH, GX:GX + GW] = pic
     frame = frame * GATE * VIG
-    # Film burns at the head and the tail.
     burn = max(0.0, 1 - t / 0.9) ** 1.5 + max(0.0, (t - 7.0) / 1.0) ** 2
     if burn > 0:
         leak = np.exp(-((xx - (GX + GW * (0.15 + 0.1 * np.sin(t * 5)))) ** 2) / (2 * 260 ** 2))
         leak = leak[..., None] * np.array([1.0, 0.42, 0.12]) * burn * 1.6
         frame = 1 - (1 - frame) * (1 - np.clip(leak, 0, 1) * GATE)
-    # Sprocket hole on the left edge.
     sy = GY + GH // 2 - 46
     cv2.rectangle(frame, (GX - 70, sy), (GX - 22, sy + 92), (0.9, 0.86, 0.78), -1)
     im = Image.fromarray((np.clip(frame, 0, 1) * 255).astype(np.uint8))

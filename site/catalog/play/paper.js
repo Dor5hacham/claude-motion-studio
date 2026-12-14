@@ -6,13 +6,11 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. */
   const pt = (stage, e) => {
     const r = stage.getBoundingClientRect();
     return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height];
   };
   const hexRgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-  /** Color string for hex color h scaled by brightness k. */
   const shade = (h, k) => { const c = hexRgb(h); return 'rgb(' + Math.min(255, c[0] * k | 0) + ',' + Math.min(255, c[1] * k | 0) + ',' + Math.min(255, c[2] * k | 0) + ')'; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '15px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, 24); g.globalAlpha = 1; };
 
@@ -46,14 +44,12 @@
         target = Math.max(0.08, Math.min(maxS, target));
         vel += ((target - spread) * 160 - vel * 16) * d; spread += vel * d;
         spread = Math.max(0.06, Math.min(maxS * 1.05, spread));
-        // a quick flick throws petals off the rim
         const flick = Math.abs(vel);
         if (flick > 2.5) for (let k = 0; k < Math.min(6, flick | 0); k++) {
           const a = -Math.PI / 2 + (Math.random() - 0.5) * spread, s = 80 + Math.random() * 160 * Math.min(flick / 8, 2);
           px[pi] = PX + Math.cos(a) * R; py[pi] = PY + Math.sin(a) * R; vx[pi] = Math.cos(a) * s + Math.sign(vel) * Math.cos(a + Math.PI / 2) * 60; vy[pi] = Math.sin(a) * s; life[pi] = 1.6; hue[pi] = (Math.random() * 5) | 0; pi = (pi + 1) % NP;
         }
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // pleat tilt: paper width per pleat is fixed, so a narrower pleat must tilt more
         const w0 = maxS * 1.05 / n, w = spread / n, phi = Math.acos(Math.min(1, w / w0));
         const kA = 0.55 + 0.45 * Math.cos(phi - 0.5), kB = 0.35 + 0.45 * Math.cos(phi + 0.5);
         const a0 = -Math.PI / 2 - spread / 2;
@@ -67,10 +63,8 @@
             }
           }
         }
-        // painted sun and a crease line on every mountain fold
         g.strokeStyle = 'rgba(11,11,16,0.35)'; g.lineWidth = 1;
         for (let i = 0; i <= n; i++) { const a = a0 + i * w; g.beginPath(); g.moveTo(PX + Math.cos(a) * R0, PY + Math.sin(a) * R0); g.lineTo(PX + Math.cos(a) * R, PY + Math.sin(a) * R); g.stroke(); }
-        // bamboo ribs below the paper and the two guard sticks
         g.strokeStyle = '#8a6a3c'; g.lineWidth = 3;
         for (let i = 0; i <= n; i++) { const a = a0 + i * w; g.beginPath(); g.moveTo(PX, PY); g.lineTo(PX + Math.cos(a) * R0, PY + Math.sin(a) * R0); g.stroke(); }
         g.strokeStyle = '#b08850'; g.lineWidth = 6; g.lineCap = 'round';
@@ -78,7 +72,6 @@
         g.lineCap = 'butt';
         g.fillStyle = C.amber; g.beginPath(); g.arc(PX, PY, 8, 0, 7); g.fill();
         g.fillStyle = C.bg; g.beginPath(); g.arc(PX, PY, 3, 0, 7); g.fill();
-        // petals
         for (let k = 0; k < NP; k++) {
           if (life[k] <= 0) continue;
           life[k] -= d; vx[k] *= 1 - 1.2 * d; vy[k] += 90 * d; px[k] += vx[k] * d; py[k] += vy[k] * d;
@@ -118,7 +111,6 @@
       let cy = 1, sy = 0, ce = 1, se = 0;
       const sx = v => v[0] * cy - v[1] * sy;
       const sv = v => -(v[2] * ce - (v[0] * sy + v[1] * cy) * se);
-      /** Draws in face space: local (s, t) maps to o + s*ex + t*ey. Returns lambert brightness and whether the front faces the viewer. */
       const face = (o, ex, ey, fn) => {
         const nx = ex[1] * ey[2] - ex[2] * ey[1], ny = ex[2] * ey[0] - ex[0] * ey[2], nz = ex[0] * ey[1] - ex[1] * ey[0];
         const facing = nx * sy * ce + ny * cy * ce + nz * se;
@@ -149,7 +141,6 @@
         const e = L.p.tilt * Math.PI / 180; ce = Math.cos(e); se = Math.sin(e);
         const u = [0, Math.cos(th), Math.sin(th)];
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // base page
         face([X0, 0, 0], [1, 0, 0], [0, 1, 0], k => {
           g.fillStyle = shade(C.green, k * 0.75); g.fillRect(0, 0, CW, D);
           g.fillStyle = shade(C.paper, k * 0.9); g.beginPath(); g.moveTo(170, D); g.quadraticCurveTo(200, 80, 150, 0); g.lineTo(190, 0); g.quadraticCurveTo(240, 80, 230, D); g.fill();
@@ -166,10 +157,8 @@
             g.fillStyle = shade(C.cream, k); g.font = 'bold 48px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('open me', CW / 2, D / 2);
           }
         };
-        // the outside of the cover faces the camera while the card is nearly shut: then it hides the pieces
         const outside = (-u[2] * cy * ce + u[1] * se) > 0;
         if (!outside) face([X0, 0, 0], [1, 0, 0], u, back);
-        // when the cover is on top it hides the folded pieces, so skip them (the roof and antenna would poke past its edge)
         if (!outside) {
           piece(-160, 110, 62, 70, u, C.cream, (k, fr) => {
             if (!fr) return;

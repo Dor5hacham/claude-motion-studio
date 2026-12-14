@@ -38,9 +38,7 @@ const quick = args.includes('--quick');
 const problems = [];
 const FOLD = 6;
 const EVALUATE_MS = 120000;
-// A scroll target lands this close under the sticky header (and its filter row when shown), at most: --pad0 and --pad put it 14 px below.
 const NEAR = 24;
-// Learning demos that must exist, and the design [W, H] each one switches to on a phone (addDemo narrow).
 const SPLIT = ['cmp-hold', 'cmp-follow', 'cmp-secondary', 'cmp-arcs', 'cmp-beat', 'cmp-loop', 'cmp-parallax'];
 const PHONE = { 'fps-demo': [480, 380], 'c-ease': [500, 430], 'ease-race': [480, 300], 'cmp-timing': [480, 240], 'cam-rig': [480, 420], 'tr-player': [480, 420], 'logo-live': [480, 400] };
 SPLIT.forEach(id => { PHONE[id] = [480, 480]; });
@@ -49,9 +47,7 @@ const LEARN = [...Object.keys(PHONE), 'c-stagger', 'c-squash', 'c-antic', 'fx-st
   'wb-curve-graph', 'wb-curve-preview', 'wb-spring-curve', 'wb-spring-drop', 'wb-stagger-stage', 'wb-path-canvas', 'wb-beat-timeline', 'wb-beat-monitor', 'wb-shutter-view', 'wb-shutter-disc', 'wb-mixer-view',
   'director-program', 'brandkit-sting', 'brandkit-lower', 'brandkit-wipe', 'brandkit-loop'];
 
-// 1. every script is referenced
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-// Card files load on demand from the list in site/catalog/cards-index.js (scripts/build_cards_index.mjs).
 const cardFiles = JSON.parse(fs.readFileSync(path.join(ROOT, 'site/catalog/cards-index.js'), 'utf8').match(/EX\.index\((\[[^\]]*\])/)[1]).map(f => 'site/catalog/' + f);
 for (const dir of ['site/catalog', 'site/catalog/techniques', 'site/catalog/play', 'site/catalog/combo', 'site/catalog/styles', 'site/learn']) {
   if (!fs.existsSync(path.join(ROOT, dir))) continue;
@@ -59,7 +55,6 @@ for (const dir of ['site/catalog', 'site/catalog/techniques', 'site/catalog/play
     if (!html.includes(`${dir}/${f}`) && !cardFiles.includes(`${dir}/${f}`)) problems.push(`script not loaded by index.html or site/catalog/cards-index.js: ${dir}/${f}`);
   }
 }
-// vendor scripts: loaded by the page, or loaded on demand by name with EX.lib([...]) or EX.need([...]) (site/catalog/vendor.js) in a page script or card file
 const pageSrc = [...[...html.matchAll(/src="(site\/[^"]+\.js)"/g)].map(m => m[1]), ...cardFiles].filter(f => fs.existsSync(path.join(ROOT, f))).map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
 const onDemand = new Set([...pageSrc.matchAll(/EX\.(?:lib|need)\(\[([^\]]*)\]/g)].flatMap(m => [...m[1].matchAll(/'([^']+)'/g)].map(q => q[1])));
 for (const f of fs.readdirSync(path.join(ROOT, 'site/vendor')).filter(f => f.endsWith('.js'))) {
@@ -69,7 +64,6 @@ for (const f of onDemand) if (!fs.existsSync(path.join(ROOT, 'site/vendor', f)))
 for (const m of html.matchAll(/src="([^"]+)"/g)) if (!m[1].startsWith('http') && !fs.existsSync(path.join(ROOT, decodeURIComponent(m[1])))) problems.push('missing file referenced by index.html: ' + m[1]);
 
 const browser = await launchChrome(chromium, ['--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required']);
-// Opens index.html in a new page of the given width. Console and page errors become problems, tagged with the label. With ?view=all it builds every deferred section (whenShown) at once, unless lazy is set.
 let lazy = false;
 async function open(width, label, init, hash = '', views = false) {
   const page = await browser.newPage({ viewport: { width, height: 1000 } });
@@ -90,8 +84,6 @@ async function open(width, label, init, hash = '', views = false) {
 const shot = async (el, name) => { if (shots) await el.screenshot({ path: path.join(shots, name + '.png') }); };
 if (shots) fs.mkdirSync(shots, { recursive: true });
 
-// Reads a 2D canvas back: how many sampled pixels differ from the top-left one, in the whole canvas and in its
-// lower half. null when the canvas has no 2D context (WebGL, WebGPU).
 const inkOf = id => {
   const cv = /** @type {HTMLCanvasElement} */ (document.getElementById(id)); const g = cv && cv.getContext('2d'); if (!g || !cv.width) return null;
   const d = g.getImageData(0, 0, cv.width, cv.height).data, bg = [d[0], d[1], d[2]]; let all = 0, low = 0;
@@ -101,17 +93,14 @@ const inkOf = id => {
   return { all, low, ratio: cv.height / cv.width, css: cv.clientHeight / Math.max(1, cv.clientWidth), w: cv.width, cw: cv.clientWidth };
 };
 
-// ---------- 1700 px: every card and learning demo ----------
 const page = await open(1700, '1700 px');
 
-// 2. ids, links, prompts
 const info = await page.evaluate(() => {
   const ids = [...document.querySelectorAll('[id]')].map(e => e.id);
   const dup = ids.filter((id, i) => ids.indexOf(id) !== i);
   const broken = [...document.querySelectorAll('a[href^="#"]')].map(a => a.getAttribute('href').slice(1)).filter(h => h && !document.getElementById(h));
   const cards = [...document.querySelectorAll('article.ex')].map(a => a.id);
   const unplaced = (window.EX ? EX.cards : []).filter(c => !document.getElementById('cat-' + c.cat)).map(c => c.id + ' (cat ' + c.cat + ')');
-  // A unit next to its placeholder reads twice once filled: "{a} degrees" with unit "deg" gives "30deg degrees".
   const SAME = { s: ['s', 'sec', 'secs', 'second', 'seconds'], ms: ['ms', 'millisecond', 'milliseconds'], deg: ['deg', 'degree', 'degrees', '°'], '°': ['°', 'deg', 'degree', 'degrees'], px: ['px', 'pixel', 'pixels'], '%': ['%', 'percent'], x: ['x', 'times'], k: ['k', 'thousand'], hz: ['hz', 'hertz'] };
   const prompts = [];
   for (const c of EX.cards) for (const m of c.prompt.matchAll(/\{(\w+)\}/g)) {
@@ -130,7 +119,6 @@ info.broken.forEach(b => problems.push('broken link: #' + b));
 info.unplaced.forEach(u => problems.push('card has no section: ' + u));
 info.prompts.forEach(p => problems.push('prompt: ' + p));
 
-// 3. render every card while on screen (catalog sections fold to their first cards, so open them all first)
 await page.evaluate(() => document.querySelectorAll('section.cat').forEach(s => s.classList.add('open')));
 let n = 0;
 for (const id of info.cards) {
@@ -142,21 +130,18 @@ for (const id of info.cards) {
   await shot(el, id);
   n++;
 }
-// learning demos: every canvas outside the catalog, plus the required list
 const learnIds = await page.evaluate(() => [...document.querySelectorAll('main canvas[id]')].filter(c => !c.closest('article.ex')).map(c => c.id));
 LEARN.filter(id => !learnIds.includes(id)).forEach(id => problems.push('missing learning demo #' + id));
 const wide = {};
 for (const id of learnIds) {
   const el = await page.$('#' + id); await el.scrollIntoViewIfNeeded(); await page.waitForTimeout(shots ? 1500 : 400);
   let ink = wide[id] = await page.evaluate(inkOf, id);
-  // Some scenes loop through an empty frame (the mood titles), so look again before calling it blank.
   for (let k = 0; k < 4 && ink && ink.all < 20; k++) { await page.waitForTimeout(500); ink = wide[id] = await page.evaluate(inkOf, id); }
   if (ink && ink.all < 20) problems.push(`learning demo #${id} draws nothing at 1700 px`);
   await shot(el, 'learn-' + id);
 }
 await page.close();
 
-// ---------- narrow layouts ----------
 for (const W of [820, 390]) {
   const p = await open(W, W + ' px');
   await p.evaluate(() => { document.querySelectorAll('section.cat').forEach(s => s.classList.add('open')); document.querySelectorAll('article.ex').forEach(a => EX.ensure(a)); });
@@ -165,14 +150,12 @@ for (const W of [820, 390]) {
     const out = [];
     if (document.documentElement.scrollWidth > innerWidth + 1) out.push(`page scrolls sideways: ${document.documentElement.scrollWidth} px wide`);
     document.querySelectorAll('article.ex').forEach(a => { const r = a.getBoundingClientRect(); if (r.right > innerWidth + 1) out.push(`${a.id} sticks out to ${Math.round(r.right)} px`); });
-    // DOM stages: laid out at 640 x 360 and scaled by --k to the card width.
     document.querySelectorAll('.stagewrap > .domstage').forEach(st => {
       const wrap = st.parentElement.getBoundingClientRect(), r = st.getBoundingClientRect(), id = st.closest('article').id;
       const k = parseFloat(getComputedStyle(st).getPropertyValue('--k')) || 1, want = wrap.width / 640;
       if (Math.abs(k - want) > 0.01) out.push(`${id}: DOM stage --k is ${k.toFixed(3)}, card needs ${want.toFixed(3)}`);
       if (r.width > wrap.width + 2 || r.height > wrap.height + 2) out.push(`${id}: DOM stage ${Math.round(r.width)}x${Math.round(r.height)} does not fit its ${Math.round(wrap.width)}x${Math.round(wrap.height)} frame`);
     });
-    // Tweak panels: every row inside its card.
     document.querySelectorAll('.tweakpanel').forEach(pn => {
       const panel = /** @type {HTMLElement} */ (pn), a = panel.closest('article'), cr = a.getBoundingClientRect(); panel.hidden = false;
       panel.querySelectorAll('label, label > *, button').forEach(x => { const r = x.getBoundingClientRect(); if (r.width && (r.left < cr.left - 1 || r.right > cr.right + 1)) out.push(`${a.id}: tweak panel row sticks out of the card`); });
@@ -183,7 +166,6 @@ for (const W of [820, 390]) {
   });
   lay.forEach(x => problems.push(`${W} px: ${x}`));
 
-  // Learning demos at their phone design size; split demos stacked (WITHOUT on top, WITH below).
   for (const id of learnIds) {
     const el = await p.$('#' + id); await el.scrollIntoViewIfNeeded(); await p.waitForTimeout(shots ? 1200 : 400);
     let ink = await p.evaluate(inkOf, id);
@@ -198,14 +180,12 @@ for (const W of [820, 390]) {
     if (phone && !narrow && wide[id] && Math.abs(ink.ratio - wide[id].ratio) > 0.02) problems.push(`${W} px: #${id} switched layout above the phone width`);
     if (SPLIT.includes(id) && narrow && ink.low < 20) problems.push(`${W} px: split demo #${id} has an empty lower (WITH) half`);
   }
-  // DOM cards render at this width with no errors.
   for (const id of info.cards) {
     if (quick || (filter && !id.includes(filter))) continue;
     const el = await p.$(`#${id}:has(.domstage)`); if (!el) continue;
     await el.scrollIntoViewIfNeeded(); await p.waitForTimeout(shots ? 1200 : 300); await shot(el, `w${W}-${id}`);
   }
 
-  // Mobile menu: opens under the header, a link closes it; from the keyboard focus moves in, Escape brings it back.
   await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(200);
   await p.click('#menu-btn'); await p.waitForTimeout(400);
   const menu = await p.evaluate(() => {
@@ -224,7 +204,6 @@ for (const W of [820, 390]) {
   await p.close();
 }
 
-// ---------- search, filters, folding, links, scroll restore (1700 px) ----------
 {
   const p = await open(1700, 'ui 1700 px');
   const state = () => p.evaluate(() => {
@@ -244,7 +223,6 @@ for (const W of [820, 390]) {
   });
   const ui = msg => problems.push('ui: ' + msg);
 
-  // Folding: every long section shows FOLD cards and a Show all button; Show all opens it, Show fewer folds it.
   let s = await state();
   for (const x of s.secs) {
     const want = Math.min(FOLD, x.total); if (x.shown !== want) ui(`${x.id} shows ${x.shown} of ${x.total} cards folded, expected ${want}`);
@@ -261,7 +239,6 @@ for (const W of [820, 390]) {
     if (y.top < -2 || y.top > NEAR) ui(`Show fewer on ${long.id} leaves the section top ${y.top} px from the header`);
   }
 
-  // Search: every match shows, nothing else, rows and hint follow, and the first match is in view.
   const allCards = await p.evaluate(() => [...document.querySelectorAll('article.ex')].map(a => ({ id: a.id, search: a.dataset.search, kind: a.dataset.kind, sliders: a.dataset.sliders, runs: a.dataset.runs })));
   for (const term of ['gsap', 'zzqqxx']) {
     await p.evaluate(() => window.scrollTo(0, 9000)); await p.click('#q'); await p.fill('#q', term); await p.waitForTimeout(2500);
@@ -276,16 +253,13 @@ for (const W of [820, 390]) {
   await p.fill('#q', ''); await p.waitForTimeout(300);
   if ((await state()).secs.some(x => x.shown !== Math.min(FOLD, x.total))) ui('clearing the search does not fold the sections again');
 
-  // Focusing the search box from far down does not move the page.
   await p.evaluate(() => { /** @type {HTMLElement} */ (document.activeElement).blur(); window.scrollTo({ top: 8000, behavior: 'instant' }); }); await p.waitForTimeout(300);
   const y0 = await p.evaluate(() => scrollY); await p.evaluate(() => document.getElementById('q').focus()); await p.waitForTimeout(600);
   if (Math.abs(await p.evaluate(() => scrollY) - y0) > 2) ui('focusing the search box scrolls the page');
   await p.evaluate(() => /** @type {HTMLElement} */ (document.activeElement).blur());
 
-  // Filters: matching cards only, learn rows follow Show and Runs on, counts follow, aria-pressed marks the choice.
   const fits = (a, f, v) => f === 'runs' ? a.runs === v : v === 'sliders' ? a.sliders === '1' : a.kind === v;
   const LEARN_RUNS = { CPU: 28, GPU: 1 };
-  // The filter row shows in the header while the catalog is on screen.
   const toCatalog = async () => { await p.evaluate(() => document.getElementById('type').scrollIntoView({ behavior: 'instant' })); await p.waitForTimeout(600); };
   await toCatalog();
   for (const [f, v] of [['kind', 'live'], ['kind', 'sliders'], ['kind', 'clip'], ['runs', 'CPU'], ['runs', 'GPU'], ['runs', 'WEB'], ['runs', 'ENGINE']]) {
@@ -300,7 +274,6 @@ for (const W of [820, 390]) {
     if (!s.fcount) ui(`${tag}: no match count in the filter row`);
     await p.click(`#filters .seg[data-f="${f}"] button[data-v=""]`); await p.waitForTimeout(300);
   }
-  // A sidebar link to a section that a filter hides clears the filter and lands on the section.
   await toCatalog(); await p.click('#filters .seg[data-f="runs"] button[data-v="ENGINE"]'); await p.waitForTimeout(500);
   s = await state(); const gone = s.secs.find(x => x.hidden);
   if (!gone) ui('filter runs=ENGINE hides no section');
@@ -311,12 +284,10 @@ for (const W of [820, 390]) {
     else if (back.top < -2 || back.top > NEAR) ui(`a sidebar link to ${gone.id} lands ${back.top} px from the header`);
   }
 
-  // A link to a folded card opens its section and lands the card under the header; also when a search hides it.
   const hb = () => p.evaluate(() => (f => (f.getClientRects().length ? f : document.querySelector('header.top')).getBoundingClientRect().bottom)(document.getElementById('filters')));
   const follow = async (id, label) => {
     await p.evaluate(id => { const a = document.createElement('a'); a.href = '#' + id; a.textContent = 'x'; document.querySelector('main').prepend(a); a.click(); a.remove(); }, id);
     await p.waitForTimeout(2500);
-    // html has scroll-behavior: smooth, and a long smooth scroll can outlast 2.5 s on a busy machine: wait until it stops (max 10 s).
     for (let i = 0, last = NaN, still = 0; i < 100 && still < 4; i++) { const y = await p.evaluate(() => scrollY); still = y === last ? still + 1 : 0; last = y; await p.waitForTimeout(100); }
     const r = await p.evaluate(id => { const el = document.getElementById(id); return { vis: el.getClientRects().length > 0, top: el.getBoundingClientRect().top }; }, id);
     const gap = Math.round(r.top - await hb());
@@ -328,7 +299,6 @@ for (const W of [820, 390]) {
   await p.fill('#q', 'gsap'); await p.waitForTimeout(2500); await follow(lastSim, 'link to a card hidden by a search');
   if (await p.inputValue('#q')) ui('a link to a card hidden by a search does not clear the search');
 
-  // Reload and Back return to the element that was under the header.
   await p.evaluate(() => { document.getElementById('gpu').scrollIntoView({ behavior: 'instant' }); window.scrollBy(0, 300); }); await p.waitForTimeout(700);
   const at = await p.evaluate(() => history.state && history.state.at);
   if (!at) ui('scrolling does not save the spot in history.state');
@@ -341,14 +311,12 @@ for (const W of [820, 390]) {
   }
   await p.close();
 
-  // Opening the page with a #ex- link to a folded card shows the card under the header.
   const q = await open(1700, 'hash load', null, '#ex-l2-d3-globe'); await q.waitForTimeout(2000);
   const land = await q.evaluate(() => { const el = document.getElementById('ex-l2-d3-globe'); return { vis: el.getClientRects().length > 0, gap: Math.round(el.getBoundingClientRect().top - (f => (f.getClientRects().length ? f : document.querySelector('header.top')).getBoundingClientRect().bottom)(document.getElementById('filters'))) }; });
   if (!land.vis || land.gap < -2 || land.gap > NEAR) ui(`opening index.html#ex-l2-d3-globe: visible=${land.vis}, ${land.gap} px below the header`);
   await q.close();
 }
 
-// ---------- one section at a time ----------
 {
   const vw = msg => problems.push('views: ' + msg);
   const p = await open(1700, 'views 1700 px', null, '', true);
@@ -431,7 +399,6 @@ for (const W of [820, 390]) {
   await h.close();
 }
 
-// ---------- search, address and keyboard ----------
 {
   const ux = msg => problems.push('ux: ' + msg);
   const p = await open(1700, 'ux 1700 px', null, '?q=shader&show=live&runs=GPU');
@@ -492,7 +459,6 @@ for (const W of [820, 390]) {
   await d.close();
 }
 
-// ---------- galley proof sheet ----------
 {
   const gal = msg => problems.push('galley: ' + msg);
   const all = await open(1700, 'galley cards 1700 px');
@@ -624,7 +590,6 @@ for (const W of [820, 390]) {
   }
 }
 
-// ---------- WebGPU CPU preview ----------
 for (const [mode, init] of /** @type {[string, () => void][]} */ ([
   ['no adapter', () => { if (navigator.gpu) navigator.gpu.requestAdapter = async () => null; }],
   ['no navigator.gpu', () => { Object.defineProperty(Navigator.prototype, 'gpu', { get: () => undefined }); }],

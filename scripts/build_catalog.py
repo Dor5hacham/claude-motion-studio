@@ -11,11 +11,9 @@ import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-# Clip files live under media/; their "file" fields are relative to it.
 ASSETS = ROOT / "media"
 META = ROOT / "site" / "catalog" / "clips-meta.json"
 OUT = ROOT / "site" / "catalog" / "clips.js"
-# Same header the license hook puts on hand-written sources, so a rebuild keeps it.
 LICENSE_HEADER = (
     "/**\n"
     " * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com\n"

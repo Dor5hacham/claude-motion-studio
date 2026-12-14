@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360, S = 3, TAU = Math.PI * 2;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '19px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 14); g.globalAlpha = 1; };
 
@@ -31,7 +31,6 @@
       const off = document.createElement('canvas'); off.width = W * S; off.height = H * S;
       const b = bg.getContext('2d'), o = off.getContext('2d');
       b.setTransform(S, 0, 0, S, 0, 0);
-      // static layer: sky, moon, hills, houses, road, river bank
       const sky = b.createLinearGradient(0, 0, 0, 260); sky.addColorStop(0, '#07071a'); sky.addColorStop(1, C.navy);
       b.fillStyle = sky; b.fillRect(0, 0, W, 260);
       for (let i = 0; i < 160; i++) { b.globalAlpha = 0.25 + r() * 0.6; b.fillStyle = C.cream; b.fillRect(r() * W, r() * 190, 0.6 + r() * 0.8, 0.6 + r() * 0.8); }
@@ -39,7 +38,6 @@
       const MX = 585, MY = 58;
       b.fillStyle = C.cream; b.beginPath(); b.arc(MX, MY, 24, 0, TAU); b.fill();
       b.fillStyle = '#d9d0c0'; for (let i = 0; i < 6; i++) { b.beginPath(); b.arc(MX - 14 + r() * 26, MY - 14 + r() * 26, 1.5 + r() * 3, 0, TAU); b.fill(); }
-      // man in the moon (hidden 1)
       b.fillStyle = '#3a3550'; b.beginPath(); b.arc(MX - 1.2, MY - 0.8, 0.45, 0, TAU); b.arc(MX + 1.2, MY - 0.8, 0.45, 0, TAU); b.fill();
       b.strokeStyle = '#3a3550'; b.lineWidth = 0.35; b.beginPath(); b.arc(MX, MY + 0.2, 1.4, 0.3, Math.PI - 0.3); b.stroke();
       b.fillStyle = '#2a2550'; b.beginPath(); b.moveTo(0, 230);
@@ -59,11 +57,9 @@
         houses.push([hx, top, w, h]);
         hx += w + 2 + r() * 4;
       }
-      // a note in a window (hidden 2)
       const nh = houses[Math.min(12, houses.length - 1)], NX = nh[0] + nh[2] / 2, NY = nh[1] + 10;
       b.fillStyle = C.cream; b.fillRect(NX - 3.2, NY - 2.2, 6.4, 4.4);
       b.fillStyle = C.coral; b.font = 'bold 2.6px system-ui, sans-serif'; b.textAlign = 'center'; b.textBaseline = 'middle'; b.fillText('hi!', NX, NY + 0.1);
-      // road, sidewalk, street lamps
       b.fillStyle = '#16151f'; b.fillRect(0, 258, W, 26);
       b.fillStyle = C.amber; b.globalAlpha = 0.7; for (let x = 4; x < W; x += 18) b.fillRect(x, 270.6, 8, 0.8); b.globalAlpha = 1;
       b.fillStyle = '#5b5868'; b.fillRect(0, 284, W, 8);
@@ -74,7 +70,6 @@
       }
       const river = b.createLinearGradient(0, 292, 0, H); river.addColorStop(0, '#13304a'); river.addColorStop(1, '#08101e');
       b.fillStyle = river; b.fillRect(0, 292, W, H - 292);
-      // dynamic content
       const houseCat = houses[Math.min(5, houses.length - 1)];
       const catX = houseCat[0] + houseCat[2] / 2, catY = houseCat[1] - 4;
       const cars = [];
@@ -98,21 +93,18 @@
           o.globalAlpha = 0.09; o.beginPath(); o.arc(x, c.y, c.s, 0, TAU); o.arc(x + c.s, c.y + 3, c.s * 0.8, 0, TAU); o.arc(x - c.s, c.y + 4, c.s * 0.7, 0, TAU); o.fill();
         }
         o.globalAlpha = 1;
-        // tiny UFO (hidden 4)
         const ux = ((st * 9 + 100) % 720) - 40, uy = 44 + Math.sin(st * 2) * 2;
         o.fillStyle = C.green; o.globalAlpha = 0.3; o.beginPath(); o.moveTo(ux - 0.6, uy); o.lineTo(ux + 0.6, uy); o.lineTo(ux + 2.4, uy + 7); o.lineTo(ux - 2.4, uy + 7); o.fill();
         o.globalAlpha = 1; o.fillStyle = C.cream; o.beginPath(); o.arc(ux, uy - 0.5, 0.9, Math.PI, 0); o.fill();
         o.fillStyle = C.cyan; o.beginPath(); o.ellipse(ux, uy, 2.4, 0.7, 0, 0, TAU); o.fill();
         o.fillStyle = C.amber; for (let k = -1; k <= 1; k++) o.fillRect(ux + k * 1.2 - 0.2, uy - 0.1, 0.4, 0.4);
         hxs[3] = ux; hys[3] = uy;
-        // birds
         o.strokeStyle = C.cream; o.lineWidth = 0.8; o.globalAlpha = 0.6;
         for (let i = 0; i < 5; i++) {
           const bx = W + 40 - ((st * (16 + i * 3) + i * 140) % (W + 80)), by = 80 + i * 13 + Math.sin(st + i) * 4, f = Math.sin(st * 9 + i) * 2;
           o.beginPath(); o.moveTo(bx - 3, by - f); o.lineTo(bx, by); o.lineTo(bx + 3, by - f); o.stroke();
         }
         o.globalAlpha = 1;
-        // hot air balloon with a waving pilot (hidden 7)
         const bx = 200 + 110 * Math.sin(st * 0.11), by = 108 + 10 * Math.sin(st * 0.4);
         o.strokeStyle = '#8a7a60'; o.lineWidth = 0.35; o.beginPath(); o.moveTo(bx - 9, by + 10); o.lineTo(bx - 2.4, by + 21); o.moveTo(bx + 9, by + 10); o.lineTo(bx + 2.4, by + 21); o.stroke();
         o.fillStyle = C.coral; o.beginPath(); o.arc(bx, by, 16, 0, TAU); o.fill();
@@ -123,14 +115,12 @@
         const wa = -1.2 + Math.sin(time * 8) * 0.6;
         o.strokeStyle = C.cream; o.lineWidth = 0.35; o.beginPath(); o.moveTo(bx + 0.4, by + 20.9); o.lineTo(bx + 0.4 + Math.cos(wa) * 1.6, by + 20.9 + Math.sin(wa) * 1.6); o.stroke();
         hxs[6] = bx; hys[6] = by + 21;
-        // cat on a roof (hidden 3)
         o.fillStyle = '#0b0b10'; o.beginPath(); o.ellipse(catX, catY + 1.2, 1.5, 1, 0, 0, TAU); o.arc(catX + 1.3, catY, 0.8, 0, TAU); o.fill();
         o.beginPath(); o.moveTo(catX + 0.8, catY - 0.5); o.lineTo(catX + 0.9, catY - 1.4); o.lineTo(catX + 1.3, catY - 0.7); o.lineTo(catX + 1.8, catY - 1.4); o.lineTo(catX + 1.9, catY - 0.5); o.fill();
         o.strokeStyle = '#0b0b10'; o.lineWidth = 0.4; o.beginPath(); o.moveTo(catX - 1.4, catY + 1.4);
         o.quadraticCurveTo(catX - 3, catY + Math.sin(time * 3) * 1.5, catX - 2.6 + Math.sin(time * 3), catY - 1.5); o.stroke();
         o.fillStyle = C.amber; o.fillRect(catX + 1, catY - 0.2, 0.25, 0.25); o.fillRect(catX + 1.5, catY - 0.2, 0.25, 0.25);
         hxs[2] = catX; hys[2] = catY;
-        // cars
         for (const c of cars) {
           const dir = c.lane ? -1 : 1, y = c.lane ? 275 : 263;
           const x = dir > 0 ? ((c.x + st * c.v) % 720) - 40 : 680 - ((c.x + st * c.v) % 720);
@@ -139,7 +129,6 @@
           o.fillStyle = C.cream; o.fillRect(x + dir * c.w / 2 - (dir > 0 ? 1 : 0), y + 1, 1, 1.4);
           o.globalAlpha = 0.18; o.fillStyle = C.amber; o.beginPath(); o.moveTo(x + dir * c.w / 2, y + 1.6); o.lineTo(x + dir * (c.w / 2 + 16), y - 2); o.lineTo(x + dir * (c.w / 2 + 16), y + 6); o.fill(); o.globalAlpha = 1;
         }
-        // ants on parade (hidden 5)
         o.fillStyle = '#0b0b10';
         for (let i = 0; i < 8; i++) {
           const ax = ((st * 7 + 60) % 680) - 20 - i * 1.7, ay = 288 + Math.sin(st * 20 + i) * 0.15;
@@ -147,7 +136,6 @@
         }
         o.fillStyle = C.green; o.fillRect(((st * 7 + 60) % 680) - 19, 287.2, 0.8, 0.6);
         hxs[4] = ((st * 7 + 60) % 680) - 26; hys[4] = 288;
-        // river ripples and boats
         o.strokeStyle = C.cream;
         for (let i = 0; i < 40; i++) {
           const y = 298 + (i * 37 % 60), x = (i * 97 + st * (6 + (i % 3) * 3)) % 680 - 20, l = 4 + (i % 5) * 2;
@@ -159,7 +147,6 @@
           o.fillStyle = '#8a5a2a'; o.beginPath(); o.moveTo(x - 10, y); o.lineTo(x + 10, y); o.lineTo(x + 7, y + 4); o.lineTo(x - 7, y + 4); o.fill();
           o.fillStyle = C.cream; o.beginPath(); o.moveTo(x, y - 1); o.lineTo(x, y - 15); o.lineTo(x + 8, y - 1); o.fill();
         }
-        // jumping fish (hidden 6)
         const p = (st % 2.4) / 2.4;
         if (p < 0.5) {
           const q = p / 0.5, fx = 468 + q * 12, fy = 310 - Math.sin(q * Math.PI) * 9, ang = Math.cos(q * Math.PI) * -0.9;
@@ -176,12 +163,10 @@
         time += d; st += d * L.p.speed;
         const R = L.p.size, Z = L.p.zoom, B = L.p.bulge;
         drawTown();
-        // lens motion: follow the pointer, or wander when idle
         const idle = time - lastIn > 2.5;
         if (idle) { tx = 320 + 250 * Math.sin(time * 0.23); ty = 170 + 110 * Math.sin(time * 0.37 + 1); }
         const k = 1 - Math.exp(-d * (idle ? 2.5 : 12));
         const nx = lx + (tx - lx) * k; vx = vx * 0.85 + (nx - lx) / Math.max(d, 1e-3) * 0.15; lx = nx; ly += (ty - ly) * k;
-        // hidden details found when near the lens center at real zoom
         if (Z >= 2.2 && !idle) for (let i = 0; i < 7; i++) {
           if (found[i] < 0 && Math.hypot(hxs[i] - lx, hys[i] - ly) < Math.max(14, R * 0.35)) { found[i] = time; lastFound = time; lastName = names[i]; }
         }
@@ -189,16 +174,13 @@
         if (nf === 7 && doneAt < 0) doneAt = time;
         if (doneAt >= 0 && time - doneAt > 6) L.reset();
         g.drawImage(off, 0, 0, W, H);
-        // found markers in the scene
         g.lineWidth = 1.5;
         for (let i = 0; i < 7; i++) if (found[i] >= 0) {
           g.strokeStyle = C.cyan; g.globalAlpha = 0.5 + 0.3 * Math.sin(time * 4 + i);
           g.beginPath(); g.arc(hxs[i], hys[i], 7 + Math.max(0, 1 - (time - found[i]) * 2) * 20, 0, TAU); g.stroke();
         }
         g.globalAlpha = 1;
-        // dim outside the lens
         g.fillStyle = 'rgba(11,11,16,0.3)'; g.beginPath(); g.rect(0, 0, W, H); g.arc(lx, ly, R + 4, 0, TAU); g.fill('evenodd');
-        // shadow and handle
         const ha = 0.85 + Math.max(-0.5, Math.min(0.5, vx * 0.0015));
         const hc = Math.cos(ha), hs = Math.sin(ha);
         g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.arc(lx + 7, ly + 10, R + 6, 0, TAU); g.fill();
@@ -208,7 +190,6 @@
         g.fillStyle = '#6a3a1c'; g.beginPath(); g.moveTo(14, -7); g.lineTo(76, -6); g.arc(76, 0, 6, -Math.PI / 2, Math.PI / 2); g.lineTo(14, 7); g.fill();
         g.fillStyle = C.coral; g.globalAlpha = 0.5; g.fillRect(18, -5, 54, 2.5); g.globalAlpha = 1;
         g.restore();
-        // magnified view in rings: more zoom toward the center gives the bulge
         g.fillStyle = C.bg; g.beginPath(); g.arc(lx, ly, R, 0, TAU); g.fill();
         const N = B > 0 ? 22 : 1;
         for (let i = 0; i < N; i++) {
@@ -219,7 +200,6 @@
           g.drawImage(off, (lx - sw) * S, (ly - sw) * S, 2 * sw * S, 2 * sw * S, lx - rr, ly - rr, 2 * rr, 2 * rr);
           g.restore();
         }
-        // glass shading, rim and highlights
         const eg = g.createRadialGradient(lx, ly, R * 0.6, lx, ly, R);
         eg.addColorStop(0, 'rgba(43,196,230,0)'); eg.addColorStop(0.8, 'rgba(43,196,230,0.06)'); eg.addColorStop(1, 'rgba(11,11,16,0.55)');
         g.fillStyle = eg; g.beginPath(); g.arc(lx, ly, R, 0, TAU); g.fill();
@@ -230,7 +210,6 @@
         g.lineWidth = 3; g.globalAlpha = 0.45; g.beginPath(); g.arc(lx, ly, R - 6, 3.5, 4.5); g.stroke();
         g.globalAlpha = 0.16; g.fillStyle = C.cream; g.beginPath(); g.ellipse(lx - R * 0.38, ly - R * 0.42, R * 0.32, R * 0.13, -0.7, 0, TAU); g.fill();
         g.globalAlpha = 1;
-        // score and messages
         g.font = '600 19px system-ui, sans-serif'; g.textBaseline = 'top'; g.textAlign = 'right';
         g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = C.bg;
         const score = nf === 7 ? 'all 7 found!' : nf + ' of 7 found';

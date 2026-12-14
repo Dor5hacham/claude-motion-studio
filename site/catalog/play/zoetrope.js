@@ -32,7 +32,6 @@
       const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
       const jit = () => (rnd() - 0.5) * 1.6;
 
-      // ---- the paper strip: twelve poses, drawn twice as wide as they look through a slit
       const strip = mk(SW, FH), sg = strip.getContext('2d');
       sg.lineCap = 'round'; sg.lineJoin = 'round';
       const ink = (pts, wid, col) => {
@@ -65,7 +64,6 @@
         }
         const hx = 70, hy = 84 + 4 * Math.cos(2 * p), lean = 0.28;
         const sx = hx + 30 * Math.sin(lean), sy = hy - 30 * Math.cos(lean);
-        // dust kicked up behind the runner
         sg.fillStyle = 'rgba(29,27,58,0.16)';
         for (let k = 0; k < 3; k++) { const ph = ((j + k * 4) % NF) / NF; sg.beginPath(); sg.arc(40 - ph * 30, gy - 4 - ph * 8, 2 + ph * 6, 0, TAU); sg.fill(); }
         const legs = [], arms = [];
@@ -76,7 +74,6 @@
           arms.push(limb(sx, sy, ua, 16, ua + 1.6, 15));
         }
         ink(arms[1], 5, '#c94a33'); ink(legs[1], 6, '#c94a33');
-        // scarf trailing behind the neck
         ink([sx - 1, sy + 2, sx - 14, sy + 1 + 3 * Math.sin(p * 2), sx - 26, sy + 4 + 4 * Math.sin(p * 2 + 1)], 4, C.amber);
         ink([hx, hy, sx, sy], 9, C.coral);
         ink(legs[0], 6, C.coral);
@@ -89,7 +86,6 @@
       }
       const px = sg.getImageData(0, 0, SW, FH).data;
 
-      // ---- the room: wallpaper, hanging lamp, wooden table, vignette (drawn once)
       const room = mk(W, H), rg = room.getContext('2d');
       rg.fillStyle = C.bg; rg.fillRect(0, 0, W, H);
       rg.fillStyle = C.navy; rg.fillRect(0, 0, W, 274);
@@ -124,7 +120,6 @@
       gr.addColorStop(0, 'rgba(11,11,16,0)'); gr.addColorStop(1, 'rgba(11,11,16,0.75)');
       rg.fillStyle = gr; rg.fillRect(0, 0, W, H);
 
-      // ---- persistence of vision buffer for the eyepiece
       const N = EW * EH;
       const Ar = new Float32Array(N), Ag = new Float32Array(N), Ab = new Float32Array(N), Ec = new Float32Array(N), Eb = new Float32Array(N);
       const eye = mk(EW, EH), eg = eye.getContext('2d'), img = eg.createImageData(EW, EH), od = img.data;
@@ -142,7 +137,6 @@
         }
       };
 
-      // ---- drag to spin
       let rho = 0, om = TAU * L.p.speed, drag = false, lx = 0, pend = 0;
       const sx = e => { const r = stage.getBoundingClientRect(); return (e.clientX - r.left) * W / r.width; };
       stage.addEventListener('pointerdown', e => { drag = true; lx = sx(e); pend = 0; stage.setPointerCapture(e.pointerId); });
@@ -158,7 +152,6 @@
         const r0 = rho;
         rho = (rho + dr) % TAU;
 
-        // eyepiece: fade, then add what the slits reveal during this frame
         const kc = Math.exp(-d / 0.025), kb = Math.exp(-d / tau);
         for (let i = 0; i < N; i++) { Ar[i] *= kc; Ag[i] *= kc; Ab[i] *= kc; Ec[i] *= kc; Eb[i] *= kb; }
         const s = f * TAU * R / ns, K = Math.max(1, Math.min(64, Math.ceil(R * Math.abs(dr) / Math.max(2, s * 0.5))));
@@ -173,7 +166,6 @@
 
         g.drawImage(room, 0, 0);
 
-        // shadow and stand
         g.fillStyle = 'rgba(11,11,16,0.5)'; g.beginPath(); g.ellipse(cx + 46, 312, 175, 17, 0, 0, TAU); g.fill();
         g.fillStyle = '#4a321c'; g.fillRect(cx - 6, y0 + HD + ey - 4, 12, 50);
         g.fillStyle = 'rgba(255,176,32,0.35)'; g.fillRect(cx - 5, y0 + HD + ey - 4, 3, 50);
@@ -181,7 +173,6 @@
         g.fillStyle = '#5a3d22'; g.beginPath(); g.ellipse(cx, 300, 50, 10, 0, 0, TAU); g.fill();
         g.fillStyle = 'rgba(255,176,32,0.3)'; g.beginPath(); g.ellipse(cx - 12, 298, 26, 4, 0, 0, TAU); g.fill();
 
-        // drum interior seen through the open top, with lamp light leaking through the far slits
         g.save();
         g.beginPath(); g.ellipse(cx, y0, Rd, ey, 0, 0, TAU);
         gr = g.createLinearGradient(0, y0 - ey, 0, y0 + ey);
@@ -197,7 +188,6 @@
         }
         g.restore();
 
-        // drum body (front half)
         const body = () => { g.beginPath(); g.ellipse(cx, y0, Rd, ey, 0, Math.PI, 0, true); g.lineTo(cx + Rd, y0 + HD); g.ellipse(cx, y0 + HD, Rd, ey, 0, 0, Math.PI); g.closePath(); };
         body(); g.fillStyle = C.violet; g.fill();
         g.save(); body(); g.clip();
@@ -211,7 +201,6 @@
           const x = cx + Rd * Math.sin(a), y = y0 + ey * c + 93;
           g.beginPath(); g.moveTo(x, y - 9); g.lineTo(x + 6 * c, y); g.lineTo(x, y + 9); g.lineTo(x - 6 * c, y); g.fill();
         }
-        // front slits: each one shows the slice of the far wall that lies right behind it
         for (let i = 0; i < ns; i++) {
           const a = wrap(rho + TAU * i / ns), c = Math.cos(a);
           if (c < 0.06) continue;
@@ -225,7 +214,6 @@
           g.globalAlpha = 1;
           g.fillStyle = 'rgba(244,239,230,0.25)'; g.fillRect(x - w / 2 - 1, yt, 1, 52);
         }
-        // lamp light from the upper left
         gr = g.createLinearGradient(cx - Rd, 0, cx + Rd, 0);
         gr.addColorStop(0, 'rgba(11,11,16,0.25)'); gr.addColorStop(0.22, 'rgba(244,239,230,0.16)'); gr.addColorStop(0.4, 'rgba(11,11,16,0)');
         gr.addColorStop(0.8, 'rgba(11,11,16,0.55)'); gr.addColorStop(1, 'rgba(11,11,16,0.8)');
@@ -235,7 +223,6 @@
         g.lineWidth = 1.5; g.strokeStyle = 'rgba(244,239,230,0.5)'; g.beginPath(); g.ellipse(cx, y0 + 1.5, Rd, ey, 0, 0.15, Math.PI - 0.15); g.stroke();
         g.lineWidth = 2; g.strokeStyle = 'rgba(11,11,16,0.8)'; g.beginPath(); g.ellipse(cx, y0 + HD, Rd, ey, 0, 0, Math.PI); g.stroke();
 
-        // the eye window on the drum and the sight line to the eyepiece
         const wE = 75 * Rd / R, by = y0 + ey + 68;
         g.strokeStyle = C.amber; g.lineWidth = 2;
         g.beginPath(); g.moveTo(cx - wE, by - 5); g.lineTo(cx - wE, by); g.lineTo(cx + wE, by); g.lineTo(cx + wE, by - 5); g.stroke();
@@ -243,7 +230,6 @@
         g.beginPath(); g.moveTo(cx + wE, by); g.quadraticCurveTo(400, by + 4, EX0 - 8, EY0 + EH / 2 + 30); g.stroke();
         g.setLineDash([]);
 
-        // eyepiece
         g.fillStyle = '#2a1d10'; g.beginPath(); g.roundRect(EX0 - 10, EY0 - 10, EW + 20, EH + 20, 14); g.fill();
         g.strokeStyle = C.amber; g.lineWidth = 3; g.stroke();
         g.save(); g.beginPath(); g.roundRect(EX0, EY0, EW, EH, 8); g.clip();
@@ -255,7 +241,6 @@
         g.fillStyle = 'rgba(244,239,230,0.8)'; g.font = '16px sans-serif'; g.textAlign = 'center';
         g.fillText('through the slits', EX0 + EW / 2, EY0 - 18);
 
-        // speed readout and meter
         const pps = Math.abs(om) / TAU * ns;
         const state = pps < 0.3 ? 'still' : pps < 12 ? 'flicker' : pps <= 40 ? 'smooth' : 'blur';
         const sc = state === 'smooth' ? C.green : state === 'blur' ? C.coral : C.amber;

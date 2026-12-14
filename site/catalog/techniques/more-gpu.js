@@ -74,7 +74,6 @@
       else {vec2 fp=uv-vec2(0.,-.36); col+=-.05*smoothstep(.5,0.,length(fp*vec2(1.,4.)));}
       o=vec4(pow(col,vec3(.85)),1);}`);
 
-  // LED board: a 2D canvas makes the content each frame, the shader turns it into glowing LEDs.
   EX.add({
     cat: 'gpu', id: 'ledboard', title: 'LED matrix board', aka: 'dot-matrix display, stadium screen, pixel sign', tool: 'Canvas 2D content + GLSL LED shader', runs: 'GPU',
     notice: 'A tiny 96x54 picture is drawn each frame (scrolling text and equalizer bars). The shader turns every pixel of it into a round LED with a glow, and draws unlit LEDs as dim dots. Two tools working together.',
@@ -114,7 +113,6 @@
       col*=.9+.1*sin(vUv.y*uRes.y*2.)+.05*sin(uT*37.); o=vec4(col,1);}`);
 })();
 
-// Tweak sliders for these shader demos (values arrive as uniforms, see G.simple).
 EX.tweak('ocean', [{ key: 'amp', label: 'Wave height', min: 0.1, max: 1.2, step: 0.05, value: 0.55 }], 'Ray-marched open ocean at golden hour: layered directional waves (height {amp}), Fresnel sky reflection, sun glitter path, foam on crests, slow forward camera drift, 10 s.');
 EX.tweak('chrome', [{ key: 'rip', label: 'Surface ripple', min: 0, max: 0.3, step: 0.01, value: 0.09 }], 'Liquid chrome blob rotating slowly, surface ripple {rip} like mercury, reflects a studio with two softbox strips and coral/violet floor glow, soft shadow.');
 EX.tweak('fire', [{ key: 'heat', label: 'Flame size', min: 0.8, max: 2.5, step: 0.05, value: 1.6 }], 'Procedural campfire shader: scrolling fBm flames inside a teardrop mask (flame size {heat}), black to red to orange to white color ramp, rising embers, 8 s seamless loop.');

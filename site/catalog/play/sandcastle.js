@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
 
   EX.add({
@@ -79,7 +79,6 @@
         const level = 306 - P.tide * 88 * frac - P.wave * 0.8 * Math.max(0, Math.sin(time * 1.7));
         for (let i = 0; i < N; i++) { const x = i * CW; wy[i] = level + P.wave * (0.6 * Math.sin(x * 0.035 - time * 2.4) + 0.4 * Math.sin(x * 0.013 + time * 1.1)); }
 
-        // erosion: sunk sand washes away, sand next to water slumps into it
         let vol = 0;
         const wash = (6 + 34 * P.tide) * d, slide = (20 + 60 * P.tide) * d;
         for (let i = 0; i < N; i++) {
@@ -103,18 +102,15 @@
             if (rnd() < 0.08) grain(hiC * CW, Math.min(a, b) + rnd() * diff, (loC - hiC) * (20 + rnd() * 30), 10);
           }
         }
-        // when nobody plays and the beach is empty at low tide, a new castle grows
         if (idle > 7 && vol < 2200 && frac < 0.25) {
           autoT -= d;
           if (autoT <= 0) { autoT = 0.45; stamp(300 + rnd() * 250, P.tower * (0.7 + rnd() * 0.4)); }
         }
 
-        // draw
         g.globalAlpha = 1; g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.fillStyle = C.navy; g.globalAlpha = 0.5; g.fillRect(0, 0, W, 232); g.globalAlpha = 1;
         g.fillStyle = C.amber; g.globalAlpha = 0.9; g.beginPath(); g.arc(548, 74, 24, 0, 7); g.fill();
         g.globalAlpha = 0.12; g.beginPath(); g.arc(548, 74, 40, 0, 7); g.fill(); g.globalAlpha = 1;
-        // water behind the sand, with a foam crest
         g.beginPath(); g.moveTo(0, H);
         for (let i = 0; i < N; i += 2) g.lineTo(i * CW, wy[i]);
         g.lineTo(W, wy[N - 1]); g.lineTo(W, H); g.closePath();
@@ -122,7 +118,6 @@
         g.beginPath();
         for (let i = 0; i < N; i += 2) { if (i) g.lineTo(i * CW, wy[i]); else g.moveTo(0, wy[0]); }
         g.strokeStyle = C.cream; g.globalAlpha = 0.85; g.lineWidth = 2.5; g.stroke(); g.globalAlpha = 1;
-        // sand
         g.beginPath(); g.moveTo(0, H);
         for (let i = 0; i < N; i++) { const y = g0[i] - h[i]; g.lineTo(i * CW, y); g.lineTo(i * CW + CW, y); }
         g.lineTo(W, H); g.closePath();
@@ -132,7 +127,6 @@
         g.globalAlpha = 0.28; g.fill();
         g.fillStyle = C.navy;
         for (let i = 0; i < N; i++) if (wet[i] > 0.03) { const y = g0[i] - Math.min(h[i], 2); g.globalAlpha = wet[i] * 0.42; g.fillRect(i * CW, y, CW, H - y); }
-        // foam where the water meets the sand
         g.fillStyle = C.cream;
         for (let i = 1; i < N; i++) {
           const a = wy[i - 1] < g0[i - 1] - h[i - 1], b = wy[i] < g0[i] - h[i];
@@ -144,7 +138,6 @@
             }
           }
         }
-        // flag on the tallest tower
         let best = 0, bi = -1;
         for (let i = 0; i < N; i++) if (h[i] > best) { best = h[i]; bi = i; }
         if (best > 14) {
@@ -153,7 +146,6 @@
           const wv = Math.sin(time * 6) * 2.5;
           g.fillStyle = C.coral; g.beginPath(); g.moveTo(fx, fy - 20); g.lineTo(fx + 15, fy - 16 + wv); g.lineTo(fx, fy - 11); g.closePath(); g.fill();
         }
-        // loose grains
         g.fillStyle = C.amber;
         for (let k = 0; k < MG; k++) if (gl[k] > 0) {
           gl[k] -= d; gvy[k] += 320 * d; gx[k] += gvx[k] * d; gy[k] += gvy[k] * d;

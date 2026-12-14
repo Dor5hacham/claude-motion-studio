@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360, TAU = Math.PI * 2;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '19px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 14); g.globalAlpha = 1; };
 
@@ -53,15 +53,12 @@
       stage.addEventListener('pointerleave', () => { hover = false; up(); });
       return (t, dt) => {
         const d = Math.min(dt, 0.05), n = L.p.buckets | 0, flow = L.p.flow, hw = L.p.hammer;
-        // stream from the chute
         emit += d * flow * 420;
         while (emit >= 1) { emit -= 1; spawn(150 + Math.random() * 10, 64 + Math.random() * 5, 95 + Math.random() * 25, Math.random() * 10); }
-        // pouring from the pointer when it is above the wheel and not grabbing
         if (hover && !grab && my < CY - 20) {
           pour += d * 260;
           while (pour >= 1) { pour -= 1; spawn(mx + (Math.random() - 0.5) * 10, my, (Math.random() - 0.5) * 20, 20); }
         }
-        // wheel dynamics
         let torque = 0;
         for (let i = 0; i < n; i++) {
           const a = th + i * TAU / n, bx = Math.cos(a) * R;
@@ -73,7 +70,6 @@
           om += d * (torque * 0.03 - om * 0.9 + (lifting && om < 0 ? hw * 1.4 : 0));
           th += om * d;
         }
-        // trip hammer: cams lift it, it falls when the cam lets go
         const target = lifting ? phase / 0.6 : 0;
         if (target > ham) { ham = target; hamV = 0; } else if (ham > 0) {
           hamV += d * 80; ham -= hamV * d;
@@ -87,7 +83,6 @@
           }
         }
         shake = Math.max(0, shake - d);
-        // buckets spill when they hang low
         for (let i = 0; i < n; i++) {
           const a = th + i * TAU / n, s = Math.sin(a), c = Math.cos(a);
           if (fill[i] > 0 && (s > 0.55 || (s > 0.1 && c < 0))) {
@@ -96,7 +91,6 @@
             if (Math.random() < out * 30) spawn(CX + c * R, CY + s * R + 6, -s * om * R * 0.5, 30);
           }
         }
-        // particles
         for (let i = 0; i < MP; i++) {
           if (!on[i]) continue;
           vy[i] += 600 * d; px[i] += vx[i] * d; py[i] += vy[i] * d;
@@ -109,20 +103,16 @@
           }
         }
         for (let i = 0; i < MS; i++) if (sl[i] > 0) { sl[i] -= d; svy[i] += 700 * d; sx[i] += svx[i] * d; sy[i] += svy[i] * d; }
-        // draw
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.save();
         if (shake > 0) g.translate((Math.random() - 0.5) * shake * 14, (Math.random() - 0.5) * shake * 14);
-        // tail race water
         g.fillStyle = C.navy; g.beginPath(); g.moveTo(0, H);
         for (let x = 0; x <= W; x += 16) g.lineTo(x, 318 + Math.sin(x * 0.05 - t * 3) * 3 + Math.sin(x * 0.11 + t * 2) * 2);
         g.lineTo(W, H); g.closePath(); g.fill();
         g.strokeStyle = C.cyan; g.globalAlpha = 0.5; g.lineWidth = 2; g.stroke(); g.globalAlpha = 1;
-        // chute
         g.fillStyle = C.amber; g.globalAlpha = 0.85;
         g.beginPath(); g.moveTo(0, 50); g.lineTo(158, 60); g.lineTo(158, 70); g.lineTo(0, 62); g.closePath(); g.fill();
         g.globalAlpha = 1;
-        // wheel
         g.strokeStyle = C.amber; g.lineWidth = 3;
         g.beginPath(); g.arc(CX, CY, R - 14, 0, TAU); g.stroke();
         g.lineWidth = 2;
@@ -141,7 +131,6 @@
           g.restore();
         }
         g.fillStyle = C.coral; g.beginPath(); g.arc(CX, CY, 10, 0, TAU); g.fill();
-        // axle to hammer
         g.strokeStyle = C.cream; g.globalAlpha = 0.6; g.lineWidth = 6;
         g.beginPath(); g.moveTo(CX, CY); g.lineTo(430, CY); g.stroke(); g.globalAlpha = 1;
         for (let k = 0; k < 3; k++) {
@@ -149,19 +138,16 @@
           g.fillStyle = C.amber; g.beginPath(); g.arc(430 + Math.cos(a) * 16, CY + Math.sin(a) * 16, 6, 0, TAU); g.fill();
         }
         g.fillStyle = C.coral; g.beginPath(); g.arc(430, CY, 9, 0, TAU); g.fill();
-        // hammer arm pivots at 600, 190; at rest the head sits on the anvil top (y 262), the cams raise it
         const hs = 22 + hw * 16, hh = 30 + hw * 20, ang = Math.asin((hh - 78) / 85) + ham * 0.5;
         g.save(); g.translate(600, 190); g.rotate(ang);
         g.strokeStyle = C.amber; g.lineWidth = 6; g.beginPath(); g.moveTo(-150, 0); g.lineTo(20, 0); g.stroke();
         g.restore();
         g.fillStyle = C.cream; g.fillRect(600 - 85 * Math.cos(ang) - hs / 2, 184 - 85 * Math.sin(ang), hs, hh);
         g.fillStyle = C.violet; g.beginPath(); g.arc(600, 190, 7, 0, TAU); g.fill();
-        // anvil
         g.fillStyle = C.violet; g.fillRect(492, 262, 60, 14); g.fillRect(508, 276, 28, 40);
         g.fillStyle = C.coral;
         for (let i = 0; i < MS; i++) if (sl[i] > 0) { g.globalAlpha = Math.min(1, sl[i] * 2); g.fillRect(sx[i] - 1.5, sy[i] - 1.5, 3, 3); }
         g.globalAlpha = 1;
-        // water
         g.fillStyle = C.cyan;
         for (let i = 0; i < MP; i++) if (on[i]) g.fillRect(px[i] - 1.5, py[i] - 1.5, 3, 3);
         g.restore();
@@ -207,7 +193,6 @@
       return (t, dt) => {
         const d = Math.min(dt, 0.05), sz = L.p.size, damp = 0.0005 + L.p.calm * 0.01;
         pt += d;
-        // wave machine paddle on the left; fixed 240 steps per second so waves look the same at any refresh rate
         acc += d;
         while (acc >= 1 / 240) {
           acc -= 1 / 240;
@@ -223,7 +208,6 @@
           v[N - 1] += 0.28 * (h[N - 2] - h[N - 1]) * 2;
           for (let i = 1; i < N; i++) { v[i] *= 1 - damp; h[i] += v[i]; }
         }
-        // boat buoyancy
         const hw = 48 * sz, ca = Math.cos(b.a), sa = Math.sin(b.a);
         let sy = 0, fx = 0;
         for (let k = 0; k < 5; k++) {
@@ -238,7 +222,6 @@
         if (b.x < 70) { b.x = 70; b.vx = Math.abs(b.vx) * 0.5; }
         if (b.x > 570) { b.x = 570; b.vx = -Math.abs(b.vx) * 0.5; }
         b.y = Math.max(40, Math.min(330, b.y));
-        // crates
         let onDeck = 0;
         for (const c of crates) {
           if (!c.free) {
@@ -261,17 +244,13 @@
           }
         }
         if (onDeck === 0) { emptyT += d; if (emptyT > 4) reload(); }
-        // draw
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.fillStyle = C.cream; g.globalAlpha = 0.85; g.beginPath(); g.arc(540, 70, 22, 0, TAU); g.fill(); g.globalAlpha = 1;
         g.fillStyle = C.cream; g.font = '600 18px system-ui, sans-serif'; g.textAlign = 'right'; g.textBaseline = 'top';
         g.globalAlpha = 0.7; g.fillText('crates overboard ' + lost, W - 14, 14); g.globalAlpha = 1;
-        // paddle
         g.fillStyle = C.violet; g.fillRect(0, Y0 + h[0] - 40, 10, 80);
-        // crates in water drawn behind the front water
         const drawCrate = (x, y, a, col, s) => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = col; g.fillRect(-9 * s, -9 * s, 18 * s, 18 * s); g.strokeStyle = C.bg; g.lineWidth = 1.5; g.strokeRect(-9 * s + 3, -9 * s + 3, 18 * s - 6, 18 * s - 6); g.restore(); };
         for (const c of crates) if (c.free) drawCrate(c.x, c.y, c.a, c.col, sz);
-        // boat
         g.save(); g.translate(b.x, b.y); g.rotate(b.a);
         g.fillStyle = C.coral; g.beginPath();
         g.moveTo(-hw - 10 * sz, -8 * sz); g.lineTo(hw + 14 * sz, -8 * sz); g.lineTo(hw - 6 * sz, 16 * sz); g.lineTo(-hw + 4 * sz, 16 * sz); g.closePath(); g.fill();
@@ -280,7 +259,6 @@
         g.fillStyle = C.amber; g.beginPath(); g.moveTo(hw * 0.55, -58 * sz); g.lineTo(hw * 0.55 + 18 * sz + Math.sin(t * 6) * 3, -51 * sz); g.lineTo(hw * 0.55, -45 * sz); g.closePath(); g.fill();
         for (const c of crates) if (!c.free) drawCrate(c.u, -17 * sz, 0, c.col, sz);
         g.restore();
-        // water surface
         g.fillStyle = C.navy; g.globalAlpha = 0.85; g.beginPath(); g.moveTo(0, H);
         for (let i = 0; i < N; i++) g.lineTo(i * DX, Y0 + h[i]);
         g.lineTo(W, H); g.closePath(); g.fill(); g.globalAlpha = 1;

@@ -8,12 +8,10 @@
   const W = 640, H = 360;
   const WORDS = ['MOTION', 'PLAY', 'TINKER', 'STARS'];
   const FONT = 'Bahnschrift, system-ui, sans-serif';
-  /** Maps a pointer event to stage design pixels. */
   const toStage = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.font = `600 16px ${FONT}`; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = C.cream; g.globalAlpha = 0.45; g.fillText(s, 14, H - 14); g.globalAlpha = 1; };
   const COLS = [C.coral, C.amber, C.cyan, C.violet, C.green, C.cream];
 
-  // 1. Laundry letters on a sagging clothesline.
   EX.add({
     cat: 'play', id: 'letters-clothesline', title: 'Word on a clothesline', aka: 'hanging letters, laundry type, pendulum letters, wind-blown word, verlet line', tool: 'Canvas 2D + Verlet rope + driven pendulums', runs: 'CPU',
     notice: 'Each letter is a sheet of laundry pegged to a sagging line, and the wind makes the word sway. The line is a verlet rope and every sheet is a pendulum driven by how its peg accelerates, so a tug on the line ripples through the whole word. Drag the line or a letter and let go to see it swing.',
@@ -52,7 +50,6 @@
         gust = Math.max(0, gust - d * 0.6);
         const wind = L.p.wind * (0.55 + 0.9 * EX.noise(time * 0.35, 1.7)) + gust * 3;
         const rest = (X1 - X0) / (N - 1) * L.p.sag;
-        // verlet rope
         const grav = 520, d2 = d * d;
         for (let i = 1; i < N - 1; i++) {
           const vx = (px[i] - ox[i]) * 0.99, vy = (py[i] - oy[i]) * 0.99;
@@ -71,7 +68,6 @@
           }
           if (grab && grab.k) { px[grab.k] = ptr[0]; py[grab.k] = ptr[1]; }
         }
-        // driven pendulums
         for (const s of sheets) {
           const vx = (px[s.k] - ox[s.k]) / d, vy = (py[s.k] - oy[s.k]) / d;
           const ax = Math.max(-4000, Math.min(4000, (vx - s.vx) / d)), ay = Math.max(-4000, Math.min(4000, (vy - s.vy) / d));
@@ -85,7 +81,6 @@
             s.om += acc * d; s.om *= Math.exp(-L.p.drag * d); s.th += s.om * d;
           }
         }
-        // draw
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.fillStyle = C.navy; g.fillRect(0, 300, W, 60);
         g.strokeStyle = 'rgba(244,239,230,0.55)'; g.lineWidth = 5; g.lineCap = 'round';
@@ -97,7 +92,6 @@
         for (const s of sheets) {
           const bw = 64, bh = 78;
           g.save(); g.translate(px[s.k], py[s.k]); g.rotate(-s.th);
-          // shadow
           g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(-bw / 2 + 5, 6, bw, bh);
           g.fillStyle = s.col; g.beginPath();
           const flap = Math.sin(time * 6 + s.k) * 3 * Math.min(1, L.p.wind);
@@ -113,7 +107,6 @@
     controls: [{ label: 'Next word', group: false, fn: L => L.state && L.state.next() }, { label: 'Gust', group: false, fn: L => L.state && L.state.gust() }],
   });
 
-  // 2. A flock of letters that forms a block of text where you hold the pointer.
   EX.add({
     cat: 'play', id: 'letters-swarm', title: 'Letter swarm that spells', aka: 'flocking letters, boid typography, words that flock, school of letters, text from a swarm', tool: 'Canvas 2D + boids + critically damped springs', runs: 'CPU',
     notice: 'A school of small letters flies as a flock, each letter turned to face where it goes. Press and hold anywhere and every letter leaves the flock and springs to its own slot, so the swarm prints the word again and again around the pointer, then bursts apart when you let go. Hover without pressing and the pointer is a shark that the school swims away from.',
@@ -140,7 +133,6 @@
         const d = Math.min(dt, 0.05);
         time += d; idle += d; force = Math.max(0, force - d);
         const n = Math.min(MAX, Math.round(L.p.count)), w = WORDS[word], wl = w.length, sz = L.p.size;
-        // auto demo: when nobody touches the card, spell in the middle now and then
         const auto = idle > 2.5 && (time % 7) > 4.4;
         const spell = down || force > 0 || auto;
         if (spellPrev && !spell) burst();
@@ -148,8 +140,6 @@
         if (spell) {
           const tgtX = down ? ptr[0] : W / 2, tgtY = down ? ptr[1] : H / 2;
           anchor[0] += (tgtX - anchor[0]) * Math.min(1, d * 8); anchor[1] += (tgtY - anchor[1]) * Math.min(1, d * 8);
-          // lay the repeated word out in rows around the anchor
-          // shrink the printed block until it fits on the stage
           const copies = Math.ceil(n / wl);
           let f = 1, adv = 0, ww = 0, gap = 0, lh = 0, per = 1, rows = 1;
           for (let it = 0; it < 12; it++) {
@@ -164,7 +154,6 @@
           for (let i = 0; i < n; i++) {
             const c = Math.floor(i / wl), j = i % wl, col = c % per, row = Math.floor(c / per);
             tx[i] = ax - bw / 2 + col * (ww + gap) + j * adv + adv / 2; ty[i] = ay - bh / 2 + row * lh + lh / 2;
-            // a wave runs through the printed block so it still breathes while it holds
             ty[i] += Math.sin(time * 4 - tx[i] * 0.03 - row * 0.5) * sz * 0.22;
           }
         }
@@ -187,7 +176,6 @@
             }
             if (cnt) { fx += (axv / cnt - vx[i]) * 1.6 + cx / cnt * 1.4; fy += (ayv / cnt - vy[i]) * 1.6 + cy / cnt * 1.4; }
             fx += sx * 1800; fy += sy * 1800;
-            // gentle wander so the flock never freezes into one straight line
             const wa = EX.noise(x[i] * 0.01, y[i] * 0.01, time * 0.3) * 12.6;
             fx += Math.cos(wa) * 40; fy += Math.sin(wa) * 40;
             if (hover) {
@@ -206,7 +194,6 @@
           let da = want - an[i]; da = Math.atan2(Math.sin(da), Math.cos(da));
           an[i] += da * Math.min(1, d * 10);
         }
-        // draw
         g.fillStyle = 'rgba(11,11,16,0.42)'; g.fillRect(0, 0, W, H);
         scale += ((spell ? fit : 1) - scale) * Math.min(1, d * 6);
         g.font = `800 ${Math.round(sz * scale)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -223,7 +210,6 @@
     controls: [{ label: 'Next word', group: false, fn: L => L.state && L.state.next() }, { label: 'Spell now', group: false, fn: L => L.state && L.state.spell() }],
   });
 
-  // 3. Letter dominoes that topple both ways and stand back up.
   EX.add({
     cat: 'play', id: 'letters-dominoes', title: 'Letter dominoes', aka: 'domino chain, toppling type, chain reaction letters, falling slabs, domino run', tool: 'Canvas 2D + hinged rigid slabs', runs: 'CPU',
     notice: 'The word stands as a row of domino slabs. Each slab tips on its bottom corner under gravity, and when its top edge reaches the next slab it hands its spin on, so the fall runs down the line and each slab comes to rest leaning on the one ahead. Tap the left half of a slab to push it right, the right half to push it left; two chains that meet fold into a tent.',
@@ -258,8 +244,6 @@
       const up = () => { down = false; };
       stage.addEventListener('pointerup', up); stage.addEventListener('pointerleave', up); stage.addEventListener('pointercancel', up);
       const pivotX = (i, dir) => x0 + i * L.p.gap + (dir < 0 ? 0 : SW);
-      /** Angle at which a slab comes to rest on the next slab, tipped by b the same way: either its top corner lands on
-       * the next slab's back face, or the next slab's top corner lands on its front face, whichever touches first. */
       const lean = (b, s, h) => {
         const cb = Math.cos(b), sb = Math.sin(b), bx = s - SW * cb, by = SW * sb;
         let best = Math.PI / 2;
@@ -316,14 +300,12 @@
           }
           if (done) { for (const q of ds) { q.a = 0; q.om = 0; q.dir = 0; } phase = 'run'; still = 0; }
         }
-        // draw
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.fillStyle = C.navy; g.fillRect(0, GY, W, H - GY);
         g.strokeStyle = 'rgba(244,239,230,0.35)'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, GY); g.lineTo(W, GY); g.stroke();
         g.textAlign = 'center'; g.textBaseline = 'middle';
         for (let i = 0; i < n; i++) {
           const q = ds[i], dir = q.dir || 1, px = pivotX(i, dir);
-          // ground shadow that stretches as the slab tips
           g.fillStyle = 'rgba(0,0,0,0.45)'; g.beginPath();
           g.ellipse(px - dir * SW / 2 + dir * h * Math.sin(Math.abs(q.a)) * 0.5, GY + 6, SW / 2 + h * Math.sin(Math.abs(q.a)) * 0.5, 5, 0, 0, 7); g.fill();
           g.save(); g.translate(px, GY); g.rotate(dir * q.a);
@@ -341,7 +323,6 @@
           g.strokeStyle = C.amber; g.globalAlpha = fl.life; g.lineWidth = 2; g.beginPath(); g.arc(fl.x, fl.y, 4 + (1 - fl.life) * 16, 0, 7); g.stroke(); g.globalAlpha = 1;
         }
         if (phase === 'run' && !anyDown) {
-          // a bobbing arrow shows where the next push will land
           const i = nextDir > 0 ? 0 : n - 1, ax = x0 + i * s + SW / 2 - nextDir * 30 + Math.sin(t * 8) * 5 * nextDir, ay = GY - h / 2;
           g.fillStyle = C.amber; g.beginPath(); g.moveTo(ax + nextDir * 12, ay); g.lineTo(ax - nextDir * 4, ay - 10); g.lineTo(ax - nextDir * 4, ay + 10); g.closePath(); g.fill();
         }
@@ -352,7 +333,6 @@
     controls: [{ label: 'Next word', group: false, fn: L => L.state && L.state.next() }, { label: 'Push', group: false, fn: L => L.state && L.state.push() }],
   });
 
-  // 4. A snake made of letters that eats the next letter of its word and grows.
   EX.add({
     cat: 'play', id: 'letters-snake', title: 'Word snake', aka: 'letter snake, slithering text, follow the leader chain, growing word, text worm', tool: 'Canvas 2D + follow-the-leader chain', runs: 'CPU',
     notice: 'A snake whose body is its word, written over and over, slithers after the pointer. Every segment only keeps a fixed distance from the one ahead, which is enough to make the whole body flow and coil like a real snake. Steer it with the pointer to the glowing letter it needs next, tap to make it dash, and when it grows long it sheds its tail and starts again.',
@@ -380,13 +360,11 @@
         const d = Math.min(dt, 0.05);
         time += d; hover = Math.max(0, hover - d); dash = Math.max(0, dash - d);
         const w = WORDS[word], wl = w.length, sz = L.p.size, sp = sz * 0.82;
-        // steer toward the pointer while it is over the card, else toward the food
         const tx = hover > 0 ? ptr[0] : food[0], ty = hover > 0 ? ptr[1] : food[1];
         const want = Math.atan2(ty - sy[0], tx - sx[0]);
         let da = want - ang; da = Math.atan2(Math.sin(da), Math.cos(da));
         const far = Math.hypot(tx - sx[0], ty - sy[0]);
         ang += Math.max(-1, Math.min(1, da)) * Math.min(1, d * 4.5);
-        // slow down for sharp turns so the head never orbits its target
         const v = (far < 12 && hover > 0 ? 0.25 : 1) * Math.max(0.3, Math.cos(da)) * 130 * L.p.speed * (dash > 0 ? 2.2 : 1);
         const head = ang + Math.sin(time * 9) * L.p.wiggle * 0.45;
         sx[0] += Math.cos(head) * v * d; sy[0] += Math.sin(head) * v * d;
@@ -395,18 +373,15 @@
           const dx = sx[i] - sx[i - 1], dy = sy[i] - sy[i - 1], dl = Math.hypot(dx, dy) || 1;
           if (dl > sp) { sx[i] = sx[i - 1] + dx / dl * sp; sy[i] = sy[i - 1] + dy / dl * sp; }
         }
-        // eat
         if (Math.hypot(food[0] - sx[0], food[1] - sy[0]) < sz * 0.9) {
           if (rings.length < 12) rings.push({ x: food[0], y: food[1], life: 1 });
           len++;
           if (len >= Math.min(MAXS, wl * 5)) {
-            // shed the tail: the extra letters fly off and the snake starts short again
             for (let i = wl; i < len && shed.length < 80; i++) { const a = rnd() * 6.283; shed.push({ x: sx[i], y: sy[i], vx: Math.cos(a) * 160, vy: Math.sin(a) * 160 - 80, ch: w[i % wl], c: COLS[(i % wl) % COLS.length], life: 1 }); }
             len = wl;
           }
           placeFood();
         }
-        // draw
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.textAlign = 'center'; g.textBaseline = 'middle';
         const need = w[len % wl], pulse = 1 + Math.sin(time * 6) * 0.12;

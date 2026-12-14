@@ -24,7 +24,6 @@ OUT="../../media/edit/color-grade.mp4"
 WORK="../../_work/edit-color-grade"
 mkdir -p "$WORK"
 
-# 1. Generate the teal-and-orange 3D LUT.
 uv run --with numpy python - "$WORK/teal-orange.cube" <<'EOF'
 import sys
 import numpy as np
@@ -70,8 +69,6 @@ with open(sys.argv[1], "w", newline="\n") as f:
 print("wrote", sys.argv[1])
 EOF
 
-# 2. Grade, wipe, label, encode.
-# Wipe position (0..1 of the width): one full sweep, then it settles in the middle.
 POS="if(lt(t,4.8),0.5+0.36*cos(PI*t/2.4),0.5+0.36*(1-clip(t-4.8,0,1)*clip(t-4.8,0,1)*(3-2*clip(t-4.8,0,1))))"
 { read -r FONT; read -r MONO; } < <(uv run python -c "import sys; sys.path.insert(0, sys.argv[1]); from fonts import drawtext_font; print(drawtext_font('display')); print(drawtext_font('mono'))" "$(dirname "$0")/../common" | tr -d '\r')
 

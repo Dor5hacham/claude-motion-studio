@@ -40,10 +40,10 @@ WORK = "../../_work/edit-datamosh"
 FONT = fonts.drawtext_font("display")
 MONO = fonts.drawtext_font("mono")
 
-A_IN, A_DUR = 30.9, 1.6      # shapes on cream paper
-B_IN, B_DUR = 38.5, 4.2      # instanced cube ocean, camera moving
-BLOOM_AT = 70                # index (in shot B P-frames) of the frame to repeat
-BLOOM_N = 45                 # how many extra copies of it
+A_IN, A_DUR = 30.9, 1.6
+B_IN, B_DUR = 38.5, 4.2
+BLOOM_AT = 70
+BLOOM_N = 45
 
 PREP = "fps=30,crop=1380:776:270:90,scale=1280:720:flags=lanczos"
 MPEG4 = ["-c:v", "mpeg4", "-q:v", "3", "-g", "100000", "-bf", "0",
@@ -88,7 +88,6 @@ with open(b_m4v, "rb") as f:
 print("A:", "".join(k for k, _ in va))
 print("B:", "".join(k for k, _ in vb))
 
-# Shot A as is, then shot B with every I-frame removed.
 b_p = [v for k, v in vb if k == "P"]
 frames = [v for _, v in va] + b_p[:BLOOM_AT] + [b_p[BLOOM_AT]] * BLOOM_N + b_p[BLOOM_AT:]
 with open(mosh, "wb") as f:
@@ -121,6 +120,6 @@ run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-framerate", "30", "-f", "m4v",
      "-c:v", "libx264", "-crf", "22", "-preset", "slow", "-pix_fmt", "yuv420p",
      "-movflags", "+faststart", "-an", OUT])
 
-if not os.environ.get("KEEP_WORK"):     # set KEEP_WORK=1 to inspect the .m4v files
+if not os.environ.get("KEEP_WORK"):
     shutil.rmtree(WORK)
 print("done", OUT)

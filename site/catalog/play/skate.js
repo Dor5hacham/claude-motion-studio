@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
 
   EX.add({
@@ -89,7 +89,6 @@
         squash = Math.max(0, squash - d * 4); popT = Math.max(0, popT - d); bestH = Math.max(0, bestH - d * 6);
 
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // ramp body
         g.fillStyle = C.navy; g.beginPath();
         g.moveTo(0, RY); g.lineTo(CX - F / 2 - R, RY);
         g.arc(CX - F / 2, RY, R, Math.PI, Math.PI / 2, true);
@@ -104,14 +103,12 @@
         g.lineTo(W, RY); g.stroke(); g.globalAlpha = 1;
         g.fillStyle = C.amber;
         g.beginPath(); g.arc(CX - F / 2 - R, RY, 4.5, 0, 6.3); g.arc(CX + F / 2 + R, RY, 4.5, 0, 6.3); g.fill();
-        // best air line
         if (bestH > 8) {
           g.globalAlpha = Math.min(0.7, bestH / 60); g.strokeStyle = C.amber; g.lineWidth = 1.5; g.setLineDash([6, 7]);
           g.beginPath(); g.moveTo(0, RY - bestH - 36); g.lineTo(W, RY - bestH - 36); g.stroke(); g.setLineDash([]);
           g.fillStyle = C.amber; g.font = '15px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
           g.fillText('best air', CX, RY - bestH - 42); g.globalAlpha = 1;
         }
-        // skater pose
         const fx = feetX(), fy = feetY(), rot = air ? -side * Math.PI / 2 : -Math.sign(s) * th;
         const k = air ? Math.min(1, ta / T) : 0, sp = air ? side * turns * Math.PI * 2 * (k * k * (3 - 2 * k)) : 0;
         const cxs = fx + Math.sin(rot) * 20, cys = fy - Math.cos(rot) * 20;
@@ -119,7 +116,6 @@
         g.fillStyle = C.cyan;
         for (let i = 0; i < tc; i++) { const j = (th0 - 1 - i + TN * 2) % TN; g.globalAlpha = 0.35 * (1 - i / tc); g.beginPath(); g.arc(tx[j], ty[j], 3.2 * (1 - i / tc) + 0.6, 0, 6.3); g.fill(); }
         g.globalAlpha = 1;
-        // dust
         g.fillStyle = C.cream;
         for (let i = 0; i < DN; i++) {
           if (dl[i] <= 0) continue;
@@ -132,11 +128,9 @@
         g.translate(fx, fy); g.rotate(rot);
         g.translate(0, -20); g.rotate(sp); g.translate(0, 20);
         g.scale(1 + 0.3 * squash, 1 - 0.3 * squash);
-        // board and wheels
         g.strokeStyle = C.coral; g.lineWidth = 4.5;
         g.beginPath(); g.moveTo(-21, -8); g.lineTo(-16, -5); g.lineTo(16, -5); g.lineTo(21, -8); g.stroke();
         g.fillStyle = C.amber; g.beginPath(); g.arc(-11, -1.5, 3, 0, 6.3); g.arc(11, -1.5, 3, 0, 6.3); g.fill();
-        // body
         const hy = -8 - (24 - 12 * tuck), shy = hy - 17 + 3 * tuck, lean = 4 * tuck;
         g.strokeStyle = C.cream; g.lineWidth = 4;
         limb(-9, -8, -6 - 6 * tuck, (hy - 8) / 2, 0, hy);
@@ -147,7 +141,6 @@
         limb(lean, shy + 2, lean + 9, (shy + armY) / 2 + 3, lean + 17, armY - wob);
         g.fillStyle = C.cream; g.beginPath(); g.arc(lean * 1.4, shy - 8, 6.5, 0, 6.3); g.fill();
         g.restore();
-        // crouch charge ring
         if (crouch > 0.05 && !air) {
           g.strokeStyle = C.amber; g.lineWidth = 3; g.globalAlpha = 0.85;
           g.beginPath(); g.arc(cxs, cys, 34, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * crouch); g.stroke(); g.globalAlpha = 1;

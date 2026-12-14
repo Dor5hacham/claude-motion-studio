@@ -41,7 +41,7 @@ ELEMENT = "../../media/engine/smoke-fire.mp4"
 OUT = "../../media/edit/vfx-comp.mp4"
 W, H, FPS = 1280, 720, 30
 NOUT = 8 * FPS
-BLACK = 0.09                   # black level of the element
+BLACK = 0.09
 
 
 def decode(path):
@@ -71,7 +71,6 @@ def ease(a, b, x):
     return k * k * (3 - 2 * k)
 
 
-# Element placement: ring center (640, 590) -> letter base (640, 468), 1.15x.
 PLACE = cv2.getRotationMatrix2D((640, 590), 0, 1.15)
 PLACE[:, 2] += (0, 468 - 590)
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
@@ -88,23 +87,20 @@ def comp(n):
     lifted = np.clip((elem - BLACK) / (1 - BLACK), 0, 1)
     alpha = np.clip(lifted.max(2) / 0.95, 0, 1)
     color = lifted / np.maximum(alpha[..., None], 1e-3)
-    # Letter matte from the plate: orange letters, blue backdrop; floor reflections excluded.
     m = np.clip(((plate[..., 0] - plate[..., 2]) - 0.06) / 0.12, 0, 1)
     m[470:] = 0
     m = cv2.GaussianBlur(m, (0, 0), 1.2)[..., None]
-    # Heat haze on the backdrop above the fire.
     haze = cv2.GaussianBlur(alpha, (0, 0), 30)
     haze = np.roll(haze, -80, axis=0) * 6
     dx = np.sin(yy * 0.045 - t * 9 + np.sin(xx * 0.013 + t)) * haze
     dy = np.sin(xx * 0.03 + t * 6) * haze * 0.6
     plate_bg = cv2.remap(plate, xx + dx, yy + dy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
-    # Interactive light from the fire.
     flick = 1 + 0.12 * np.sin(t * 23) + 0.08 * np.sin(t * 37 + 1)
     light = cv2.GaussianBlur(lifted.max(2), (0, 0), 55)[..., None] * WARM * 1.8 * flick
     lit_bg = plate_bg * (1 + light) + light * 0.05
     lit_letters = plate * (1 + light * 1.4)
     fire = color * alpha[..., None] * 0.85
-    behind = 1 - (1 - lit_bg) * (1 - fire)                  # screen the fire over the backdrop
+    behind = 1 - (1 - lit_bg) * (1 - fire)
     out = behind * (1 - m) + lit_letters * m
     out = np.clip(out * 1.05 + np.array([0.02, 0.005, -0.01]), 0, 1) * VIG
     return plate, elem_raw, alpha, np.clip(out, 0, 1)

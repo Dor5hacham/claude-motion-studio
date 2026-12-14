@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   /** @param {string} s @returns {number[]} */
   const hex = s => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
@@ -76,7 +76,6 @@
       stage.addEventListener('pointerup', up);
       stage.addEventListener('pointercancel', up);
       stage.addEventListener('pointerleave', () => { if (!down) hover = false; });
-      /** Raises pins under a soft round hand. */
       const press = (px, py, R, D, rate) => {
         const R2 = R * R;
         for (let k = 0; k < n; k++) {
@@ -137,24 +136,20 @@
         }
 
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // board top and front edge
         const m = 18, fl = W / 2 - WF / 2 - m, fr = W / 2 + WF / 2 + m, nl = W / 2 - WN / 2 - m * 1.2, nr = W / 2 + WN / 2 + m * 1.2;
         g.fillStyle = C.navy;
         g.beginPath(); g.moveTo(fl, YF - m * 0.7); g.lineTo(fr, YF - m * 0.7); g.lineTo(nr, YN + m); g.lineTo(nl, YN + m); g.closePath(); g.fill();
         g.beginPath(); g.moveTo(nl, YN + m); g.lineTo(nr, YN + m); g.lineTo(nr, YN + m + 12); g.lineTo(nl, YN + m + 12); g.closePath(); g.fill();
         g.fillStyle = 'rgba(0,0,0,0.45)'; g.fill();
-        // glow of the hidden hand under the board
         const hx = down || (hover && idle < 2.5) ? mx : gx, hy = down || (hover && idle < 2.5) ? my : gy;
         if (hx > -100) {
           const gl = g.createRadialGradient(hx, hy, 0, hx, hy, HR * 1.3);
           gl.addColorStop(0, down ? 'rgba(255,90,54,0.35)' : 'rgba(255,90,54,0.16)'); gl.addColorStop(1, 'rgba(255,90,54,0)');
           g.fillStyle = gl; g.beginPath(); g.ellipse(hx, hy, HR * 1.3, HR * 1.3 / 1.4, 0, 0, Math.PI * 2); g.fill();
         }
-        // holes
         g.fillStyle = 'rgba(0,0,0,0.6)'; g.beginPath();
         for (let k = 0; k < n; k++) { const s = sc[k]; g.moveTo(bx[k] + rr * 0.45 * s, by[k]); g.ellipse(bx[k], by[k], rr * 0.45 * s, rr * 0.3 * s, 0, 0, Math.PI * 2); }
         g.fill();
-        // shadows fall to the lower right
         g.strokeStyle = 'rgba(0,0,0,0.38)'; g.lineCap = 'round'; g.lineWidth = rr * 0.35; g.beginPath();
         for (let k = 0; k < n; k++) { if (h[k] < 1) continue; g.moveTo(bx[k], by[k]); g.lineTo(bx[k] + h[k] * 0.62, by[k] + h[k] * 0.22); }
         g.stroke();
@@ -165,7 +160,6 @@
           g.moveTo(ex + rr * s, ey); g.ellipse(ex, ey, rr * s, rr * 0.6 * s, 0, 0, Math.PI * 2);
         }
         g.fill();
-        // pins, far rows first so near pins cover them
         g.strokeStyle = shaft;
         for (let k = 0; k < n; k++) {
           const s = sc[k], hk = h[k], px = bx[k] - hk * 0.1, py = by[k] - hk;

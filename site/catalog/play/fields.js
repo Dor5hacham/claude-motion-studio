@@ -7,12 +7,10 @@
   const { C } = EX;
   const W = 640, H = 360;
 
-  /** Pointer position in stage pixels. @param {HTMLElement} el @param {PointerEvent} e */
+  /** @param {HTMLElement} el @param {PointerEvent} e */
   const pos = (el, e) => { const r = el.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
 
-  /** A bar magnet: center x, y, angle a, half length hl. N pole at +a. */
   const mkMag = (x, y, a, hl) => ({ x, y, a, hl, s: 1 });
-  /** Adds the field of a list of magnets at (px, py) to out[0], out[1]. Each pole is a 2D point source. */
   const field = (mags, px, py, out) => {
     let bx = 0, by = 0;
     for (const m of mags) {
@@ -25,7 +23,6 @@
     }
     out[0] = bx * 4000; out[1] = by * 4000;
   };
-  /** Draws a bar magnet with the N half in coral and the S half in cyan. */
   const drawMag = (g, m, hot) => {
     g.save(); g.translate(m.x, m.y); g.rotate(m.a);
     const hl = m.hl + 10, hw = 13;
@@ -36,7 +33,6 @@
     g.fillText(m.s > 0 ? 'N' : 'S', hl * 0.6, 1); g.fillText(m.s > 0 ? 'S' : 'N', -hl * 0.6, 1);
     g.restore();
   };
-  /** Finds the magnet under (px, py); returns [magnet, end] where end is true near a tip. */
   const hitMag = (mags, px, py) => {
     for (let i = mags.length - 1; i >= 0; i--) {
       const m = mags[i], dx = px - m.x, dy = py - m.y, c = Math.cos(m.a), s = Math.sin(m.a);
@@ -45,7 +41,6 @@
     }
     return [null, false];
   };
-  /** Pointer drag for magnets: drag the body to move, drag an end to turn. Returns state with the held magnet. */
   const magDrag = (stage, mags, onEmpty) => {
     const st = { held: null, turn: false, off: 0, ox: 0, oy: 0, px: -1, py: -1 };
     stage.addEventListener('pointerdown', e => {
@@ -67,7 +62,6 @@
   };
   const hint = (g, s) => { g.font = '15px system-ui, sans-serif'; g.fillStyle = 'rgba(11,11,16,0.8)'; g.fillRect(6, H - 33, g.measureText(s).width + 16, 26); g.globalAlpha = 0.6; g.fillStyle = C.cream; g.font = '15px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 14); g.globalAlpha = 1; };
 
-  // 1. Bar magnets with traced field lines and a grid of swinging compass needles.
   EX.add({
     cat: 'play', id: 'field-compass', title: 'Bar magnets and compass grid', aka: 'magnetic field lines, compass needles, dipole field, bar magnet toy', tool: 'Canvas 2D + traced field lines', runs: 'CPU',
     notice: 'Two bar magnets sit on a table of compass needles, and live field lines run from every north pole to a south pole. Each needle is a damped spring that swings toward the local field, so it overshoots and wobbles before it settles. Drag a magnet to move it, drag one of its ends to turn it, and flip the right magnet with the button.',
@@ -92,7 +86,6 @@
         if (L.flip) { L.flip = false; mags[1].s *= -1; }
         if (st.held !== mags[1]) mags[1].a += L.p.spin * d;
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // compass needles
         const k = L.p.swing;
         for (let i = 0; i < N; i++) {
           field(mags, npx[i], npy[i], b);
@@ -106,7 +99,6 @@
           g.strokeStyle = C.coral; g.beginPath(); g.moveTo(x, y); g.lineTo(x + c, y + s); g.stroke();
           g.strokeStyle = C.cream; g.beginPath(); g.moveTo(x, y); g.lineTo(x - c, y - s); g.stroke();
         }
-        // field lines, traced with midpoint steps from each north pole
         const nl = L.p.lines | 0;
         g.lineWidth = 1.8; g.lineCap = 'round'; g.lineJoin = 'round';
         for (const m of mags) {
@@ -137,9 +129,6 @@
     },
   });
 
-  // 2. Iron filings that only line up while they are shaken.
-
-  // 3. Charged particles curling into spirals in a magnetic field.
   EX.add({
     cat: 'play', id: 'field-cyclotron', title: 'Cyclotron slingshot', aka: 'Lorentz force, charged particle in a magnetic field, cyclotron motion, bubble chamber spirals, E cross B drift', tool: 'Canvas 2D + exact rotation integrator', runs: 'CPU',
     notice: 'A magnetic field points into the screen, so every charged particle bends into a circle: coral positive charges turn one way and cyan negative ones the other. A little drag makes them lose speed and wind into bubble chamber spirals, and an electric field makes the circles drift sideways. Drag and release anywhere to fling a new particle along the drag, and flip the field with the button.',
@@ -180,14 +169,12 @@
         if (auto <= 0) { auto = 0.9; const a = R() * 6.283, sp = 120 + R() * 200; launch(80 + R() * 480, 60 + R() * 240, Math.cos(a) * sp, Math.sin(a) * sp, R() < 0.5 ? 1 : -1); }
         const B = L.p.field * bs, k = L.p.drag, E = L.p.efield;
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // field markers: crosses for into the screen, dots for out of it
         g.strokeStyle = 'rgba(122,92,255,0.35)'; g.fillStyle = 'rgba(122,92,255,0.45)'; g.lineWidth = 1.2;
         g.beginPath();
         for (let y = 20; y < H; y += 40) for (let x = 20; x < W; x += 40) {
           if (bs > 0) { g.moveTo(x - 3, y - 3); g.lineTo(x + 3, y + 3); g.moveTo(x + 3, y - 3); g.lineTo(x - 3, y + 3); } else { g.moveTo(x + 2, y); g.arc(x, y, 2, 0, 6.2832); }
         }
         if (bs > 0) g.stroke(); else g.fill();
-        // electric field arrows along the left edge
         if (Math.abs(E) > 2) {
           g.strokeStyle = 'rgba(255,176,32,0.5)'; g.lineWidth = 2; g.beginPath();
           const dir = Math.sign(E), lenE = 8 + Math.abs(E) * 0.25;
@@ -198,7 +185,6 @@
           if (!p.on) continue;
           const sub = 4, h = d / sub;
           for (let s = 0; s < sub; s++) {
-            // exact rotation of the velocity by the magnetic force, then electric push and drag
             const w = p.q * B * h, c = Math.cos(w), sn = Math.sin(w);
             const vx = p.vx * c - p.vy * sn, vy = p.vx * sn + p.vy * c;
             p.vx = vx; p.vy = vy + p.q * E * 4 * h;
@@ -209,7 +195,6 @@
           const lj = (p.head - 1 + TL) % TL;
           if (!p.n || (p.x - p.tx[lj]) ** 2 + (p.y - p.ty[lj]) ** 2 > 6) { p.tx[p.head] = p.x; p.ty[p.head] = p.y; p.head = (p.head + 1) % TL; p.n = Math.min(TL, p.n + 1); }
           if (p.x < -150 || p.x > W + 150 || p.y < -150 || p.y > H + 150 || p.age > 16) p.on = false;
-          // trail in 6 bands that fade toward the tail
           const col = p.q > 0 ? '255,90,54' : '43,196,230', bands = 6, per = Math.ceil(p.n / bands);
           g.lineWidth = 1.8; g.lineCap = 'round'; g.lineJoin = 'round';
           for (let bnd = 0; bnd < bands; bnd++) {
@@ -231,7 +216,6 @@
       };
     },
   });
-  // 4. A rain of small charges falling through the field of two big charges.
   EX.add({
     cat: 'play', id: 'field-charge-rain', title: 'Charge rain', aka: 'electric field, Coulomb force, test charges, ion rain, electrostatics toy', tool: 'Canvas 2D + Coulomb forces', runs: 'CPU',
     notice: 'Small charges rain down past one big positive and one big negative charge. Each drop feels the Coulomb pull of both, so positive drops swing toward the cyan charge, negative drops toward the coral one, and each drop that lands makes a ring flash. Drag the big charges around, and click or drag anywhere else to drop a burst of charges.',
@@ -269,7 +253,6 @@
       return (t, dt) => {
         const d = Math.min(dt, 0.05);
         if (L.swap) { L.swap = false; for (const b of big) b.q = -b.q; }
-        // with no input the big charges circle slowly
         if (!held) { big[0].x += (230 + Math.sin(t * 0.4) * 60 - big[0].x) * 0.5 * d; big[1].y += (170 + Math.sin(t * 0.33) * 70 - big[1].y) * 0.5 * d; }
         acc += L.p.rain * d;
         while (acc >= 1) { acc -= 1; spawn(R() * W, -5, (R() - 0.5) * 20, 20 + R() * 30); }

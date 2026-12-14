@@ -20,10 +20,10 @@ OUT = os.path.abspath(argv[0])
 TESTS = [int(x) for x in argv[1].split(",")] if len(argv) > 1 else []
 FPS, FRAMES = 30, 270
 WORD = "MOTION"
-D = 0.05                  # groove depth = groove half-width (90 degree V-bit)
-F0, F1 = 14, 214          # first plunge, last lift
-SAFE = 0.22               # travel height between letters
-BW, BH = 5.8, 2.0         # block top size
+D = 0.05
+F0, F1 = 14, 214
+SAFE = 0.22
+BW, BH = 5.8, 2.0
 random.seed(11)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -51,7 +51,6 @@ sc.world = world
 world.use_nodes = True
 world.node_tree.nodes["Background"].inputs[0].default_value = (0.012, 0.012, 0.016, 1)
 
-# ---- Letter outlines, sampled into closed polylines (left to right) ----
 font = fonts.blender_font("bold")
 cu = bpy.data.curves.new("Word", "FONT")
 cu.body = WORD; cu.font = font; cu.size = 1.6
@@ -83,7 +82,6 @@ loops.sort(key=lambda lp: min(p.x for p in lp))
 def plen(pts):
     return sum((pts[i + 1] - pts[i]).length for i in range(len(pts) - 1))
 
-# ---- Toolpath with timing: cut at V_CUT, travel at 3x, so the whole job spans F0..F1 ----
 cut_len = sum(plen(lp) for lp in loops) + 2 * SAFE * len(loops)
 travel_len = sum((loops[i + 1][0] - loops[i][-1]).length for i in range(len(loops) - 1))
 V_CUT = (cut_len + travel_len / 3.0) / (F1 - F0)
@@ -100,15 +98,14 @@ def line(a, b, speed, cut):
 UP = Vector((0, 0, SAFE))
 path.append(loops[0][0] + UP); times.append(t); cutting.append(False)
 for i, lp in enumerate(loops):
-    line(lp[0] + UP, lp[0], V_CUT, True)                 # plunge
+    line(lp[0] + UP, lp[0], V_CUT, True)
     for k in range(1, len(lp)):
         push(lp[k], (lp[k] - lp[k - 1]).length / V_CUT, True)
-    line(lp[-1], lp[-1] + UP, V_CUT * 2, False)          # lift
+    line(lp[-1], lp[-1] + UP, V_CUT * 2, False)
     if i + 1 < len(loops):
         line(lp[-1] + UP, loops[i + 1][0] + UP, V_CUT * 3, False)
 print(f"toolpath: {len(loops)} loops, {len(path)} points, cut speed {V_CUT:.3f}/frame, ends at {t:.1f}")
 
-# Path mesh: edges only (never rendered); a far dummy edge keeps the proximity target non-empty
 verts = [Vector((0, 0, 50)), Vector((0.1, 0, 50))] + path
 edges = [(0, 1)] + [(k + 2, k + 3) for k in range(len(path) - 1)]
 pme = bpy.data.meshes.new("Toolpath")
@@ -117,7 +114,6 @@ fa = pme.attributes.new("f", "FLOAT", "POINT")
 fa.data.foreach_set("value", [-1.0, -1.0] + times)
 path_ob = bpy.data.objects.new("Toolpath", pme); sc.collection.objects.link(path_ob)
 
-# ---- Block: dense grid top carved by Geometry Nodes, open-top box for the sides ----
 bpy.ops.mesh.primitive_grid_add(x_subdivisions=1100, y_subdivisions=380, size=1.0)
 top = bpy.context.object
 top.name = "BlockTop"
@@ -146,7 +142,6 @@ dele = N.new("GeometryNodeDeleteGeometry"); dele.domain = "POINT"
 L(oi.outputs["Geometry"], dele.inputs["Geometry"]); L(cmp.outputs["Result"], dele.inputs["Selection"])
 prox = N.new("GeometryNodeProximity"); prox.target_element = "EDGES"
 L(dele.outputs["Geometry"], prox.inputs[0])
-# V profile with a rounded lip: x = max(0, D - dist) / D, depth = D * (x - 0.1 + max(0, 0.2 - x)^2 / 0.4) / 0.9
 x = mop("DIVIDE", mop("MAXIMUM", mop("SUBTRACT", None, prox.outputs["Distance"], va=D).outputs[0], vb=0.0).outputs[0], vb=D)
 lip = mop("MAXIMUM", mop("SUBTRACT", None, x.outputs[0], va=0.2).outputs[0], vb=0.0)
 lip2 = mop("DIVIDE", mop("POWER", lip.outputs[0], vb=2.0).outputs[0], vb=0.4)
@@ -163,7 +158,6 @@ L(store.outputs["Geometry"], setp.inputs["Geometry"]); L(off.outputs["Vector"], 
 L(setp.outputs["Geometry"], gout.inputs[0])
 mod = top.modifiers.new("Engrave", "NODES"); mod.node_group = ng
 
-# Anodized coral where untouched, bright bare aluminium in the cut
 mat = bpy.data.materials.new("Anodized"); mat.use_nodes = True
 mt = mat.node_tree
 mp = mt.nodes["Principled BSDF"]
@@ -180,7 +174,6 @@ msock(col, "B_Color").default_value = (0.93, 0.93, 0.95, 1)
 mt.links.new(msock(col, "Result_Color", True), mp.inputs["Base Color"])
 rough = mt.nodes.new("ShaderNodeMapRange")
 rough.inputs["To Min"].default_value = 0.42; rough.inputs["To Max"].default_value = 0.14
-# Anodized surface is a dyed satin layer (half metallic), the cut is bare metal
 metal = mt.nodes.new("ShaderNodeMapRange")
 metal.inputs["To Min"].default_value = 0.45; metal.inputs["To Max"].default_value = 1.0
 mt.links.new(mr.outputs["Result"], metal.inputs["Value"])
@@ -204,7 +197,6 @@ fp.inputs["Base Color"].default_value = (0.02, 0.02, 0.024, 1); fp.inputs["Rough
 bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 0, -0.7))
 bpy.context.object.data.materials.append(floor_mat)
 
-# ---- Tool: carbide V-bit, collet nut, spindle; the bit spins, the rig follows the path ----
 def pmat(name, color, rough, metal):
     m = bpy.data.materials.new(name); m.use_nodes = True
     p = m.node_tree.nodes["Principled BSDF"]
@@ -223,16 +215,16 @@ def cyl(bm, z0, z1, r0, r1, seg=32, mi=0):
         f.material_index = mi
 rig = bpy.data.objects.new("ToolRig", None); sc.collection.objects.link(rig)
 bm = bmesh.new()
-cyl(bm, 0.0, 0.065, 0.0005, 0.065, 32, 0)                 # V tip (tip at origin)
-cyl(bm, 0.065, 0.62, 0.065, 0.065, 6, 0)                 # hex-faceted shank so the spin reads
+cyl(bm, 0.0, 0.065, 0.0005, 0.065, 32, 0)
+cyl(bm, 0.065, 0.62, 0.065, 0.065, 6, 0)
 bit_me = bpy.data.meshes.new("Bit"); bm.to_mesh(bit_me); bm.free()
 bit_me.materials.append(carbide)
 bit = bpy.data.objects.new("Bit", bit_me); sc.collection.objects.link(bit); bit.parent = rig
 bm = bmesh.new()
-cyl(bm, 0.56, 0.74, 0.12, 0.17, 6, 0)                    # collet nut
-cyl(bm, 0.74, 0.9, 0.3, 0.3, 48, 1)                      # spindle nose
-cyl(bm, 0.9, 0.96, 0.31, 0.31, 48, 2)                    # cream ring
-cyl(bm, 0.96, 3.2, 0.3, 0.3, 48, 1)                      # spindle body
+cyl(bm, 0.56, 0.74, 0.12, 0.17, 6, 0)
+cyl(bm, 0.74, 0.9, 0.3, 0.3, 48, 1)
+cyl(bm, 0.9, 0.96, 0.31, 0.31, 48, 2)
+cyl(bm, 0.96, 3.2, 0.3, 0.3, 48, 1)
 sp_me = bpy.data.meshes.new("Spindle"); bm.to_mesh(sp_me); bm.free()
 for m in (steel, body, cream):
     sp_me.materials.append(m)
@@ -283,7 +275,6 @@ for f in range(1, FRAMES + 1):
     rig.location = p
     rig.keyframe_insert("location", frame=f)
 
-# ---- Chips: bright slivers flung from the tip while it cuts ----
 chip_me = bpy.data.meshes.new("Chip")
 cbm = bmesh.new(); bmesh.ops.create_icosphere(cbm, subdivisions=1, radius=1.0)
 for v in cbm.verts:
@@ -318,7 +309,6 @@ for f in cut_frames:
         ob.keyframe_insert("scale", frame=g - 6)
         ob.scale = (0, 0, 0); ob.keyframe_insert("scale", frame=g)
 
-# ---- Camera: follows a smoothed tool position, then cranes up to the whole word ----
 def smooth(vals, a):
     out = vals[:]
     for i in range(1, len(out)):
@@ -349,7 +339,6 @@ for f in range(1, FRAMES + 1):
     cam.keyframe_insert("location", frame=f); tgt.keyframe_insert("location", frame=f)
     cam_d.keyframe_insert("lens", frame=f); cam_d.dof.keyframe_insert("aperture_fstop", frame=f)
 
-# ---- Lights: a big softbox behind for the reflections on the flat metal, key and rim ----
 aim = bpy.data.objects.new("Aim", None); sc.collection.objects.link(aim)
 def area(name, loc, color, power, size, size_y=None):
     d = bpy.data.lights.new(name, "AREA"); d.color = color; d.energy = power

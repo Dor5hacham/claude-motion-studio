@@ -11,15 +11,12 @@
   const PALS = { warm: ['#0b0b10', CORAL, AMBER, CYAN, CREAM], paper: ['#efe8dc', CORAL, NAVY, '#2bb8a0', '#1d1b3a'], neon: ['#07040f', '#ff2bd6', '#00e5ff', '#b6ff3b', '#ffffff'], mono: ['#0e0e0e', '#ffffff', '#9a9a9a', '#ff3b30', '#ffffff'] };
   const seg = (t, a, b) => clamp01((t - a) / (b - a));
   const E = k => EASES[k][0];
-  // mount(id, draw, narrow) runs a scene through addDemo in design units: the canvas attributes, or narrow [W, H] on phones.
-  // Blur, shadow and canvas-copy sizes are in bitmap pixels, so scenes multiply them by g.getTransform().a.
   function mount(id, draw, narrow) { const cv = /** @type {HTMLCanvasElement} */ (document.getElementById(id)); if (!cv) return null; const W = cv.width, H = cv.height; return addDemo(cv, n => (n && narrow ? narrow : [W, H]), draw); }
   function buttons(hostId, items, onPick, initial) {
     const host = document.getElementById(hostId); if (!host) return;
     items.forEach(([key, label]) => { const b = document.createElement('button'); b.textContent = label; b.dataset.k = key; if (key === initial) b.classList.add('on'); b.onclick = () => { host.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); onPick(key); }; host.appendChild(b); });
   }
 
-  // =============== Camera rig ===============
   const CAM = {
     static: ['Static', 'The camera does not move. Calm and documentary.', 'locked-off static camera'],
     push: ['Push-in', 'Moves toward the subject. Builds focus and tension.', 'slow push-in on the hero object'],
@@ -37,7 +34,6 @@
   buttons('cam-btns', Object.entries(CAM).map(([k, v]) => [k, v[0]]), k => { camMove = k; if (camL) camL.t0 = performance.now(); sayCam(); }, camMove);
   function sayCam() { const d = document.getElementById('cam-desc'), s = document.getElementById('cam-say'); if (d) d.textContent = CAM[camMove][1]; if (s) s.textContent = CAM[camMove][2]; }
   sayCam();
-  // Scene: a grid floor, pillars, and a hero sphere at the origin. Painter's algorithm, simple 3D projection.
   const objs = []; for (let i = -3; i <= 3; i++) for (let j = -2; j <= 4; j++) { if (i === 0 && j === 0) continue; if ((i * 7 + j * 3) % 3 === 0) objs.push({ x: i * 2.2, z: j * 2.2, h: 0.8 + ((i * i + j) % 4) * 0.5, c: [CORAL, AMBER, CYAN, VIOLET][(i + j + 8) % 4] }); }
   objs.push({ x: -1.4, z: -2.6, h: 1.2, c: CREAM, near: true });
   const camL = mount('cam-rig', (g, tt, W, H) => {
@@ -53,7 +49,6 @@
     if (camMove === 'rack') { const f = E('ease-in-out')(seg(t, 1.2, 2.4)); blurNear = lerp(0, 7, f); blurFar = lerp(6, 0, f); eye = [1.2, 1.6, -7]; }
     if (camMove === 'shake') { const s = t > 1.5 ? Math.exp(-(t - 1.5) * 6) : 0; shake = [Math.sin(t * 90) * 14 * s, Math.cos(t * 77) * 10 * s]; }
     if (camMove === 'dolly') { const d = lerp(6, 16, k); eye = [0, 1.4, -d]; fov = 2 * Math.atan(1.25 / d) * 3.2; }
-    // camera basis
     const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], norm = a => { const l = Math.hypot(...a); return a.map(v => v / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
     const fw = norm(sub(look, eye)), rt = norm(cross([0, 1, 0], fw)), up = cross(fw, rt), f = (H / 2) / Math.tan(fov / 2);
     const proj = p => { const d = sub(p, eye), z = dot(d, fw); return z < 0.1 ? null : [W / 2 + dot(d, rt) * f / z + shake[0], H / 2 - dot(d, up) * f / z + shake[1], z]; };
@@ -71,7 +66,6 @@
     g.font = `600 ${W < 900 ? 15 : 13}px Consolas`; g.fillStyle = CREAM; g.fillText(CAM[camMove][0].toUpperCase(), 16, 24);
   }, [480, 420]);
 
-  // =============== Transition player ===============
   const TR = {
     cut: ['Hard cut', 'Instant switch. The most common transition of all.'], fade: ['Crossfade', 'One shot dissolves into the next. Soft, calm.'], dip: ['Dip to black', 'Fade out to black, then in. Marks a pause or time skip.'],
     wipe: ['Linear wipe', 'An edge sweeps across and reveals the next shot.'], iris: ['Iris', 'A growing circle reveals the next shot.'], push: ['Push / slide', 'The new shot pushes the old one out of frame.'],
@@ -84,7 +78,6 @@
   const sceneB = (g, W, H, t) => { g.fillStyle = '#0d1430'; g.fillRect(0, 0, W, H); for (let i = 0; i < 5; i++) { g.fillStyle = [CYAN, VIOLET][i % 2]; g.fillRect(W * (0.58 + i * 0.048), H / 2 - 30 + Math.sin(t * 3 + i) * 20, W * 0.035, 60); } g.fillStyle = CYAN; g.beginPath(); g.arc(W * 0.3, H / 2, 70, 0, 7); g.fill(); g.font = '700 54px Bahnschrift'; g.fillStyle = CREAM; g.fillText('SCENE B', W * 0.06, 70); };
   const off = document.createElement('canvas'), off2 = document.createElement('canvas');
   const trL = mount('tr-player', (g, tt, W, H) => {
-    // The two scenes render off screen at the bitmap resolution; put() draws a part of one (design units) at x, y.
     const res = g.getTransform().a, bw = Math.round(W * res), bh = Math.round(H * res);
     if (off.width !== bw || off.height !== bh) { off.width = off2.width = bw; off.height = off2.height = bh; }
     const a = off.getContext('2d'), b = off2.getContext('2d'); a.setTransform(res, 0, 0, res, 0, 0); b.setTransform(res, 0, 0, res, 0, 0);
@@ -108,7 +101,6 @@
     g.font = `600 ${W < 900 ? 14 : 12}px Consolas`; g.fillStyle = CREAM; g.fillText(TR[trKind][0].toUpperCase() + '   (amber = transition)', 20, H - 32);
   }, [480, 420]);
 
-  // =============== Post-FX stack (WebGL on a reel still) ===============
   (function () {
     const cv = /** @type {HTMLCanvasElement} */ (document.getElementById('fx-stack')); if (!cv || !window.FX_SOURCE) return;
     const AR = cv.height / cv.width;
@@ -146,13 +138,9 @@ void main(){vec2 u=v; vec3 c;
     }
     const U = n => gl.getUniformLocation(P, n);
     const L = addLoop(cv, t => { if (gl === undefined) gl = start(); if (!ready) return; gl.viewport(0, 0, cv.width, cv.height); gl.useProgram(P); gl.bindVertexArray(vao); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(U('uI'), 0); gl.uniform1f(U('uT'), t); gl.uniform2f(U('uR'), cv.width, cv.height); FX.forEach(([k]) => gl.uniform1f(U('f' + k), on[k] ? 1 : 0)); gl.uniform1f(U('fSplit'), split ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3); });
-    // The bitmap follows the shown size times devicePixelRatio, as in addDemo, so the still stays sharp.
-    // A resize clears it before paint, so it redraws at once.
     new ResizeObserver(() => { const w = Math.round(cv.clientWidth * devicePixelRatio); if (w && cv.width !== w) { cv.width = w; cv.height = Math.round(w * AR); redraw(L); } }).observe(cv);
   })();
 
-  // =============== Shared title scene, used by moods, playground and logo reveal ===============
-  // cfg: dur (s per move), ease (EASES key), stagger (s), pattern, entrance, camera, palette, grain, glow, glitch, loop (s), text
   function titleScene(g, W, H, t, cfg) {
     const pal = PALS[cfg.palette] || PALS.warm, cyc = t % cfg.loop, inStart = 0.3, res = g.getTransform().a;
     let sx = 0, sy = 0, sc = 1, rot = 0;
@@ -189,7 +177,6 @@ void main(){vec2 u=v; vec3 c;
     if (cfg.grain) { g.globalAlpha = 0.06; for (let i = 0; i < 300; i++) { g.fillStyle = Math.random() < 0.5 ? '#fff' : '#000'; g.fillRect(Math.random() * W, Math.random() * H, 2, 2); } g.globalAlpha = 1; }
   }
 
-  // =============== Mood previews ===============
   const MOODS = {
     premium: { dur: 1.2, ease: 'ease-in-out', stagger: 0.06, pattern: 'left', entrance: 'blur', camera: 'push', palette: 'warm', grain: true, loop: 4.2, text: 'AURA' },
     energetic: { dur: 0.25, ease: 'expo-out', stagger: 0.03, pattern: 'left', entrance: 'slide', camera: 'shake', palette: 'neon', glitch: true, loop: 2.4, text: 'GO HARD' },
@@ -200,7 +187,6 @@ void main(){vec2 u=v; vec3 c;
   };
   Object.entries(MOODS).forEach(([k, cfg]) => mount('mood-' + k, (g, t, W, H) => { titleScene(g, W, H, t, cfg); if (k === 'cinematic') { g.fillStyle = '#000'; g.fillRect(0, 0, W, H * 0.12); g.fillRect(0, H * 0.88, W, H * 0.12); } }));
 
-  // =============== "Your words, live" playground ===============
   const PG = {
     feel: { label: 'Feel', opts: { calm: ['Calm', 'calm timing (1.2 s moves)', { dur: 1.2 }], normal: ['Normal', 'normal timing (600 ms moves)', { dur: 0.6 }], snappy: ['Snappy', 'snappy timing (250 ms moves)', { dur: 0.25 }] }, val: 'normal' },
     ease: { label: 'Easing', opts: { 'linear': ['Linear', 'linear easing', { ease: 'linear' }], 'ease-out': ['Ease-out', 'ease-out', { ease: 'ease-out' }], 'ease-in-out': ['Ease-in-out', 'ease-in-out', { ease: 'ease-in-out' }], 'expo-out': ['Expo-out', 'ease-out-expo', { ease: 'expo-out' }], 'back-out': ['Overshoot', 'ease-out-back overshoot', { ease: 'back-out' }], 'elastic': ['Elastic', 'elastic ease-out', { ease: 'elastic' }], 'bounce': ['Bounce', 'bounce ease-out', { ease: 'bounce' }] }, val: 'back-out' },
@@ -229,9 +215,6 @@ void main(){vec2 u=v; vec3 c;
   pgPrompt();
   mount('pg-preview', (g, t, W, H) => titleScene(g, W, H, t, pgCfg()));
 
-  // =============== Logo reveal example, played live ===============
-  // Under 580 css px the 640-wide design would shrink the timeline labels below 10 px, so a narrower
-  // design puts them on three rows with bigger text.
   const logo = /** @type {HTMLCanvasElement} */ (document.getElementById('logo-live'));
   if (logo) addDemo(logo, (_n, cw) => (cw < 580 ? [480, 400] : [640, 360]), (g, t, W, H) => {
     const rows = W < 640, T = t % 8.6, bar = rows ? 80 : 40, cx = W / 2, cy = (H - bar) / 2 + 20;

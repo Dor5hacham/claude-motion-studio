@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '19px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 10); g.globalAlpha = 1; };
 
@@ -53,7 +53,6 @@
         for (let i = 0; i < TR; i++) { tx[i] = x; ty[i] = y; }
       };
       L.shoot = () => { held = false; lastTouch = -99; launch(); };
-      /** Ball against a round obstacle at (cx, cy) with radius rad. */
       const hit = (cx, cy, rad, e) => {
         const dx = x - cx, dy = y - cy, dd = Math.hypot(dx, dy), m = R + rad;
         if (dd >= m || dd < 1e-6) return;
@@ -105,7 +104,6 @@
             if (x > W - R) { x = W - R; vx = -Math.abs(vx) * e; }
           }
         }
-        // net: Verlet points, the top row is tied to the rim, the ball drags the rest along, and a weak pull to the rest shape undoes folds
         for (let i = NC; i < NN; i++) {
           const ax = (nx[i] - nox[i]) * 0.95, ay = (ny[i] - noy[i]) * 0.95;
           nox[i] = nx[i]; noy[i] = ny[i];
@@ -127,11 +125,9 @@
         g.beginPath(); g.arc(170, FLOOR + 1, 60, Math.PI, 0); g.stroke();
         g.fillStyle = C.navy; g.fillRect(BX + 12, 120, 9, FLOOR - 120); g.fillRect(BX + 6, 128, 8, 6);
         g.fillStyle = C.cream; g.fillRect(BX, 64, 6, 114);
-        // trail
         g.fillStyle = C.amber;
         for (let i = 1; i < TR; i++) { const k = (ti + 1 + i) % TR, a = i / TR; g.globalAlpha = a * 0.22; g.beginPath(); g.arc(tx[k], ty[k], R * (0.3 + a * 0.6), 0, 6.283); g.fill(); }
         g.globalAlpha = 1;
-        // back half of the rim, then the ball, then the net and the front of the rim
         g.strokeStyle = C.coral; g.lineWidth = 5; g.beginPath(); g.moveTo(RX0, RY); g.lineTo(BX, RY); g.stroke();
         g.save(); g.translate(x, y); g.rotate(ang);
         g.fillStyle = C.amber; g.beginPath(); g.arc(0, 0, R, 0, 6.283); g.fill();
@@ -144,7 +140,6 @@
         for (let c = 0; c < nc; c++) { g.moveTo(nx[ca[c]], ny[ca[c]]); g.lineTo(nx[cb[c]], ny[cb[c]]); }
         g.stroke(); g.globalAlpha = 1;
         g.fillStyle = C.coral; g.beginPath(); g.arc(RX0, RY, 3.5, 0, 6.283); g.fill();
-        // score
         g.fillStyle = C.cream; g.globalAlpha = 0.85; g.font = '600 20px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
         g.fillText('made ' + made + ' of ' + shots, 16, 32); g.globalAlpha = 1;
         if (flash > 0) {
@@ -181,7 +176,6 @@
       let hi = 0, hx = spots[0][0], hy = spots[0][1], holes = 0, strokes = 0, sunk = 0, time = 0, acc = 0;
       let aim = false, sx = 0, sy = 0, cx = 0, cy = 0, lastTouch = -99, restT = 0, moveT = 0, autoT = -1, aa = 0, ap = 0.6;
       for (let i = 0; i < NM; i++) { fx[i] = X0 + rnd() * (X1 - X0); fy[i] = Y0 + rnd() * (Y1 - Y0); fl[i] = rnd(); }
-      // the green is painted once: brighter cells are higher
       const bgc = document.createElement('canvas'); bgc.width = W; bgc.height = H;
       const bg = bgc.getContext('2d');
       bg.fillStyle = C.bg; bg.fillRect(0, 0, W, H);
@@ -192,7 +186,6 @@
         bg.globalAlpha = Math.max(0.1, Math.min(0.85, 0.42 + hh * 0.26 + band)); bg.fillRect(xx, yy, 4, 4);
       }
       bg.globalAlpha = 0.6; bg.strokeStyle = C.cream; bg.lineWidth = 3; bg.strokeRect(X0, Y0, X1 - X0, Y1 - Y0); bg.globalAlpha = 1;
-      /** Advances a ball by h seconds. Returns 1 when it drops into the hole. */
       const step = (o, h) => {
         const gx = (hAt(o.x + 1, o.y) - hAt(o.x - 1, o.y)) * 0.5, gy = (hAt(o.x, o.y + 1) - hAt(o.x, o.y - 1)) * 0.5;
         const ax = -gx * K * L.p.slope, ay = -gy * K * L.p.slope, fr = L.p.friction;
@@ -220,7 +213,6 @@
         }
         return 0;
       };
-      /** Tries a fan of putts on the ghost ball and keeps the best one for the auto player. */
       const plan = () => {
         const base = Math.atan2(hy - ball.y, hx - ball.x), pw = L.p.power;
         let best = 1e9;
@@ -254,7 +246,6 @@
       };
       stage.addEventListener('pointerup', up);
       stage.addEventListener('pointercancel', up);
-      /** Draws the pull-back band and the predicted path for a putt with velocity (vx, vy). */
       const preview = (vx, vy, pull) => {
         const sp = Math.hypot(vx, vy) || 1;
         g.strokeStyle = C.cream; g.lineWidth = 3; g.lineCap = 'round'; g.globalAlpha = 0.8;
@@ -288,7 +279,6 @@
         }
 
         g.drawImage(bgc, 0, 0);
-        // downhill flow marks
         g.strokeStyle = C.cream; g.lineWidth = 1.5; g.lineCap = 'round';
         for (let i = 0; i < NM; i++) {
           const gx = (hAt(fx[i] + 2, fy[i]) - hAt(fx[i] - 2, fy[i])) * 0.25, gy = (hAt(fx[i], fy[i] + 2) - hAt(fx[i], fy[i] - 2)) * 0.25;
@@ -304,11 +294,9 @@
           g.fillStyle = C.coral; g.beginPath(); g.arc(b[0], b[1], b[2], 0, 6.283); g.fill();
           g.strokeStyle = C.cream; g.lineWidth = 2; g.beginPath(); g.arc(b[0], b[1], b[2] - 4, 0, 6.283); g.stroke();
         }
-        // hole and flag
         const hr = L.p.hole;
         g.fillStyle = C.bg; g.beginPath(); g.arc(hx, hy, hr, 0, 6.283); g.fill();
         g.strokeStyle = C.cream; g.globalAlpha = 0.5; g.lineWidth = 1.5; g.beginPath(); g.arc(hx, hy, hr, 0, 6.283); g.stroke(); g.globalAlpha = 1;
-        // ball
         const bs = sunk > 0 ? Math.max(0, (sunk - 0.6) * 2) : 1;
         if (sunk > 0) { ball.x += (hx - ball.x) * Math.min(1, d * 12); ball.y += (hy - ball.y) * Math.min(1, d * 12); }
         if (bs > 0) {
@@ -318,7 +306,6 @@
         const wave = Math.sin(time * 5) * 4 + (sunk > 0 ? Math.sin(time * 30) * 4 : 0);
         g.strokeStyle = C.cream; g.lineWidth = 2; g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx, hy - 40); g.stroke();
         g.fillStyle = C.coral; g.beginPath(); g.moveTo(hx, hy - 40); g.quadraticCurveTo(hx + 12, hy - 38 + wave, hx + 24, hy - 32 + wave * 0.5); g.lineTo(hx, hy - 24); g.fill();
-        // aim preview: the player's drag, or the auto player pulling back
         if (aim && sunk <= 0) {
           const dx = sx - cx, dy = sy - cy, len = Math.hypot(dx, dy);
           if (len > 6) { const p = Math.min(1, len / 130), v = L.p.power * p / len; preview(dx * v, dy * v, p * 80); }

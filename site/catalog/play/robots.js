@@ -7,7 +7,7 @@
   const { C } = EX;
   const W = 640, H = 360;
   const rnd = EX.rng(4242);
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '17px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 12); g.globalAlpha = 1; };
 
@@ -37,14 +37,12 @@
         nb = L.p.blocks | 0; held = -1; target = -1; state = 0;
         for (let i = 0; i < nb; i++) { bx[i] = dropX(); by[i] = 40 + rnd() * 120; bvx[i] = 0; bvy[i] = 0; }
       };
-      // Reach checks use the gripper tip goal; the wrist sits 46 px above it.
       const maxR = () => 280 * L.p.reach - 2;
       const padRange = () => Math.sqrt(Math.max(0, maxR() * maxR() - 86 * 86)) - 6;
       const dropX = () => BX + (rnd() < 0.5 ? -1 : 1) * (55 + rnd() * (padRange() - 60));
       L.scatter = scatter;
       scatter();
       jx[0] = BX; jy[0] = BY; jx[1] = BX; jy[1] = BY - 100; jx[2] = BX + 60; jy[2] = BY - 150;
-      // Top surface y below x for block i (floor or the highest other block it overlaps).
       const support = (i) => {
         let s = FLOOR;
         for (let k = 0; k < nb; k++) if (k !== i && k !== held && k !== drag && Math.abs(bx[k] - bx[i]) < BS - 2 && by[k] > by[i] - 1 && by[k] - BS < s) s = by[k] - BS;
@@ -82,7 +80,7 @@
       const fabrik = (tx, ty, l1, l2) => {
         const dx = tx - BX, dy = ty - BY, dist = Math.hypot(dx, dy);
         if (dist >= l1 + l2 - 0.5) { const ux = dx / dist, uy = dy / dist; jx[1] = BX + ux * l1; jy[1] = BY + uy * l1; jx[2] = BX + ux * (l1 + l2); jy[2] = BY + uy * (l1 + l2); return; }
-        jx[1] = (BX + tx) * 0.5; jy[1] = Math.min(BY, ty) - l1; // seed above so FABRIK settles elbow-up
+        jx[1] = (BX + tx) * 0.5; jy[1] = Math.min(BY, ty) - l1;
         for (let it = 0; it < 12; it++) {
           jx[2] = tx; jy[2] = ty;
           let ax = jx[1] - jx[2], ay = jy[1] - jy[2], m = Math.hypot(ax, ay) || 1;
@@ -93,14 +91,13 @@
           jx[2] = jx[1] + ax / m * l2; jy[2] = jy[1] + ay / m * l2;
           if (Math.hypot(jx[2] - tx, jy[2] - ty) < 0.3) break;
         }
-        if (jy[1] > BY - 10) { jy[1] = BY - 10; } // keep the elbow up
+        if (jy[1] > BY - 10) { jy[1] = BY - 10; }
       };
 
       return (t, dt) => {
         const d = Math.min(dt, 0.05); time += d;
         if ((L.p.blocks | 0) !== nb) scatter();
         const rs = L.p.reach, l1 = 150 * rs, l2 = 130 * rs, l3 = 46;
-        // Blocks: drag or fall.
         for (let i = 0; i < nb; i++) {
           if (i === held) continue;
           if (i === drag) {
@@ -116,7 +113,6 @@
           const s = support(i);
           if (by[i] >= s && bvy[i] >= 0) { by[i] = s; bvy[i] = bvy[i] > 200 ? -bvy[i] * 0.25 : 0; bvx[i] *= 0.8; }
         }
-        // Arm brain.
         let gx = BX + 90 * Math.cos(time * 0.8), gy = 150 + 30 * Math.sin(time * 1.3);
         if (wait > 0) wait -= d;
         padX = clampPad(padX);
@@ -124,7 +120,6 @@
           grip = Math.max(0, grip - d * 4);
           if (target < 0 || target === drag || onPad(target) || !grabbable(target)) target = pickBlock();
           if (target < 0 && wait <= 0) {
-            // A block out of reach drops back in from the sky; with none left, the arm moves the pad and restacks.
             let lost = -1;
             for (let i = 0; i < nb; i++) if (i !== drag && i !== held && !onPad(i) && Math.abs(bvy[i]) < 1) lost = i;
             if (lost >= 0) { bx[lost] = dropX(); by[lost] = BS; bvx[lost] = 0; bvy[lost] = 0; wait = 0.6; }
@@ -137,7 +132,6 @@
           }
         } else if (state === 1) {
           grip = Math.min(1, grip + d * 5);
-          // Stack too tall to reach: start a new stack on the other side.
           if (!canReach(padX, stackTop() - BS - 40)) padX = padSide(padX > BX ? -1 : 1);
           const top = stackTop();
           gx = padX; gy = top - BS - 40;
@@ -147,7 +141,6 @@
           if (!canReach(gx, gy)) { held = -1; target = -1; state = 0; wait = 0.35; }
           else if (Math.hypot(tipX - gx, tipY - gy) < 3) { held = -1; target = -1; state = 0; wait = 0.35; }
         }
-        // Stay inside reach.
         let ddx = gx - BX, ddy = gy - l3 - BY; const rr = Math.hypot(ddx, ddy), maxr = l1 + l2 - 2;
         if (rr > maxr) { gx = BX + ddx / rr * maxr; gy = BY + ddy / rr * maxr + l3; }
         ddx = gx - tipX; ddy = gy - tipY;
@@ -157,7 +150,6 @@
         if (held >= 0) { bx[held] = jx[2]; by[held] = jy[2] + l3 + BS; bvx[held] = 0; bvy[held] = 0; }
         if (state === 1 && held < 0) state = 0;
 
-        // Draw.
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.fillStyle = C.navy; g.fillRect(0, FLOOR, W, H - FLOOR);
         g.fillStyle = C.green; g.globalAlpha = 0.6; g.fillRect(padX - 26, FLOOR - 4, 52, 6); g.globalAlpha = 1;
@@ -165,20 +157,17 @@
           g.fillStyle = cols[i]; g.fillRect(bx[i] - BS / 2, by[i] - BS, BS, BS);
           g.strokeStyle = C.bg; g.lineWidth = 2; g.strokeRect(bx[i] - BS / 2 + 4, by[i] - BS + 4, BS - 8, BS - 8);
         }
-        // Base.
         g.fillStyle = C.navy; g.beginPath(); g.moveTo(BX - 40, FLOOR); g.lineTo(BX - 24, BY - 6); g.lineTo(BX + 24, BY - 6); g.lineTo(BX + 40, FLOOR); g.fill();
         g.lineCap = 'round';
         g.strokeStyle = C.cream; g.lineWidth = 16; g.beginPath(); g.moveTo(BX, BY); g.lineTo(jx[1], jy[1]); g.stroke();
         g.strokeStyle = C.amber; g.lineWidth = 12; g.beginPath(); g.moveTo(jx[1], jy[1]); g.lineTo(jx[2], jy[2]); g.stroke();
         g.strokeStyle = C.cyan; g.lineWidth = 7; g.beginPath(); g.moveTo(jx[2], jy[2]); g.lineTo(jx[2], jy[2] + l3 - 8); g.stroke();
-        // Gripper fingers.
         const open = BS / 2 + 8 - grip * 8, fy = jy[2] + l3 - 10;
         g.lineWidth = 5; g.beginPath();
         g.moveTo(jx[2] - open, fy); g.lineTo(jx[2] + open, fy);
         g.moveTo(jx[2] - open, fy); g.lineTo(jx[2] - open + 2, fy + 18);
         g.moveTo(jx[2] + open, fy); g.lineTo(jx[2] + open - 2, fy + 18); g.stroke();
         for (let k = 0; k < 3; k++) { g.fillStyle = C.bg; g.beginPath(); g.arc(jx[k], jy[k], 7, 0, 6.283); g.fill(); g.strokeStyle = C.coral; g.lineWidth = 3; g.stroke(); }
-        // FABRIK target marker.
         g.strokeStyle = C.coral; g.globalAlpha = 0.5; g.lineWidth = 1.5; g.beginPath(); g.arc(gx, gy, 6 + 2 * Math.sin(time * 6), 0, 6.283); g.stroke(); g.globalAlpha = 1;
         hint(g, 'drag a block away, click the floor to move the pad');
       };
@@ -254,7 +243,6 @@
 
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.fillStyle = C.navy; g.fillRect(0, GY, W, H - GY);
-        // Tilt graph.
         const gx0 = 200, gy0 = 34, gw = 420;
         g.strokeStyle = C.cream; g.globalAlpha = 0.2; g.lineWidth = 1; g.beginPath(); g.moveTo(gx0, gy0); g.lineTo(gx0 + gw, gy0); g.stroke(); g.globalAlpha = 1;
         g.strokeStyle = C.cyan; g.lineWidth = 2; g.beginPath();
@@ -262,11 +250,9 @@
         g.stroke();
         g.fillStyle = C.cream; g.globalAlpha = 0.6; g.font = '17px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
         g.fillText('tilt ' + (th * 57.3).toFixed(1) + ' deg', 14, gy0); g.globalAlpha = 1;
-        // Goal flag.
         const fx = W / 2 + xt * S;
         g.strokeStyle = C.green; g.lineWidth = 2; g.beginPath(); g.moveTo(fx, GY); g.lineTo(fx, GY - 30); g.stroke();
         g.fillStyle = C.green; g.beginPath(); g.moveTo(fx, GY - 30); g.lineTo(fx + 14, GY - 25); g.lineTo(fx, GY - 20); g.fill();
-        // Robot.
         const cx = W / 2 + x * S, cy = GY - WR;
         const [hx, hy] = headPos();
         if (pull) { g.strokeStyle = C.coral; g.lineWidth = 2; g.setLineDash([5, 5]); g.beginPath(); g.moveTo(hx, hy); g.lineTo(mx, my); g.stroke(); g.setLineDash([]); }

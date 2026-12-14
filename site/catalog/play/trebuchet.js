@@ -23,7 +23,6 @@
       stage.style.touchAction = 'none';
       const rnd = EX.rng(41);
       const PX = 150, PY = 200, GY = 305, LA = 95, LC = 34, G = 900, BR = 6, A0 = 2.45;
-      // Points: 0 arm tip, 1 counterweight, 2 ball.
       const x = new Float32Array(3), y = new Float32Array(3), vx = new Float32Array(3), vy = new Float32Array(3), qx = new Float32Array(3), qy = new Float32Array(3);
       const im = new Float32Array([1.6, 0.1, 1]);
       const COLS = 4, ROWS = 7, NB = COLS * ROWS, BW = 24, BH = 18, WX = 500;
@@ -108,7 +107,6 @@
       };
       pose(A0);
       stage.addEventListener('pointerdown', () => {
-        // A tap never cancels a shot that is still in the air: it queues the next one.
         if (state === 'ready') fire();
         else if (state === 'load') { fireNow = true; if (loadT > 0.3) { timer *= 0.3 / loadT; loadT = 0.3; } }
         else if (state === 'fly' && landed) { fireNow = true; startLoad(true); }
@@ -147,11 +145,9 @@
         if (shake > 0) g.translate((rnd() - 0.5) * shake * 16, (rnd() - 0.5) * shake * 16);
         g.fillStyle = C.navy; g.fillRect(-20, GY, W + 40, H - GY + 20);
         g.strokeStyle = C.cream; g.globalAlpha = 0.35; g.lineWidth = 2; g.beginPath(); g.moveTo(-20, GY); g.lineTo(W + 20, GY); g.stroke(); g.globalAlpha = 1;
-        // Flight trail.
         g.fillStyle = C.coral;
         for (let i = 0; i < tn; i++) { const j = (th - 1 - i + TN * 2) % TN; g.globalAlpha = 0.6 * (1 - i / TN); g.beginPath(); g.arc(tx[j], ty[j], 2.2, 0, 6.2832); g.fill(); }
         g.globalAlpha = 1;
-        // Blocks.
         for (let i = 0; i < NB; i++) {
           if (!ks[i]) continue;
           g.save(); g.translate(kx[i], ky[i]); g.rotate(kr[i]);
@@ -160,19 +156,15 @@
           g.restore();
         }
         g.globalAlpha = 1;
-        // Frame.
         g.strokeStyle = C.cream; g.lineCap = 'round'; g.lineWidth = 5; g.globalAlpha = 0.55;
         g.beginPath(); g.moveTo(PX - 46, GY); g.lineTo(PX, PY); g.lineTo(PX + 46, GY); g.moveTo(PX - 26, GY - 45); g.lineTo(PX + 26, GY - 45); g.stroke();
         g.globalAlpha = 1;
-        // Sling.
         if (attached) { g.strokeStyle = C.cyan; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x[0], y[0]); g.lineTo(x[2], y[2]); g.stroke(); }
         else { g.strokeStyle = C.cyan; g.lineWidth = 1.6; g.globalAlpha = 0.6; g.beginPath(); g.moveTo(x[0], y[0]); g.lineTo(x[0] + vx[0] * 0.02, y[0] + SL * 0.8); g.stroke(); g.globalAlpha = 1; }
-        // Arm and counterweight.
         g.strokeStyle = C.cream; g.lineWidth = 6; g.beginPath(); g.moveTo(x[1], y[1]); g.lineTo(x[0], y[0]); g.stroke();
         const cs = 14 + Math.sqrt(L.p.weight) * 4;
         g.fillStyle = C.amber; g.fillRect(x[1] - cs / 2, y[1] - 2, cs, cs);
         g.fillStyle = C.cream; g.beginPath(); g.arc(PX, PY, 5, 0, 6.2832); g.fill();
-        // Ball.
         g.fillStyle = C.coral; g.beginPath(); g.arc(x[2], y[2], BR, 0, 6.2832); g.fill();
         g.restore();
         g.fillStyle = C.cream; g.font = '19px system-ui, sans-serif'; g.textBaseline = 'alphabetic';

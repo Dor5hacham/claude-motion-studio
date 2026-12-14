@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360, TAU = Math.PI * 2;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
 
   EX.add({
@@ -109,12 +109,10 @@
         settle *= Math.exp(-d * 5);
 
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // table
         rr(X0 + 34, TY + 8, 14, H - TY, 0, C.navy);
         rr(EDGE - 70, TY + 8, 14, H - TY, 0, C.navy);
         rr(X0, TY, EDGE - X0, 11, 4, C.cream);
         g.globalAlpha = 0.25; rr(X0, TY + 7, EDGE - X0, 4, 2, C.navy); g.globalAlpha = 1;
-        // mainspring gauge: a spiral that tightens with the charge
         const gx = 588, gy = 50, coils = 2.2 + spring * 4.5;
         g.strokeStyle = C.amber; g.lineWidth = 2.5; g.lineCap = 'round'; g.beginPath();
         for (let i = 0; i <= 90; i++) {
@@ -127,7 +125,6 @@
         g.fillText('spring ' + Math.round(spring * 100) + '%', gx - 42, gy + 5);
         g.globalAlpha = 1;
 
-        // robot
         const pq = Math.round(phase / (Math.PI / 6)) * (Math.PI / 6);
         let rock = 0;
         if (state === 0) rock = wob * Math.sin(pq) * Math.min(1, v / 25) + Math.sin(time * 26) * settle * 0.06 + (held || auto ? Math.sin(time * 55) * 0.02 * spring : 0);
@@ -138,7 +135,6 @@
         g.save();
         g.translate(x, y); g.rotate(ang + rock);
         leg(-1, pq, C.navy, C.violet);
-        // key on the back
         limb(-32, KY, KX, KY, 6, C.amber);
         g.save(); g.translate(KX, KY); g.rotate(keyAng);
         g.strokeStyle = C.amber; g.lineWidth = 5;
@@ -146,7 +142,6 @@
         g.beginPath(); g.ellipse(0, 15, 9, 12, 0, 0, TAU); g.stroke();
         g.fillStyle = C.amber; g.beginPath(); g.arc(0, 0, 6, 0, TAU); g.fill();
         g.restore();
-        // body and head
         rr(-32, -102, 64, 72, 11, C.coral);
         rr(-20, -84, 40, 12, 4, C.navy);
         rr(-18, -82, 36 * spring, 8, 3, C.amber);
@@ -163,14 +158,12 @@
         for (let i = 0; i < 3; i++) { g.moveTo(8 + i * 6, -112); g.lineTo(8 + i * 6, -107); }
         g.stroke();
         leg(1, pq, C.violet, C.cream);
-        // arm
         const aa = Math.PI / 2 + Math.sin(pq) * 0.7 * Math.min(1, v / 25 + (state === 1 ? 1 : 0)) - (held ? 1.2 : 0);
         const hx = 2 + Math.cos(aa) * 34, hy = -88 + Math.sin(aa) * 34;
         limb(2, -88, hx, hy, 9, C.violet);
         g.fillStyle = C.cyan; g.beginPath(); g.arc(hx, hy, 6.5, 0, TAU); g.fill();
         g.restore();
 
-        // wind gauge ring around the key, and a turn-me cue when the spring is empty
         if (state === 0) {
           const kx = x + KX, ky = y + KY;
           if (held || auto) {
@@ -185,7 +178,6 @@
           }
           g.globalAlpha = 1;
         }
-        // ratchet sparks
         g.fillStyle = C.amber;
         for (let i = 0; i < NS; i++) {
           if (sl[i] <= 0) continue;

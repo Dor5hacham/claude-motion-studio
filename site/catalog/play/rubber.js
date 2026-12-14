@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
 
   EX.add({
@@ -27,7 +27,7 @@
       const x = new Float32Array(N), y = new Float32Array(N), vx = new Float32Array(N), vy = new Float32Array(N);
       const MT = 9;
       const tx = new Float32Array(MT), ty = new Float32Array(MT), ang = new Float32Array(MT), av = new Float32Array(MT), dir = new Float32Array(MT), flash = new Float32Array(MT);
-      const st = new Uint8Array(MT); // 0 standing, 1 falling, 2 down, 3 rising
+      const st = new Uint8Array(MT);
       const rnd = EX.rng(41);
       let nT = 0, fly = false, flyT = 0, pin = -1, pinX = 0, pinY = 0, down = false, fired = false, firedT = 0, side = -1;
       let idle = 0, autoT = -1, aX = 0, aY = 0, aI = 10, score = 0, allDownT = 0, time = 0, used = false;
@@ -113,7 +113,6 @@
       return (t, dt) => {
         const d = Math.min(dt, 0.05); time += d;
         if ((L.p.targets | 0) !== nT) build();
-        // self play: pull back toward a standing target and let go
         if (!fly && !down && !fired) {
           idle += d;
           if (autoT < 0 && idle > (used ? 2.6 : 1.1)) {
@@ -140,7 +139,6 @@
           else if (firedT > 1.5) fired = false;
         }
         if (fly) { flyT += d; if (flyT > 2.4) spawn(); }
-        // targets
         let standing = 0;
         for (let i = 0; i < nT; i++) {
           if (flash[i] > 0) flash[i] = Math.max(0, flash[i] - d * 3);
@@ -151,7 +149,6 @@
           } else if (st[i] === 3) { ang[i] *= Math.exp(-7 * d); if (Math.abs(ang[i]) < 0.01) { ang[i] = 0; av[i] = 0; st[i] = 0; } }
         }
         if (standing === 0) { allDownT += d; if (allDownT > 1.6) L.standUp(); } else allDownT = 0;
-        // draw
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.strokeStyle = C.cream; g.globalAlpha = 0.35; g.lineWidth = 2;
         g.beginPath();

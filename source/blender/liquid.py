@@ -19,10 +19,10 @@ OUT = os.path.abspath(argv[0])
 TEST = [int(x) for x in argv[1].split(",")] if len(argv) > 1 else None
 CACHE = os.path.join(OUT, "cache")
 FPS, FRAMES = 30, 150
-PREROLL = 12                  # sim frames before the first rendered frame (stream lands on frame 1)
+PREROLL = 12
 F0, F1 = 1 + PREROLL, FRAMES + PREROLL
-RES = 160                     # domain resolution (longest side, in cells)
-SAMPLES = 128                 # Cycles samples per pixel (adaptive), then denoised
+RES = 160
+SAMPLES = 128
 MOTION_BLUR = os.environ.get("LIQUID_MOTION_BLUR", "1") != "0"
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -52,7 +52,6 @@ cy.caustics_reflective = False
 cy.caustics_refractive = False
 cy.blur_glossy = 1.0
 sc.render.use_persistent_data = True
-# Motion blur reads the fluid mesh's cached velocity attribute (use_speed_vectors below)
 sc.render.use_motion_blur = MOTION_BLUR
 sc.render.motion_blur_shutter = 0.5
 try:
@@ -62,7 +61,6 @@ except TypeError:
 sc.render.image_settings.file_format = "PNG"
 sc.render.filepath = OUT + "/f_"
 
-# World: near-black with a faint cool tint
 world = bpy.data.worlds.new("World")
 sc.world = world
 world.use_nodes = True
@@ -81,7 +79,6 @@ def principled(name, color, rough, metal=0.0, coat=0.0):
         p.inputs["Coat Weight"].default_value = coat
     return m, p
 
-# Coral liquid: glossy paint-like surface with a little subsurface glow
 liquid_mat, lp = principled("Liquid", (0.85, 0.09, 0.03, 1), 0.06, coat=1.0)
 if "Subsurface Weight" in lp.inputs:
     lp.inputs["Subsurface Weight"].default_value = 0.12
@@ -94,12 +91,10 @@ if "Specular IOR Level" in flp.inputs:
     flp.inputs["Specular IOR Level"].default_value = 0.35
 cream_mat, _ = principled("Cream", (0.93, 0.88, 0.80, 1), 0.22, coat=0.5)
 
-# Floor plane (render only); sits just under the domain's bottom wall layer
 bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 0, 0))
 floor = bpy.context.object
 floor.data.materials.append(floor_mat)
 
-# Cream sphere on the floor: the collision obstacle the stream lands on
 SPH_R = 0.62
 bpy.ops.mesh.primitive_uv_sphere_add(radius=SPH_R, segments=96, ring_count=48, location=(0, 0, SPH_R))
 sphere = bpy.context.object
@@ -110,8 +105,6 @@ em.fluid_type = "EFFECTOR"
 em.effector_settings.effector_type = "COLLISION"
 em.effector_settings.use_plane_init = False
 
-# Inflow nozzle: small cylinder above the sphere, shooting liquid down, drifting slightly.
-# A thicker pour (radius 0.18) feeds a spill sheet several cells thick, so it does not tear.
 bpy.ops.mesh.primitive_cylinder_add(radius=0.18, depth=0.16, vertices=32, location=(-0.22, 0.05, 2.75))
 nozzle = bpy.context.object
 nozzle.hide_render = True
@@ -124,7 +117,6 @@ fs.use_initial_velocity = True
 fs.velocity_coord = (0.0, 0.0, -3.0)
 fs.subframes = 1
 fs.use_inflow = True
-# The pour runs until frame 140: a coat left to drain for longer thins out and tears open
 STOP = 140 + PREROLL
 fs.keyframe_insert("use_inflow", frame=1)
 fs.keyframe_insert("use_inflow", frame=STOP)
@@ -134,7 +126,6 @@ nozzle.keyframe_insert("location", frame=1)
 nozzle.location = (0.12, -0.05, 2.75)
 nozzle.keyframe_insert("location", frame=STOP)
 
-# Domain: 5 x 5 x 3.1 m box. Sides and top are open so spilled liquid leaves the frame.
 bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, 1.5))
 dom = bpy.context.object
 dom.name = "LiquidDomain"
@@ -149,8 +140,6 @@ ds.resolution_max = RES
 ds.simulation_method = "FLIP"
 ds.use_mesh = True
 ds.mesh_scale = 2
-# More particles per cell and larger particle and mesh radii keep the thin spill sheet in one
-# piece (no holes); extra smoothing rounds off ragged sheet edges
 ds.particle_number = 3
 ds.particle_radius = 1.25
 ds.mesh_particle_radius = 2.8
@@ -158,7 +147,7 @@ ds.mesh_smoothen_pos = 4
 ds.mesh_smoothen_neg = 2
 ds.mesh_concave_upper = 4.0
 ds.mesh_generator = "IMPROVED"
-ds.use_speed_vectors = True      # per-vertex velocities: Cycles motion blur on the fluid mesh
+ds.use_speed_vectors = True
 ds.use_adaptive_timesteps = True
 ds.timesteps_max = 6
 ds.surface_tension = 0.0
@@ -167,17 +156,12 @@ for side in ("front", "back", "left", "right", "top"):
 ds.use_collision_border_bottom = True
 ds.cache_directory = CACHE
 ds.cache_type = "ALL"
-# UNI, not OpenVDB: with OpenVDB data the mesh speed vectors are silently not saved, the mesh's
-# velocity attribute stays zero and Cycles draws no motion blur on the liquid
 ds.cache_data_format = "UNI"
 ds.cache_mesh_format = "BOBJECT"
 ds.cache_frame_start, ds.cache_frame_end = 1, (max(TEST) if TEST else F1)
-dom.location.z = 1.5 - 0.05  # bottom wall voxel layer lines up with the floor
+dom.location.z = 1.5 - 0.05
 bpy.ops.object.shade_smooth()
 
-# Lights: warm key, cyan rim, violet back, soft top fill for long highlights on the liquid.
-# Rim and back sit high, aim at the sphere and are light-linked to the liquid and the sphere,
-# so they only edge-light the liquid instead of painting colored pools on the floor.
 aim = bpy.data.objects.new("LightAim", None); sc.collection.objects.link(aim)
 aim.location = (0, 0, 0.7)
 def area(name, loc, rot, color, power, size, track=False):
@@ -198,7 +182,6 @@ for nm in ("Rim", "Back"):
     bpy.data.objects[nm].light_linking.receiver_collection = edge_rx
 area("Top", (0, 0, 5.5), (0, 0, 0), (1.0, 0.97, 0.93), 200, 6)
 
-# Camera: low three-quarter view, slow orbit and push-in, shallow depth of field
 cam_d = bpy.data.cameras.new("Cam"); cam_d.lens = 50
 cam_d.dof.use_dof = True; cam_d.dof.aperture_fstop = 2.8
 cam = bpy.data.objects.new("Cam", cam_d); sc.collection.objects.link(cam)
@@ -212,8 +195,6 @@ for f, loc in [(F0, (-4.3, -6.7, 1.7)), (F1, (-1.8, -7.1, 1.35))]:
 for f, loc in [(F0, (0, 0, 1.05)), (F1, (0, 0, 0.8))]:
     target.location = loc; target.keyframe_insert("location", frame=f)
 
-# Bake the fluid cache. A fresh process treats an old cache as unbaked and resets it,
-# so every run bakes before rendering.
 print("Baking fluid...")
 t0 = time.time()
 bpy.ops.object.select_all(action="DESELECT")

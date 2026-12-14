@@ -6,10 +6,10 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360, FL = 346;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '19px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, 30); g.globalAlpha = 1; };
-  /** Builds n rgb strings from dark to light for one hex color. @returns {string[]} */
+  /** @returns {string[]} */
   const shades = (hex, n, lo, hi) => {
     const v = parseInt(hex.slice(1), 16), r = v >> 16, gg = (v >> 8) & 255, b = v & 255, out = [];
     for (let i = 0; i < n; i++) { const f = lo + (hi - lo) * i / (n - 1); out.push('rgb(' + (r * f | 0) + ',' + (gg * f | 0) + ',' + (b * f | 0) + ')'); }
@@ -47,7 +47,6 @@
       let pc = 0, rc = 0, time = 0, aim = -Math.PI / 2, down = false, mx = 320, my = 120, hover = 0;
       let streamT = 0, autoT = 0.3, sweep = -1, flash = 0, rest = 0, kick = 0;
       const colOf = px => Math.max(0, Math.min(NC - 1, px / 4 | 0));
-      // Adds (s = 1) or removes (s = -1) one resting piece from the pile height map.
       const pile = (c, s) => {
         hm[c] = Math.max(0, Math.min(70, hm[c] + 0.8 * s));
         if (c > 0) hm[c - 1] = Math.max(0, Math.min(70, hm[c - 1] + 0.35 * s));
@@ -87,13 +86,11 @@
         const d = Math.min(dt, 0.05);
         time += d; hover -= d; flash = Math.max(0, flash - d * 5); kick = Math.max(0, kick - d * 4);
         const fl = L.p.flutter;
-        // Aim: follow the pointer, or sweep slowly and fire on a timer when idle.
         const target = hover > 0 ? aimAt(mx, my) : -Math.PI / 2 + Math.sin(time * 0.8) * 0.85;
         aim += (target - aim) * Math.min(1, d * (hover > 0 ? 18 : 3));
         if (down) { streamT += d; while (streamT > 0.08) { streamT -= 0.08; fire(Math.max(3, L.p.count / 6 | 0)); } }
         if (hover <= 0) { autoT -= d; if (autoT <= 0) { autoT = 1.6; fire(L.p.count | 0); } }
         if (rest > 1150 && sweep < 0) sweep = 0;
-        // Broom sweep: kicks resting pieces up and to the right, clears the pile height.
         let bx = -100;
         if (sweep >= 0) {
           sweep += d * 0.9; bx = sweep * 760 - 60;
@@ -127,7 +124,6 @@
             tx[b] = x[i]; ty[b] = y[i];
             for (let j = 1; j < T; j++) {
               const q = b + j;
-              // A landed ribbon falls over and lies flat on the pile.
               if (lay) { tx[q] += (tx[q - 1] + dir * SEG * 0.9 - tx[q]) * Math.min(1, d * 5); ty[q] += 240 * d; }
               else ty[q] += 30 * d;
               const ddx = tx[q] - tx[q - 1], ddy = ty[q] - ty[q - 1], len = Math.hypot(ddx, ddy);
@@ -138,7 +134,6 @@
           }
         }
 
-        // Draw.
         g.setTransform(1, 0, 0, 1, 0, 0);
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.fillStyle = C.navy; g.fillRect(0, FL, W, H - FL);
@@ -162,14 +157,12 @@
             g.beginPath(); g.moveTo(tx[b + j - 1], ty[b + j - 1]); g.lineTo(tx[b + j], ty[b + j]); g.stroke();
           }
         }
-        // Broom.
         if (sweep >= 0) {
           g.strokeStyle = C.amber; g.lineWidth = 4;
           g.beginPath(); g.moveTo(bx - 40, FL - 120); g.lineTo(bx, FL - 16); g.stroke();
           g.fillStyle = C.cream;
           g.beginPath(); g.moveTo(bx - 8, FL - 20); g.lineTo(bx + 10, FL - 20); g.lineTo(bx + 22, FL); g.lineTo(bx - 4, FL); g.closePath(); g.fill();
         }
-        // Cannon.
         const ca = Math.cos(aim), sa = Math.sin(aim), back0 = -kick * 6;
         g.setTransform(ca, sa, -sa, ca, CX + ca * back0, CY + sa * back0);
         g.fillStyle = C.coral; g.fillRect(0, -11, 40, 22);

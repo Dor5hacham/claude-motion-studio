@@ -6,13 +6,11 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. */
   const pos = (stage, e) => {
     const r = stage.getBoundingClientRect();
     return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height];
   };
 
-  // ---------- 1. Rewind the bouncing balls ----------
   EX.add({
     cat: 'play', id: 'time-rewind', title: 'Rewind the bouncing balls', aka: 'time scrubber, replay buffer, ring buffer, undo physics, kill cam, timeline scrub',
     tool: 'Canvas 2D + ring buffer of saved states', runs: 'CPU',
@@ -45,14 +43,12 @@
         }
         push();
       };
-      /** Index of stored frame k (0 is the oldest kept). */
       const slot = k => (head - count + k + MAXF * 2) % MAXF;
       const cap = () => Math.round(L.p.mem * HZ);
       function push() {
         buf.set(S, head * STRIDE); head = (head + 1) % MAXF; count = Math.min(count + 1, cap()); cursor = count - 1;
       }
       const load = k => { const o = slot(k) * STRIDE; for (let j = 0; j < STRIDE; j++) S[j] = buf[o + j]; };
-      /** Cuts the stored future after the cursor so the next step starts a new branch. */
       const branch = () => { load(cursor); head = (slot(cursor) + 1) % MAXF; count = cursor + 1; mode = 'live'; flash = 1; };
       const step = () => {
         const gr = L.p.grav, e = L.p.bounce;
@@ -109,7 +105,6 @@
           if (k === 4) acc = 0;
           if (idle > 6 && count > Math.min(2.5 * HZ, cap() - 1)) L.state.rewind();
         } else if (mode === 'auto') {
-          // reverse play at 3x real time, whatever the display refresh rate
           autoAcc += d * 3 * HZ;
           const back = Math.min(Math.floor(autoAcc), autoLeft, cursor);
           autoAcc -= back; cursor -= back; autoLeft -= back; load(cursor);
@@ -118,7 +113,6 @@
         const past = mode !== 'live';
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.strokeStyle = past ? C.violet : 'rgba(244,239,230,0.25)'; g.lineWidth = 2; g.strokeRect(X0, Y0, X1 - X0, Y1 - Y0);
-        // ghost trails from the stored frames before the shown one
         const tl = 14;
         g.lineCap = 'round';
         for (let i = 0; i < n; i++) {
@@ -146,7 +140,6 @@
           g.fillText(mode === 'auto' ? '<< rewind' : '|| scrubbing', X0 + 14, Y0 + 32);
         }
         if (flash > 0) { g.fillStyle = 'rgba(95,211,141,' + (flash * 0.25).toFixed(3) + ')'; g.fillRect(X0, Y0, X1 - X0, Y1 - Y0); }
-        // timeline
         const c = cap(), fx = X0 + (count - 1) / (c - 1) * (X1 - X0), px = X0 + cursor / (c - 1) * (X1 - X0);
         g.fillStyle = C.navy; g.fillRect(X0, TY - 6, X1 - X0, 12);
         g.fillStyle = 'rgba(43,196,230,0.45)'; g.fillRect(X0, TY - 6, fx - X0, 12);
@@ -160,7 +153,6 @@
     },
   });
 
-  // ---------- 2. Slow-motion bubble ----------
   EX.add({
     cat: 'play', id: 'time-bubble', title: 'Slow-motion bubble', aka: 'time bubble, local time scale, bullet time field, stasis field, chronosphere',
     tool: 'Canvas 2D + per-particle time scale', runs: 'CPU',
@@ -184,7 +176,6 @@
       for (let i = 0; i < clocks.length; i++) clocks[i] = rnd() * 6.28;
       const bullets = [0, 1, 2, 3].map(i => ({ x: rnd() * W, y: 60 + i * 70, v: (i % 2 ? -1 : 1) * (700 + rnd() * 300), age: 0 }));
       let bx = W / 2, by = H / 2, tx = W / 2, ty = H / 2, idle = 99, hold = false, freeze = 0, R = 100, s = 0.1;
-      /** Local time scale at (x, y): s inside the bubble, 1 outside, with a soft edge. */
       const rate = (x, y) => {
         const dx = x - bx, dy = y - by, d2 = dx * dx + dy * dy;
         if (d2 >= R * R) return 1;
@@ -205,9 +196,7 @@
         freeze += ((hold ? 1 : 0) - freeze) * (1 - Math.exp(-d * 8));
         R = L.p.size; s = L.p.slow * (1 - freeze);
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // bubble body under everything
         g.fillStyle = 'rgba(122,92,255,0.10)'; g.beginPath(); g.arc(bx, by, R, 0, 7); g.fill();
-        // clocks
         g.lineCap = 'round';
         for (let j = 0; j < CR; j++) for (let i = 0; i < CC; i++) {
           const cx = 32 + i * 64, cy = 48 + j * 80, k = j * CC + i, r = rate(cx, cy);
@@ -217,7 +206,6 @@
           g.strokeStyle = r < 0.9 ? C.amber : 'rgba(255,176,32,0.45)'; g.lineWidth = 2;
           g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.sin(clocks[k]) * 12, cy - Math.cos(clocks[k]) * 12); g.stroke();
         }
-        // rain
         const nr = Math.round(L.p.rain);
         g.strokeStyle = 'rgba(43,196,230,0.55)'; g.lineWidth = 1.5; g.beginPath();
         for (let i = 0; i < nr; i++) {
@@ -235,7 +223,6 @@
           g.moveTo(rx[i], ry[i]); g.lineTo(rx[i] - 50 * r * 0.028, ry[i] - len);
         }
         g.stroke();
-        // splashes
         g.fillStyle = C.cyan;
         for (let i = 0; i < MAXS; i++) {
           if (sl[i] <= 0) continue;
@@ -245,7 +232,6 @@
           g.fillRect(sx[i] - 1, sy[i] - 1, 2, 2);
         }
         g.fillStyle = 'rgba(244,239,230,0.12)'; g.fillRect(0, GROUND, W, H - GROUND);
-        // bullets with wakes
         for (const b of bullets) {
           const r = rate(b.x, b.y), v = b.v * r;
           b.x += v * d; b.age += d * r;
@@ -263,7 +249,6 @@
           g.fillStyle = gr; g.fillRect(Math.min(b.x, b.x - dir * tail), b.y - 1.5, tail, 3);
           g.fillStyle = C.amber; g.beginPath(); g.ellipse(b.x, b.y, 7, 3.5, 0, 0, 7); g.fill();
         }
-        // bubble rim and readout
         g.strokeStyle = freeze > 0.5 ? C.coral : C.cyan; g.lineWidth = 2; g.globalAlpha = 0.85;
         g.beginPath(); g.arc(bx, by, R, 0, 7); g.stroke();
         g.globalAlpha = 0.35; g.beginPath(); g.arc(bx, by, R * 0.7, 0, 7); g.stroke(); g.globalAlpha = 1;

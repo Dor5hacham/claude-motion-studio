@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360, GY = 300;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '18px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 14); g.globalAlpha = 1; };
 
@@ -55,7 +55,6 @@
       return (t, dt) => {
         const d = Math.min(dt, 0.05); time += d;
         const s = L.p.size, LEN = L.p.leash, SP = L.p.speed, cur = L.p.curious;
-        // hand: follows the drag, or an idle owner who strolls behind the dog
         if (time - lastIn > 2.5) {
           tx = Math.max(40, Math.min(600, dogX - face * LEN * 0.45)); ty = Math.max(140, GY - 40 * s - LEN * 0.8) + Math.sin(time * 4.4) * 5;
           hx += (tx - hx) * Math.min(1, d * 1.2); hy += (ty - hy) * Math.min(1, d * 3);
@@ -63,14 +62,12 @@
         } else { hx += (tx - hx) * Math.min(1, d * 14); hy += (ty - hy) * Math.min(1, d * 14); autoT = 5; }
         hx = Math.max(10, Math.min(630, hx)); hy = Math.max(16, lastCol - LEN * 0.97, Math.min(GY - 20, hy));
 
-        // ball
         if (bs === 1) {
           bvy += 900 * d; bx += bvx * d; by += bvy * d;
           if (by > GY - 7) { by = GY - 7; bvy = Math.abs(bvy) > 60 ? -bvy * 0.5 : 0; bvx *= Math.pow(0.25, d); }
           if (bx < 8) { bx = 8; bvx = Math.abs(bvx) * 0.6; } else if (bx > 632) { bx = 632; bvx = -Math.abs(bvx) * 0.6; }
         }
 
-        // dog brain
         const head = 32 * s, prevX = dogX;
         let goal = dogX, run = 1;
         if (state === 0) {
@@ -101,13 +98,11 @@
         happy = Math.max(0, happy - d);
         jvy += 900 * d; jy += jvy * d; if (jy > 0) { jy = 0; jvy = 0; }
 
-        // body pose in local coordinates (x points forward)
         const bodyY = GY - 30 * s;
         let hLX = 26 * s + sniff * 9 * s + strain * 5 * s + Math.sin(time * 31) * 1.3 * sniff;
         let hLY = (bodyY - 15 * s) * (1 - sniff) + (GY - 9 * s) * sniff + strain * 3 * s;
         const shX = 15 * s;
         let colX = shX + (hLX - shX) * 0.45;
-        // leash constraint: the collar cannot leave a circle of the leash length around the hand
         const shY0 = bodyY - 4 * s + jy, colY0 = shY0 + (hLY + jy - shY0) * 0.45;
         const vy0 = colY0 - hy, allow = Math.abs(vy0) >= LEN ? 0 : Math.sqrt(LEN * LEN - vy0 * vy0);
         const ex = dogX + face * colX - hx;
@@ -128,7 +123,6 @@
         const colY = shY + (hLY - shY) * 0.45;
         const cX = dogX + face * colX, cY = colY; lastCol = colY;
 
-        // rope (pull-only Verlet constraints)
         const rest = LEN / (NR - 1);
         for (let i = 1; i < NR - 1; i++) {
           const ux = (rx[i] - rox[i]) * 0.985, uy = (ry[i] - roy[i]) * 0.985;
@@ -147,7 +141,6 @@
           for (let i = 1; i < NR - 1; i++) if (ry[i] > GY - 2) ry[i] = GY - 2;
         }
 
-        // scene
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.globalAlpha = 0.14; g.fillStyle = C.cream; g.beginPath(); g.arc(560, 60, 26, 0, 6.283); g.fill();
         g.globalAlpha = 0.5; g.fillStyle = C.navy; g.beginPath(); g.moveTo(0, GY);
@@ -157,7 +150,6 @@
         g.globalAlpha = 0.18; g.strokeStyle = C.cream; g.lineWidth = 2; g.beginPath(); g.moveTo(0, GY); g.lineTo(W, GY);
         for (let x = 40; x < W; x += 90) { g.moveTo(x, GY); g.lineTo(x - 14, H); }
         g.stroke(); g.globalAlpha = 1;
-        // points of interest
         g.fillStyle = C.cream; g.globalAlpha = 0.3; g.fillRect(POI[0] - 6, GY - 70, 12, 70); g.globalAlpha = 1; g.fillStyle = C.green;
         blob(POI[0], GY - 92, 34); blob(POI[0] - 26, GY - 70, 22); blob(POI[0] + 26, GY - 72, 22);
         g.globalAlpha = 1; blob(POI[1] - 12, GY - 12, 15); blob(POI[1] + 10, GY - 14, 17); blob(POI[1], GY - 24, 14);
@@ -171,7 +163,6 @@
         g.globalAlpha = 0.12; g.fillStyle = C.amber; g.beginPath(); g.arc(POI[4], GY - 120, 54, 0, 6.283); g.fill();
         g.globalAlpha = 0.45; g.fillStyle = C.cream; g.fillRect(POI[4] - 3, GY - 116, 6, 116);
         g.globalAlpha = 1; g.fillStyle = C.amber; g.beginPath(); g.arc(POI[4], GY - 120, 9, 0, 6.283); g.fill();
-        // smell wisps while sniffing
         if (sniff > 0.2) {
           const nx = dogX + face * (hLX + 16 * s);
           g.strokeStyle = C.cyan; g.lineWidth = 2;
@@ -185,7 +176,6 @@
           g.fillText('sniff sniff', nx, GY - 70 - 30 * s); g.globalAlpha = 1;
         }
 
-        // dog
         g.save(); g.translate(dogX, 0); g.scale(face, 1);
         g.lineCap = 'round'; g.lineJoin = 'round';
         const leg = (hip, ph, far, back) => {
@@ -194,7 +184,6 @@
           g.beginPath(); g.moveTo(hip, hipY); g.lineTo((hip + fx) / 2 + (back ? -3 : 1.5) * s, (hipY + fy) / 2); g.lineTo(fx, fy); g.stroke();
         };
         leg(-15 * s, phase, true, true); leg(15 * s, phase + Math.PI, true, false);
-        // tail
         const wr = happy > 0 || state >= 2 ? 24 : state === 1 ? 14 : 9, wa = happy > 0 ? 0.75 : 0.45;
         const tw = 0.7 + Math.sin(time * wr) * wa, tbx = -22 * s, tby = by0 - 5 * s;
         g.globalAlpha = 1; g.strokeStyle = C.amber; g.lineWidth = 4.5 * s; g.beginPath(); g.moveTo(tbx, tby);
@@ -218,16 +207,13 @@
         if (bs === 2) { g.fillStyle = C.green; g.beginPath(); g.arc(hLX + 15 * s, hLY + 6 * s, 6, 0, 6.283); g.fill(); }
         g.restore();
 
-        // ball
         if (bs === 1) {
           g.fillStyle = C.green; g.beginPath(); g.arc(bx, by, 7, 0, 6.283); g.fill();
           g.strokeStyle = C.cream; g.globalAlpha = 0.7; g.lineWidth = 1.5; g.beginPath(); g.arc(bx, by, 4.5, bx * 0.1, bx * 0.1 + 2.5); g.stroke(); g.globalAlpha = 1;
         }
-        // leash
         const taut = Math.hypot(cX - hx, cY - hy) / LEN;
         g.strokeStyle = taut > 0.96 ? C.coral : C.cyan; g.lineWidth = taut > 0.96 ? 3.2 : 2.4; g.lineCap = 'round';
         g.beginPath(); g.moveTo(rx[0], ry[0]); for (let i = 1; i < NR; i++) g.lineTo(rx[i], ry[i]); g.stroke();
-        // hand and sleeve
         g.strokeStyle = C.violet; g.lineWidth = 18; g.beginPath(); g.moveTo(hx + 60, hy - 160); g.lineTo(hx + 8, hy - 12); g.stroke();
         g.fillStyle = C.cream; g.beginPath(); g.arc(hx, hy, 10, 0, 6.283); g.fill();
         g.strokeStyle = C.amber; g.lineWidth = 3; g.beginPath(); g.arc(hx, hy + 2, 7, 0.3, 2.8); g.stroke();

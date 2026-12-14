@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360, TAU = Math.PI * 2;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '19px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 8); g.globalAlpha = 1; };
 
@@ -97,7 +97,6 @@
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.fillStyle = C.navy; g.fillRect(0, GY, W, H - GY);
         g.strokeStyle = C.green; g.globalAlpha = 0.5; g.lineWidth = 2; g.beginPath(); g.moveTo(0, GY); g.lineTo(W, GY); g.stroke(); g.globalAlpha = 1;
-        // flowers
         g.lineCap = 'round';
         for (const f of fl) {
           const gr = grow(f), hx = headX(f), hy = GY + (f.y - GY) * gr, bend = Math.sin(f.sway) * 16;
@@ -107,20 +106,17 @@
           for (let p = 0; p < 6; p++) { const pa = p * TAU / 6 + f.sway; g.beginPath(); g.arc(hx + Math.cos(pa) * 9 * gr, hy + Math.sin(pa) * 9 * gr, 6.5 * gr, 0, TAU); g.fill(); }
           g.fillStyle = C.amber; g.beginPath(); g.arc(hx, hy, 5.5 * gr, 0, TAU); g.fill();
         }
-        // hive
         g.strokeStyle = C.cream; g.globalAlpha = 0.35; g.lineWidth = 4; g.beginPath(); g.moveTo(W, 26); g.quadraticCurveTo(HX + 30, 30, HX, HY - 30); g.stroke(); g.globalAlpha = 1;
         const hs = 1 + pulse * 0.08, widths = [20, 29, 34, 31, 22];
         g.fillStyle = C.amber; g.strokeStyle = C.bg; g.lineWidth = 2;
         for (let b = 0; b < 5; b++) { g.beginPath(); g.ellipse(HX, HY - 24 + b * 12, widths[b] * hs, 8 * hs, 0, 0, TAU); g.fill(); g.stroke(); }
         g.fillStyle = C.bg; g.beginPath(); g.arc(HX, EY, 6.5, 0, TAU); g.fill();
-        // trails
         g.fillStyle = C.amber;
         for (let i = 0; i < n; i++) for (let s = 1; s < TL; s++) {
           const o = (i * TL + (th + s) % TL) * 2; if (tr[o] < -900) continue;
           g.globalAlpha = 0.06 + 0.3 * s / TL; g.fillRect(tr[o] - 1, tr[o + 1] - 1, 2, 2);
         }
         g.globalAlpha = 1;
-        // bees
         for (let i = 0; i < n; i++) {
           if (st[i] === 3) continue;
           const dir = vx[i] < 0 ? -1 : 1, flap = Math.abs(Math.sin(time * 38 + ph[i]));

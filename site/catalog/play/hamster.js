@@ -6,27 +6,21 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const wrap = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
-  /** Draws a round hamster at the origin, facing +x, feet on +y. */
   const drawHamster = (g, HR, gait, time, run, look) => {
     const b = Math.sin(gait * 2) * (run ? 2 : 0);
-    // feet
     g.fillStyle = C.coral;
     for (let k = 0; k < 2; k++) {
       const ph = gait + k * Math.PI, fx = (k ? -8 : 8) + (run ? Math.cos(ph) * 7 : 0), fy = HR - 3 + (run ? Math.min(0, Math.sin(ph)) * 4 : 0);
       g.beginPath(); g.ellipse(fx, fy, 5, 3, 0, 0, Math.PI * 2); g.fill();
     }
-    // tail
     g.beginPath(); g.arc(-HR + 1, 2 + b, 4, 0, Math.PI * 2); g.fillStyle = C.cream; g.fill();
-    // body
     g.beginPath(); g.ellipse(0, b, HR + 3, HR - 1, 0, 0, Math.PI * 2); g.fillStyle = C.amber; g.fill();
     g.beginPath(); g.ellipse(4, 5 + b, HR - 6, HR - 9, 0, 0, Math.PI * 2); g.fillStyle = C.cream; g.fill();
-    // ear
     g.beginPath(); g.arc(4, -HR + 3 + b, 6, 0, Math.PI * 2); g.fillStyle = C.amber; g.fill();
     g.beginPath(); g.arc(4, -HR + 3 + b, 3, 0, Math.PI * 2); g.fillStyle = C.coral; g.fill();
-    // eye
     g.fillStyle = C.bg;
     if (look === 'dizzy') {
       g.strokeStyle = C.bg; g.lineWidth = 1.6; g.beginPath();
@@ -34,7 +28,6 @@
       g.stroke();
     } else if (look === 'rest') { g.fillRect(10, -5 + b, 6, 1.8); }
     else { g.beginPath(); g.arc(13, -5 + b, 2.6, 0, Math.PI * 2); g.fill(); }
-    // nose and cheek
     g.beginPath(); g.arc(HR + 2, 0 + b, 2.6, 0, Math.PI * 2); g.fillStyle = C.coral; g.fill();
     g.globalAlpha = 0.35; g.beginPath(); g.arc(12, 4 + b, 4, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
   };
@@ -90,7 +83,6 @@
         const steps = 4, h = d / steps;
         for (let s = 0; s < steps; s++) {
           if (mode === 'run') {
-            // legs push the hamster forward along the rim, its weight turns the wheel back
             const steep = Math.max(0, phi - 0.9);
             sRel = sMax * Math.max(0, 1 - steep * 2.5);
             om += (-KH * Math.sin(phi) - fr * om) * h;
@@ -100,7 +92,6 @@
             if (phi > 1.45 || phi < -1.2 || om < -(sMax / R) * 1.9) sit(0.6);
             else if (runT <= 0) sit(1.4 + Math.random());
           } else if (mode === 'sit') {
-            // gripping the rim: hamster and wheel turn as one pendulum
             om += (-KH * Math.sin(phi) - fr * om) * h;
             phi = wrap(phi + om * h);
             if (Math.abs(phi - lastPhi) > Math.PI) loops++;
@@ -142,19 +133,16 @@
         const rpm = Math.abs(om) * 60 / (2 * Math.PI);
         best = Math.max(best, rpm);
 
-        // scene
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.fillStyle = C.navy; g.fillRect(0, 330, W, 30);
         g.strokeStyle = C.violet; g.lineWidth = 10; g.lineCap = 'round';
         g.beginPath(); g.moveTo(CX - 70, 330); g.lineTo(CX, CY); g.lineTo(CX + 70, 330); g.stroke();
-        // motion blur sweep on the rim
         const blur = Math.min(1, Math.abs(om) / 10);
         if (blur > 0.05) {
           g.globalAlpha = blur * 0.35; g.strokeStyle = C.cyan; g.lineWidth = 2;
           for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(CX, CY, R - 30 - k * 26, 0, Math.PI * 2); g.stroke(); }
           g.globalAlpha = 1;
         }
-        // spokes
         g.strokeStyle = C.cyan; g.lineWidth = 3;
         for (let k = 0; k < 8; k++) {
           const a = th + k * Math.PI / 4;
@@ -162,7 +150,6 @@
           g.beginPath(); g.moveTo(CX, CY); g.lineTo(CX + Math.sin(a) * (R - 4), CY + Math.cos(a) * (R - 4)); g.stroke();
         }
         g.globalAlpha = 1;
-        // rim and rungs
         g.strokeStyle = C.cream; g.lineWidth = 7;
         g.beginPath(); g.arc(CX, CY, R, 0, Math.PI * 2); g.stroke();
         g.lineWidth = 2; g.strokeStyle = C.cream; g.globalAlpha = 0.55;
@@ -176,7 +163,6 @@
         g.beginPath(); g.arc(CX, CY, 11, 0, Math.PI * 2); g.fillStyle = C.coral; g.fill();
         g.beginPath(); g.arc(CX, CY, 4, 0, Math.PI * 2); g.fillStyle = C.bg; g.fill();
 
-        // hamster
         g.save();
         if (mode === 'fly') { g.translate(hx, hy); g.rotate(rot); }
         else { g.translate(CX + Math.sin(phi) * RH, CY + Math.cos(phi) * RH); g.rotate(-phi); }
@@ -194,7 +180,6 @@
         }
         g.restore();
         if (mode === 'run' && sRel > 0) {
-          // dust puffs behind the feet
           g.fillStyle = C.cream; g.globalAlpha = 0.25;
           for (let k = 0; k < 3; k++) {
             const u = (time * 3 + k / 3) % 1, a = phi - 0.12 - u * 0.25;
@@ -203,7 +188,6 @@
           g.globalAlpha = 1;
         }
 
-        // readout and hint
         g.fillStyle = C.cream; g.font = '600 20px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
         g.fillText(Math.round(rpm) + ' rpm', 16, 32);
         g.globalAlpha = 0.6; g.font = '16px system-ui, sans-serif';

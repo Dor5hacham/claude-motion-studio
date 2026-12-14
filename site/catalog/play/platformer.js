@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '17px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 12); g.globalAlpha = 1; };
 
@@ -81,7 +81,6 @@
       return (t, dt) => {
         const d = Math.min(dt, 0.05);
         time += d;
-        // autopilot after 2.5 s of no input
         if (time - userT > 2.5) {
           if (aiHold > 0) { aiHold -= d; if (aiHold <= 0) release(); }
           else if (grounded || time - lastGround < 0.4) {
@@ -113,13 +112,11 @@
           }
         }
         drop(); gen();
-        // squash spring
         svx += (-(sqx - 1) * 260 - svx * 14) * d; svy += (-(sqy - 1) * 260 - svy * 14) * d;
         sqx += svx * d; sqy += svy * d;
         const sxv = grounded ? sqx : sqx * (1 - Math.min(0.2, Math.abs(vy) / 4000)), syv = grounded ? sqy : sqy * (1 + Math.min(0.25, Math.abs(vy) / 3000));
 
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // ground
         const ox = wx - PX;
         for (let i = 0; i < ns; i++) {
           const a = sx0[i] - ox, b = sx1[i] - ox;
@@ -127,7 +124,6 @@
           g.fillStyle = C.navy; g.fillRect(a, GY + PH / 2, b - a, H - GY);
           g.fillStyle = C.green; g.fillRect(a, GY + PH / 2, b - a, 5);
         }
-        // trail
         for (let k = 0; k < tn; k++) {
           const i = (th - k + NT) % NT, sx = tx[i] - ox;
           if (sx < -4) continue;
@@ -136,24 +132,20 @@
           g.fillRect(sx - 1.5, ty[i] - 1.5, 3, 3);
         }
         g.globalAlpha = 1;
-        // full jump preview
         if (dead <= 0) {
           let qx = PX, qy = y, qv = grounded ? -v0() : vy;
           g.strokeStyle = C.cream; g.globalAlpha = 0.35; g.setLineDash([4, 5]); g.lineWidth = 1.5; g.beginPath(); g.moveTo(qx, qy);
           for (let s = 0; s < 60; s++) { qv += L.p.grav * (1 / 60) * (qv > 0 ? 1.15 : 1); qx += RUN / 60; qy += qv / 60; g.lineTo(qx, qy); if (qy > GY + 10) break; }
           g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
         }
-        // coyote window bar
         if (!grounded && dead <= 0 && vy >= 0 && L.p.coyote > 0) {
           const left = 1 - (time - lastGround) / (L.p.coyote / 1000);
           if (left > 0) { g.fillStyle = C.coral; g.fillRect(PX - 18, y - 36, 36 * left, 4); }
         }
-        // buffer ring
         if (!grounded && L.p.buffer > 0 && time - pressT < L.p.buffer / 1000) {
           const left = 1 - (time - pressT) / (L.p.buffer / 1000);
           g.strokeStyle = C.violet; g.lineWidth = 2; g.beginPath(); g.arc(PX, y + PH / 2, 6 + 14 * left, 0, Math.PI * 2); g.stroke();
         }
-        // blob
         if (dead <= 0 || ((dead * 12) | 0) % 2) {
           const w = PW * sxv, h = PH * syv;
           g.fillStyle = dead > 0 ? C.coral : C.cream;
@@ -161,7 +153,6 @@
           g.fillStyle = C.bg; g.beginPath(); g.arc(PX + w * 0.2, y + PH / 2 - h * 0.65, 2.6, 0, Math.PI * 2); g.fill();
           g.fillStyle = C.coral; g.fillRect(PX - w / 2 - 6, y + PH / 2 - h * 0.6, 7, 3);
         }
-        // popups
         g.font = '15px system-ui, sans-serif'; g.textAlign = 'center';
         for (let k = 0; k < NP; k++) {
           if (pt[k] <= 0) continue;
@@ -169,7 +160,6 @@
           g.globalAlpha = Math.max(0, pt[k]); g.fillStyle = ptxt[k] === 'bonk' ? C.coral : C.violet; g.fillText(ptxt[k], pxp[k], pyp[k]);
         }
         g.globalAlpha = 1;
-        // HUD
         g.font = '14px system-ui, sans-serif'; g.textAlign = 'left'; g.fillStyle = C.cream; g.globalAlpha = 0.75;
         g.fillText('jumps ' + jumps + '   falls ' + deaths + '   variable jump ' + (L.varJump ? 'on' : 'off') + (time - userT > 2.5 ? '   autopilot' : ''), 14, 24);
         g.globalAlpha = 1;

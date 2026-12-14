@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '19px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 14); g.globalAlpha = 1; };
 
@@ -61,7 +61,6 @@
         over = true;
         const dx = x - lx, dy = y - ly, sp = Math.hypot(dx, dy);
         if (sp > 6 && lx > -900) {
-          // a moving hand sheds vortices on both sides of its path, spinning opposite ways
           const nx = -dy / sp, ny = dx / sp, s = Math.min(sp, 40) * 45;
           vortex(x + nx * 18, y + ny * 18, s); vortex(x - nx * 18, y - ny * 18, -s);
           lx = x; ly = y;
@@ -79,7 +78,6 @@
         const n = L.p.motes | 0, heat = L.p.heat, hw = L.p.width;
         const a = L.p.angle * Math.PI / 180, Dx = Math.cos(a), Dy = Math.sin(a), Nx = -Dy, Ny = Dx;
         const P0x = 95, P0y = 60;
-        // a lazy breeze stirs the air by itself so the room never looks still
         auto -= d;
         if (auto <= 0) {
           auto = 1.4 + rnd() * 1.6;
@@ -107,7 +105,6 @@
           if (x < -4) x += W + 8; else if (x > W + 4) x -= W + 8;
           if (y < -4) y += FL + 8; else if (y > FL + 4) y -= FL + 8;
           px[i] = x; py[i] = y; vx[i] = ux; vy[i] = uy;
-          // brightness from the distance to the shaft axis, with a mullion shadow down the middle
           const rx = x - P0x, ry = y - P0y, along = rx * Dx + ry * Dy, perp = rx * Nx + ry * Ny, ap = perp < 0 ? -perp : perp;
           let b = along < 0 ? 0 : (hw - ap) * ins;
           if (b > 1) b = 1;
@@ -117,7 +114,6 @@
 
         g.globalCompositeOperation = 'source-over';
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // floor line and the pool of light where the shaft lands
         g.fillStyle = C.navy; g.globalAlpha = 0.55; g.fillRect(0, FL, W, H - FL); g.globalAlpha = 1;
         const L1 = 900;
         g.globalCompositeOperation = 'lighter';
@@ -137,7 +133,6 @@
         g.moveTo(P0x - Nx * hw, P0y - Ny * hw); g.lineTo(P0x - Nx * 1.5, P0y - Ny * 1.5);
         g.lineTo(P0x - Nx * 1.5 + Dx * L1, P0y - Ny * 1.5 + Dy * L1); g.lineTo(P0x - Nx * hw + Dx * L1, P0y - Ny * hw + Dy * L1); g.closePath(); g.fill();
         g.restore();
-        // motes: dim ones everywhere, bright ones only in the light
         for (let l = 0; l < 4; l++) {
           g.fillStyle = cols[l];
           g.beginPath();
@@ -149,15 +144,12 @@
           g.fill();
         }
         g.globalCompositeOperation = 'source-over';
-        // the window frame the light pours through
         g.save(); g.translate(P0x, P0y); g.rotate(a + Math.PI / 2);
         g.fillStyle = C.cream; g.globalAlpha = 0.9; g.fillRect(-hw, -4, hw * 2, 8);
         g.fillStyle = C.navy; g.globalAlpha = 1; g.fillRect(-3, -6, 6, 12); g.fillRect(-hw - 5, -6, 5, 12); g.fillRect(hw, -6, 5, 12);
         g.restore();
-        // puff ring
         const pa = time - puffT;
         if (pa < 0.6) { g.strokeStyle = C.cream; g.globalAlpha = 0.4 * (1 - pa / 0.6); g.lineWidth = 2; g.beginPath(); g.arc(pfx, pfy, 10 + pa * 160, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1; }
-        // the hand: an open palm outline that follows the pointer
         if (over) {
           g.strokeStyle = C.cream; g.globalAlpha = down ? 0.55 : 0.3; g.lineWidth = 2; g.lineCap = 'round';
           g.beginPath(); g.arc(mx, my + 6, 11, 0, Math.PI * 2); g.stroke();

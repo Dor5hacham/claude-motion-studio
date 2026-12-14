@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '19px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 12); g.globalAlpha = 1; };
   /** @param {string} h @returns {number[]} */
@@ -33,7 +33,6 @@
       const BROWN = lerpA(CA, CB, 0.5), BURNT = lerpA(CA, CB, 0.86);
       const toastCol = b => b < 0.4 ? mixc(CR, CA, b / 0.4) : b < 0.75 ? mixc(CA, BROWN, (b - 0.4) / 0.35) : mixc(BROWN, BURNT, Math.min(1, (b - 0.75) / 0.25));
       const crustCol = b => toastCol(Math.min(1, b * 0.8 + 0.35));
-      // two slices: st 0 in slot, 1 flying, 2 landed, 3 dropping into the slot
       const T = [0, 1].map(i => ({ i, slot: i ? 38 : -38, st: 0, b: 0, x: 0, y: 0, x0: 0, y0: 0, vx: 0, vy: 0, ft: 0, fT: 1, om: 0, pom: 0, tx: 0, ty: 0 }));
       /** @type {{x:number,y:number,b:number,sq:number,sqv:number}[]} */
       const stack = [];
@@ -98,7 +97,6 @@
       stage.addEventListener('pointercancel', up);
       stage.addEventListener('pointerleave', () => { hov = false; });
 
-      // slice of bread centred on 0,0, about 64 x 76
       const slice = (b, back) => {
         g.beginPath();
         g.moveTo(-28, 37); g.lineTo(-28, -16);
@@ -118,7 +116,6 @@
       };
       const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
 
-      // flying toast with squash and stretch along the velocity; rising toast is drawn behind the toaster so it leaves through the slot
       const drawFly = rising => {
         for (const s of T) {
           if (s.st !== 1) continue;
@@ -137,7 +134,6 @@
         const d = Math.min(dt, 0.05);
         time += d; pt += d;
         const P = L.p;
-        // phases
         if (ph === 'idle') {
           if (!grab) { idleT += d; if (idleT > 2.2) press(); }
         } else if (ph === 'press') {
@@ -180,7 +176,6 @@
           if (ok === 2) { ph = 'idle'; idleT = 0; }
         }
         if (ph !== 'heat') prog = Math.max(0, prog - d * 2);
-        // springs
         if (ph !== 'press' && ph !== 'heat' && !grab) { lvV += (-lv * 320 - lvV * 11) * d; lv += lvV * d; }
         const tsT = ph === 'heat' ? -0.07 * prog : 0;
         tsV += ((tsT - ts) * 280 - tsV * 9) * d; ts += tsV * d;
@@ -189,12 +184,10 @@
         coil += ((ph === 'heat' ? 1 : 0) - coil) * Math.min(1, d * (ph === 'heat' ? 3 : 1.5));
         shake = ph === 'heat' ? 0.4 + 4.2 * prog * prog : 0;
 
-        // background and counter
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.fillStyle = C.navy; g.fillRect(0, 318, W, 42);
         g.fillStyle = C.cream; g.globalAlpha = 0.12; g.fillRect(0, 318, W, 2); g.globalAlpha = 1;
 
-        // plate
         const py = PY + 4 + pw * 3;
         g.fillStyle = C.cream; g.beginPath(); g.ellipse(PX, py, 96 * (1 + pw * 0.03), 13, 0, 0, Math.PI * 2); g.fill();
         g.strokeStyle = C.cyan; g.lineWidth = 2.5; g.beginPath(); g.ellipse(PX, py - 1, 80, 8, 0, 0, Math.PI * 2); g.stroke();
@@ -202,10 +195,8 @@
           g.save(); g.translate(s.x, s.y + pw * 3 + 6); g.scale(1 + s.sq * 0.06, 1 - s.sq * 0.08); g.translate(0, -6); g.scale(1.05, 0.2); slice(s.b, false); g.restore();
         }
 
-        // rising toast, drawn behind the toaster body
         drawFly(true);
 
-        // toaster
         const sx = Math.sin(time * 53) * shake, sr = Math.sin(time * 37) * shake * 0.005;
         g.save();
         g.translate(TX + sx, TY); g.rotate(sr); g.scale(1 - ts * 0.6, 1 + ts);
@@ -214,16 +205,13 @@
           if (s.st === 0) { g.save(); g.translate(s.slot, -142 + 40 * lc); slice(s.b, false); g.restore(); }
           else if (s.st === 3) { g.save(); g.translate(s.slot, s.y - TY); slice(0, false); g.restore(); }
         }
-        // body
         rr(-110, -132, 220, 132, [36, 36, 14, 14]); g.fillStyle = C.coral; g.fill();
         g.fillStyle = C.cream; g.globalAlpha = 0.18; rr(-96, -120, 18, 104, 9); g.fill(); g.globalAlpha = 1;
         g.fillStyle = C.cream; g.fillRect(-110, -64, 220, 14);
         g.fillStyle = C.bg; g.globalAlpha = 0.25; g.fillRect(-110, -52, 220, 2); g.globalAlpha = 1;
-        // vents glow with the coils
         const ventC = coil < 0.5 ? mixc(CN, CO, coil * 2) : mixc(CO, CA, (coil - 0.5) * 2);
         g.strokeStyle = ventC; g.lineCap = 'round'; g.lineWidth = 6;
         g.beginPath(); for (let k = 0; k < 3; k++) { g.moveTo(-56, -108 + k * 14); g.lineTo(56, -108 + k * 14); } g.stroke();
-        // slot lips
         g.strokeStyle = C.navy; g.lineWidth = 6;
         g.beginPath(); g.moveTo(-74, -131); g.lineTo(-2, -131); g.moveTo(2, -131); g.lineTo(74, -131); g.stroke();
         if (coil > 0.02) {
@@ -231,7 +219,6 @@
           g.beginPath(); g.moveTo(-70, -131); g.lineTo(-6, -131); g.moveTo(6, -131); g.lineTo(70, -131); g.stroke();
           g.globalAlpha = 1;
         }
-        // timer dial
         g.fillStyle = C.cream; g.beginPath(); g.arc(-58, -26, 17, 0, Math.PI * 2); g.fill();
         g.strokeStyle = C.navy; g.lineWidth = 1.5; g.beginPath();
         for (let k = 0; k < 9; k++) { const a = -2.4 + k * 0.6; g.moveTo(-58 + Math.sin(a) * 12, -26 - Math.cos(a) * 12); g.lineTo(-58 + Math.sin(a) * 15, -26 - Math.cos(a) * 15); }
@@ -239,21 +226,17 @@
         const rem = ph === 'heat' ? (1 - prog) * P.time / 6 : ph === 'press' ? Math.min(1, pt / 0.24) * P.time / 6 : 0;
         const na = -2.4 + 4.8 * rem;
         g.strokeStyle = C.coral; g.lineWidth = 3; g.beginPath(); g.moveTo(-58, -26); g.lineTo(-58 + Math.sin(na) * 13, -26 - Math.cos(na) * 13); g.stroke();
-        // darkness knob
         for (let k = 0; k < 5; k++) { const a = -2.2 + k * 1.1; g.fillStyle = toastCol(k / 4); g.beginPath(); g.arc(58 + Math.sin(a) * 19, -26 - Math.cos(a) * 19, 2.6, 0, Math.PI * 2); g.fill(); }
         g.fillStyle = C.amber; g.beginPath(); g.arc(58, -26, 13, 0, Math.PI * 2); g.fill();
         const da = -2.2 + 4.4 * P.darkness;
         g.strokeStyle = C.bg; g.lineWidth = 3; g.beginPath(); g.moveTo(58, -26); g.lineTo(58 + Math.sin(da) * 11, -26 - Math.cos(da) * 11); g.stroke();
-        // feet
         g.fillStyle = C.navy; g.fillRect(-86, -1, 26, 7); g.fillRect(60, -1, 26, 7);
-        // lever
         g.fillStyle = C.navy; rr(110, -116, 8, 98, 4); g.fill();
         const ly = -112 + 82 * Math.max(-0.25, Math.min(1, lv));
         g.fillStyle = hov || grab ? C.amber : C.cream; rr(106, ly - 8, 46, 16, 7); g.fill();
         if (ph === 'idle' && !grab) {
           g.strokeStyle = C.amber; g.globalAlpha = 0.35 + 0.3 * Math.sin(time * 5); g.lineWidth = 2; rr(102, ly - 12, 54, 24, 10); g.stroke(); g.globalAlpha = 1;
         }
-        // coil glow
         if (coil > 0.02) {
           g.globalCompositeOperation = 'lighter';
           const gr = g.createRadialGradient(0, -132, 10, 0, -132, 150);
@@ -263,10 +246,8 @@
         }
         g.restore();
 
-        // falling toast, drawn in front of the toaster
         drawFly(false);
 
-        // particles: crumbs fall, smoke rises
         for (let i = 0; i < NP; i++) {
           if (ql[i] <= 0) continue;
           if (qk[i] === 0) {
@@ -280,7 +261,6 @@
         }
         g.globalAlpha = 1;
 
-        // tick and tock text from the timer
         g.font = '600 15px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
         for (let k = 0; k < ticks.length; k++) {
           if (ticks[k] > 1) continue;
@@ -289,7 +269,6 @@
           g.fillText(k % 2 ? 'tock' : 'tick', TX - 142 - (k % 2) * 20, TY - 40 - ticks[k] * 50);
         }
         g.globalAlpha = 1;
-        // ding with an elastic pop
         if (ding < 1.4) {
           ding += d;
           const s = 1 - Math.exp(-7 * ding) * Math.cos(16 * ding);

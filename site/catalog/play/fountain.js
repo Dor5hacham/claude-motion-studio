@@ -45,10 +45,9 @@
       layout();
       L.show = () => { show = 0; drag = -1; };
       L.resetAim = () => { show = -1; layout(); };
-      /** Maps a pointer event to stage pixels. @returns {number[]} */
+      /** @returns {number[]} */
       const at = e => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
       const nearest = x => { let b = 0; for (let i = 1; i < nj; i++) if (Math.abs(jx[i] - x) < Math.abs(jx[b] - x)) b = i; return b; };
-      // Sets the jet so the top of its parabola sits at the pointer.
       const aim = (i, x, y) => {
         const G = L.p.gravity, hgt = Math.max(24, NY - y), v0y = Math.sqrt(2 * G * hgt), v0x = (x - jx[i]) * G / v0y;
         const base = Math.sqrt(2 * G * 150) * L.p.pressure;
@@ -76,7 +75,6 @@
         const G = L.p.gravity, base = Math.sqrt(2 * G * 150) * L.p.pressure, flow = L.p.flow;
         if (show >= 0) { show += d; if (show > SHOW) show = -1; }
 
-        // Jets: ease toward the target aim, then emit drops.
         for (let i = 0; i < nj; i++) {
           const u = nj > 1 ? i / (nj - 1) - 0.5 : 0, s = show;
           let ta, tp;
@@ -86,7 +84,6 @@
           else if (s < 9) { ta = 0.45 * Math.sin(s * 3) * (i % 2 ? 1 : -1) - u * 0.8; tp = 0.85; }
           else if (s < 12) { ta = -u * 0.4; tp = Math.floor(s * 5) % nj === i ? 1.2 : 0.3; }
           else { ta = -u * 0.9; tp = 1.1 + 0.08 * Math.sin(s * 12 + i); }
-          // Keep the show water below the top of the stage at high pressure.
           if (s >= 0) tp = Math.min(tp, 1.25 / L.p.pressure);
           const k = 1 - Math.exp(-d * (drag === i ? 30 : s >= 0 ? 12 : 7));
           ang[i] += (ta - ang[i]) * k; pow[i] += (tp - pow[i]) * k;
@@ -101,7 +98,6 @@
           }
         }
 
-        // Drops: gravity, then splash where they meet the water.
         for (let i = n - 1; i >= 0; i--) {
           vy[i] += G * d; px[i] += vx[i] * d; py[i] += vy[i] * d; life[i] -= d;
           let dead = life[i] <= 0 || py[i] > H + 10 || px[i] < -20 || px[i] > W + 20;
@@ -120,7 +116,6 @@
           if (dead) { n--; px[i] = px[n]; py[i] = py[n]; vx[i] = vx[n]; vy[i] = vy[n]; life[i] = life[n]; kind[i] = kind[n]; col[i] = col[n]; }
         }
 
-        // Water surface: a row of linked springs, stepped in small substeps.
         const ns = Math.ceil(d * 240), hd = d / ns, damp = Math.exp(-1.6 * hd);
         for (let s = 0; s < ns; s++) {
           for (let i = 0; i < NC; i++) {
@@ -130,7 +125,6 @@
           for (let i = 0; i < NC; i++) { h[i] += hv[i] * hd; if (h[i] > 14) h[i] = 14; else if (h[i] < -14) h[i] = -14; }
         }
 
-        // Draw.
         g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.beginPath(); g.moveTo(BX0, BY);
@@ -215,7 +209,7 @@
         fire(p, 1, L.p.hops | 0, c); if (p > 0 && p < NP - 1) fire(p, -1, L.p.hops | 0, c);
       };
       L.all = () => { for (let i = 0; i < NP; i++) fire(i, i % 2 ? -1 : 1, L.p.hops | 0, i % COLS.length); };
-      /** Maps a pointer event to a pad index. @returns {number} */
+      /** @returns {number} */
       const padAt = e => { const r = stage.getBoundingClientRect(); return Math.max(0, Math.min(NP - 1, Math.round(((e.clientX - r.left) * W / r.width - 70) / 100))); };
       stage.addEventListener('pointerdown', e => { down = true; lastPad = padAt(e); trigger(lastPad); stage.setPointerCapture(e.pointerId); });
       stage.addEventListener('pointermove', e => { const p = padAt(e); hover = p; if (down && p !== lastPad) { lastPad = p; trigger(p); } });

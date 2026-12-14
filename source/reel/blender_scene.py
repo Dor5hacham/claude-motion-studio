@@ -36,7 +36,6 @@ for look in ():
 sc.render.image_settings.file_format = "PNG"
 sc.render.filepath = OUT + "/f_"
 
-# World: near-black with a faint cool gradient
 world = bpy.data.worlds.new("World")
 sc.world = world
 world.use_nodes = True
@@ -55,7 +54,6 @@ def principled(name, color, rough, metal=0.0, coat=0.0):
         p.inputs["Coat Weight"].default_value = coat
     return m, p
 
-# Cube material: color from object color, a few random cubes glow
 cube_mat, cp = principled("Cubes", (1, 1, 1, 1), 0.28, coat=0.6)
 nt = cube_mat.node_tree
 info = nt.nodes.new("ShaderNodeObjectInfo")
@@ -70,7 +68,6 @@ nt.links.new(mul.outputs[0], cp.inputs["Emission Strength"])
 floor_mat, _ = principled("Floor", (0.012, 0.012, 0.016, 1), 0.12)
 chrome_mat, _ = principled("Chrome", (0.95, 0.95, 0.97, 1), 0.04, metal=1.0)
 
-# Floor (passive)
 bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 0, 0))
 floor = bpy.context.object
 floor.data.materials.append(floor_mat)
@@ -83,7 +80,6 @@ rbw.point_cache.frame_start, rbw.point_cache.frame_end = 1, FRAMES
 bpy.ops.rigidbody.object_add(type="PASSIVE")
 floor.rigid_body.friction = 0.6
 
-# Wall of cubes, coral -> amber -> violet gradient with a few cyan accents
 palette = [(1.0, 0.27, 0.17), (1.0, 0.55, 0.15), (0.95, 0.25, 0.45), (0.45, 0.25, 1.0)]
 def lerp(a, b, t):
     return tuple(a[i] + (b[i] - a[i]) * t for i in range(3))
@@ -125,7 +121,6 @@ for o in cubes:
     rb.use_start_deactivated = True
     rb.collision_margin = 0.002
 
-# Chrome wrecking ball: kinematic until impact, then handed to Bullet with its velocity
 bpy.ops.mesh.primitive_uv_sphere_add(radius=0.85, segments=64, ring_count=32, location=(-1.2, -14, 1.5))
 ball = bpy.context.object
 bpy.ops.object.shade_smooth()
@@ -155,7 +150,6 @@ try:
 except Exception as e:
     print("interp note:", e)
 
-# Lights: warm key, cyan rim, violet back
 def area(name, loc, rot, color, power, size):
     d = bpy.data.lights.new(name, "AREA"); d.color = color; d.energy = power; d.size = size
     o = bpy.data.objects.new(name, d); sc.collection.objects.link(o)
@@ -164,7 +158,6 @@ area("Key", (-5, -6, 7), (50, 0, -40), (1.0, 0.85, 0.75), 2200, 4)
 area("Rim", (6, 3, 3), (70, 0, 120), (0.3, 0.85, 1.0), 1600, 3)
 area("Back", (0, 8, 5), (-60, 0, 0), (0.6, 0.35, 1.0), 1400, 6)
 
-# Camera: low side angle, slow orbit + push-in, shallow depth of field
 cam_d = bpy.data.cameras.new("Cam"); cam_d.lens = 32
 cam_d.dof.use_dof = True; cam_d.dof.aperture_fstop = 2.2
 cam = bpy.data.objects.new("Cam", cam_d); sc.collection.objects.link(cam)

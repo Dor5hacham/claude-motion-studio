@@ -13,7 +13,6 @@
   const W = /** @type {any} */ (window);
   const RAD = Math.PI / 180;
 
-  // Shows a short message in the stage when a library file did not load; returns an empty frame function.
   function missing(stage, name) {
     const msg = name + ' did not load. Check site/vendor/.';
     if (stage.getContext) {
@@ -22,13 +21,8 @@
     } else stage.innerHTML = `<div style="position:absolute;inset:0;display:grid;place-items:center;color:${C.coral};font:600 16px ${MONO}">${msg}</div>`;
     return () => {};
   }
-  // Canvas pixel position of a pointer event on a 640 x 360 stage.
   const at = (cv, e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * 640 / r.width, (e.clientY - r.top) * 360 / r.height]; };
 
-  // ---------------------------------------------------------------- D3 geo
-  // Land mask for the dotted globe. Source: Natural Earth land via world-atlas land-110m (public domain).
-  // Grid: rows every 1.2 degrees of latitude from the south pole up, round(360 cos(lat) / 1.2) dots per row
-  // from 180 W eastward. One bit per dot (1 = land), little-endian bytes, base64.
   const LAND = '////////5///P/7//3/4////f+B/8P//H+B/yP///wP+P+T///8/8P8H+P///z8A/38A/////z8A/P8D8P////8PABB+B+D//////wAAAIAB4P//////BwAAAB4A/P9/////AwAAACAAADT/5///PwAAAAAgAAAA6D////8AAAAAAAQAAADAD/7/HwAAAAAAIAAAAAAwACHjAQAAAAAAgAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAwAAAAAAAAAAAAAAAAAAAAAAAAAAwAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4AAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAfAAAAAAAAAAAAAAAAAAAAAAABwAAAAAAAAAAHwAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAA+AAAAAAAAAAAAAAAAAAAAAACAAMAAAAAAAAAAD8AAAAAAAAAAAAAAAAAAAAABgAEAAAAAAAAAAD4AwAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAP4AAAAAAAAAAAAAAAAAAAAAAAAADgAAAAAAAAAA+D8AAAAAAAAAAAAAAAAAAAAAHwCAAQAAAAAAAAAA/B8AAAAAAAAAAAAAAAAAAAAAfwCAAAAAAAAAAAAA8H8AAAAAAAAAAAAAAAAAAAAA8A8ACAAAAAAAAAAAAPx/AAAAAAAABgAAAAAAAAA4APoPAAAAAAAAAAAAAADw/wEAAAAAAPgBAAAAAAAAgB/w/wAAAAAAAAAAAAAAAP5/AAAAAAAA/wAAAAAAAADgf/7/AAAAAAAAAAAAAAAA/v8AAAAAAAD+AwAAAAAAAID///8DAAAAAAAAAAAAAADw/wcAAAAAAPA/AAAAAAAAAPj//38AAAAAAAAAAAAAAAD8/wMAAAAAAPw/AAAAAAAAAPz//38AAAAAAAAAAAAAAAD4/w8AAAAAAPj/AAAAAAAAAPD///8BAAAAAAAAAAAAAACA//8AAAAAAID/DwAAAAAAAAD8//9/AAAAAAAAAAAAAAAAwP//AAAAAACA/z9gAAAAAAAA/P//fwAAAAAAAAAAAAAAAAD//wcAAAAAAP//gQMAAAAAAPD///8BAAAAAAAAAAAAAAAA8P//AwAAAADg/x94AAAAAAAA/P//PwAEAAAAAAAAAAAAAAD8//8BAAAAAPj/D3gAAAAAAAD4//8fAAIAAAAAAAAAAAAAAPj//wcAAAAA8P8f4AAAAAAAAAD//z8AAAAAAAAAAAAAAAAAwP//PwAAAACA//8DDwAAAAAAAOD//wAAAAAAAAAAAAAAAAAA/v//BwAAAAD4///gAQAAAAAAAPj/PQAAAAAAAAAAAAAAAADA////AwAAAAD8///hAQAAAAAAAPB/HAAAAAAAAAAAAAAAAADg////BwAAAADw//8HBwAAAAAAAIB/cAAAAQAAAAAAAAAAAACA////HwAAAACA//8fGAAAAAAAAADggwEAAAAAAAAAAAAAAAAA/P///wMAAAAA+P//AwEAAAAAAAAA+BAAAAAAAAAAAAAAAAAAgP////8AAAAAAP7/fwAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAPD///9/AAAAAID//x8AAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAD4////fwAAAACA//8PAAAAAAAAABAIACMAAQAAAAAAAAAAAAAA+P////8AAAAAgP//HwAAAAAAAIAHAMA3gAAAAAAAAAAAAAAAAPj/////AQAAAAD//z8AAAAAAADgAAAA/gAAAAAAAAAAAAAAAADg/////wcAAAAA+P//AQAAAAAAgABQAPhDAAAAAAAAAAAAAAAAAP////8PAAAAAOD//w8AAAAAAAAGAAD4DwYAAAAAAAAAAAAAAADw////PwAAAACA////AAAAAAAAcPgUZB8gAAAAAAAAAAAAAAAAAP///z8AAAAAAPj//x8AAAAAAICDzwAmAAAAAAAAAAAAAAAAAADw//8/AAAAAADA////AwAAAAAAHPwBIAAAAAAAAAAAAAAAAAAAAP///wEAAAAAAPj//38AAAAAAMDBnycAAAAAAAAAAAAAAAAAAADg//8fAAAAAACA////HwAAAAAALvwBAgAAAAAAAAAAAAAAAAAAAPz//wEAAAAAAPj///8DAAAAALABHgAAAAAAAAAAAAAAAAAAAADA//8PAAAAAADA////PwAAAADADOABAAAAAAAAAAAAAAAAAAAAAP7/PwAAAAD+wf////8DAAAAAGAADgAAAAAAAAAAAAAAAAAAAADw/w8AAAAA+P//////HwAAwACAABAYAAAAAAAAAAAAAAAAAAAA5P8fAAAAAPj//////38AAIABgAAANAAAAAAAAAAAAAAAAAAAALL/DwAAAAD4//////9/AABgAYAQACAAAAAAAAAAAAAAAAAAAIAB/woAAAAA/P//////fwAAMABAGAAEAAAAAAAAAAAAAAAAAADAAAkAAAAAgP//////fzAAABwAAB8ABQAAAAAAAAAAAAAAAAAAPAAAAAAAAPD//////x8AAMAHAPQDAAAAAAAAAAAAAAAAAAAA4AMAAAAAAAD//////38PAAA8AOA/gAMAAAAAAAAAAAAAAAAA4B8AAAAAAAD8///////9AQDwAID/AAIAAAAAAAAAAAAAAAAA/AMAAAAAAADw///////4BwDwA7B/AAYAAAAAAAAAAAAAAAAA/wMAAAAAAAD4/////3/8DwD8A/gfAAEAAAAAAAAAAAAAAAD48wB0AAAAAAD//////8f/A4B/gP8JAAAAAAAAAABAAAAAAOAPBgABAAAAAPj/////H/8fAP4H/mcAAAAAAAAAAAAAAAAAgB8YMAAAAAAA8P////8//38A/R/+TwAAAAAAAAAAAAAAAADAD4AOAAAAAAD4/////8//P8D/v///AAAAAAAAAAAAAAAAAPkDAAAAAAAAAP///////P8B/v///z8BAAAAAAAAAAAAAADkDwAIAAAAAAD4//////kfAf7/////BQAAAAAAAAAAAAAA9B8AAgAAAAAA+P/////8H/7//////wAAAAAAAAAAAAAAQP4DYAAAAAAAAP/////nf+z//////w8AAAAAAAAAAAAAAP0fgAEAAAAAAPj///////z//////x8AAAAAAAAAAAAAgP4/wwAAAAAAAPj/////n////////wcAAAAAAAAAAAAA6P//DwAAAAAAgP//9///////////HwAAAAAAAAAAAADw//8fAAAAAAAA///hgP////////8fCAAAAAAAAAAAAPz//w8AAAAAAMD/DwDg/////////4EAAAAAAAAAAADw////AAAAAAAA/h8AgP////////8BDwAAAAAAAAAA/P///wEAAAAAAPkPIOj///////8/mA8AAAAAAAAAwP///x8AAAAAAAh/QGj/////////MTgAAAAAAAAAwP///w8AAAAAAD6AMf9//P////8fBgQAAAAAAAAA/v///wEAAAAA+AGQ+P/x/////z8IEAAAAAAAAAD+////AQAAAAD4QeT8//z/////3wMEAAAAAAAAwP///38AAAAAwB84n+Pz//////8fAAAAAAAAAMD///9/AAAAAOAPxgfw+P//////BwUAAAAAAAD4////BwAAAADgk3/g8///////fxgAAAAAAAD4////XwAAAAD45x/9/P//////jwAAAAAAAMD/////AwAAAOD///Lj//////8/AAAAAAAAoP///38wAAAA/P///////////wMAAAAAAID+//+/OQAAAP7///////////8FAAAAAADg////LwIAAAD///////////8vAAAAAADg/////wEAAOD///////////8FAAAAAAD+///8PwAAIPf//////////wcEAAAAoP//f/8PAADo/P////////9/YAAAAQD+///+DwAA0BD9////////AzgAgAHA//+HfwAAAIbg////////D+AAAATg//+BPwAAgKH5////////AAcAIMD//wF/AAAAgOH///////8AAQAu/P8f8AAAAAAf////////XwQAX///H3AAAgDA9////////8cB+P//f/AABwDA9////////+8B/v//HxBwAAC8/////////wf8//9vHDxwAO////////+f/f//P1x84ADu/f//////P/7//8fjBwD47b//////h/9/8jX8AIB//f////8H/7+pHfwBwA/Y////f/AAnn78BwAH4P//fwAA8O2DfwAAiP7/HwAA+HfwDwCAyP8jAAAwCPAPAADwBwAAAPThPwBA4AMFABCF/wEABg4AABDkPxAAEAAA4PcPBgABAADeHwQgAADg/wAAAAA4AwAAAIABAAAAAAAAAAAAAAAA';
   const AIR = { TLV: [34.78, 32.01], JFK: [-73.78, 40.64], LHR: [-0.45, 51.47], NRT: [140.39, 35.77], SIN: [103.99, 1.36], DXB: [55.36, 25.25], SYD: [151.18, -33.95], GRU: [-46.47, -23.43], JNB: [28.24, -26.13], LAX: [-118.41, 33.94], CDG: [2.55, 49.01], BOM: [72.87, 19.09], HKG: [113.92, 22.31], MEX: [-99.07, 19.44], NBO: [36.93, -1.32], KEF: [-22.6, 63.98], YVR: [-123.18, 49.19], SCL: [-70.79, -33.39] };
   const ROUTES = 'TLV-JFK LHR-SIN LAX-NRT GRU-JNB DXB-SYD KEF-YVR CDG-HKG MEX-LHR NBO-BOM JFK-GRU TLV-NRT SCL-LAX JNB-DXB YVR-HKG LHR-JFK SIN-SYD BOM-CDG MEX-SCL TLV-NBO NRT-SYD'.split(' ').map(s => s.split('-'));
@@ -47,7 +41,6 @@
     setup: EX.lib(['d3.min.js'], (cv, L) => {
       const d3 = W.d3; if (!d3 || !d3.geoOrthographic) return missing(cv, 'D3');
       const g = cv.getContext('2d'), CX = 404, CY = 186, R = 152, TILT = -20, P = 10;
-      // land dots as unit vectors
       const raw = atob(LAND), xs = [], ys = [], zs = [];
       let i = 0;
       for (let lat = -90 + 0.6; lat < 90; lat += 1.2) {
@@ -57,7 +50,6 @@
       const N = xs.length, DX = Float32Array.from(xs), DY = Float32Array.from(ys), DZ = Float32Array.from(zs);
       const SX = new Float32Array(N), SY = new Float32Array(N), SB = new Int8Array(N);
       const unit = ([lo, la]) => [Math.cos(la * RAD) * Math.cos(lo * RAD), Math.cos(la * RAD) * Math.sin(lo * RAD), Math.sin(la * RAD)];
-      // flights: 65 great-circle samples each, from d3.geoInterpolate
       const NS = 64, COLS = [C.coral, C.amber, C.cyan];
       const nF = Math.round((L.p && L.p.flights) || 12);
       const flights = ROUTES.slice(0, nF).map(([a, b], k) => {
@@ -73,7 +65,6 @@
       cv.onpointerdown = e => { st.down = true; st.x = at(cv, e)[0]; st.vel = 0; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; };
       cv.onpointermove = e => { if (!st.down) return; const x = at(cv, e)[0]; st.off += (x - st.x) * 0.35; st.vel = (x - st.x) * 0.35 * 60; st.x = x; };
       cv.onpointerup = cv.onpointercancel = () => { st.down = false; cv.style.cursor = 'grab'; };
-      // background: glow, atmosphere and ocean disc, drawn once
       const bg = document.createElement('canvas'); bg.width = 640; bg.height = 360;
       {
         const b = bg.getContext('2d'); b.fillStyle = C.bg; b.fillRect(0, 0, 640, 360);
@@ -84,13 +75,11 @@
       const DOT = [0.62, 0.8, 0.98, 1.12], DA = ['rgba(150,205,230,0.28)', 'rgba(165,215,236,0.5)', 'rgba(185,226,240,0.75)', 'rgba(214,240,248,0.98)'];
       let cl = 1, sl = 0;
       const cp = Math.cos(TILT * RAD), sp = Math.sin(TILT * RAD), out = [0, 0, 0, 0];
-      // Projects unit vector (x, y, z) lifted by h into out = [sx, sy, depth, visible].
       const project = (x, y, z, h) => {
         const x1 = x * cl - y * sl, y1 = x * sl + y * cl, k = 1 + h;
         const X = y1 * k, Y = (z * cp + x1 * sp) * k, D = (x1 * cp - z * sp) * k;
         out[0] = CX + R * X; out[1] = CY - R * Y; out[2] = D; out[3] = D > 0 || X * X + Y * Y > 1 ? 1 : 0;
       };
-      // Draws a ring lying flat on the surface at unit vector u.
       const ring = (u, r, col, a) => {
         project(u[0], u[1], u[2], 0); if (out[2] <= 0.05) return;
         const ang = Math.atan2(out[1] - CY, out[0] - CX);
@@ -102,10 +91,8 @@
         if (!st.down) { st.vel *= Math.exp(-dt * 2.2); st.off += st.vel * dt; }
         const lamD = -20 + t * p.spin + st.off, lam = lamD * RAD; cl = Math.cos(lam); sl = Math.sin(lam);
         g.drawImage(bg, 0, 0);
-        // graticule through d3.geoPath, clipped at the horizon
         proj.rotate([lamD, TILT]);
         g.beginPath(); path(grat); g.strokeStyle = 'rgba(120,170,220,0.12)'; g.lineWidth = 0.8; g.stroke();
-        // land dots in four depth bands, so the limb fades
         for (let q = 0; q < N; q++) {
           const x = DX[q], y = DY[q], z = DZ[q], x1 = x * cl - y * sl, D = x1 * cp - z * sp;
           if (D <= 0) { SB[q] = -1; continue; }
@@ -116,7 +103,6 @@
           for (let q = 0; q < N; q++) if (SB[q] === b) { g.moveTo(SX[q] + r, SY[q]); g.arc(SX[q], SY[q], r, 0, 6.2832); }
           g.fill();
         }
-        // cities
         g.font = `600 9px ${MONO}`; g.textAlign = 'left';
         for (const c of cities) {
           project(c.u[0], c.u[1], c.u[2], 0); if (out[2] <= 0) continue;
@@ -124,7 +110,6 @@
           if (out[2] > 0.35) { g.globalAlpha = a * 0.7 * clamp01((out[2] - 0.35) * 4); g.fillText(c.k, out[0] + 4, out[1] - 3); }
         }
         g.globalAlpha = 1;
-        // flights: trail from tail to head, plane at the head, rings at take-off and landing
         const active = [];
         g.lineCap = 'round';
         for (const f of flights) {
@@ -153,7 +138,6 @@
           }
           g.globalAlpha = 1;
         }
-        // HUD: flights in the air
         active.sort((a, b) => a[0].start - b[0].start);
         g.textAlign = 'left'; g.fillStyle = C.cream; g.font = `700 13px ${DISP}`; g.fillText('IN THE AIR', 22, 36);
         g.fillStyle = '#7f8aa3'; g.font = `11px ${MONO}`; g.fillText(active.length + ' flights on great circles', 22, 54);
@@ -170,7 +154,6 @@
     }),
   });
 
-  // ---------------------------------------------------------------- Matter.js
   const SENT = [['Every', 'word', 'is', 'a', 'body.'], ['It', 'falls,', 'piles', 'up,'], ['then', 'springs', 'back', 'home.']];
   const ACCENT = { 'body.': C.coral, 'falls,': C.amber, 'piles': C.cyan, 'springs': C.violet, 'home.': C.coral };
 
@@ -209,7 +192,6 @@
       const unspring = o => { if (o.springs) { o.springs.forEach(c => M.Composite.remove(world, c)); o.springs = null; } };
       const reset = () => { words.forEach(o => { unspring(o); o.state = 'home'; o.b.collisionFilter.mask = 3; hold(o); }); };
       reset();
-      // dragging a loose word with a pointer constraint
       let drag = null;
       cv.style.cursor = 'grab'; cv.style.touchAction = 'none';
       cv.onpointerdown = e => {
@@ -244,7 +226,6 @@
         });
         M.Engine.update(engine, 1000 / 60);
       };
-      // Draws one word chip at body position and angle.
       const chip = (o, x, y, a) => {
         g.setTransform(Math.cos(a), Math.sin(a), -Math.sin(a), Math.cos(a), x, y);
         g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.roundRect(-o.w / 2 + 3, -H / 2 + 5, o.w, H, 12); g.fill();
@@ -260,11 +241,9 @@
         const lt = t - cyc * LOOP;
         g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#101018'; g.fillRect(0, 0, 640, 360);
         g.fillStyle = '#16161f'; g.fillRect(0, FLOOR, 640, 360 - FLOOR); g.fillStyle = '#2a2a3a'; g.fillRect(0, FLOOR, 640, 2);
-        // empty home slots
         g.setLineDash([4, 5]); g.lineWidth = 1.5;
         for (const o of words) if (o.state !== 'home') { g.strokeStyle = 'rgba(244,239,230,0.18)'; g.beginPath(); g.roundRect(o.hx - o.w / 2, o.hy - H / 2, o.w, H, 12); g.stroke(); }
         g.setLineDash([]);
-        // springs
         for (const o of words) if (o.springs) for (const s of o.springs) {
           const b = M.Constraint.pointBWorld(s); g.strokeStyle = o.col; g.globalAlpha = 0.55; g.lineWidth = 1.5;
           g.beginPath(); const sx = s.pointA.x, sy = s.pointA.y, dx = b.x - sx, dy = b.y - sy, len = Math.hypot(dx, dy), nx = -dy / (len || 1), ny = dx / (len || 1), coils = 10;
@@ -307,7 +286,7 @@
           const b = M.Bodies.rectangle(x, y, BW - 1, BH - 0.5, { friction: 0.7, restitution: 0.05, density: 0.0015, slop: 0.02 });
           b.col = COLS[Math.floor(R() * COLS.length)]; bricks.push(b);
         }
-        M.Composite.add(engine.world, bricks); bricks.forEach(b => M.Sleeping.set(b, true)); // asleep until hit, so the tower stands still
+        M.Composite.add(engine.world, bricks); bricks.forEach(b => M.Sleeping.set(b, true));
         const a = -70 * RAD;
         ball = M.Bodies.circle(AX + Math.sin(a) * LEN, AY + Math.cos(a) * LEN, BR, { density: 0.03, frictionAir: 0.0008, restitution: 0.1, friction: 0.2 });
         M.Body.setStatic(ball, true);
@@ -332,7 +311,6 @@
         const p = Object.assign({ slow: 0.25, hold: 1.4 }, L.p), c = Math.floor(t / LOOP), lt = t - c * LOOP;
         if (c !== cyc) { cyc = c; build(); }
         if (lt > 0.8 && ball.isStatic) M.Body.setStatic(ball, false);
-        // slow motion: ease timeScale down after the first ball hit, hold, then back to 1
         let target = 1;
         now = lt; if (hitT >= 0) target = lt - hitT < p.hold ? p.slow : 1;
         scale += (target - scale) * (1 - Math.exp(-dt * (target < scale ? 14 : 2.5)));
@@ -340,26 +318,21 @@
         acc += dt; let n = 0;
         while (acc >= 1 / 60 && n < 4) { acc -= 1 / 60; n++; simT += scale / 60; M.Engine.update(engine, 1000 / 60); }
         if (acc > 0.1) acc = 0;
-        // sky, sun glow, crane
         const sky = g.createLinearGradient(0, 0, 0, 360); sky.addColorStop(0, '#141432'); sky.addColorStop(0.7, '#3a2246'); sky.addColorStop(1, '#5b2c3c'); g.fillStyle = sky; g.fillRect(0, 0, 640, 360);
         const sun = g.createRadialGradient(520, 250, 10, 520, 250, 220); sun.addColorStop(0, 'rgba(255,150,80,0.45)'); sun.addColorStop(1, 'rgba(255,150,80,0)'); g.fillStyle = sun; g.fillRect(0, 0, 640, 360);
         g.strokeStyle = '#0d0c18'; g.lineWidth = 3; g.beginPath(); g.moveTo(60, FLOOR); g.lineTo(60, 8); g.lineTo(AX + 30, 8); g.moveTo(60, 40); g.lineTo(110, 8); g.stroke();
         g.lineWidth = 1.5; g.beginPath(); for (let x = 60; x < AX + 20; x += 18) { g.moveTo(x, 8); g.lineTo(x + 9, 16); g.lineTo(x + 18, 8); } g.moveTo(60, 16); g.lineTo(AX + 20, 16); g.stroke();
         g.fillStyle = '#0d0c18'; g.fillRect(AX - 7, 8, 14, 14); g.fillRect(0, FLOOR, 640, 360 - FLOOR);
-        // rope as chain links
         const bx = ball.position.x, by = ball.position.y, dx = bx - AX, dy = by - (AY + 4), dl = Math.hypot(dx, dy), nl = Math.floor(dl / 9);
         g.strokeStyle = '#8f8aa0'; g.lineWidth = 2;
         for (let k = 0; k < nl; k++) { const u = (k + 0.5) / nl, x = AX + dx * u, y = AY + 4 + dy * u; g.save(); g.translate(x, y); g.rotate(Math.atan2(dy, dx)); g.beginPath(); g.ellipse(0, 0, 5.5, k % 2 ? 1.2 : 3, 0, 0, 7); g.stroke(); g.restore(); }
-        // bricks
         for (const b of bricks) {
           const v = b.vertices; g.fillStyle = b.col; g.beginPath(); g.moveTo(v[0].x, v[0].y); for (let k = 1; k < v.length; k++) g.lineTo(v[k].x, v[k].y); g.closePath(); g.fill();
           g.strokeStyle = 'rgba(30,12,16,0.55)'; g.lineWidth = 1; g.stroke();
         }
-        // ball with a rim light
         const gr = g.createRadialGradient(bx - 10, by - 12, 4, bx, by, BR); gr.addColorStop(0, '#6e6a80'); gr.addColorStop(0.6, '#2a2836'); gr.addColorStop(1, '#14131c');
         g.fillStyle = gr; g.beginPath(); g.arc(bx, by, BR, 0, 7); g.fill(); g.strokeStyle = 'rgba(255,160,100,0.5)'; g.lineWidth = 2; g.beginPath(); g.arc(bx, by, BR - 1, -0.4, 1.2); g.stroke();
         g.fillStyle = '#14131c'; g.fillRect(bx - 5, by - BR - 6, 10, 8);
-        // dust in simulation time, so it slows down with the physics
         for (let i = dust.length - 1; i >= 0; i--) {
           const d = dust[i], a = simT - d.t0; if (a > 1.2) { dust.splice(i, 1); continue; }
           const k = a / 1.2; g.globalAlpha = 0.5 * (1 - k); g.fillStyle = '#d9c2b0';
@@ -375,8 +348,6 @@
 
 
 
-  // ---------------------------------------------------------------- anime.js v4 SVG
-  // Resamples a polyline to n points spaced evenly along its length, so every drawing has the same point count.
   function resample(pts, n) {
     const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
     const out = [], len = cum[cum.length - 1]; let j = 1;
@@ -387,7 +358,6 @@
     }
     return out;
   }
-  // Four one-line drawings (pulse, peaks, loops, skyline) as 'M x y L x y ...' strings with the same structure.
   function lineArt() {
     const gs = (x, c, s) => Math.exp(-(((x - c) / s) ** 2)), pulse = [], loops = [];
     for (let x = 40; x <= 600; x += 0.5) {
@@ -422,7 +392,7 @@
     ],
     setup: EX.lib(['anime.umd.min.js'], (st, L) => {
       const A = W.anime; if (!A || !A.createDrawable || !A.morphTo || !A.createMotionPath) return missing(st, 'anime.js');
-      if (st._tl) { try { st._tl.pause(); } catch (e) { /* done */ } }
+      if (st._tl) { try { st._tl.pause(); } catch (e) { } }
       const p = Object.assign({ stripes: 4, stg: 80, morph: 1100 }, L.p), n = Math.round(p.stripes), STG = p.stg, MS = p.morph;
       const D = lineArt(), NAMES = ['pulse', 'peaks', 'loops', 'skyline'], COLS = [C.cream, C.coral, C.amber, C.cyan, C.violet];
       const stripes = COLS.slice(0, n).map((c, k) => `<path d="${D[0]}" transform="translate(${k * 4},${k * 7})" fill="none" stroke="${c}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`).reverse().join('');
@@ -449,7 +419,6 @@
         .add(pen, Object.assign({ duration: 1300 }, A.createMotionPath(ref[3])), at);
       phases.push([at, 'erase', 3]);
       const penOn = [[0, 1600], [at, at + 1300]], LOOP = at + 1300 + spread + 600;
-      // morphTo writes the previous drawing into d while the timeline is built, so start from the first drawing again
       const restart = () => lines.forEach(l => l.setAttribute('d', D[0]));
       restart();
       let shown = -1, last = -1;
@@ -478,7 +447,6 @@
 
 
 
-  // ---------------------------------------------------------------- D3 hierarchy
   const DISK = [['Photos', C.coral, ['2024', '2025', 'Edits', 'Screens', 'Raw']], ['Video', C.amber, ['Trips', 'Clips', 'Exports', 'Drafts']], ['Apps', C.cyan, ['Editor', 'Browser', 'Games', 'Tools', 'Chat', 'Maps']],
     ['Music', C.violet, ['Albums', 'Stems', 'Podcasts']], ['Docs', C.green, ['Work', 'Taxes', 'Notes', 'Books']], ['System', '#8a8794', ['Cache', 'Logs', 'Updates']]];
 
@@ -501,7 +469,6 @@
         return { name: 'disk', children: DISK.map(([name, col, files]) => ({ name, col, children: files.map(f => ({ name: f, value: Math.round(4 + Math.pow(r(), 1.6) * 60) })) })) };
       };
       const cache = new Map();
-      // Rectangles by id ('folder/file' and 'folder') for step k.
       const layout = (k, pad) => {
         const key = k + '|' + pad; if (cache.has(key)) return cache.get(key); if (cache.size > 12) cache.clear();
         const [fn] = TILES[k % TILES.length], root = d3.hierarchy(tree(k)).sum(d => d.value || 0).sort((a, b) => b.value - a.value);
@@ -533,7 +500,6 @@
     }),
   });
 
-  // ---------------------------------------------------------------- D3 shape
   const GENRES = ['Pop', 'Hip-hop', 'Rock', 'Electronic', 'Jazz', 'Classical', 'Latin', 'Indie'];
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -556,7 +522,6 @@
         ['stackOffsetWiggle', 'stackOrderInsideOut', 'streamgraph'], ['stackOffsetSilhouette', 'stackOrderInsideOut', 'silhouette'],
         ['stackOffsetExpand', 'stackOrderNone', '100% stacked'], ['stackOffsetNone', 'stackOrderNone', 'stacked area'],
       ];
-      // Data set k: smooth random bumps per genre and week.
       const makeData = k => {
         const r = EX.rng(k * 101 + 7), rows = [...Array(M)].map(() => ({}));
         GENRES.forEach(name => {
@@ -565,7 +530,6 @@
         });
         return rows;
       };
-      // Pixel arrays Y0/Y1 [layer][week] for data k stacked in mode m, scaled to fill the chart.
       const cache = new Map(), dataOf = k => { const key = 'd' + k; if (!cache.has(key)) cache.set(key, makeData(k)); return cache.get(key); };
       const layout = (k, m) => {
         const key = k + '|' + m; if (cache.has(key)) return cache.get(key);
@@ -588,7 +552,6 @@
         const kOf = s => Math.floor(s / MODES.length), a = layout(kOf(Math.max(0, step - 1)), (Math.max(0, step - 1)) % 4), b = layout(kOf(step), step % 4);
         const e = step === 0 ? 1 : ease.inOut(clamp01(lt / p.morph));
         for (let l = 0; l < NL; l++) for (let i = 0; i < M; i++) { Y0[l][i] = lerp(a.Y0[l][i], b.Y0[l][i], e); Y1[l][i] = lerp(a.Y1[l][i], b.Y1[l][i], e); }
-        // which layer is under the pointer
         let hot = -1;
         if (ptr.x >= X0 && ptr.x <= X1) { const wi = Math.round(xs.invert(ptr.x)); for (let l = 0; l < NL; l++) if (ptr.y <= Y0[l][wi] && ptr.y >= Y1[l][wi]) hot = l; }
         g.fillStyle = C.bg; g.fillRect(0, 0, 640, 360);
@@ -599,7 +562,6 @@
           g.beginPath(); area(idx); g.fillStyle = colors[l]; g.fill(); g.strokeStyle = C.bg; g.lineWidth = 1; g.stroke();
         }
         g.globalAlpha = 1;
-        // labels at the thickest week of each layer
         g.textAlign = 'center'; g.font = `600 12px ${DISP}`;
         for (let l = 0; l < NL; l++) {
           let best = 0, bi = 0; for (let i = 3; i < M - 3; i++) { const th = Y0[l][i] - Y1[l][i]; if (th > best) { best = th; bi = i; } }
@@ -622,8 +584,6 @@
     }),
   });
 
-  // ---------------------------------------------------------------- Rough.js
-  // Smooth closed or open polyline through points (Catmull-Rom), sampled k times per segment.
   function smoothPts(pts, k, closed) {
     const out = [], n = pts.length, P = i => pts[closed ? (i + n) % n : Math.max(0, Math.min(n - 1, i))];
     for (let i = 0; i < (closed ? n : n - 1); i++) for (let s = 0; s < k; s++) {
@@ -648,7 +608,6 @@
       const rough = W.rough; if (!rough) return missing(cv, 'Rough.js');
       const g = cv.getContext('2d'), rc = rough.canvas(cv), gen = rc.generator, INK = '#3b2a1e', R = EX.rng(9), LOOP = 12;
       const HAND = '"Segoe Print", "Comic Sans MS", cursive';
-      // parchment, drawn once
       const bg = document.createElement('canvas'); bg.width = 640; bg.height = 360;
       {
         const b = bg.getContext('2d'), gr = b.createRadialGradient(320, 180, 60, 320, 180, 380); gr.addColorStop(0, '#f1e3c2'); gr.addColorStop(1, '#c9a873');
@@ -663,7 +622,6 @@
       const rlen = [0]; for (let i = 1; i < route.length; i++) rlen.push(rlen[i - 1] + Math.hypot(route[i][0] - route[i - 1][0], route[i][1] - route[i - 1][1]));
       const waves = []; for (let k = 0; k < 400 && waves.length < 16; k++) { const x = 40 + R() * 560, y = 36 + R() * 290, d = Math.hypot((x - CX) / 190, (y - CY) / 118); if (d > 1.25 && !(x > 500 && y > 250) && !(x < 250 && y < 92)) waves.push([x, y]); }
       const star = []; for (let i = 0; i < 16; i++) { const a = -Math.PI / 2 + i * Math.PI / 8, r = i % 4 === 0 ? 34 : i % 2 ? 9 : 20; star.push([566 + Math.cos(a) * r, 292 + Math.sin(a) * r]); }
-      // Each element: center for the stamp, start time, and a maker that returns rough drawables for options o.
       const E = [
         { c: [CX, CY], t: 0.1, mk: o => [1.16, 1.08].map(s => gen.path(toPath(island, s), Object.assign({}, o, { stroke: 'rgba(59,42,30,0.35)', strokeWidth: 1 }))) },
         { c: [CX, CY], t: 0.3, mk: o => [gen.path(toPath(island, 1), Object.assign({}, o, { fill: '#d9b46e', fillStyle: 'hachure', hachureAngle: -41, hachureGap: 6, fillWeight: 1.2 }))] },
@@ -686,14 +644,12 @@
       return t => {
         const p = Object.assign({ rough: 1.3, boil: 3 }, L.p), lt = t % LOOP, seed = p.boil > 0 ? 1 + (Math.floor(t * p.boil) % 5) : 1;
         g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(bg, 0, 0);
-        // stamp-in: small overshoot scale and fade per element
         const stamp = (c, t0, fn) => { const k = clamp01((lt - t0) / 0.4); if (k <= 0) return; const s = 1 + (1 - ease.back(k)) * 0.12; g.globalAlpha = Math.min(1, k * 2); g.setTransform(s, 0, 0, s, c[0] * (1 - s), c[1] * (1 - s)); fn(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; };
         E.forEach((el, i) => stamp(el.c, el.t, () => draws('e' + i, el, seed * 7 + i, p)));
         g.textAlign = 'center';
         LABELS.forEach(([s, x, y, t0], i) => stamp([x, y], t0 + 0.6, () => { g.font = `${i === 3 ? 700 : 400} ${i === 3 ? 15 : 14}px ${HAND}`; g.fillStyle = INK; g.fillText(s, x, y); }));
         stamp([110, 46], 2.2, () => { g.font = `700 26px ${HAND}`; g.fillStyle = INK; g.textAlign = 'left'; g.fillText('Isla Rough', 36, 54); g.fillStyle = 'rgba(59,42,30,0.7)'; g.font = `12px ${HAND}`; g.fillText('drawn by Rough.js', 40, 74); });
         g.textAlign = 'left';
-        // route: dashed ink line growing from the ship to the X, with a walker at the head
         const k = ease.inOut(clamp01((lt - 2.8) / 5.4)), upto = k * rlen[rlen.length - 1];
         if (k > 0) {
           g.strokeStyle = '#a8321e'; g.lineWidth = 2.6; g.lineCap = 'round'; g.setLineDash([7, 7]); g.beginPath(); g.moveTo(route[0][0], route[0][1]);
@@ -717,7 +673,6 @@
 
 
 
-  // ---------------------------------------------------------------- Motion
   EX.add({
     cat: 'libs', id: 'l2-motion-picker', kind: 'dom', title: 'Momentum time picker', aka: 'wheel picker, drum picker, flick scrolling, momentum with snap, iOS picker', runs: 'WEB',
     tool: 'Motion (inertia generator with modifyTarget, min and max bounce, sampled with next(t))',
@@ -761,7 +716,6 @@
       panel.appendChild(Object.assign(document.createElement('div'), { className: 'mp-fade' }));
       const last = { pts: /** @type {number[]} */ ([]), from: 0, to: 0, t0: 0, vel: 0, label: '' };
       let now = 0;
-      // Starts a Motion inertia generator on wheel w with velocity in items per second.
       const flick = (w, vel, p) => {
         const opt = Object.assign({ keyframes: [w.v], velocity: vel, power: p.power, timeConstant: p.tc, modifyTarget: Math.round, restDelta: 0.002 }, w.loop ? {} : { min: 0, max: w.items.length - 1, bounceStiffness: 260, bounceDamping: 16 });
         w.gen = Mo.inertia(opt); w.t0 = now;
@@ -770,7 +724,6 @@
         code.innerHTML = `Motion.inertia({ keyframes: [value], velocity: <b>${vel.toFixed(1)}</b>, power: <b>${p.power}</b>,
  timeConstant: <b>${p.tc}</b>, modifyTarget: Math.round${w.loop ? '' : ', min: 0, max: 1'} }).next(ms)`;
       };
-      // Drag deltas are in screen px; 640 / shown width turns them into stage px while --k scales the stage down.
       wheels.forEach(w => {
         w.el.onpointerdown = e => { w.drag = true; w.gen = null; w.ly = e.clientY; w.lt = performance.now(); w.vel = 0; w.el.setPointerCapture(e.pointerId); w.el.style.cursor = 'grabbing'; };
         w.el.onpointermove = e => { if (!w.drag) return; const dy = (e.clientY - w.ly) * 640 / st.getBoundingClientRect().width, tn = performance.now(), dtm = Math.max(1, tn - w.lt); w.v -= dy / IH; w.vel = -dy / IH / dtm * 1000; w.ly = e.clientY; w.lt = tn; };
@@ -798,7 +751,6 @@
         }
         const it = w => w.items[((Math.round(w.v) % w.items.length) + w.items.length) % w.items.length];
         timeEl.innerHTML = `${pad(it(wheels[0]))}:${it(wheels[1])} <span>${it(wheels[2])}</span>`;
-        // graph of the last flick: value over 2.4 s, snapped target dashed, a dot for now
         gg.clearRect(0, 0, 160, 150); gg.fillStyle = '#15151f'; gg.beginPath(); gg.roundRect(0, 0, 160, 150, 10); gg.fill();
         if (last.pts.length) {
           const lo = Math.min(...last.pts, last.from) - 0.5, hi = Math.max(...last.pts, last.from) + 0.5, Y = v => 136 - (v - lo) / (hi - lo) * 122;
@@ -812,8 +764,6 @@
     }),
   });
 
-  // ---------------------------------------------------------------- Lottie
-  // Walk cycle angles in degrees for phase f (0..1 per stride) and amplitude A; also used by the rig overlay.
   const walkPose = (f, A) => {
     const ph = f * Math.PI * 2, leg = s => -A * Math.sin(ph + s), knee = s => 8 + 46 * Math.pow(Math.max(0, Math.cos(ph + s)), 1.5);
     return {
@@ -822,7 +772,6 @@
       armN: A * 0.85 * Math.sin(ph), foreN: -(22 + 10 * Math.sin(ph)), armF: A * 0.85 * Math.sin(ph + Math.PI), foreF: -(22 + 10 * Math.sin(ph + Math.PI)),
     };
   };
-  // Builds a 96-frame, 30 fps Lottie file: a robot rig of parented shape layers walking three strides, with a blink.
   function walkLottie(A) {
     const FR = 96, STRIDE = 32, sv = k => ({ a: 0, k }), hex = h => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255, 1];
     const kf = fn => ({ a: 1, k: [...Array(FR / 2 + 1)].map((_, i) => { const t = i * 2, v = fn(t), o = /** @type {any} */ ({ t, s: Array.isArray(v) ? v : [v] }); if (t < FR) { o.o = { x: [0], y: [0] }; o.i = { x: [1], y: [1] }; } return o; }) });
@@ -833,8 +782,6 @@
     const el = (x, y, w, h, c, o) => ({ ty: 'gr', it: [{ ty: 'el', d: 1, p: sv([x, y]), s: sv([w, h]) }, fl(c), tr(o)] });
     let ind = 0;
     const layer = (nm, shapes, ks, parent) => Object.assign({ ddd: 0, ind: ++ind, ty: 4, nm, sr: 1, ks: Object.assign({ o: sv(100), r: sv(0), p: sv([0, 0, 0]), a: sv([0, 0, 0]), s: sv([100, 100, 100]) }, ks), ao: 0, shapes, ip: 0, op: FR, st: 0, bm: 0 }, parent ? { parent } : {});
-    // ground and shadow (comp space), then the rig; lottie draws the first layer on top, so the list is reversed at the end
-    // the ground moves one foot travel per step (two steps per stride), with dashes spaced so 96 frames loop
     const v = 4 * 88 * Math.sin(A * RAD), gap = v / 3, nd = Math.ceil((640 + 3 * v) / gap) + 2;
     const dashes = [...Array(nd)].map((_, k) => rc(k * gap, 0, Math.min(24, gap * 0.45), 3, 1.5, '#3a3a56'));
     const layers = [layer('ground', dashes, { p: kf(t => [-t / STRIDE * v, 316, 0]) })];
@@ -842,7 +789,6 @@
     const hips = layer('hips', [rc(0, 0, 34, 16, 6, '#1a1a22')], { p: kf(t => [300, 210 + pose(t).hipsY, 0]) }); hips.ind = 50;
     const limb = (nm, parent, p, len, w, c, rk, extra) => layer(nm, [rc(0, len / 2, w, len + w * 0.4, w / 2, c), ...(extra || [])], { p: sv([...p, 0]), r: kf(t => pose(t)[rk]) }, parent);
     const far = (c) => c === '#c9c4d8' ? '#77728a' : c;
-    // far side (behind torso)
     const thighF = limb('thigh far', 50, [0, 4], 44, 18, far('#c9c4d8'), 'thighF'); thighF.ind = 51;
     const shinF = limb('shin far', 51, [0, 44], 44, 16, far('#c9c4d8'), 'shinF', [rc(9, 46, 32, 12, 5, '#1a1a22')]); shinF.ind = 52;
     const armF = limb('arm far', 60, [6, -56], 38, 14, far('#c9c4d8'), 'armF'); armF.ind = 53;
@@ -855,7 +801,6 @@
     const shinN = limb('shin near', 70, [0, 44], 44, 16, '#c9c4d8', 'shinN', [rc(9, 46, 32, 12, 5, '#1a1a22')]); shinN.ind = 71;
     const armN = limb('arm near', 60, [-2, -56], 38, 14, '#c9c4d8', 'armN'); armN.ind = 72;
     const foreN = limb('forearm near', 72, [0, 36], 34, 13, '#c9c4d8', 'foreN', [el(0, 36, 16, 16, '#1a1a22')]); foreN.ind = 73;
-    // draw order back to front: ground, shadow, far arm, far leg, hips, torso, head, antenna, near leg, near arm
     const order = [...layers, foreF, armF, shinF, thighF, hips, torso, head, antenna, shinN, thighN, foreN, armN];
     return { v: '5.7.4', fr: 30, ip: 0, op: FR, w: 640, h: 360, nm: 'walk', ddd: 0, assets: [], layers: order.reverse() };
   }
@@ -876,7 +821,7 @@
     ],
     setup: EX.lib(['lottie_svg.min.js'], (st, L) => {
       const lottie = W.lottie; if (!lottie) return missing(st, 'Lottie');
-      if (st._anim) { try { st._anim.destroy(); } catch (e) { /* gone */ } }
+      if (st._anim) { try { st._anim.destroy(); } catch (e) { } }
       const S = { rig: !!(L.state && L.state.rig) }; L.state = S;
       const A = (L.p && L.p.stride) || 26;
       st.innerHTML = `<style>.lw{position:absolute;inset:0;background:linear-gradient(#1b1a33 0%,#141326 70%,#0e0d1a 100%)}
@@ -897,7 +842,6 @@
         hud.innerHTML = `hips ${'›'} thigh ${'›'} shin\ntorso ${'›'} arm ${'›'} forearm\nhead ${'›'} antenna\n\nthigh <b>${d(po.thighN)}°</b>  shin <b>${d(po.shinN)}°</b>\narm <b>${d(po.armN)}°</b>  forearm <b>${d(po.foreN)}°</b>\nframe <b>${fr.toFixed(1)}</b> / 96`;
         rg.clearRect(0, 0, 640, 360);
         if (!S.rig) return;
-        // forward kinematics of the same chain: translate to the joint, then rotate
         const chain = (x, y, a, steps) => { const pts = [[x, y]]; for (const [dx, dy, r] of steps) { const c = Math.cos(a * RAD), s = Math.sin(a * RAD); x += dx * c - dy * s; y += dx * s + dy * c; a += r; pts.push([x, y]); } return pts; };
         const hx = 300, hy = 210 + po.hipsY;
         const bones = [
@@ -911,7 +855,6 @@
     }),
   });
 
-  // ---------------------------------------------------------------- GSAP
   const ROWS = [['SCROLL FASTER', 'out'], ['TYPE THAT MOVES', 'ink'], ['GSAP UTILS WRAP', 'hot'], ['VELOCITY SKEW', 'out'], ['SEAMLESS LOOP', 'ink']];
 
   EX.add({
@@ -1034,7 +977,6 @@
         .to({}, { duration: 1 });
       const tl = gsap.timeline({ paused: true }); st._tl = tl;
       tl.addLabel('intro', 0).add(intro, 'intro').addLabel('product', '-=0.4').add(product, 'product').addLabel('features', '-=0.4').add(features, 'features').addLabel('cta', '-=0.3').add(cta, 'cta');
-      // the strip: one block per child timeline, a tick per label
       const D = tl.duration(), X = s => (s / D * 100).toFixed(2) + '%', cols = [C.coral, C.cream, C.cyan, C.amber];
       [[intro, 'intro'], [product, 'product'], [features, 'features'], [cta, 'cta']].forEach(([c, nm], i) => {
         const b = document.createElement('div'); b.style.left = X(c.startTime()); b.style.width = `calc(${X(c.duration())} - 2px)`; b.style.background = cols[i]; b.style.opacity = '0.85'; b.textContent = String(nm); strip.appendChild(b);
@@ -1051,8 +993,6 @@
     }),
   });
 
-  // ---------------------------------------------------------------- shared WebGL helpers for library renderers
-  // Puts the shared EX.G context back to the defaults the other GPU cards expect, after a library rendered into it.
   function restoreGL(gl) {
     gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.disable(gl.STENCIL_TEST); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.CULL_FACE);
     gl.blendFunc(gl.ONE, gl.ZERO); gl.blendEquation(gl.FUNC_ADD); gl.colorMask(true, true, true, true); gl.depthMask(true); gl.frontFace(gl.CCW);
@@ -1062,7 +1002,6 @@
     gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, null); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(null);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, null);
   }
-  // One PixiJS renderer on the shared EX.G canvas (960 x 540), created on first use; resolves to the PIXI.Application.
   let pixiShared = null;
   function sharedPixi(PIXI) {
     if (pixiShared) return pixiShared;
@@ -1072,8 +1011,6 @@
     return pixiShared;
   }
 
-  // ---------------------------------------------------------------- PixiJS
-  // Target positions and colors for one shape: text drawn into a canvas and sampled, or a procedural galaxy.
   function particleShape(n, kind, rnd) {
     const X = new Float32Array(n), Y = new Float32Array(n), R = new Uint8Array(n), Gc = new Uint8Array(n), B = new Uint8Array(n);
     const mix = (i, a, b, k) => { R[i] = lerp(a[0], b[0], k); Gc[i] = lerp(a[1], b[1], k); B[i] = lerp(a[2], b[2], k); };
@@ -1085,7 +1022,7 @@
         if (kind2 < 0.16) { x = gauss() * 30; y = gauss() * 30; mix(i, CREAM, AMBER, rnd()); }
         else if (kind2 < 0.26) { const r = Math.sqrt(rnd()) * 210, a = rnd() * 6.283; x = Math.cos(a) * r; y = Math.sin(a) * r; mix(i, CREAM, CYAN, rnd()); }
         else { const r = 20 + Math.sqrt(u) * 190, a = (i % 2) * Math.PI + r * 0.026 + gauss() * (0.5 + 22 / r); x = Math.cos(a) * r; y = Math.sin(a) * r; mix(i, u < 0.45 ? AMBER : CYAN, u < 0.45 ? CORAL : VIOLET, rnd()); }
-        X[i] = x; Y[i] = y; // galaxy is stored centered and unrotated
+        X[i] = x; Y[i] = y;
       }
       return { X, Y, R, G: Gc, B, galaxy: true };
     }
@@ -1128,12 +1065,12 @@
         const tex = PIXI.Texture.from(dc);
         parts = []; for (let i = 0; i < n; i++) parts.push(new PIXI.Particle({ texture: tex, anchorX: 0.5, anchorY: 0.5, scaleX: 0.28, scaleY: 0.28, alpha: 0.1 }));
         const pc = new PIXI.ParticleContainer({ dynamicProperties: { position: true, color: true }, texture: tex, particles: parts });
-        pc.blendMode = 'add'; pc.update(); // particles passed to the constructor are not marked dirty, so upload the static buffer once
-        if (cv._pixiRoot) cv._pixiRoot.destroy({ children: true }); // Replay: free the previous sprites
+        pc.blendMode = 'add'; pc.update();
+        if (cv._pixiRoot) cv._pixiRoot.destroy({ children: true });
         root = cv._pixiRoot = new PIXI.Container(); root.scale.set(1.5); root.addChild(pc);
         ready = app;
       }).catch(err => console.error('l2-pixi-particles', err));
-      const A = 26 << 24; // alpha 0.1, so overlapping sprites add up to color instead of white
+      const A = 26 << 24;
       return t => {
         const p = Object.assign({ hold: 2.2, fly: 1.6 }, L.p), seg = p.hold + p.fly + 0.25, k = Math.floor(t / seg), lt = t - k * seg;
         const a = shapes[k % 3], b = shapes[(k + 1) % 3];
@@ -1167,9 +1104,6 @@
 
 
 
-  // ---------------------------------------------------------------- Three.js
-  // Builds the gate course once: a closed spline, neon gates along it, the spline as a glowing tube, dust and a floor grid.
-  // Renders through the shared EX.G context; the scene is kept on the stage so Replay reuses it.
   function gateCourse(T) {
     const renderer = new T.WebGLRenderer({ canvas: EX.G.canvas, context: EX.G.gl, antialias: false, powerPreference: 'high-performance' });
     renderer.setPixelRatio(1); renderer.autoClear = true;
@@ -1180,11 +1114,9 @@
     for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, r = 70 + (R() - 0.5) * 40; ctrl.push(new T.Vector3(Math.cos(a) * r * 1.2, (R() - 0.5) * 28 + Math.sin(a * 3) * 6, Math.sin(a) * r)); }
     const curve = new T.CatmullRomCurve3(ctrl, true, 'centripetal');
     const len = curve.getLength();
-    // Draws a canvas texture: a soft dot, or a glowing square outline for the gate halos.
     const canvasTex = (size, draw) => { const c = document.createElement('canvas'); c.width = c.height = size; draw(c.getContext('2d'), size); return new T.CanvasTexture(c); };
     const glowTex = canvasTex(256, (x, n) => { x.strokeStyle = '#fff'; x.shadowColor = '#fff'; for (const [w, b] of [[14, 40], [8, 18], [4, 6]]) { x.lineWidth = w; x.shadowBlur = b; x.strokeRect(n / 4, n / 4, n / 2, n / 2); } });
     const dotTex = canvasTex(32, (x, n) => { const gr = x.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); gr.addColorStop(0, '#fff'); gr.addColorStop(0.35, 'rgba(255,255,255,0.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, n, n); });
-    // gates: a 4-segment torus is a square ring (the core), and a plane with the glow texture behind it
     const NG = 90, dummy = new T.Object3D(), cols = ['#ff5a36', '#ffb020', '#2bc4e6', '#7a5cff'].map(c => new T.Color(c));
     const core = new T.InstancedMesh(new T.TorusGeometry(2.6, 0.07, 4, 4), new T.MeshBasicMaterial({ color: '#ffffff' }), NG);
     const halo = new T.InstancedMesh(new T.PlaneGeometry(7.36, 7.36), new T.MeshBasicMaterial({ color: '#ffffff', map: glowTex, transparent: true, opacity: 0.9, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }), NG);
@@ -1195,10 +1127,8 @@
       const c = cols[Math.floor(i / 6) % 4]; core.setColorAt(i, c); halo.setColorAt(i, c);
     }
     scene.add(halo, core);
-    // the spline itself, drawn as a thin rail 1.6 units under the flight path
     const tube = new T.Mesh(new T.TubeGeometry(curve, 900, 0.04, 5, true), new T.MeshBasicMaterial({ color: '#ffe2a8', transparent: true, opacity: 0.45, blending: T.AdditiveBlending, depthWrite: false }));
     tube.position.y = -1.6; scene.add(tube);
-    // dust around the course
     const ND = 5000, dp = new Float32Array(ND * 3), dc = new Float32Array(ND * 3), tmp = new T.Color();
     for (let i = 0; i < ND; i++) {
       const p = curve.getPointAt(R()), r = 4 + Math.pow(R(), 0.7) * 26, a = R() * 6.283, b = (R() - 0.5) * 3;
@@ -1208,12 +1138,10 @@
     const dg = new T.BufferGeometry(); dg.setAttribute('position', new T.Float32BufferAttribute(dp, 3)); dg.setAttribute('color', new T.Float32BufferAttribute(dc, 3));
     scene.add(new T.Points(dg, new T.PointsMaterial({ size: 0.45, map: dotTex, vertexColors: true, transparent: true, opacity: 0.9, depthWrite: false, blending: T.AdditiveBlending })));
     const grid = new T.GridHelper(600, 120, '#3a2f7a', '#241d52'); grid.position.y = -32; scene.add(grid);
-    // top-down outline of the course for the mini-map
     const map = []; for (let i = 0; i <= 160; i++) { const p = curve.getPointAt(i / 160); map.push([p.x, p.z]); }
     return { renderer, scene, camera, curve, len, map, fog: scene.fog, pos: new T.Vector3(), look: new T.Vector3(), t1: new T.Vector3(), t2: new T.Vector3() };
   }
 
-  // Builds the low-poly island once: flat-shaded terrain with per-face colors, water, instanced trees, sun and moon lights with shadows, stars.
   function islandScene(T) {
     const renderer = new T.WebGLRenderer({ canvas: EX.G.canvas, context: EX.G.gl, antialias: false });
     renderer.setPixelRatio(1); renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap;
@@ -1239,7 +1167,6 @@
     land.receiveShadow = land.castShadow = true; scene.add(land);
     const water = new T.Mesh(new T.CircleGeometry(200, 64), new T.MeshStandardMaterial({ color: '#2a7bb0', roughness: 0.6, metalness: 0.05 }));
     water.rotation.x = -Math.PI / 2; water.receiveShadow = true; scene.add(water);
-    // trees on grass, as one InstancedMesh of cones
     const R = EX.rng(31), trees = new T.InstancedMesh(new T.ConeGeometry(0.55, 1.9, 6), new T.MeshStandardMaterial({ color: '#2f6b3a', flatShading: true, roughness: 0.9 }), 260), m = new T.Object3D();
     let nt = 0;
     for (let k = 0; k < 4000 && nt < 260; k++) {
@@ -1329,7 +1256,6 @@
         S.fog.density = p.fog;
         renderer.resetState(); renderer.setViewport(0, 0, 960, 540); renderer.render(scene, camera); restoreGL(EX.G.gl);
         g.drawImage(EX.G.canvas, 0, 0, 960, 540, 0, 0, 640, 360);
-        // mini-map and readout
         g.fillStyle = 'rgba(11,11,16,0.6)'; g.beginPath(); g.roundRect(mx0 - 8, my0 - 8, MW + 16, (maxZ - minZ) * ms + 16, 8); g.fill();
         g.strokeStyle = 'rgba(255,226,168,0.7)'; g.lineWidth = 1.2; g.beginPath(); map.forEach(([x, z], i) => { const [a, b] = mp(x, z); i ? g.lineTo(a, b) : g.moveTo(a, b); }); g.stroke();
         const [cx, cy] = mp(pos.x, pos.z), [lx, ly] = mp(look.x, look.z);

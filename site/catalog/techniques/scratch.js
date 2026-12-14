@@ -11,7 +11,6 @@
   const hexRGB = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
   const pack = (r, g, b) => (255 << 24 | b << 16 | g << 8 | r) >>> 0;
 
-  // ---------------- software rasterizer ----------------
   EX.add({
     cat: 'scratch', id: 'x-raster', title: 'Software rasterizer', aka: 'CPU 3D engine, z-buffer, scanline renderer, 3D without WebGL', tool: 'Plain JavaScript writing pixels into an ImageData (no WebGL)', runs: 'CPU',
     notice: 'A 3D engine in plain JavaScript with no GPU help: each frame it moves 3,200 vertices with matrices, lights them, clips triangles at the near plane and drops the ones facing away. Then it fills each pixel with edge functions, a z-buffer and perspective-correct texture lookups. Set "Perspective-correct" to 0 to see the PlayStation 1 texture wobble.',
@@ -22,7 +21,6 @@
     setup(cv, L) {
       const g = cv.getContext('2d');
       const st = (L.state = L.state || { mode: -1 });
-      // Texture: drawn once on a canvas, then read back as packed RGBA words (256 x 64, wraps).
       const TW = 256, TH = 64;
       const tc = document.createElement('canvas'); tc.width = TW; tc.height = TH; const tg = tc.getContext('2d');
       tg.fillStyle = C.coral; tg.fillRect(0, 0, TW, TH);
@@ -31,7 +29,6 @@
       tg.fillStyle = C.navy; tg.font = '700 28px Bahnschrift, Segoe UI'; tg.textBaseline = 'middle'; tg.textAlign = 'center'; tg.fillText('NO GPU', 64, TH / 2 + 1); tg.fillText('NO GPU', 192, TH / 2 + 1);
       const tex = new Uint32Array(tg.getImageData(0, 0, TW, TH).data.buffer);
 
-      // Mesh: a (3,4) torus knot tube plus a floor grid, in one vertex list.
       const SU = 240, SR = 12, NK = (SU + 1) * (SR + 1), FN = 6, NV = NK + (FN + 1) * (FN + 1), RAD = 1.3, TUBE = 0.3;
       const P = new Float32Array(NV * 3), N = new Float32Array(NV * 3), UV = new Float32Array(NV * 2), idx = [];
       const kp = u => { const q = 4 / 3 * u, r = RAD * (2 + Math.cos(q)) * 0.5; return [r * Math.cos(u), r * Math.sin(u), RAD * Math.sin(q) * 0.5]; };
@@ -54,7 +51,6 @@
         if (i < FN && j < FN) idx.push(k, k + 1, k + FN + 1, k + 1, k + FN + 2, k + FN + 1);
       }
       const IDX = Uint32Array.from(idx), NT = IDX.length / 3;
-      // Per-vertex results: view-space position, diffuse, specular; SV holds projected vertices (stride 8).
       const VP = new Float32Array(NV * 3), VD = new Float32Array(NV), VS = new Float32Array(NV), SV = new Float32Array((NV + 8) * 8);
       const NEAR = 0.15;
       const bgs = [hexRGB('#08080f'), [0, 0, 0], hexRGB('#2a2450')];
@@ -72,7 +68,6 @@
       };
       let persp = 1, F = 1, hw = 0, hh = 0, wx = 0, mL = 2, mR = 2, drawn = 0, filled = 0;
       const proj = (o, x, y, z, u, v, d, sp) => { const iw = 1 / z, m = persp ? iw : 1; SV[o] = hw + x * iw * F; SV[o + 1] = hh - y * iw * F; SV[o + 2] = iw; SV[o + 3] = u * m; SV[o + 4] = v * m; SV[o + 5] = d * m; SV[o + 6] = sp * m; };
-      // Fills one projected triangle (SV offsets a, b, c) with depth test and per-pixel shading.
       const tri = (a, b, c, floor) => {
         const ax = SV[a], ay = SV[a + 1], bx = SV[b], by = SV[b + 1], cx = SV[c], cy = SV[c + 1];
         const area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
@@ -118,7 +113,6 @@
         }
       };
       const tmp = new Float32Array(7 * 8);
-      // Clips a triangle against the near plane z = NEAR in view space, then fills the 1 or 2 pieces.
       const clipTri = (i0, i1, i2, floor) => {
         const src = [i0, i1, i2]; let n = 0;
         for (let e = 0; e < 3; e++) {
@@ -140,7 +134,6 @@
           const p = t % 12, i = Math.floor(p / 4), lt = p - i * 4; mR = SEQ[i];
           if (lt > 3.1) { mL = SEQ[(i + 1) % 3]; wx = Math.round(ease.inOut((lt - 3.1) / 0.9) * rw); } else { mL = mR; wx = 0; }
         } else { mL = mR = st.mode; wx = 0; }
-        // Camera on a slow orbit; the knot spins and bobs.
         const ca = 0.6 + t * 0.22, eye = [Math.sin(ca) * 6.4, 1.4 + Math.sin(t * 0.37) * 0.5, -Math.cos(ca) * 6.4], tgt = [0, -0.1, 0];
         const fw = nrm([tgt[0] - eye[0], tgt[1] - eye[1], tgt[2] - eye[2]]), rt = nrm(cross(fw, [0, 1, 0])), up = cross(rt, fw);
         const ry = t * 0.7, rx = 0.35 + Math.sin(t * 0.5) * 0.25, cyv = Math.cos(ry), syv = Math.sin(ry), cxv = Math.cos(rx), sxv = Math.sin(rx);
@@ -182,7 +175,6 @@
     },
   });
 
-  // ---------------- GPU path tracer ----------------
   const G = EX.G, gl = G.gl;
   if (gl) EX.add({
     cat: 'scratch', id: 'x-pathtrace', title: 'Path tracer', aka: 'Monte Carlo path tracing, progressive rendering, Cornell box, global illumination', tool: 'WebGL2 fragment shader written from scratch, float accumulation buffer', runs: 'GPU',
@@ -192,7 +184,6 @@
     prompt: 'Write a progressive path tracer from scratch in a WebGL2 fragment shader: a Cornell box with coral and cyan walls, a glass ball (Fresnel reflection and refraction), a glossy gold ball and a matte violet ball, an area light with next-event estimation, {bounce} bounces, {spp} samples per pixel per frame averaged in a float ping-pong buffer, thin-lens depth of field (aperture {aper}) focused on the glass ball, ACES tone mapping. The camera holds 5.5 s per view then glides 1.5 s to the next; reset the average while it moves and show the sample count.',
     setup(cv, L) {
       const ctx = cv.getContext('2d'); const keep = (L.state = L.state || { pp: null, trace: null, show: null });
-      // Accumulation buffer: RGBA32F when the GPU can render to float, else 8-bit. Kept across Replay so GPU memory is not re-allocated.
       const mk = () => {
         if (!G.floatOK) return G.target(W, H, false, false);
         const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -241,7 +232,6 @@
           vec3 cur=sum/uSpp; vec3 prev=texelFetch(uAcc,ip,0).rgb; o=vec4(uN>0.?mix(prev,cur,uSpp/(uN+uSpp)):cur,1);}`));
       const show = keep.show || (keep.show = G.prog(`uniform sampler2D uAcc; void main(){vec3 x=texelFetch(uAcc,ivec2(gl_FragCoord.xy),0).rgb*.85;
         vec3 c=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); c=pow(c,vec3(1./2.2)); vec2 q=vUv-.5; c*=1.-dot(q,q)*.5; o=vec4(c,1);}`));
-      // Camera keyframes: hold, then glide to the next; the average restarts while it moves.
       const KEYS = [[[0, 1.0, 4.85], [0, 0.92, 0]], [[-1.15, 1.45, 3.85], [0.15, 0.7, 0]], [[0.95, 0.5, 3.6], [-0.15, 0.82, 0]]];
       const HOLD = 5.5, MOVE = 1.5;
       let N = 0, seedN = 1, last = '';
@@ -264,14 +254,12 @@
     },
   });
 
-  // Draws the card label (top left) and a stats line (bottom left) over a finished frame.
   const hud = (g, label, line, dot = C.coral) => {
     g.font = '600 12px Bahnschrift, Segoe UI'; g.textBaseline = 'top'; g.fillStyle = 'rgba(11,11,16,0.6)'; g.fillRect(8, 9, g.measureText(label).width + 32, 24); g.fillStyle = dot; g.fillRect(16, 17, 8, 8); g.fillStyle = C.cream; g.fillText(label, 30, 15);
     g.font = '11px Cascadia Mono, Consolas, monospace'; g.textBaseline = 'alphabetic';
     g.fillStyle = 'rgba(11,11,16,0.72)'; g.fillRect(8, H - 30, g.measureText(line).width + 16, 22); g.fillStyle = 'rgba(244,239,230,0.75)'; g.fillText(line, 16, H - 15);
   };
 
-  // ---------------- 2D rigid-body physics ----------------
   EX.add({
     cat: 'scratch', id: 'x-rigid', title: 'Rigid-body physics engine', aka: 'impulse solver, SAT collision, Box2D-style physics, stacking', tool: 'Plain JavaScript physics (SAT, contact clipping, sequential impulses) + Canvas 2D', runs: 'CPU',
     notice: 'A small Box2D-style engine: each step finds touching polygons with the separating axis test, clips their edges to get up to two contact points, and pushes the bodies apart with impulses over ten passes, keeping friction and last step\'s impulses so stacks stand still. An earthquake shakes the ground under a temple, a pyramid, a crate tower and a row of dominoes, then every block flies back home. Lower "Solver passes" and the stacks start to sag and jitter.',
@@ -283,7 +271,6 @@
       const g = cv.getContext('2d'); const st = (L.state = L.state || { debug: false });
       const S = 30, GY = 1, WW = W / S;
       const bodies = [];
-      // Adds a convex polygon (counter-clockwise points) recentered on its centroid; density 0 makes it static.
       const poly = (pts, x, y, dens, col) => {
         let A = 0, cx = 0, cy = 0;
         for (let i = 0; i < pts.length; i++) { const [ax, ay] = pts[i], [bx, by] = pts[(i + 1) % pts.length], c = ax * by - ay * bx; A += c / 2; cx += (ax + bx) * c / 6; cy += (ay + by) * c / 6; }
@@ -315,7 +302,6 @@
         const c = Math.cos(b.a), s = Math.sin(b.a);
         for (let i = 0; i < b.n; i++) { const [px, py] = b.lp[i], [nx, ny] = b.ln[i]; b.wv[i * 2] = b.x + c * px - s * py; b.wv[i * 2 + 1] = b.y + s * px + c * py; b.wn[i * 2] = c * nx - s * ny; b.wn[i * 2 + 1] = s * nx + c * ny; }
       };
-      // Deepest face of A against the vertices of B: [separation, face index].
       const maxSep = (A, B) => {
         let best = -1e9, bi = 0;
         for (let i = 0; i < A.n; i++) {
@@ -326,7 +312,6 @@
         return [best, bi];
       };
       const arb = new Map();
-      // Polygon vs polygon: returns contacts {x, y, nx, ny, sep, id} with the normal pointing from A to B.
       const collide = (A, B) => {
         const [sa, fa] = maxSep(A, B); if (sa > 0) return null;
         const [sb, fb] = maxSep(B, A); if (sb > 0) return null;
@@ -348,7 +333,6 @@
         return out.length ? out : null;
       };
       let ncont = 0, ms = 0;
-      // One fixed 1/60 s step: gravity, contacts with warm starting, impulse passes, then positions.
       const step = dt => {
         const t0 = performance.now();
         for (const b of dyn) { b.vy -= L.p.grav * dt; pose(b); }
@@ -387,7 +371,6 @@
       const reset = () => { for (const b of dyn) { b.x = b.x0; b.y = b.y0; b.a = 0; b.vx = b.vy = b.w = 0; } arb.clear(); };
       let acc = 0, prev = -1, snap = false, simT = 0, gi = 0; const seis = new Float32Array(160);
       const DH = '#0f0f18';
-      // Ground shake: amplitude ramps up, holds and fades between 2.5 s and 6.3 s.
       const quake = lt => { const a = 0.24 * Math.min(1, Math.max(0, (lt - 2.5) / 0.8)) * Math.min(1, Math.max(0, (6.3 - lt) / 0.8)), w = 16.3; return [a * Math.sin(w * lt), a * w * Math.cos(w * lt)]; };
       return (t, dt) => {
         const lt = t % 14;
@@ -421,7 +404,6 @@
     },
   });
 
-  // ---------------- voxel engine ----------------
   if (gl) EX.add({
     cat: 'scratch', id: 'x-voxel', title: 'Voxel engine', aka: 'DDA ray casting, voxel terrain, Minecraft-style world, grid traversal', tool: 'JavaScript height map + WebGL2 fragment shader (DDA grid traversal)', runs: 'GPU',
     notice: 'JavaScript builds a 256 x 256 height map once from tiling noise and sends it to the GPU. For every pixel the shader walks the voxel grid one cell wall at a time (the DDA algorithm) until it enters a solid block, then casts a second walk toward the sun for the shadow, checks 8 neighbors for corner shading and adds water and fog. "Step count" shows how many cells each ray visited.',
@@ -431,7 +413,6 @@
     controls: [{ label: 'Shaded', on: true, fn: L => { L.state.mode = 0; } }, { label: 'Step count', fn: L => { L.state.mode = 1; } }],
     setup(cv, L) {
       const ctx = cv.getContext('2d'); const st = (L.state = L.state || { mode: 0, tex: /** @type {WebGLTexture} */ (null), prog: null });
-      // Height map: tiling value noise (each octave wraps at its own period), heights 0 to 63.
       const N = 256, hm = new Uint8Array(N * N);
       const hsh = (x, y) => { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
       const vn = (x, y, P) => { const ix = Math.floor(x), iy = Math.floor(y), u = x - ix, v = y - iy, a = ix % P, b = (ix + 1) % P, c = iy % P, d = (iy + 1) % P, su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v);
@@ -496,9 +477,6 @@
     },
   });
 
-  // ---------------- CPU ray tracer in a worker ----------------
-  // Runs inside the Web Worker (turned into a Blob URL below). Each message asks for one bucket:
-  // it traces the bucket's pixels and posts the RGBA bytes back.
   function rayWorker() {
     const WS = /** @type {any} */ (self);
     let SP = new Float64Array(0), NS = 0, SPP = 4, DEPTH = 4, E = [0, 0, 0], FW = [0, 0, 1], RT = [1, 0, 0], UP = [0, 1, 0];
@@ -506,7 +484,6 @@
     const LS = [[-4.5, 6.5, 3.5, 1.05, 0.86, 0.68], [5, 3.2, -2.5, 0.22, 0.32, 0.55]];
     let HT = 0, HI = -1, seed = 1;
     const rnd = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return (seed >>> 0) / 4294967296; };
-    // Nearest hit along the ray: HI = sphere index, -2 for the floor, -1 for nothing.
     const hit = (ox, oy, oz, dx, dy, dz, tmax) => {
       HT = tmax; HI = -1;
       if (dy < -1e-6) { const t = -oy / dy; if (t > 1e-4 && t < HT) { HT = t; HI = -2; } }
@@ -517,7 +494,6 @@
       }
     };
     const bg = dy => { const k = Math.pow(Math.min(1, Math.max(0, dy * 4)), 0.55); return [0.11 + (0.006 - 0.11) * k, 0.07 + (0.007 - 0.07) * k, 0.2 + (0.022 - 0.2) * k]; };
-    // Whitted-style trace; writes the color for recursion level k into CR/CG/CB[k].
     const trace = (k, ox, oy, oz, dx, dy, dz) => {
       hit(ox, oy, oz, dx, dy, dz, 1e9);
       if (HI === -1) { const b = bg(dy); CR[k] = b[0]; CG[k] = b[1]; CB[k] = b[2]; return; }
@@ -594,7 +570,6 @@
       tiles.sort((a, b) => a.d - b.d);
       const PAL = [C.cyan, C.violet, C.cream, C.green, C.cyan, C.violet, C.cream, C.amber].map(hexRGB);
       let shot = -1, next = 0, done = 0, busy = new Map(), holdUntil = 0, t0 = 0, took = 0, tNow = 0;
-      // Builds the scene for one shot (camera orbit and ring angle) and sends it to the worker.
       const newShot = () => {
         shot++; next = 0; done = 0; t0 = performance.now();
         const sp = [], add = (x, y, z, r, c, kind, refl) => sp.push(x, y, z, r, c[0], c[1], c[2], kind, refl, 0);
@@ -633,7 +608,6 @@
     },
   });
 
-  // ---------------- synth from raw samples ----------------
   EX.add({
     cat: 'scratch', id: 'x-synth', title: 'Synth from raw samples', aka: 'software synthesizer, acid bassline, DSP from scratch, sample-by-sample audio', tool: 'Plain JavaScript DSP into a Float32Array, played as a Web Audio AudioBuffer', runs: 'CPU',
     notice: 'All 341,000 samples of this 7.7 s loop are computed in JavaScript: a band-limited sawtooth, a resonant filter whose cutoff is kicked open by an envelope on each note, an amplitude envelope, a feedback delay, plus a kick, hats and a clap made from a sine and noise. Web Audio only plays the finished buffer. The scope, step grid, envelope and filter curve all read the same numbers; press "Play sound" to hear them.',
@@ -651,7 +625,6 @@
       const noise = () => { ns ^= ns << 13; ns ^= ns >>> 17; ns ^= ns << 5; return (ns >>> 0) / 2147483648 - 1; };
       const blep = (p, dt) => { if (p < dt) { p /= dt; return p + p - p * p - 1; } if (p > 1 - dt) { p = (p - 1) / dt; return p * p + p + p + 1; } return 0; };
       let rendered = '', renderMs = 0;
-      // Computes the whole loop, sample by sample, into mix (what you hear) and bass (what the scope shows).
       const render = () => {
         const t0 = performance.now(); const P = L.p; ns = 1; dl.fill(0);
         let ph = 0, ic1 = 0, ic2 = 0, amp = 0, kph = 0, hlp = 0, b1 = 0, b2 = 0, di = 0;
@@ -680,7 +653,6 @@
       };
       const st = (L.state = L.state || { ac: null, src: null, start: 0, play: () => {}, stop: () => {} });
       if (st.src) { st.src.stop(); st.src = null; }
-      // Starts (or restarts) the looping buffer at the given offset in seconds.
       const start = off => {
         const ac = st.ac; if (st.src) st.src.stop();
         const buf = ac.createBuffer(1, LEN, SR); buf.copyToChannel(mix, 0);
@@ -689,7 +661,6 @@
       };
       st.play = () => { if (!st.ac) st.ac = new AudioContext(); st.ac.resume(); start(0); };
       st.stop = () => { if (st.src) { st.src.stop(); st.src = null; } };
-      // The looping sound stops when the card scrolls out of view.
       if (!cv.dataset.soundWatch) { cv.dataset.soundWatch = '1'; new IntersectionObserver(es => { if (!es[0].isIntersecting) { L.state.stop(); if (L.state.ac) L.state.ac.suspend(); } }).observe(cv); }
       const key = () => [L.p.cut, L.p.res, L.p.env, L.p.dec].join();
       let changedAt = -1, pend = '';
@@ -700,12 +671,10 @@
         if (kk !== rendered) { if (kk !== pend) { pend = kk; changedAt = t; } else if (t - changedAt > 0.12) { render(); rendered = kk; if (st.src) start((st.ac.currentTime - st.start) % LOOP); } }
         const pt = st.src ? (st.ac.currentTime - st.start) % LOOP : t % LOOP, pi = Math.min(LEN - 1, Math.floor(pt * SR)), s = Math.floor(pt / STEP), w = pt - s * STEP;
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // Oscilloscope of the last 2,400 bass samples played, triggered on a rising zero crossing.
         let j = Math.max(1, pi - 2400); for (let n = 0; n < 2400 && j > 1; n++, j--) if (bass[j - 1] < 0 && bass[j] >= 0) break;
         g.strokeStyle = 'rgba(244,239,230,0.07)'; g.lineWidth = 1; g.beginPath(); g.moveTo(16, 104.5); g.lineTo(W - 16, 104.5); g.stroke();
         g.strokeStyle = 'rgba(244,239,230,0.22)'; g.beginPath(); for (let x = 0; x < W - 32; x++) { const v = mix[j + x * 2]; x ? g.lineTo(16 + x, 104 - v * 36) : g.moveTo(16, 104 - v * 36); } g.stroke();
         g.strokeStyle = C.coral; g.lineWidth = 2; g.shadowColor = C.coral; g.shadowBlur = 10; g.beginPath(); for (let x = 0; x < W - 32; x++) { const v = bass[j + x * 2]; x ? g.lineTo(16 + x, 104 - v * 48) : g.moveTo(16, 104 - v * 48); } g.stroke(); g.shadowBlur = 0;
-        // 16-step grid of the current bar with the playhead.
         const bar = Math.floor(s / 16) % BARS, sq = SEQ[bar], cw = (W - 32) / 16;
         for (let i = 0; i < 16; i++) {
           const x = 16 + i * cw, on = i === s % 16, n = sq[i];
@@ -715,14 +684,12 @@
         }
         g.font = '10px Cascadia Mono, Consolas, monospace'; g.textBaseline = 'alphabetic'; g.fillStyle = 'rgba(244,239,230,0.5)';
         g.fillText(`BAR ${bar + 1}/4   STEP ${s % 16 + 1}/16`, 16, 160); g.fillText('BASS VOICE (CORAL) AND FULL MIX', 16, 44 + 6);
-        // Filter envelope of the current note, with the playhead dot.
         let back = 0; while (back < 15 && sq[(s % 16 - back + 16) % 16] < 0) back++;
         const since = w + back * STEP, acc = ACC[(s % 16 - back + 16) % 16], dec = L.p.dec * (acc ? 0.7 : 1), span = 0.6;
         g.fillStyle = 'rgba(244,239,230,0.5)'; g.fillText('FILTER ENVELOPE', EX0, 258); g.fillText('FILTER RESPONSE', RX, 258);
         g.strokeStyle = 'rgba(244,239,230,0.12)'; g.strokeRect(EX0 + 0.5, 264.5, EW, 56); g.strokeRect(RX + 0.5, 264.5, RW, 56);
         g.strokeStyle = C.amber; g.lineWidth = 1.5; g.beginPath(); for (let x = 0; x <= EW; x += 2) { const tt = x / EW * span, y = 318 - Math.exp(-tt / dec) * 50; x ? g.lineTo(EX0 + x, y) : g.moveTo(EX0 + x, y); } g.stroke();
         if (since < span) { const x = EX0 + since / span * EW, y = 318 - Math.exp(-since / dec) * 50; g.fillStyle = C.cream; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); }
-        // Low-pass response |H| of the state-variable filter at the cutoff playing right now.
         const fc = cut[pi >> 6] || L.p.cut, kq = 2 - 2 * L.p.res;
         g.strokeStyle = C.cyan; g.lineWidth = 1.5; g.beginPath();
         for (let x = 0; x <= RW; x += 2) { const f = 20 * Math.pow(1000, x / RW), r = f / fc, m = 1 / Math.sqrt((1 - r * r) * (1 - r * r) + kq * kq * r * r), db = 20 * Math.log10(m), y = Math.min(320, Math.max(266, 292 - db * 0.85)); x ? g.lineTo(RX + x, y) : g.moveTo(RX + x, y); }
@@ -733,7 +700,6 @@
     },
   });
 
-  // ---------------- 2.5D raycaster ----------------
   EX.add({
     cat: 'scratch', id: 'x-raycast', title: 'Raycaster (1992 style)', aka: 'Wolfenstein 3D engine, 2.5D raycasting, textured walls, floor casting', tool: 'Plain JavaScript writing pixels into an ImageData (no WebGL)', runs: 'CPU',
     notice: 'The world is a flat 16 x 16 grid: for each of the 640 screen columns one ray walks the grid until it meets a wall, and its distance sets how tall that wall slice is drawn and where on the texture to read. Floor and ceiling are filled row by row, glowing orbs are sprites hidden behind nearer walls, and light fades with distance. "Map and rays" shows the rays from above; "Fish-eye" uses the raw distance instead of the corrected one, which bends every wall.',
@@ -745,7 +711,6 @@
       const g = cv.getContext('2d'); const st = (L.state = L.state || { mode: 0 });
       const MAP = ['1111111111111111', '1......2.......1', '1.33...2..444..1', '1.3....2....4..1', '1......2222.4..1', '1..............1', '1.2222....3333.1', '1.2..........3.1', '1.2..44..44..3.1', '1.2..........3.1', '1.2222.33......1', '1..............1', '1..444...222...1', '1....4...2.....1', '1..............1', '1111111111111111'];
       const MW = 16, M = new Uint8Array(MW * MW); MAP.forEach((r, y) => r.split('').forEach((c, x) => { M[y * MW + x] = c === '.' ? 0 : +c; }));
-      // 64 px textures painted on a canvas once, read back as packed RGBA words.
       const TS = 64, tc = document.createElement('canvas'); tc.width = TS; tc.height = TS; const tg = tc.getContext('2d', { willReadFrequently: true });
       const grab = paint => { tg.clearRect(0, 0, TS, TS); paint(tg); return new Uint32Array(tg.getImageData(0, 0, TS, TS).data.buffer.slice(0)); };
       const r = EX.rng(5);
@@ -759,7 +724,6 @@
       const CEI = grab(c => { c.fillStyle = '#121120'; c.fillRect(0, 0, 64, 64); c.fillStyle = '#1a1830'; c.fillRect(2, 2, 60, 60); c.fillStyle = 'rgba(255,176,32,0.55)'; c.fillRect(26, 26, 12, 12); });
       const SPR = [[6.5, 5.25, 0], [10.5, 5.75, 1], [8.5, 8.5, 0], [12.5, 11.25, 1], [6.5, 11.75, 0], [1.75, 8.5, 1], [14.25, 8.5, 0]];
       const img = g.createImageData(W, H), px = new Uint32Array(img.data.buffer), zb = new Float32Array(W), hitX = new Float32Array(W), hitY = new Float32Array(W);
-      // Camera path: a closed Catmull-Rom loop through the halls.
       const WP = [[3, 5.5], [13, 5.5], [14.5, 7], [14.5, 10], [13, 11.5], [3, 11.5], [1.5, 10], [1.5, 7]];
       const path = u => { const n = WP.length, i = Math.floor(u) % n, f = u - Math.floor(u), p = k => WP[((i + k) % n + n) % n];
         const cr = (a, b, c, d) => 0.5 * (2 * b + (c - a) * f + (2 * a - 5 * b + 4 * c - d) * f * f + (3 * b - a - 3 * c + d) * f * f * f);
@@ -769,14 +733,12 @@
         const u = t * 0.16, P = path(u), Q = path(u + 0.3), ang = Math.atan2(Q[1] - P[1], Q[0] - P[0]);
         const pX = P[0], pY = P[1], dX = Math.cos(ang), dY = Math.sin(ang), pl = Math.tan(L.p.fov * Math.PI / 360), plX = -dY * pl, plY = dX * pl;
         const bob = Math.sin(t * 7.2) * 4, hz = H / 2 + bob, reach = L.p.light, lit = d => Math.min(1, 1.25 / (1 + d * d * 0.05 / (reach * reach)));
-        // Floor and ceiling, one row at a time.
         for (let y = 0; y < H; y++) {
           const p = y - hz; if (Math.abs(p) < 1) { px.fill(0xff0e0b0b, y * W, y * W + W); continue; }
           const rd = (H / 2) / Math.abs(p), fx0 = dX - plX, fy0 = dY - plY, sx = rd * 2 * plX / W, sy = rd * 2 * plY / W, T = p > 0 ? FLO : CEI, f = lit(rd);
           let fx = pX + rd * fx0, fy = pY + rd * fy0; const row = y * W;
           for (let x = 0; x < W; x++, fx += sx, fy += sy) px[row + x] = shade(T[((fy * TS) & 63) * TS + ((fx * TS) & 63)], f);
         }
-        // Walls: one DDA ray per column.
         for (let x = 0; x < W; x++) {
           const cx = 2 * x / W - 1, rx = dX + plX * cx, ry = dY + plY * cx, ddx = Math.abs(1 / rx), ddy = Math.abs(1 / ry);
           let mx = pX | 0, my = pY | 0; const sx = rx < 0 ? -1 : 1, sy = ry < 0 ? -1 : 1;
@@ -789,7 +751,6 @@
           let ty = (y0 - (hz - lh / 2)) * TS / lh; const ts = TS / lh;
           for (let y = y0; y <= y1; y++, ty += ts) px[y * W + x] = shade(T[((ty | 0) & 63) * TS + tx], f);
         }
-        // Orb sprites, additive, hidden behind nearer walls.
         const inv = 1 / (plX * dY - dX * plY);
         for (const [sx0, sy0, kind] of SPR) {
           const rx = sx0 - pX, ry = sy0 - pY, tx = inv * (dY * rx - dX * ry), ty = inv * (-plY * rx + plX * ry); if (ty < 0.2) continue;
@@ -800,7 +761,6 @@
               px[k] = 255 << 24 | Math.min(255, (c >> 16 & 255) + col[2] * a) << 16 | Math.min(255, (c >> 8 & 255) + col[1] * a) << 8 | Math.min(255, (c & 255) + col[0] * a); } }
         }
         g.putImageData(img, 0, 0);
-        // Minimap (or the big map view) with the ray fan.
         const big = st.mode === 1, cs = big ? 20 : 7, ox = big ? (W - MW * cs) / 2 : W - MW * cs - 14, oy = big ? (H - MW * cs) / 2 : 14;
         if (big) { g.fillStyle = 'rgba(11,11,16,0.72)'; g.fillRect(0, 0, W, H); }
         g.fillStyle = 'rgba(11,11,16,0.7)'; g.fillRect(ox - 4, oy - 4, MW * cs + 8, MW * cs + 8);
@@ -815,7 +775,6 @@
     },
   });
 
-  // ---------------- JPEG-style codec ----------------
   EX.add({
     cat: 'scratch', id: 'x-codec', title: 'Image codec (JPEG style)', aka: 'DCT compression, quantization, compression artifacts, JPEG from scratch', tool: 'Plain JavaScript DCT codec on Canvas 2D pixels', runs: 'CPU',
     notice: 'Every frame, a moving picture is squeezed the way JPEG does it: colors split into brightness and half-size color, each 8 x 8 block turned into 64 wave strengths with a DCT, those strengths divided by a quality table and rounded (most become zero, which is where the space is saved), then rebuilt. The inset shows the kept waves of one block. Quality sweeps by itself until you move the slider.',
@@ -834,7 +793,6 @@
       const Y = new Float32Array(YW * YH), Cb = new Float32Array(CW * CH), Cr = new Float32Array(CW * CH), Y0 = new Float32Array(YW * YH);
       const qtL = new Float32Array(64), qtC = new Float32Array(64), blk = new Float32Array(64), tmp = new Float32Array(64), keptY = new Uint8Array((YW / 8) * (YH / 8));
       const probe = new Int16Array(64); let kept = 0;
-      // Forward DCT, quantize, inverse DCT for one 8 x 8 block of a plane (in place). Returns the number of nonzero coefficients.
       const code = (P, pw, bx, by, qt, keepProbe) => {
         const o = by * 8 * pw + bx * 8; let nz = 0;
         for (let y = 0; y < 8; y++) for (let u = 0; u < 8; u++) { let s = 0; for (let x = 0; x < 8; x++) s += COS[u * 8 + x] * (P[o + y * pw + x] - 128); tmp[y * 8 + u] = s; }
@@ -843,7 +801,6 @@
         for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { let s = 0; for (let v = 0; v < 8; v++) s += COS[v * 8 + y] * tmp[v * 8 + x]; P[o + y * pw + x] = s + 128; }
         return nz;
       };
-      // The animated source picture, drawn with Canvas 2D at 320 x 180.
       const scene = t => {
         const sky = sg.createLinearGradient(0, 0, 0, SH); sky.addColorStop(0, '#1d1b3a'); sky.addColorStop(0.55, '#7a3b6e'); sky.addColorStop(1, '#ff7a4a'); sg.fillStyle = sky; sg.fillRect(0, 0, SW, SH);
         sg.fillStyle = '#f4efe6'; for (let i = 0; i < 40; i++) { const x = (i * 97.3 + t * 3) % SW, y = (i * 41.7) % 70; sg.fillRect(x, y, 1, 1); }
@@ -880,7 +837,6 @@
           op[k] = r; op[k + 1] = gg; op[k + 2] = b; op[k + 3] = 255;
         }
         og.putImageData(oimg, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(out, 0, 0, W, H);
-        // Probe block outline and its 8 x 8 grid of kept coefficients.
         g.strokeStyle = C.cyan; g.lineWidth = 2; g.strokeRect(pbx * 16, pby * 16, 16, 16);
         const ix = W - 124, iy = H - 156, cs = 13;
         g.fillStyle = 'rgba(11,11,16,0.82)'; g.fillRect(ix - 10, iy - 22, 8 * cs + 20, 8 * cs + 32);
@@ -893,7 +849,6 @@
     },
   });
 
-  // ---------------- neural network ----------------
   EX.add({
     cat: 'scratch', id: 'x-neural', title: 'Neural network from scratch', aka: 'multilayer perceptron, backpropagation, Adam optimizer, decision boundary', tool: 'Plain JavaScript (forward pass, backpropagation, Adam) + Canvas 2D', runs: 'CPU',
     notice: 'A tiny neural network (2 inputs, two hidden layers, 1 output) learns which color each point is, starting from random weights. Each step it runs the 240 points forward, sends the error back through each layer to get a gradient for every weight (backpropagation), and nudges them with Adam. The background is its current guess for every spot, so you watch the boundary curl into the spiral, then it starts over on rings and a checkerboard.',
@@ -915,7 +870,6 @@
           X[i * 2] = x; X[i * 2 + 1] = y; T[i] = c;
         }
       };
-      // All weights live in one array; Adam keeps two moment arrays of the same size.
       const o1 = 0, ob1 = o1 + HN * 2, o2 = ob1 + HN, ob2 = o2 + HN * HN, o3 = ob2 + HN, ob3 = o3 + HN, NW = ob3 + 1;
       const Wt = new Float64Array(NW), G = new Float64Array(NW), M1 = new Float64Array(NW), M2 = new Float64Array(NW);
       const h1 = new Float64Array(HN), h2 = new Float64Array(HN), d1 = new Float64Array(HN), d2 = new Float64Array(HN);
@@ -924,13 +878,11 @@
         const u = (i0, n, a) => { for (let i = 0; i < n; i++) Wt[i0 + i] = (r() * 2 - 1) * a; };
         Wt.fill(0); M1.fill(0); M2.fill(0); u(o1, HN * 2, Math.sqrt(6 / (2 + HN)) * 1.6); u(o2, HN * HN, Math.sqrt(6 / (2 * HN))); u(o3, HN, Math.sqrt(6 / (HN + 1))); steps = 0;
       };
-      // Forward pass for one point; fills h1, h2 and returns the output probability.
       const fwd = (x, y) => {
         for (let j = 0; j < HN; j++) h1[j] = Math.tanh(Wt[o1 + j * 2] * x + Wt[o1 + j * 2 + 1] * y + Wt[ob1 + j]);
         for (let j = 0; j < HN; j++) { let s = Wt[ob2 + j]; for (let k = 0; k < HN; k++) s += Wt[o2 + j * HN + k] * h1[k]; h2[j] = Math.tanh(s); }
         let s = Wt[ob3]; for (let k = 0; k < HN; k++) s += Wt[o3 + k] * h2[k]; return 1 / (1 + Math.exp(-s));
       };
-      // One full-batch gradient step: backpropagation, then Adam.
       const train = lr => {
         G.fill(0); let L0 = 0, ok = 0;
         for (let i = 0; i < NP; i++) {
@@ -954,7 +906,6 @@
         const cyc = SETS.reduce((s, q) => s + q[1], 0); let lt = t % cyc, k = 0; while (lt > SETS[k][1]) { lt -= SETS[k][1]; k++; }
         if (k !== set) { set = k; make(k); init(); lh = 0; setStart = t; budget = 0; }
         if (lt > 0.4) { budget += dt * 150; let n = 0; while (budget >= 1 && n < 14) { train(L.p.lr); budget--; n++; if (steps % 4 === 0) { lossHist[lh % 300] = loss; lh++; } } budget = Math.min(budget, 2); }
-        // Decision field on a 64 x 64 grid, scaled up smoothly.
         const fd = fimg.data;
         for (let y = 0; y < FS; y++) for (let x = 0; x < FS; x++) {
           const p = fwd((x + 0.5) / FS * 2 - 1, 1 - (y + 0.5) / FS * 2), e = Math.exp(-Math.pow((p - 0.5) * 12, 2)) * 0.75, k4 = (y * FS + x) * 4, v = 0.28 + 0.12 * Math.abs(p - 0.5) * 2;
@@ -968,7 +919,6 @@
           const x = S0 + (X[i * 2] + 1) / 2 * SZ, y = S0 + (1 - (X[i * 2 + 1] + 1) / 2) * SZ, rr = 3.2 * ease.back(Math.min(1, Math.max(0, pop * 1.6 - (i / NP) * 0.6)));
           if (rr <= 0) continue; g.fillStyle = T[i] ? C.coral : C.cyan; g.strokeStyle = 'rgba(11,11,16,0.9)'; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, rr, 0, 7); g.fill(); g.stroke();
         }
-        // Network diagram, lit by the activations for a probe point circling the field.
         const pa = t * 0.6, pxp = Math.cos(pa) * 0.55, pyp = Math.sin(pa * 1.3) * 0.55, out = fwd(pxp, pyp);
         g.strokeStyle = C.cream; g.lineWidth = 1.5; g.beginPath(); g.arc(S0 + (pxp + 1) / 2 * SZ, S0 + (1 - (pyp + 1) / 2) * SZ, 7, 0, 7); g.stroke();
         const NX = [380, 450, 530, 600], ny = (n, i) => 40 + (i + 0.5) * (220 / n), sw = (w, a) => { g.strokeStyle = w > 0 ? `rgba(255,176,32,${a})` : `rgba(43,196,230,${a})`; g.lineWidth = Math.min(3, Math.abs(w) * 0.9) + 0.2; };
@@ -979,7 +929,6 @@
         node(NX[0], ny(2, 0), pxp); node(NX[0], ny(2, 1), pyp);
         for (let j = 0; j < HN; j++) { node(NX[1], ny(HN, j), h1[j]); node(NX[2], ny(HN, j), h2[j]); }
         g.fillStyle = out > 0.5 ? C.coral : C.cyan; g.beginPath(); g.arc(NX[3], ny(1, 0), 9, 0, 7); g.fill();
-        // Loss curve.
         const LX = 372, LY = 276, LW = 252, LH = 44; g.strokeStyle = 'rgba(244,239,230,0.12)'; g.lineWidth = 1; g.strokeRect(LX + 0.5, LY + 0.5, LW, LH);
         g.strokeStyle = C.coral; g.lineWidth = 1.5; g.beginPath(); const n = Math.min(lh, 300);
         for (let i = 0; i < n; i++) { const v = lossHist[(lh - n + i) % 300], x = LX + i / 299 * LW, y = LY + LH - Math.min(1, v / 0.75) * LH; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
@@ -989,7 +938,6 @@
     },
   });
 
-  // ---------------- typesetting engine ----------------
   EX.add({
     cat: 'scratch', id: 'x-typeset', title: 'Line-breaking engine', aka: 'Knuth-Plass algorithm, justified text, typesetting, text reflow', tool: 'Plain JavaScript line breaker (boxes, glue, dynamic programming) + Canvas 2D', runs: 'CPU',
     notice: 'Two copies of one paragraph, justified to the same moving column width: the left one breaks greedily, filling each line as far as it can and never looking back. The right one uses the Knuth-Plass method from TeX, which scores every possible set of breaks for the whole paragraph with dynamic programming and keeps the most even spacing. The bar beside each line shows how far its spaces had to stretch, and every word springs to its new place when the lines change.',
@@ -1002,7 +950,6 @@
       const FONT = '13px Georgia', LH = 17, words = TEXT.split(' '), n = words.length;
       g.font = FONT; const wd = words.map(w => g.measureText(w).width), SP = g.measureText(' ').width * 1.15;
       const pre = new Float64Array(n + 1); for (let i = 0; i < n; i++) pre[i + 1] = pre[i] + wd[i];
-      // Adjustment ratio of a line holding words i..j-1 at width w (Infinity when it cannot fit).
       const ratio = (i, j, w, last) => {
         const gaps = j - i - 1, nat = pre[j] - pre[i] + gaps * SP, st = 13 * L.p.tol, sh = SP * 0.35;
         if (nat > w) return gaps ? ((w - nat) / (gaps * sh) >= -1 ? (w - nat) / (gaps * sh) : -Infinity) : 0;
@@ -1011,7 +958,6 @@
       const dem = r => { const b = 100 * Math.pow(Math.min(Math.abs(r), 10), 3); return (1 + b) * (1 + b); };
       const greedy = w => { const br = []; let i = 0; while (i < n) { let j = i + 1; while (j < n && pre[j + 1] - pre[i] + (j - i) * SP <= w) j++; br.push(j); i = j; } return br; };
       const best = new Float64Array(n + 1), from = new Int32Array(n + 1);
-      // Knuth-Plass: best[j] = cheapest way to end a line after word j, over every earlier break i.
       const optimal = w => {
         best.fill(Infinity); best[0] = 0;
         for (let j = 1; j <= n; j++) for (let i = j - 1; i >= 0; i--) {
@@ -1021,7 +967,6 @@
         const br = []; for (let j = n; j > 0; j = from[j]) br.unshift(j); return br;
       };
       const P = [0, 1].map(() => ({ x: new Float32Array(n), y: new Float32Array(n), vx: new Float32Array(n), vy: new Float32Array(n), tx: new Float32Array(n), ty: new Float32Array(n), r: [], total: 0, init: false }));
-      // Places the words of a layout justified in a column, as spring targets.
       const place = (S, br, x0, y0, w) => {
         let i = 0; S.r = []; S.total = 0;
         br.forEach((j, li) => { const last = j === n, r = ratio(i, j, w, last), gaps = j - i - 1, nat = pre[j] - pre[i] + gaps * SP; S.r.push(r); S.total += last ? 0 : dem(r);
@@ -1054,7 +999,6 @@
     },
   });
 
-  // ---------------- Mode 7 ----------------
   EX.add({
     cat: 'scratch', id: 'x-mode7', title: 'Mode 7 racer', aka: 'SNES Mode 7, affine scanline floor, pseudo-3D racing, Mario Kart look', tool: 'Plain JavaScript writing pixels into an ImageData (no WebGL)', runs: 'CPU',
     notice: 'The whole race track is one flat 1024 x 1024 picture: for every screen row below the horizon the engine works out how far away that row is, then copies pixels along a slanted line across the picture, one scaling and rotation per row, the trick the Super Nintendo did in hardware. Trees and cones are flat sprites scaled by distance. "Texture view" shows the picture and the slice of it the camera is reading.',
@@ -1071,7 +1015,6 @@
       loop(120, '#c9a46a'); loop(86, C.cream); loop(86, C.coral, [14, 14]); loop(74, '#3a3646'); loop(2, 'rgba(244,239,230,0.85)', [18, 22]);
       const sp = tp(0); tg.save(); tg.translate(sp[0], sp[1]); tg.fillStyle = C.cream; for (let i = 0; i < 8; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2) tg.fillRect(-37 + i * 9.25, -9 + j * 9, 9.25, 9); tg.restore();
       const tex = new Uint32Array(tg.getImageData(0, 0, TS, TS).data.buffer);
-      // Sprites: trees outside the track, cones on the inside of the curves.
       const tree = document.createElement('canvas'); tree.width = 40; tree.height = 64; const t2 = tree.getContext('2d');
       t2.fillStyle = '#5a3a26'; t2.fillRect(17, 46, 6, 18); t2.fillStyle = '#5fd38d'; t2.beginPath(); t2.moveTo(20, 0); t2.lineTo(38, 50); t2.lineTo(2, 50); t2.fill(); t2.fillStyle = '#3c9e64'; t2.beginPath(); t2.moveTo(20, 0); t2.lineTo(38, 50); t2.lineTo(20, 50); t2.fill();
       const cone = document.createElement('canvas'); cone.width = 20; cone.height = 24; const c2 = cone.getContext('2d');
@@ -1090,7 +1033,6 @@
         const turn = prevA === null ? 0 : Math.atan2(Math.sin(a - prevA), Math.cos(a - prevA)) / Math.max(dt, 1e-3); prevA = a; lean += (Math.max(-1, Math.min(1, turn * 1.2)) - lean) * Math.min(1, dt * 6);
         const fx = Math.cos(a), fy = Math.sin(a), rx = -fy, ry = fx, F = (W / 2) / Math.tan(L.p.fov * Math.PI / 360), CH = L.p.cam;
         const cx = P[0] - fx * 30, cy = P[1] - fy * 30;
-        // Sky strip scrolls with the heading; then one affine row per scanline below the horizon.
         const off = ((a / (Math.PI * 2)) * 1280 % 1280 + 1280) % 1280; g.drawImage(sky, off, 0, Math.min(W, 1280 - off), HZ, 0, 0, Math.min(W, 1280 - off), HZ); if (1280 - off < W) g.drawImage(sky, 0, 0, W - (1280 - off), HZ, 1280 - off, 0, W - (1280 - off), HZ);
         for (let y = HZ; y < H; y++) {
           const dz = CH * F / (y - HZ + 0.5), mx = cx + fx * dz, my = cy + fy * dz, hw = dz * (W / 2) / F, sx = rx * hw * 2 / W, sy = ry * hw * 2 / W;
@@ -1098,12 +1040,10 @@
           for (let x = 0; x < W; x++, wx += sx, wy += sy) { const c = tex[((wy | 0) & 1023) * TS + ((wx | 0) & 1023)]; px[row + x] = 255 << 24 | ((c >> 16 & 255) * k + fog[2] * (1 - k)) << 16 | ((c >> 8 & 255) * k + fog[1] * (1 - k)) << 8 | ((c & 255) * k + fog[0] * (1 - k)); }
         }
         g.putImageData(img, 0, 0, 0, HZ, W, H - HZ);
-        // Sprites, far to near.
         for (const s of SPR) { const dx = s.x - cx, dy = s.y - cy; s.d = dx * fx + dy * fy; const lx = dx * rx + dy * ry; s.sx = W / 2 + lx / s.d * F; s.sy = HZ + CH * F / s.d; }
         SPR.sort((p, q) => q.d - p.d);
         for (const s of SPR) { if (s.d < 12 || s.d > 900) continue; const sc = F / s.d * s.s / 20, w = s.img.width * sc, h = s.img.height * sc; if (s.sx + w < 0 || s.sx - w > W) continue; g.globalAlpha = Math.min(1, (900 - s.d) / 200); g.drawImage(s.img, s.sx - w / 2, s.sy - h, w, h); }
         g.globalAlpha = 1;
-        // The kart, leaning into the turn.
         g.save(); g.translate(W / 2, H - 76); g.rotate(-lean * 0.12); g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.ellipse(0, 22, 46, 9, 0, 0, 7); g.fill();
         g.fillStyle = '#191622'; g.fillRect(-44, 4, 18, 18); g.fillRect(26, 4, 18, 18); g.fillStyle = C.coral; g.beginPath(); g.moveTo(-34, 14); g.lineTo(-24, -12); g.lineTo(24, -12); g.lineTo(34, 14); g.closePath(); g.fill();
         g.fillStyle = C.cream; g.fillRect(-14, -26, 28, 16); g.fillStyle = C.navy; g.fillRect(-10, -22, 20, 8); g.fillStyle = C.amber; g.fillRect(-30, 8, 8, 4); g.fillRect(22, 8, 8, 4); g.restore();
@@ -1119,7 +1059,6 @@
     },
   });
 
-  // ---------------- 2D shadow engine ----------------
   EX.add({
     cat: 'scratch', id: 'x-shadows', title: '2D light and shadow engine', aka: 'visibility polygon, 2D shadow casting, line of sight, field of view', tool: 'Plain JavaScript ray casting to segment corners + Canvas 2D (additive light)', runs: 'CPU',
     notice: 'Every wall is a list of line segments, and for each light the engine casts rays only toward segment corners (plus a hair to each side), keeps the nearest hit of each ray and sorts the hits by angle: joined up, they make the exact area the light can see. That shape is filled with a glow and added on top of the other lights, and three slightly offset copies per light soften the shadow edges. "Rays" shows the rays of one light.',
@@ -1134,7 +1073,6 @@
       const seg = new Float64Array(4 * 80); let ns = 0;
       const addSeg = (a, b, c, d) => { seg[ns * 4] = a; seg[ns * 4 + 1] = b; seg[ns * 4 + 2] = c; seg[ns * 4 + 3] = d; ns++; };
       const polys = [];
-      // Rebuilds the segment list for time t (the shapes spin).
       const build = t => {
         ns = 0; polys.length = 0;
         addSeg(0, 0, W, 0); addSeg(W, 0, W, H); addSeg(W, H, 0, H); addSeg(0, H, 0, 0);
@@ -1142,7 +1080,6 @@
         for (const [a, b, c, d] of SLABS) { const nx = -(d - b), ny = c - a, l = Math.hypot(nx, ny) / 6, ox = nx / l, oy = ny / l; const pts = [[a, b], [c, d], [c + ox, d + oy], [a + ox, b + oy]]; polys.push(pts); pts.forEach((p, i) => { const q = pts[(i + 1) % 4]; addSeg(p[0], p[1], q[0], q[1]); }); }
       };
       const hitA = new Float64Array(80 * 4 * 3), hitX = new Float64Array(80 * 4 * 3), hitY = new Float64Array(80 * 4 * 3), ord = new Int32Array(80 * 4 * 3); let nh = 0;
-      // Visibility polygon from (lx, ly): rays at every segment end and a hair to each side, nearest hit each, sorted by angle.
       const visible = (lx, ly) => {
         nh = 0;
         for (let s = 0; s < ns * 2; s++) {
@@ -1189,7 +1126,6 @@
 
 
 
-  // ---------------- plucked strings ----------------
   EX.add({
     cat: 'scratch', id: 'x-strings', title: 'Plucked-string model', aka: 'Karplus-Strong synthesis, physical modeling, digital waveguide, harp', tool: 'Plain JavaScript physical model into a Float32Array, played as a Web Audio AudioBuffer', runs: 'CPU',
     notice: 'Each string is only a short loop of numbers whose length sets the pitch: a pluck fills it with a burst of noise, and every sample the loop is read, averaged with its neighbor and fed back slightly quieter. That averaging removes the harsh highs first, so the noise turns into a ringing tone that dies away like a real string. The strings on screen are drawn straight from those loops, so you see the noise settle into a smooth wave; press "Play sound" to hear the 8-string harp.',
@@ -1206,7 +1142,6 @@
       const mix = new Float32Array(LEN), snap = new Float32Array(NF * NS * PTS), energy = new Float32Array(NF * NS), echo = new Float32Array(Math.round(SR * STEP * 3));
       let seed = 7; const noise = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return (seed >>> 0) / 2147483648 - 1; };
       let renderMs = 0;
-      // Runs every string sample by sample for the whole loop; also stores each string's shape 60 times a second.
       const render = () => {
         const t0 = performance.now(), D = L.p.decay, B = L.p.bright; seed = 7; lines.forEach(l => l.fill(0)); ptr.fill(0); echo.fill(0); let ei = 0;
         const pluck = (s, amp) => { const l = lines[s]; let lp = 0; for (let i = 0; i < l.length; i++) { lp += (noise() - lp) * B; l[i] = lp * amp * (0.6 + 0.4 * Math.sin(Math.PI * i / l.length)); } };
@@ -1234,7 +1169,6 @@
       };
       st.play = () => { if (!st.ac) st.ac = new AudioContext(); st.ac.resume(); start(0); };
       st.stop = () => { if (st.src) { st.src.stop(); st.src = null; } };
-      // The looping sound stops when the card scrolls out of view.
       if (!cv.dataset.soundWatch) { cv.dataset.soundWatch = '1'; new IntersectionObserver(es => { if (!es[0].isIntersecting) { L.state.stop(); if (L.state.ac) L.state.ac.suspend(); } }).observe(cv); }
       const key = () => L.p.decay + ',' + L.p.bright; let rendered = key(), pend = '', changedAt = 0; render();
       const COLS = [C.coral, C.amber, C.cream, C.cyan, C.violet, C.coral, C.amber, C.cyan], X0 = 96, X1 = 600;
@@ -1259,7 +1193,6 @@
     },
   });
 
-  // ---------------- 2D game engine ----------------
   EX.add({
     cat: 'scratch', id: 'x-platformer', title: 'Tiny 2D game engine', aka: 'platformer engine, tile map, tile collision, side scroller, pixel art', tool: 'Plain JavaScript (tile map, collision, camera, sprites) + Canvas 2D at 320 x 180', runs: 'CPU',
     notice: 'A small side-scroller engine: the level is a grid of 16 px tiles, the hero is a box that moves on x, gets pushed out of any solid tile, then moves on y and does the same, which is all the collision a platformer needs. A simple brain looks one tile ahead and jumps at walls and gaps, the camera eases after the hero with some look-ahead, and three background layers scroll slower for depth. The hero squashes on landing and stretches on take-off; "Debug view" shows the tiles, boxes and the probes the brain reads.',
@@ -1271,7 +1204,6 @@
       const g = cv.getContext('2d'); const st = (L.state = L.state || { debug: false });
       const FW = 320, FH = 180, T = 16, MW = 160, MH = 12, r = EX.rng(31);
       const fb = document.createElement('canvas'); fb.width = FW; fb.height = FH; const f = fb.getContext('2d');
-      // Level: column heights with steps and gaps, floating platforms, coins.
       const M = new Uint8Array(MW * MH), coins = [];
       let h = 3;
       for (let x = 0; x < MW; x++) {
@@ -1281,7 +1213,6 @@
         if (x > 10 && x % 11 === 0 && x < MW - 6) { const py = MH - h - 4; for (let k = 0; k < 3; k++) { M[py * MW + x + k] = 3; coins.push([(x + k) * T + 8, (py - 1) * T + 8, 1]); } }
       }
       const solid = (tx, ty) => tx >= 0 && tx < MW && ty >= 0 && ty < MH && M[ty * MW + tx] > 0;
-      // Tile art, painted once.
       const tile = paint => { const c = document.createElement('canvas'); c.width = T; c.height = T; paint(c.getContext('2d')); return c; };
       const TL = [null,
         tile(c => { c.fillStyle = '#6b4a35'; c.fillRect(0, 0, T, T); c.fillStyle = '#5fd38d'; c.fillRect(0, 0, T, 5); c.fillStyle = '#3c9e64'; c.fillRect(0, 5, T, 2); c.fillRect(3, 7, 2, 2); c.fillRect(11, 7, 2, 1); c.fillStyle = '#5a3d2b'; c.fillRect(6, 11, 3, 2); }),
@@ -1291,7 +1222,6 @@
       const spark = [];
       let camX = 0, last = 0, fade = 0, probeA = [0, 0], probeB = [0, 0];
       const reset = () => { P.x = 2 * T; P.y = (MH - 7) * T; P.vx = P.vy = 0; P.score = 0; coins.forEach(c => { c[2] = 1; }); camX = 0; };
-      // Moves the hero box along one axis and pushes it out of any solid tile it ends up in.
       const move = (dx, dy) => {
         P.x += dx; P.y += dy;
         const x0 = Math.floor(P.x / T), x1 = Math.floor((P.x + P.w - 0.01) / T), y0 = Math.floor(P.y / T), y1 = Math.floor((P.y + P.h - 0.01) / T);
@@ -1318,7 +1248,6 @@
         if (fade > 0) { fade -= dt * 2.2; if (fade <= 0.5 && fade + dt * 2.2 > 0.5) reset(); }
         const target = P.x - FW * 0.35 + P.vx * 0.35; camX += (Math.max(0, Math.min(MW * T - FW, target)) - camX) * Math.min(1, dt * 4);
         const cx = Math.round(camX);
-        // Parallax: sky, far hills, near hills.
         const sky = f.createLinearGradient(0, 0, 0, FH); sky.addColorStop(0, '#1d1b3a'); sky.addColorStop(1, '#7a3b6e'); f.fillStyle = sky; f.fillRect(0, 0, FW, FH);
         f.fillStyle = '#ffb020'; f.beginPath(); f.arc(250, 50, 18, 0, 7); f.fill();
         /** @type {[number, string, number, number, number][]} */ ([[0.2, '#3a2350', 70, 0.03, 30], [0.5, '#2a1840', 100, 0.05, 22]]).forEach(([k, col, base, fq, amp]) => { f.fillStyle = col; f.beginPath(); f.moveTo(0, FH); for (let x = 0; x <= FW; x += 4) { const wx = x + cx * k; f.lineTo(x, base + Math.sin(wx * fq) * amp * 0.6 + Math.sin(wx * fq * 2.7) * amp * 0.4); } f.lineTo(FW, FH); f.fill(); });
@@ -1326,7 +1255,6 @@
         for (let ty = 0; ty < MH; ty++) for (let tx = Math.floor(cx / T); tx <= Math.floor((cx + FW) / T); tx++) { const v = solid(tx, ty) ? M[ty * MW + tx] : 0; if (v) f.drawImage(TL[v], tx * T - cx, ty * T + yo); }
         for (const c of coins) if (c[2]) { const w = Math.abs(Math.sin(t * 4 + c[0] * 0.1)) * 5 + 1; f.fillStyle = '#ffb020'; f.fillRect(c[0] - cx - w / 2, c[1] - 5 + yo, w, 10); f.fillStyle = '#fff1c4'; f.fillRect(c[0] - cx - w / 4, c[1] - 4 + yo, Math.max(1, w / 3), 3); }
         for (let i = spark.length - 1; i >= 0; i--) { const s = spark[i]; s[0] += s[2] * dt; s[1] += s[3] * dt; s[4] -= dt; if (s[4] <= 0) { spark.splice(i, 1); continue; } f.fillStyle = `rgba(255,241,196,${s[4] * 2})`; f.fillRect(s[0] - cx - 1, s[1] - 1 + yo, 2, 2); }
-        // Hero with squash and stretch.
         const sq = P.sq, sw = P.w * (1 + 0.35 * sq), sh = P.h * (1 - 0.3 * sq), hx = Math.round(P.x - cx + P.w / 2 - sw / 2), hy = Math.round(P.y + yo + P.h - sh), run = Math.floor(t * 12) % 2;
         f.fillStyle = '#ff5a36'; f.fillRect(hx, hy, sw, sh); f.fillStyle = '#f4efe6'; f.fillRect(hx + sw - 6, hy + 2, 5, 5); f.fillStyle = '#0b0b10'; f.fillRect(hx + sw - 3, hy + 3, 2, 2);
         f.fillStyle = '#1d1b3a'; if (P.vy === 0) { f.fillRect(hx + 1 + run * 3, hy + sh, 3, 2); f.fillRect(hx + sw - 4 - run * 3, hy + sh, 3, 2); } else f.fillRect(hx + 2, hy + sh, sw - 4, 2);

@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360, HOR = 140, NEAR = 325, CX = 320, TAU = Math.PI * 2;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -120,13 +120,11 @@
           if (qh[i] < 0) qon[i] = 0;
         }
 
-        // sky
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         g.fillStyle = C.cream;
         for (let i = 0; i < NS; i++) { g.globalAlpha = 0.25 + 0.25 * Math.sin(time * 1.3 + stars[i * 3 + 2]); g.fillRect(stars[i * 3], stars[i * 3 + 1], 2, 2); }
         g.globalAlpha = 0.08; g.beginPath(); g.arc(520, 60, 36, 0, TAU); g.fill();
         g.globalAlpha = 0.92; g.beginPath(); g.arc(520, 60, 20, 0, TAU); g.fill();
-        // water and far hills
         g.globalAlpha = 0.5; g.fillStyle = C.navy; g.fillRect(0, HOR, W, H - HOR);
         g.globalAlpha = 1; g.beginPath(); g.moveTo(0, HOR);
         for (let i = 0; i < 41; i++) g.lineTo(i * 16, HOR - hills[i]);
@@ -144,7 +142,6 @@
           const u = (Y - HOR) / 190, x = 520 + Math.sin(time * 2 + Y * 0.31) * 9 * u, w = 8 + u * 22;
           g.globalAlpha = 0.3 - u * 0.18; g.beginPath(); g.moveTo(x - w, Y); g.lineTo(x + w, Y); g.stroke();
         }
-        // ripple rings
         g.strokeStyle = C.cyan;
         for (let i = 0; i < MR; i++) {
           if (!ron[i]) continue;
@@ -160,7 +157,6 @@
             g.beginPath(); g.ellipse(X, Y, r * s, r * s * 0.3, 0, 0, TAU); g.stroke();
           }
         }
-        // stones with shadow and trail
         for (let k = 0; k < MS; k++) {
           const b = k * TR * 2;
           if (!son[k]) { if (tn[k] > 0) { tn[k]--; trail.copyWithin(b, b + 2, b + TR * 2); } }
@@ -175,14 +171,12 @@
           g.globalAlpha = 1;
           stone(X, Yw - sh[k] * s, s, sspin[k], clamp(-svh[k] / 2400, -0.3, 0.3) * Math.sign(svx[k] || 1));
         }
-        // splash drops
         g.fillStyle = C.cyan; g.globalAlpha = 0.85;
         for (let i = 0; i < MD; i++) {
           if (!qon[i]) continue;
           const s = 1 / (1 + 2 * qz[i]), z = Math.max(1.5, 3.4 * s);
           g.fillRect(CX + (qx[i] - CX) * s - z / 2, HOR + (NEAR - HOR) * s - qh[i] * s - z / 2, z, z);
         }
-        // skip numbers that float up from each touch
         g.textAlign = 'center'; g.textBaseline = 'alphabetic';
         for (let i = 0; i < MR; i++) {
           if (!ron[i] || !rnum[i] || rage[i] > 1.3) continue;
@@ -191,9 +185,7 @@
           g.font = 'bold ' + Math.round(13 + 12 * s) + 'px system-ui, sans-serif';
           g.fillText(rnum[i] < 0 ? 'plop' : String(rnum[i]), CX + (rx[i] - CX) * s, HOR + (NEAR - HOR) * s - 12 * s - rage[i] * 26);
         }
-        // stone in the hand
         if (held) { g.globalAlpha = 1; stone(mx, my, 0.9, time * 6, -0.15); }
-        // counter and hint
         g.textAlign = 'left'; g.globalAlpha = 1; g.fillStyle = C.amber;
         g.font = 'bold ' + Math.round(40 * (1 + pop * 0.35)) + 'px system-ui, sans-serif';
         const num = String(shown); g.fillText(num, 16, 52);

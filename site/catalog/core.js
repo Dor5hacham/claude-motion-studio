@@ -26,7 +26,6 @@
   };
   EX.rng = function (a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 
-  // 3D value noise in [0,1], smooth enough for flow fields and terrain.
   const P = new Uint8Array(512); { const r = EX.rng(7); const p = [...Array(256).keys()]; for (let i = 255; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; } for (let i = 0; i < 512; i++) P[i] = p[i & 255]; }
   const fade = t => t * t * t * (t * (t * 6 - 15) + 10);
   function grad(h, x, y, z) { const u = h < 8 ? x : y, v = h < 4 ? y : (h === 12 || h === 14 ? x : z); return ((h & 1) ? -u : u) + ((h & 2) ? -v : v); }
@@ -40,7 +39,6 @@
       L(L(grad(P[AA + 1] & 15, x, y, z - 1), grad(P[BA + 1] & 15, x - 1, y, z - 1), u), L(grad(P[AB + 1] & 15, x, y - 1, z - 1), grad(P[BB + 1] & 15, x - 1, y - 1, z - 1), u), v), w);
   };
 
-  // ---------- shared WebGL2 ----------
   const G = (EX.G = /** @type {any} */ ({}));
   G.canvas = document.createElement('canvas'); G.canvas.width = 960; G.canvas.height = 540;
   G.gl = G.canvas.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false, premultipliedAlpha: false });
@@ -76,7 +74,6 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
       const u = new Proxy(Object.create(null), { get: (c, k) => k in c ? c[k] : (c[k] = gl.getUniformLocation(p, String(k))) });
       return { p, u };
     };
-    // Render target; float targets hold simulation state.
     G.target = function (w, h, float = false, linear = true) {
       const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
       const f = float && G.floatOK;
@@ -89,7 +86,6 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
       return { tex, fb, w, h };
     };
     G.pingpong = function (w, h, float, linear) { const a = G.target(w, h, float, linear), b = G.target(w, h, float, linear); return { read: a, write: b, swap() { const t = this.read; this.read = this.write; this.write = t; } }; };
-    // Draw a program into a target (or the shared canvas when target is null).
     G.draw = function (prog, target, uniforms = {}, w, h) {
       const tw = target ? target.w : w, th = target ? target.h : h;
       gl.bindFramebuffer(gl.FRAMEBUFFER, target ? target.fb : null); gl.viewport(0, 0, tw, th);
@@ -104,21 +100,17 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
       if (prog.u.uRes) gl.uniform2f(prog.u.uRes, tw, th);
       gl.bindVertexArray(G.vao); gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
-    // Copy the bottom-left w x h of the shared canvas into a demo's 2D context.
     G.copy = function (ctx, w, h) { ctx.drawImage(G.canvas, 0, G.canvas.height - h, w, h, 0, 0, w, h); };
-    // Simple full-screen shader demo: body defines mainImage-style code writing o.
     G.simple = function (fsBody) {
       return (stage, L) => {
         const ctx = stage.getContext('2d'); const prog = G.prog(fsBody); const st = { mode: 0 };
         if (L) L.state = st;
-        // Tweak values become uniforms: L.p.size is sent as uSize.
         const asUniforms = () => { const u = {}; if (L) for (const k in L.p) u['u' + k[0].toUpperCase() + k.slice(1)] = L.p[k]; return u; };
         return t => { G.draw(prog, null, Object.assign({ uT: t, uMode: st.mode }, asUniforms()), stage.width, stage.height); G.copy(ctx, stage.width, stage.height); };
       };
     };
   }
 
-  // ---------- cards ----------
   const TAG = { CPU: 'cpu', GPU: 'gpu', WEB: 'web', ENGINE: 'engine' };
   let building = null;
   const stageListeners = new WeakMap();
@@ -137,7 +129,6 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
     building = null; L.still = L.paused;
   }
 
-  // ---------- motion preference ----------
   const MOTION_KEY = 'motion-studio-motion', STILL_T = 1.5, STILL_DT = 1 / 60, STEP_HZ = 60, MAX_STEPS = 8, CARD_FRAME_MS = 1000 / 60, LAG_EASE = 0.1, IDLE_POLL_MS = 250;
   const osReduce = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   const motionSubs = [];
@@ -214,11 +205,8 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
     waiting.delete(d.id); s.setup = d.setup;
     (s.controls || []).forEach((c, i) => { c.fn = d.controls[i].fn; });
   };
-  // Adds tweak sliders (and optionally a templated prompt) to a card registered elsewhere.
   EX.tweak = function (id, params, prompt) { const d = EX.cards.find(c => c.id === id); if (!d) { console.warn('EX.tweak: no card', id); return; } d.params = params; if (prompt) d.prompt = prompt; };
-  // Fills {key} placeholders in a prompt with the current tweak values.
   const fill = (txt, d, p) => txt.replace(/\{(\w+)\}/g, (m, k) => { const q = (d.params || []).find(x => x.key === k); if (!q || p[k] === undefined) return m; const dec = q.dec !== undefined ? q.dec : (String(q.step).split('.')[1] || '').length; return (+p[k]).toFixed(dec) + (q.unit || ''); });
-  // A combo card names the cards it is built from (d.mix: card ids) as links, joined by a plus.
   const mixOf = d => {
     if (!d.mix) return '';
     const parts = d.mix.map(id => { const c = EX.cards.find(x => x.id === id); if (!c) console.error('mix: no card ' + id + ' in ' + d.id); return `<a href="#ex-${id}">${c ? c.title : id}</a>`; });
@@ -226,7 +214,6 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
   };
   EX.mixOf = mixOf;
   EX.fill = fill;
-  // DOM stages are laid out at 640 x 360; --k scales one to its card width (site/css/cards.css).
   const fitDom = new ResizeObserver(es => es.forEach(e => /** @type {HTMLElement} */ (e.target.firstElementChild).style.setProperty('--k', String(e.contentRect.width / 640))));
   const shells = new Map(), built = new Map();
   let nearRoot = null;
@@ -256,7 +243,6 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
     else { stage = document.createElement('canvas'); stage.width = d.w || 640; stage.height = d.h || 360; }
     return stage;
   }
-  // Playback bar: pause, replay, speed; plus a Tweak toggle when the demo has its own parameters.
   function makeBar(L) {
     const d = L.d, stage = L.el, bar = document.createElement('div'); bar.className = 'tweakbar';
     bar.innerHTML = `<button class="tb-pause">Pause</button><button class="tb-replay">Replay</button><label class="tb-speed">Speed <input type="range" min="0.25" max="3" step="0.25" value="1"><b>1x</b></label>${d.params ? '<button class="tb-tweak">Tweak</button>' : ''}${d.kind === 'video' && d.audio ? '<button class="tb-sound">Sound</button>' : ''}`;
@@ -265,7 +251,6 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
     showPaused(L);
     /** @type {HTMLButtonElement} */ (bar.querySelector('.tb-replay')).onclick = () => { L.t = 0; L.acc = 0; if (d.kind === 'video') { stage.currentTime = 0; return; } if (!L.started) return; if (d.kind === 'dom') stage.innerHTML = ''; runSetup(L); };
     const sp = /** @type {HTMLInputElement} */ (bar.querySelector('.tb-speed input')), spL = bar.querySelector('.tb-speed b');
-    // Clips with a soundtrack start muted; the Sound button unmutes this one video.
     const soundB = /** @type {HTMLButtonElement} */ (bar.querySelector('.tb-sound'));
     if (soundB) soundB.onclick = () => { const v = /** @type {HTMLVideoElement} */ (stage); v.muted = !v.muted; soundB.classList.toggle('on', !v.muted); soundB.textContent = v.muted ? 'Sound' : 'Sound on'; };
     sp.oninput = () => { L.speed = +sp.value; spL.textContent = L.speed + 'x'; if (d.kind === 'video') stage.playbackRate = L.speed; };
@@ -345,7 +330,6 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
     const wait = due - performance.now() - lag;
     if (wait > 1) timer = setTimeout(frameAgain, wait); else chain();
   }
-  // Demos marked stepped advance one simulation step per call, so speed changes how many calls run per frame.
   function tick(now) {
     raf = 0;
     if (firedAt) lag += (Math.max(0, now - firedAt) - lag) * LAG_EASE;

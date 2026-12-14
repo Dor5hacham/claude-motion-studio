@@ -9,7 +9,6 @@
 (function () {
   const W = 640, H = 360;
 
-  // ---------- virtual time and seeded random ----------
   let vt = 0, timers = [], timerId = 1;
   const EPOCH = 1764000000000;
   performance.now = () => vt * 1000;
@@ -34,7 +33,6 @@
   }
   seed(1);
 
-  // ---------- sharp redraw: give 2D canvases k times the pixels while the toy still sees 640x360 ----------
   let K = 1;
   const CP = HTMLCanvasElement.prototype, XP = CanvasRenderingContext2D.prototype;
   const wd = Object.getOwnPropertyDescriptor(CP, 'width'), hd = Object.getOwnPropertyDescriptor(CP, 'height');
@@ -71,7 +69,6 @@
     const m = raw.getTransform.call(this), k = kOf(this);
     return k === 1 ? m : new DOMMatrix([m.a / k, m.b / k, m.c / k, m.d / k, m.e / k, m.f / k]);
   };
-  // Shadows and filter blur ignore the transform, so they are scaled by hand.
   for (const name of ['shadowBlur', 'shadowOffsetX', 'shadowOffsetY']) {
     const desc = Object.getOwnPropertyDescriptor(XP, name);
     Object.defineProperty(XP, name, { configurable: true, get() { return desc.get.call(this) / kOf(this); }, set(v) { desc.set.call(this, v * kOf(this)); } });
@@ -100,7 +97,6 @@
     return p;
   };
 
-  // ---------- one toy ----------
   let L = null, stage = null, out = null, octx = null, ptr = null;
 
   function mount(id, opts = {}) {
@@ -127,15 +123,13 @@
 
   function send(type) {
     const e = new PointerEvent(type, { clientX: ptr.x, clientY: ptr.y, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, buttons: ptr.down ? 1 : 0, bubbles: true, cancelable: true });
-    Object.defineProperty(e, 'timeStamp', { value: vt * 1000 }); // flick speeds must not depend on render speed
+    Object.defineProperty(e, 'timeStamp', { value: vt * 1000 });
     stage.dispatchEvent(e);
   }
 
   const ease = u => u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
   const clamp = u => Math.min(1, Math.max(0, u));
 
-  // Ops are the gesture script of one toy; t is seconds from the start of the recording.
-  // See source/reel3/README.md for the format.
   function runOps(ops, t, prev) {
     let moved = false;
     for (const op of ops) {
@@ -187,8 +181,6 @@
     g.restore();
   }
 
-  // Runs the toy for `warmup` seconds without recording, then `frames` frames at `fps`.
-  // pick: frame indexes to return (all when missing). The simulation always steps at 60 Hz or finer.
   function record({ ops = [], warmup = 0, fps = 60, frames = 60, pick = null, showCursor = true, quality = 0.95, start = 0 }) {
     const sub = Math.max(1, Math.round(60 / fps)), dt = 1 / fps / sub;
     const res = [];

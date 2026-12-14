@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '19px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 14); g.globalAlpha = 1; };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -66,13 +66,11 @@
             by[k] += bv[k] * h; wy[k] += wv[k] * h;
             const fl = gy(wx) - R;
             on[k] = wy[k] >= fl - 0.5;
-            // A wall (a step taller than the wheel can roll over) is climbed at a fixed rate while the buggy almost stops.
             if (wy[k] - fl > 10) { wv[k] = -300; vx -= vx * Math.min(1, 20 * h); }
             else if (wy[k] > fl) { wy[k] = fl; wv[k] = Math.min(wv[k], clamp(clamp((gy(wx + 3) - gy(wx - 3)) / 6, -3, 3) * vx, -480, 620)); }
             if (wy[k] - by[k] < 8) { by[k] = wy[k] - 8; if (bv[k] > wv[k]) bv[k] = wv[k]; }
             if (wy[k] - by[k] > REST * 1.7) { wy[k] = by[k] + REST * 1.7; if (wv[k] > bv[k]) wv[k] = bv[k]; }
           }
-          // Rigid chassis: the lower end of the body is carried by the higher end past a 48 degree tilt.
           const low = by[1] > by[0] ? 1 : 0, hi = 1 - low;
           if (by[low] - by[hi] > 64) { by[low] = by[hi] + 64; if (bv[low] > bv[hi]) bv[low] = bv[hi]; }
         }

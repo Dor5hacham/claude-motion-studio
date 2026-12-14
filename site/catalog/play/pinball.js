@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
 
   EX.add({
@@ -25,14 +25,12 @@
       const g = stage.getContext('2d');
       stage.style.touchAction = 'none';
       const R = 8, FL = 70, FR = 6, TN = 10;
-      // static walls: x1, y1, x2, y2
       const walls = [
         20, 14, 620, 14, 20, 14, 20, 250, 620, 14, 620, 360, 592, 92, 592, 360,
         560, 14, 620, 74, 20, 74, 80, 14, 20, 250, 230, 320, 592, 250, 410, 320,
       ];
       const bump = [190, 112, 22, 320, 76, 22, 450, 112, 22, 300, 178, 16, 110, 190, 14, 500, 200, 14];
       const NB = bump.length / 3, flash = new Float32Array(NB);
-      // each pivot sits 6 px under its wall line, so the flipper top is flush with the wall and a slow ball rolls on
       const fl = [
         { px: 228.1, py: 325.7, rest: 0.45, up: -0.52, a: 0.45, om: 0, on: false, hold: 0, cool: 0 },
         { px: 412.2, py: 325.6, rest: Math.PI - 0.45, up: Math.PI + 0.52, a: Math.PI - 0.45, om: 0, on: false, hold: 0, cool: 0 },
@@ -44,7 +42,7 @@
       const held = {};
       let time = 0, lastInput = -99, score = 0, spin = 0, spinV = 0, shake = 0, ti = 0, tacc = 0, userL = false, userR = false;
       const refresh = () => { userL = false; userR = false; for (const k in held) { if (held[k] < 0) userL = true; else userR = true; } };
-      stage.addEventListener('pointerdown', e => { const [x] = at(stage, e); held[e.pointerId] = x < W / 2 ? -1 : 1; lastInput = time; refresh(); try { stage.setPointerCapture(e.pointerId); } catch (err) { /* synthetic pointer */ } });
+      stage.addEventListener('pointerdown', e => { const [x] = at(stage, e); held[e.pointerId] = x < W / 2 ? -1 : 1; lastInput = time; refresh(); try { stage.setPointerCapture(e.pointerId); } catch (err) { } });
       stage.addEventListener('pointermove', e => { if (held[e.pointerId] === undefined) return; const [x] = at(stage, e); held[e.pointerId] = x < W / 2 ? -1 : 1; lastInput = time; refresh(); });
       const up = e => { delete held[e.pointerId]; refresh(); };
       stage.addEventListener('pointerup', up);
@@ -130,23 +128,18 @@
         g.save();
         g.translate(Math.sin(time * 70) * shake * 5, Math.cos(time * 83) * shake * 3);
         g.lineCap = 'round'; g.lineJoin = 'round';
-        // playfield tint
         g.fillStyle = C.navy; g.globalAlpha = 0.35;
         g.beginPath(); g.moveTo(20, 74); g.lineTo(80, 14); g.lineTo(560, 14); g.lineTo(620, 74); g.lineTo(620, 360); g.lineTo(592, 360); g.lineTo(592, 250); g.lineTo(410, 320); g.lineTo(410, 360); g.lineTo(230, 360); g.lineTo(230, 320); g.lineTo(20, 250); g.closePath(); g.fill();
         g.globalAlpha = 1;
-        // guide dots toward the bumpers
         g.fillStyle = C.cyan; g.globalAlpha = 0.25;
         for (let i = 0; i < 7; i++) { g.beginPath(); g.arc(140 + i * 60, 150 + Math.sin(i * 1.3 + time * 2) * 3, 2, 0, 6.2832); g.fill(); }
         g.globalAlpha = 1;
-        // walls
         g.strokeStyle = C.cream; g.globalAlpha = 0.8; g.lineWidth = 3; g.beginPath();
         for (let w = 0; w < walls.length; w += 4) { g.moveTo(walls[w], walls[w + 1]); g.lineTo(walls[w + 2], walls[w + 3]); }
         g.stroke(); g.globalAlpha = 1;
-        // spinner
         g.strokeStyle = C.cyan; g.lineWidth = 4; g.beginPath();
         g.moveTo(320 - Math.cos(spin) * 16, 236 - Math.sin(spin) * 5); g.lineTo(320 + Math.cos(spin) * 16, 236 + Math.sin(spin) * 5); g.stroke();
         g.fillStyle = C.cyan; g.beginPath(); g.arc(320, 236, 3, 0, 6.2832); g.fill();
-        // bumpers
         for (let q = 0; q < NB; q++) {
           const x = bump[q * 3], y = bump[q * 3 + 1], r = bump[q * 3 + 2], f = flash[q], col = q < 3 ? C.coral : C.violet;
           if (f > 0.02) { g.strokeStyle = C.amber; g.globalAlpha = f; g.lineWidth = 3; g.beginPath(); g.arc(x, y, r + 6 + (1 - f) * 22, 0, 6.2832); g.stroke(); g.globalAlpha = 1; }
@@ -154,21 +147,18 @@
           g.fillStyle = C.cream; g.globalAlpha = 0.25 + f * 0.75; g.beginPath(); g.arc(x, y, r * 0.55, 0, 6.2832); g.fill(); g.globalAlpha = 1;
           g.strokeStyle = C.bg; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r * 0.55, 0, 6.2832); g.stroke();
         }
-        // flippers
         for (let k = 0; k < 2; k++) {
           const f = fl[k];
           g.strokeStyle = f.on ? C.cream : C.amber; g.lineWidth = FR * 2; g.beginPath();
           g.moveTo(f.px, f.py); g.lineTo(f.px + Math.cos(f.a) * FL, f.py + Math.sin(f.a) * FL); g.stroke();
           g.fillStyle = C.bg; g.beginPath(); g.arc(f.px, f.py, 3, 0, 6.2832); g.fill();
         }
-        // plunger spring
         let head = 334;
         for (let i = 0; i < n; i++) if (balls[i].lane && balls[i].charge > 0) head = Math.max(head, balls[i].y + R);
         g.strokeStyle = C.green; g.lineWidth = 2; g.beginPath(); g.moveTo(598, head + 2);
         for (let i = 1; i <= 6; i++) g.lineTo(i % 2 ? 614 : 598, head + 2 + (358 - head) * i / 6);
         g.stroke();
         g.strokeStyle = C.cream; g.lineWidth = 4; g.beginPath(); g.moveTo(597, head); g.lineTo(615, head); g.stroke();
-        // balls with trails
         for (let i = 0; i < n; i++) {
           const b = balls[i];
           if (b.lane && b.charge < 0) continue;
@@ -177,7 +167,6 @@
           g.fillStyle = C.bg; g.globalAlpha = 0.25; g.beginPath(); g.arc(b.x + 2, b.y + 2, R * 0.5, 0, 6.2832); g.fill(); g.globalAlpha = 1;
         }
         g.restore();
-        // labels
         g.font = '19px system-ui, sans-serif'; g.textBaseline = 'alphabetic'; g.fillStyle = C.cream;
         g.globalAlpha = 0.5; g.textAlign = 'left'; g.fillText(auto ? 'tap left or right to flip' : 'hold to keep a flipper up', 14, H - 12);
         g.globalAlpha = 0.85; g.textAlign = 'right'; g.fillText('score ' + score, 584, H - 12);

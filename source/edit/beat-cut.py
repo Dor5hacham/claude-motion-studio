@@ -44,7 +44,6 @@ W, H, FPS = 1280, 720, 30
 os.makedirs(TMP, exist_ok=True)
 WAV = f"{TMP}/track.wav"
 
-# ---------------------------------------------------------------- 1. synthesize
 rng = np.random.default_rng(4)
 n = int(SR * DUR)
 mix = np.zeros((n, 2), np.float32)
@@ -82,7 +81,7 @@ def onepole(x, a):
 def snare():
     tt, e = env(0.25, 22)
     nz = rng.standard_normal(len(tt))
-    body = onepole(nz - onepole(nz, 0.08), 0.43)       # band-pass, about 0.5 to 4 kHz
+    body = onepole(nz - onepole(nz, 0.08), 0.43)
     return (1.0 * body + 0.5 * np.sin(2 * np.pi * 190 * tt)) * e
 
 
@@ -90,7 +89,7 @@ def hat():
     tt, e = env(0.06, 70)
     nz = rng.standard_normal(len(tt))
     nz = nz - onepole(nz, 0.5)
-    return (nz - onepole(nz, 0.5)) * e                 # two high-pass stages, above 5 kHz
+    return (nz - onepole(nz, 0.5)) * e
 
 
 def crash():
@@ -107,7 +106,7 @@ def tone(freq, dur, kind="saw", k=3.0):
 
 
 K, S, HT, C = kick(), snare(), hat(), crash()
-ROOTS = [55.0, 43.65, 65.41, 49.0]                    # A, F, C, G (bass)
+ROOTS = [55.0, 43.65, 65.41, 49.0]
 CHORDS = [[220, 261.6, 329.6], [174.6, 220, 261.6], [261.6, 329.6, 392], [196, 246.9, 293.7]]
 for bar in range(4):
     t0 = bar * 4 * beat
@@ -122,7 +121,6 @@ for bar in range(4):
         add(tone(ROOTS[bar] * (2 if b % 2 else 1), beat, "saw", 5), tb, 0.16)
         for e8 in range(2):
             add(HT, tb + e8 * beat / 2 + beat / 4, 0.18, -0.4)
-# Snare fill in sixteenths over the last beat and a half of bar 4.
 for k in range(6):
     add(S, 3 * 4 * beat + 2.5 * beat + k * beat / 4, 0.55 + 0.05 * k, 0.1)
 add(K, 16 * beat, 1.0)
@@ -135,11 +133,9 @@ with wave.open(WAV, "wb") as wf:
     wf.setframerate(SR)
     wf.writeframes((mix * 32767).astype("<i2").tobytes())
 
-# ---------------------------------------------------------------- 2. listen
 mono = mix.mean(1)
 HOP, NFFT = 512, 2048
 win = np.hanning(NFFT).astype(np.float32)
-# Silence in front, so a hit at t = 0 still rises from nothing.
 pad = np.concatenate([np.zeros(NFFT // 2 + NFFT, np.float32), mono, np.zeros(NFFT, np.float32)])
 idx = np.arange(0, len(mono) + NFFT, HOP)
 spec = np.abs(np.fft.rfft(np.stack([pad[i:i + NFFT] * win for i in idx]), axis=1))
@@ -165,9 +161,6 @@ def peaks(curve, thr, gap):
 low, mid, high = flux(20, 150), flux(150, 2500), flux(5000, 16000)
 kicks = peaks(low, 0.3, 0.2)
 snares = [i for i in peaks(mid, 0.42, 0.08) if min(abs(ftime[i] - ftime[k]) for k in kicks) > 0.06]
-# A crash rings on, while a snare or hat dies in under 0.1 s: take the 10th
-# percentile of the high-band energy 0.15 to 0.35 s after each beat, so even a
-# fast snare roll (which dips between hits) does not count as a crash.
 hi_e = spec[:, freqs >= 5000].sum(1)
 ring = np.array([np.percentile(hi_e[k + 13:k + 30], 10) for k in kicks])
 down = [k for k, r in zip(kicks, ring) if r > 2.5 * np.median(ring)]
@@ -179,7 +172,6 @@ cuts = sorted([(ftime[i], "down" if i in down else "beat") for i in kicks] +
               [(ftime[i], "fill") for i in snares])
 onset = np.maximum(low, mid * 0.8)
 
-# ---------------------------------------------------------------- 3. edit
 SHOTS = [("engine/shatter.mp4", 1.2), ("engine/liquid.mp4", 0.4), ("engine/smoke-fire.mp4", 1.8),
          ("engine/unreal-niagara.mp4", 1.0), ("engine/softbody.mp4", 0.3), ("tools/webgpu.mp4", 3.0),
          ("engine/particles-fur.mp4", 0.25), ("tools/threejs.mp4", 2.0), ("engine/cloth.mp4", 0.8),
@@ -198,7 +190,7 @@ def decode(path, start, dur):
     return np.frombuffer(r.stdout, np.uint8).reshape(-1, H, W, 3)
 
 
-segs = []                      # (cut time, kind, frames)
+segs = []
 for k, (t, kind) in enumerate(cuts):
     nxt = cuts[k + 1][0] if k + 1 < len(cuts) else DUR
     path, st = SHOTS[k % len(SHOTS)] if k < len(cuts) - 1 else FINAL
@@ -262,7 +254,6 @@ for f in range(NF):
         dr.text((54, 30), "BEAT-SYNCED EDIT", font=BOLD, fill=CREAM)
         name = path.split("/")[-1].replace(".mp4", "")
         dr.text((56, 74), f"cut {k + 1:02d}  {kind:<5} {name}", font=MONO, fill=KCOL[kind])
-    # Onset strip: curve, detected hits, playhead.
     dr.rounded_rectangle((SX - 14, SY - 26, SX + SW + 14, SY + SH + 12), 10, fill=(11, 11, 16, 185))
     dr.text((SX, SY - 22), "onset strength (spectral flux)", font=MONO, fill=(170, 168, 185))
     dr.text((SX + SW, SY - 22), f"{tempo:.0f} BPM detected", font=MONO, fill=(170, 168, 185), anchor="ra")

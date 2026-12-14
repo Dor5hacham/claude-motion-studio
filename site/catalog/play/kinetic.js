@@ -22,11 +22,10 @@
       const g = stage.getContext('2d');
       const cv = /** @type {HTMLCanvasElement} */ (stage);
       const rnd = EX.rng(41);
-      const SX = 400, SY = 268, SR = 92;          // sun
-      const AX = 400, AY = 146;                    // axle (rest position)
+      const SX = 400, SY = 268, SR = 92;
+      const AX = 400, AY = 146;
       const hillY = x => 318 - 66 * Math.exp(-Math.pow((x - AX) / 210, 2)) + 5 * Math.sin(x * 0.021) + 3 * Math.sin(x * 0.057 + 1);
 
-      // static backdrop: sky, sun, far hills, mist, grain, vignette
       const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
       const b = /** @type {CanvasRenderingContext2D} */ (bg.getContext('2d'));
       const sky = b.createLinearGradient(0, 0, 0, H);
@@ -39,13 +38,11 @@
       const disc = b.createRadialGradient(SX, SY - 20, 4, SX, SY, SR);
       disc.addColorStop(0, '#fff6dc'); disc.addColorStop(0.55, '#ffd27a'); disc.addColorStop(0.9, C.amber); disc.addColorStop(1, 'rgba(255,176,32,0)');
       b.fillStyle = disc; b.beginPath(); b.arc(SX, SY, SR, 0, 7); b.fill();
-      // thin cloud bands across the sun
       for (let i = 0; i < 5; i++) {
         const y = 196 + i * 13 + rnd() * 5;
         b.fillStyle = `rgba(122,60,110,${0.18 + 0.1 * rnd()})`;
         b.beginPath(); b.ellipse(SX - 60 + rnd() * 140, y, 90 + rnd() * 120, 1.6 + rnd() * 1.8, 0, 0, 7); b.fill();
       }
-      // far ridges
       const ridge = (base, amp, f, ph, col) => {
         b.fillStyle = col; b.beginPath(); b.moveTo(0, H);
         for (let x = 0; x <= W; x += 4) b.lineTo(x, base - amp * EX.noise(x * f, ph) - 8 * Math.sin(x * 0.011 + ph));
@@ -56,9 +53,7 @@
       mist.addColorStop(0, 'rgba(255,90,54,0)'); mist.addColorStop(1, 'rgba(255,140,80,0.35)');
       b.fillStyle = mist; b.fillRect(0, 230, W, 70);
       ridge(290, 30, 0.017, 7.7, '#2c1838');
-      // stars that stay
       for (let i = 0; i < 70; i++) { b.fillStyle = `rgba(244,239,230,${0.15 + 0.5 * rnd() * rnd()})`; b.fillRect(rnd() * W, rnd() * 120, 1, 1); }
-      // grain
       const img = b.getImageData(0, 0, W, H), px = img.data;
       for (let i = 0; i < px.length; i += 4) { const n = (rnd() - 0.5) * 14; px[i] += n; px[i + 1] += n; px[i + 2] += n; }
       b.putImageData(img, 0, 0);
@@ -66,21 +61,18 @@
       vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, 'rgba(0,0,0,0.55)');
       b.fillStyle = vig; b.fillRect(0, 0, W, H);
 
-      // near hill as a cached path
       const hill = new Path2D(); hill.moveTo(0, H);
       for (let x = 0; x <= W; x += 4) hill.lineTo(x, hillY(x));
       hill.lineTo(W, H); hill.closePath();
       const rim = new Path2D();
       for (let x = 0; x <= W; x += 4) (x ? rim.lineTo(x, hillY(x)) : rim.moveTo(x, hillY(x)));
 
-      // twinkling stars, wind streaks and grass
       const tw = Array.from({ length: 24 }, () => [rnd() * W, rnd() * 110, rnd() * 6, 0.6 + rnd()]);
       const NS = 90, st = new Float32Array(NS * 3);
       for (let i = 0; i < NS; i++) { st[i * 3] = rnd() * W; st[i * 3 + 1] = 20 + rnd() * 250; st[i * 3 + 2] = 0.5 + rnd(); }
       const NG = 170, gx = new Float32Array(NG), gh = new Float32Array(NG);
       for (let i = 0; i < NG; i++) { gx[i] = (i + rnd()) * W / NG; gh[i] = 5 + rnd() * 11; }
 
-      // rings: inner radius, outer radius, pitch sign, gain, inertia
       const RINGS = [[14, 56, 1, 1.0, 0.8], [34, 80, -1, 0.85, 1.1], [58, 104, 1, 0.7, 1.5], [82, 126, -1, 0.6, 2.0]];
       const ang = [0, 0.7, 1.9, 3.1], om = [0, 0, 0, 0];
       let wind = 0, gust = 0, lean = 0, down = false, lx = 0, ly = 0, puffX = -99, puffY = 0, puffA = 0;
@@ -104,8 +96,7 @@
 
       const DARK = '#120a16';
       const HL = ['rgba(255,214,140,0.18)', 'rgba(255,214,140,0.38)', 'rgba(255,230,180,0.62)', 'rgba(255,246,220,0.9)'];
-      const LIGHT = Math.atan2(SY - AY, SX - AX);   // direction from the axle toward the sun
-      /** Adds one curved blade to path p (spiral from r0 to r1, swept by sw). */
+      const LIGHT = Math.atan2(SY - AY, SX - AX);
       const blade = (p, cx, cy, a, r0, r1, sw) => {
         for (let s = 0; s <= 4; s++) {
           const u = s / 4, r = r0 + (r1 - r0) * u, q = a + sw * u * u;
@@ -118,7 +109,6 @@
       return (t, dt) => {
         const d = Math.min(dt, 0.05);
         const n = Math.round(L.p.blades), twist = L.p.twist;
-        // wind: breeze with slow noise gusts, plus your gusts that fade
         const target = L.p.breeze * (0.35 + 1.1 * EX.noise(t * 0.25, 1.3)) + gust;
         wind += (target - wind) * Math.min(1, d * 2.5);
         gust *= Math.exp(-d * 0.9);
@@ -134,7 +124,6 @@
         g.drawImage(bg, 0, 0);
         for (const s of tw) { g.fillStyle = `rgba(244,239,230,${0.25 + 0.25 * Math.sin(t * s[3] * 2 + s[2])})`; g.fillRect(s[0], s[1], 1.5, 1.5); }
 
-        // wind streaks
         const sp = 18 + Math.abs(wind) * 120, dir = wind >= 0 ? 1 : -1;
         g.strokeStyle = 'rgba(244,239,230,0.13)'; g.lineWidth = 1; g.beginPath();
         for (let i = 0; i < NS; i++) {
@@ -146,7 +135,6 @@
         }
         g.stroke();
 
-        // mast and tripod
         const base = hillY(AX);
         g.lineCap = 'round';
         g.strokeStyle = DARK; g.lineWidth = 4;
@@ -155,7 +143,6 @@
         g.strokeStyle = 'rgba(255,200,120,0.55)'; g.lineWidth = 1;
         g.beginPath(); g.moveTo(AX + 2, base + 2); g.quadraticCurveTo(AX + 2 + lean * 0.3, (base + ay) / 2, ax + 2, ay + 8); g.stroke();
 
-        // rings: dark silhouettes against the sun, then sun glints on the blades facing the light
         paths = [new Path2D(), new Path2D(), new Path2D(), new Path2D()];
         for (let k = 0; k < 4; k++) {
           const R = RINGS[k], sil = new Path2D(), sw = twist * R[2];
@@ -167,22 +154,18 @@
             blade(paths[Math.min(3, Math.floor(gl * 4))], ax + 0.7, ay + 0.7, a, R[0], R[1], sw);
           }
           g.strokeStyle = DARK; g.lineWidth = 1.7; g.globalAlpha = 0.92; g.stroke(sil);
-          // rim hoops that hold the blades
           g.lineWidth = 1.2; g.globalAlpha = 0.75; g.beginPath(); g.arc(ax, ay, R[1], 0, 7); g.stroke();
           g.globalAlpha = 1;
-          // tip weights
           g.fillStyle = k % 2 ? C.amber : C.cream; g.globalAlpha = 0.55;
           for (let i = 0; i < n; i += 2) { const a = ang[k] + i * 6.283185 / n + sw; g.fillRect(ax + Math.cos(a) * R[1] - 1, ay + Math.sin(a) * R[1] - 1, 2, 2); }
           g.globalAlpha = 1;
         }
         g.lineWidth = 0.8;
         for (let j = 0; j < 4; j++) { g.strokeStyle = HL[j]; g.stroke(paths[j]); }
-        // hub
         g.fillStyle = DARK; g.beginPath(); g.arc(ax, ay, 9, 0, 7); g.fill();
         g.strokeStyle = C.amber; g.lineWidth = 1.2; g.beginPath(); g.arc(ax, ay, 9, 0.6, 2.6); g.stroke();
         g.fillStyle = C.coral; g.beginPath(); g.arc(ax, ay, 2.5, 0, 7); g.fill();
 
-        // near hill with a sunlit rim, and grass bending in the wind
         g.fillStyle = '#0b0710'; g.fill(hill);
         g.strokeStyle = 'rgba(255,140,80,0.5)'; g.lineWidth = 1.2; g.stroke(rim);
         g.strokeStyle = '#0b0710'; g.lineWidth = 1.3; g.beginPath();
@@ -193,13 +176,11 @@
         }
         g.stroke();
 
-        // your puff of air
         if (puffA > 0.02) {
           g.strokeStyle = `rgba(244,239,230,${0.35 * puffA})`; g.lineWidth = 1.2;
           for (let j = 0; j < 3; j++) { g.beginPath(); g.arc(puffX, puffY, 8 + j * 9 + (1 - puffA) * 26, 0, 7); g.stroke(); }
         }
 
-        // wind gauge and hint
         g.fillStyle = 'rgba(244,239,230,0.55)'; g.font = '16px system-ui, sans-serif'; g.textAlign = 'left';
         g.fillText(`wind ${wind >= 0 ? '→' : '←'} ${Math.abs(wind).toFixed(1)}`, 16, 24);
         g.fillStyle = 'rgba(244,239,230,0.45)'; g.textAlign = 'right';

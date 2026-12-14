@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360, TAU = Math.PI * 2;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
@@ -43,7 +43,6 @@
           const dx = vx[i] - x, dy = vy[i] - y, d2 = dx * dx + dy * dy;
           if (d2 < R2) { const dd = Math.sqrt(d2) || 0.01, k = R / dd; vx[i] = x + dx * k; vy[i] = y + dy * k; }
         }
-        // Soften and re-space the outline near the tool only, so far dents stay as they are.
         for (let i = 0; i < N; i++) {
           const dd = Math.hypot(vx[i] - x, vy[i] - y);
           if (dd > RR) continue;
@@ -53,7 +52,6 @@
       };
       const conserve = d => {
         let cx = 0, cy = 0, maxY = 0;
-        // Relax needle-sharp tips (under about 80 degrees, measured three points to each side) that a fast drag can leave; round dents are not touched.
         for (let i = 0; i < N; i++) {
           const a = (i + N - 3) % N, b = (i + 3) % N, ux = vx[a] - vx[i], uy = vy[a] - vy[i], wx = vx[b] - vx[i], wy = vy[b] - vy[i];
           if (ux * wx + uy * wy > 0.17 * Math.hypot(ux, uy) * Math.hypot(wx, wy)) {
@@ -100,7 +98,6 @@
         g.fillStyle = C.bg;
         for (let k = 0; k < 4; k++) { g.globalAlpha = 0.2; g.beginPath(); g.ellipse((minX + maxX) / 2 + 10, FL + 4, (maxX - minX) / 2 + 4 + k * 7, 8 + k * 3.5, 0, 0, TAU); g.fill(); }
         g.globalAlpha = 1;
-        // Clay body, then shading, dimples, thumbprints and grain clipped to the body.
         outline(); g.fillStyle = C.coral; g.fill();
         g.save(); g.clip();
         const sh = g.createRadialGradient(cenX - 36, cenY - 52, 16, cenX - 10, cenY - 10, 200);
@@ -119,7 +116,6 @@
         g.restore();
         g.globalAlpha = 0.9; g.strokeStyle = C.cream; g.lineWidth = 2.2; g.lineJoin = 'round'; outline(); g.stroke();
         g.globalAlpha = 1;
-        // Face: two stuck-on clay eyes that follow the thumb, and a mouth that opens when pressed.
         const fx = cenX + jx, fy = cenY - 24 + jy, wide = press > 0.3;
         const lookX = active ? tx : mx, lookY = active ? ty : my;
         const blink = !wide && (fr / L.p.fps) % 3.4 < 0.16;

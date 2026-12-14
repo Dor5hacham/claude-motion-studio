@@ -23,14 +23,13 @@ SCENE, ASSET, SEQ, NS, NCOMP = bs.SCENE, bs.ASSET, bs.SEQ, bs.NS, bs.NCOMP
 LEVEL = "/Game/Maps/Void"
 LEVEL_OBJ = LEVEL + ".Void"
 SEQUENCE = "/Game/Cine/LS_Ribbons.LS_Ribbons"
-FPS, PRE, SHOT = 30, 105, 240    # 3.5 s of pre-roll grow the trails; only the last 240 frames are kept
+FPS, PRE, SHOT = 30, 105, 240
 FRAMES = PRE + SHOT
 PREFIX = "RB_"
 CENTER = (0.0, 0.0, 170.0)
-LIFE = 3.4              # seconds of path each trail keeps
-WIDTH = 5.0             # ribbon width (cm)
+LIFE = 3.4
+WIDTH = 5.0
 
-# name, color, HDR gain, amplitudes (cm), frequencies (Hz), phases (rad)
 RIBBONS = [
     ("Coral", bs.CORAL, 6.0, (170, 140, 90), (0.31, 0.23, 0.41), (0.0, 1.2, 0.5)),
     ("Amber", bs.AMBER, 5.0, (140, 170, 80), (0.27, 0.35, 0.19), (2.0, 0.3, 1.7)),
@@ -63,7 +62,6 @@ def camera_keys():
     return keys
 
 
-# ---------------------------------------------------------------- level
 def stage_level():
     """Copies the template level and removes everything in it: a black void."""
     if not call(ASSET, "exists", path=LEVEL):
@@ -79,7 +77,6 @@ def stage_level():
     call(ASSET, "save_assets", asset_paths=[LEVEL])
 
 
-# ---------------------------------------------------------------- materials
 def stage_materials():
     """Additive unlit ribbon: particle color, soft across the width, fading toward the tail."""
     g = Graph("/Game/Materials", "M_Ribbon")
@@ -89,7 +86,6 @@ def stage_materials():
     v = g.node("ComponentMask", R=False, G=True, B=False, A=False)
     g.link(uv, "", u, "None")
     g.link(uv, "", v, "None")
-    # soft edge: 1 - |2v - 1|
     v2 = g.node("Multiply", ConstB=2.0)
     g.link(v, "", v2, "A")
     v3 = g.node("Subtract", ConstB=1.0)
@@ -98,7 +94,6 @@ def stage_materials():
     g.link(v3, "", av, "None")
     edge = g.node("OneMinus")
     g.link(av, "", edge, "None")
-    # tail fade: u is 0 at the newest particle and 1 at the oldest
     fade = g.node("OneMinus")
     g.link(u, "", fade, "None")
     fade2 = g.node("Multiply")
@@ -114,7 +109,6 @@ def stage_materials():
     g.done(BlendMode="BLEND_Additive", ShadingModel="MSM_Unlit", TwoSided=True, bUsedWithNiagaraRibbons=True)
 
 
-# ---------------------------------------------------------------- niagara
 def ribbon_system(r):
     """Creates NS_Ribbon<name> with one world-space LocationBasedRibbon emitter named Trail. The
     build_scene helpers (sref, setin) then target it through bs.SYSTEM."""
@@ -137,7 +131,6 @@ def ribbon_system(r):
 def stage_niagara():
     for r in RIBBONS:
         path = ribbon_system(r)
-        # the 5.8 template has no spawn module and plays once: loop forever and spawn at a steady rate
         setin("Trail", "EmitterUpdateScript", "EmitterState", "Loop Behavior",
               ("enum", "ENiagara_EmitterStateOptions.ENiagara_EmitterStateOptions", 0))
         rate = bs.add_module("Trail", "EmitterUpdateScript", "EmitterState", "/Niagara/Modules/Emitter/SpawnRate.SpawnRate")
@@ -153,7 +146,6 @@ def stage_niagara():
         call(ASSET, "save_assets", asset_paths=[path.split(".")[0]])
 
 
-# ---------------------------------------------------------------- actors
 def stage_actors():
     for a in find(PREFIX):
         call(SCENE, "remove_from_scene", actor=a)
@@ -171,7 +163,6 @@ def stage_actors():
         "bOverride_FilmGrainIntensity": True, "FilmGrainIntensity": 0.02})
 
 
-# ---------------------------------------------------------------- sequence
 def stage_sequence():
     seq_pkg = SEQUENCE.split(".")[0]
     if call(ASSET, "exists", path=seq_pkg):

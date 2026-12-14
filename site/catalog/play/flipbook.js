@@ -28,7 +28,6 @@
       const shades = []; for (let i = 0; i < 64; i++) { const k = 0.42 + 0.58 * i / 63; shades.push(`rgb(${239 * k | 0},${232 * k | 0},${220 * k | 0})`); }
       const nums = []; for (let i = 0; i <= MAXP; i++) nums.push(String(i));
 
-      // paper grain, tiled through a pattern so it follows the page transform
       const tex = document.createElement('canvas'); tex.width = tex.height = 64;
       const tg = tex.getContext('2d'), rnd = EX.rng(11);
       for (let i = 0; i < 420; i++) { tg.fillStyle = rnd() < 0.55 ? 'rgba(29,27,58,0.07)' : 'rgba(255,255,255,0.22)'; tg.fillRect(rnd() * 64, rnd() * 64, 1 + rnd() * 1.5, 1); }
@@ -38,7 +37,6 @@
       const gutter = g.createLinearGradient(0, 0, 22, 0); gutter.addColorStop(0, 'rgba(11,11,16,0.28)'); gutter.addColorStop(1, 'rgba(11,11,16,0)');
       const edgeShade = g.createLinearGradient(0, 0, 0, PD); edgeShade.addColorStop(0, 'rgba(11,11,16,0.1)'); edgeShade.addColorStop(1, 'rgba(255,176,32,0.06)');
 
-      // ---------- static desk: wood, lamp light, cover, pencil, coffee ring ----------
       const bgc = document.createElement('canvas'); bgc.width = W; bgc.height = H;
       const b = bgc.getContext('2d');
       {
@@ -55,10 +53,8 @@
         }
         wg.putImageData(img, 0, 0);
         b.drawImage(wc, 0, 0, W, H);
-        // coffee ring
         b.strokeStyle = 'rgba(11,11,16,0.35)'; b.lineWidth = 4; b.beginPath(); b.ellipse(582, 66, 42, 25, 0, 0, 7); b.stroke();
         b.lineWidth = 1.5; b.beginPath(); b.ellipse(585, 68, 37, 21, 0, 0.6, 4.4); b.stroke();
-        // cover shadow, then the coral board
         const cover = (y) => { b.beginPath(); b.moveTo(PX(-PW - 8, -6), PY(y, -6)); b.lineTo(PX(PW + 8, -6), PY(y, -6)); b.lineTo(PX(PW + 8, PD + 6), PY(y, PD + 6)); b.lineTo(PX(-PW - 8, PD + 6), PY(y, PD + 6)); b.closePath(); };
         b.save(); b.shadowColor = 'rgba(0,0,0,0.7)'; b.shadowBlur = 26; b.shadowOffsetX = 16; b.shadowOffsetY = 12; b.fillStyle = C.bg; cover(0); b.fill(); b.restore();
         b.fillStyle = C.coral; b.beginPath(); b.moveTo(PX(-PW - 8, -6), PY(0, -6)); b.lineTo(PX(PW + 8, -6), PY(0, -6)); b.lineTo(PX(PW + 8, PD + 6), PY(0, PD + 6)); b.lineTo(PX(PW + 8, PD + 6), PY(CT, PD + 6)); b.lineTo(PX(-PW - 8, -6), PY(CT, -6)); b.closePath(); b.fill();
@@ -66,10 +62,8 @@
         b.fillStyle = C.coral; cover(CT); b.fill();
         const cg = b.createLinearGradient(PX(-PW, 0), 0, PX(PW, PD), 0); cg.addColorStop(0, 'rgba(255,176,32,0.25)'); cg.addColorStop(1, 'rgba(11,11,16,0.25)');
         b.fillStyle = cg; cover(CT); b.fill();
-        // cloth spine tape
         b.fillStyle = C.navy; b.beginPath(); b.moveTo(PX(-10, -6), PY(CT, -6)); b.lineTo(PX(10, -6), PY(CT, -6)); b.lineTo(PX(10, PD + 6), PY(CT, PD + 6)); b.lineTo(PX(-10, PD + 6), PY(CT, PD + 6)); b.closePath(); b.fill();
         b.fillStyle = C.navy; b.fillRect(PX(-10, -6), PY(CT, -6), 20, CT);
-        // pencil
         b.save(); b.translate(586, 292); b.rotate(-1.12);
         b.save(); b.shadowColor = 'rgba(0,0,0,0.6)'; b.shadowBlur = 8; b.shadowOffsetX = 9; b.shadowOffsetY = 6; b.fillStyle = C.amber; b.fillRect(-56, -6, 108, 12); b.restore();
         b.fillStyle = 'rgba(244,239,230,0.35)'; b.fillRect(-56, -6, 108, 3.5);
@@ -80,9 +74,7 @@
         b.fillStyle = C.coral; b.beginPath(); b.roundRect(-80, -6, 14, 12, 3); b.fill();
         b.fillStyle = C.navy; b.font = '700 7px monospace'; b.fillText('HB 2', -10, 2.5);
         b.restore();
-        // shavings and crumbs
         for (let i = 0; i < 14; i++) { b.fillStyle = i % 3 ? 'rgba(239,232,220,0.5)' : 'rgba(255,90,54,0.6)'; b.beginPath(); b.ellipse(528 + rnd() * 40, 316 + rnd() * 26, 1 + rnd() * 2, 0.8 + rnd(), rnd() * 3, 0, 7); b.fill(); }
-        // lamp pool and vignette
         let gr = b.createRadialGradient(250, 150, 20, 250, 150, 430);
         gr.addColorStop(0, 'rgba(255,176,32,0.3)'); gr.addColorStop(0.45, 'rgba(255,176,32,0.08)'); gr.addColorStop(1, 'rgba(255,176,32,0)');
         b.globalCompositeOperation = 'lighter'; b.fillStyle = gr; b.fillRect(0, 0, W, H); b.globalCompositeOperation = 'source-over';
@@ -91,7 +83,6 @@
       }
       const warm = g.createRadialGradient(230, 110, 10, 230, 110, 330); warm.addColorStop(0, 'rgba(255,176,32,0.1)'); warm.addColorStop(1, 'rgba(255,176,32,0)');
 
-      // ---------- pencil drawings, in page units (x from the spine, y from the far edge) ----------
       let jn = 0, jf = 0, N = 0;
       const J = () => (hash(jf, jn++) - 0.5) * 1.7;
       const ln = (x1, y1, x2, y2) => { for (let r = 0; r < 2; r++) { g.beginPath(); g.moveTo(x1 + J(), y1 + J()); g.lineTo(x2 + J(), y2 + J()); g.stroke(); } };
@@ -146,7 +137,6 @@
         g.globalAlpha = 1;
       };
 
-      // ---------- pages: each one a damped spring on its hinge angle ----------
       const a = new Float32Array(MAXP), v = new Float32Array(MAXP), curl = new Float32Array(MAXP), side = new Int8Array(MAXP);
       const xs = new Float32Array(M + 1), ys = new Float32Array(M + 1);
       const order = [], byDepth = (p, q) => Math.abs(a[q] - PHI) - Math.abs(a[p] - PHI);
@@ -166,7 +156,6 @@
       const quad = (x0, y0, z0, x1, y1, z1, x2, y2, z2, x3, y3, z3) => {
         g.beginPath(); g.moveTo(PX(x0, z0), PY(y0, z0)); g.lineTo(PX(x1, z1), PY(y1, z1)); g.lineTo(PX(x2, z2), PY(y2, z2)); g.lineTo(PX(x3, z3), PY(y3, z3)); g.closePath();
       };
-      // top face of a stack, in page units; dir 1 is the right page, -1 the left page (seen from the back)
       const stackTop = (h, dir, f, al) => {
         g.save(); g.transform(dir, 0, -KX, KY, PX(0, PD), PY(CT + h, PD));
         g.fillStyle = shades[61]; g.fillRect(3, 0, PW - 3, PD);
@@ -203,7 +192,6 @@
         const d = Math.min(dt, 0.05);
         const n = Math.round(L.p.pages);
         if (n !== N) { N = n; head = Math.min(head, N); for (let i = 0; i < MAXP; i++) { a[i] = i < head ? PI : 0; v[i] = 0; curl[i] = 0; side[i] = a[i] > PI / 2 ? 1 : 0; } }
-        // input, momentum and the idle auto riffle
         if (drag) { if (performance.now() - lastT > 90) hv *= Math.exp(-10 * d); }
         else {
           idle += d; head += hv * d; hv *= Math.exp(-2.5 * d);
@@ -248,7 +236,6 @@
         order.length = 0;
         for (let i = 0; i < N; i++) if (a[i] >= EPS && a[i] <= PI - EPS) order.push(i);
         order.sort(byDepth);
-        // soft shadows of the flying pages on the stacks below
         g.fillStyle = 'rgba(11,11,16,0.13)';
         for (const i of order) {
           curve(i);
@@ -272,10 +259,8 @@
           for (let k = 0; k <= M; k++) { if (k) g.lineTo(PX(xs[k], 0), PY(ys[k], 0)); else g.moveTo(PX(xs[k], 0), PY(ys[k], 0)); }
           g.lineTo(PX(xs[M], PD), PY(ys[M], PD));
           g.stroke();
-          // the drawing rides along while the page still faces up
           const cx = xs[M] - xs[0], cy = ys[M] - ys[0];
           if (a[i] < 1.4 && -cy * KX + cx * KY > 0) {
-            // clip to the curled page outline so the flat drawing never floats off the paper
             g.save(); g.beginPath();
             for (let k = 0; k <= M; k++) g.lineTo(PX(xs[k], 0), PY(ys[k], 0));
             for (let k = M; k >= 0; k--) g.lineTo(PX(xs[k], PD), PY(ys[k], PD));
@@ -286,14 +271,12 @@
         }
         g.fillStyle = warm; g.fillRect(0, 0, W, H);
 
-        // thumb
         if (pX >= 0) {
           g.save();
           if (drag) { g.fillStyle = 'rgba(244,239,230,0.16)'; g.strokeStyle = 'rgba(255,176,32,0.8)'; g.lineWidth = 2; g.beginPath(); g.ellipse(pX, pY, 15, 21, -0.3, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.ellipse(pX - 2, pY - 9, 7, 6, -0.3, 0, 7); g.stroke(); }
           else { g.strokeStyle = 'rgba(244,239,230,0.45)'; g.lineWidth = 1.5; g.beginPath(); g.arc(pX, pY, 10, 0, 7); g.stroke(); }
           g.restore();
         }
-        // readouts and hint
         g.fillStyle = C.cream; g.font = '600 16px system-ui, sans-serif';
         g.globalAlpha = 0.85; g.fillText('frame ' + (Math.min(fR, N - 1) + 1) + ' / ' + N, 18, 30);
         g.globalAlpha = 0.6; g.fillText(Math.round(rate) + ' pages/s', 18, 52);

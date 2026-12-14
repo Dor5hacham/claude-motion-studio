@@ -8,17 +8,15 @@
   const W = 640, H = 360;
   const PAL = [C.coral, C.amber, C.cyan, C.violet, C.green];
 
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const toStage = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
-  /** Hooks pointer down, move and up on the stage with pointer capture. */
   const hookPointer = (stage, down, move, up) => {
     stage.style.touchAction = 'none';
-    stage.addEventListener('pointerdown', e => { try { stage.setPointerCapture(e.pointerId); } catch (err) { /* capture is optional */ } const p = toStage(stage, e); down(p[0], p[1]); });
+    stage.addEventListener('pointerdown', e => { try { stage.setPointerCapture(e.pointerId); } catch (err) { } const p = toStage(stage, e); down(p[0], p[1]); });
     stage.addEventListener('pointermove', e => { const p = toStage(stage, e); move(p[0], p[1]); });
     const fin = () => up();
     stage.addEventListener('pointerup', fin); stage.addEventListener('pointercancel', fin);
   };
-  /** A fixed pool of confetti bits. */
   const makeConfetti = (count) => {
     const x = new Float32Array(count), y = new Float32Array(count), vx = new Float32Array(count), vy = new Float32Array(count), life = new Float32Array(count), col = new Uint8Array(count), spin = new Float32Array(count);
     let next = 0;
@@ -45,7 +43,6 @@
   const rrect = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
   const wrapA = a => { a = (a + Math.PI) % (Math.PI * 2); if (a < 0) a += Math.PI * 2; return a - Math.PI; };
 
-  // 1. Sliding tile puzzle on springs
   EX.add({
     cat: 'play', id: 'puzz-slide', title: 'Springy sliding tile puzzle', aka: '15 puzzle, fifteen puzzle, slide puzzle, n-puzzle, spring tiles', tool: 'Canvas 2D + damped springs + move history', runs: 'CPU',
     notice: 'A sliding tile puzzle where every tile chases its cell on a damped spring, so moves overshoot and wobble, and the tiles lean as they fly. The game keeps the shuffle history and, while you do nothing, plays it back to solve itself, then the tiles do a wave and confetti bursts. Click any tile in the row or column of the gap to slide a whole line at once.',
@@ -132,7 +129,6 @@
     },
   });
 
-  // 2. Planarity untangle
   EX.add({
     cat: 'play', id: 'puzz-untangle', title: 'Untangle the springy graph', aka: 'planarity game, untangle, graph drawing puzzle, crossing number, planar graph', tool: 'Canvas 2D + segment intersection + springs', runs: 'CPU',
     notice: 'A planar graph is thrown into a circle so its edges cross everywhere; crossing edges glow coral and clean ones cyan. Every node chases its target on a spring and tugs its neighbors as you drag, and when you leave it alone the demo walks nodes home one at a time. Drag the dots until no lines cross, and the graph turns green and pulses.',
@@ -225,7 +221,6 @@
     },
   });
 
-  // 3. Concentric lock rings
   EX.add({
     cat: 'play', id: 'puzz-rings', title: 'Concentric lock rings', aka: 'cryptex, combination lock, rotary puzzle, safe dial, ring alignment', tool: 'Canvas 2D + detent springs + coupled rotation', runs: 'CPU',
     notice: 'Nested rings each carry a gap and a colored key, and the lock opens when every gap lines up at the top: a beam of light shoots through the channel and the shackle springs up. Rings spin with inertia and click into detents on a spring, and turning one ring drags the next ring out by the coupling amount. Drag a ring around the center to turn it, or wait and the demo solves it ring by ring.',
@@ -276,12 +271,10 @@
         if (solvedAt >= 0 && clock - solvedAt > 3 && idle) shuffle();
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         const outer = r0 + R * w, op = EX.ease.back(openT);
-        // shackle
         g.strokeStyle = C.cream; g.globalAlpha = 0.8; g.lineWidth = 9; g.lineCap = 'round';
         const sh = Math.min(40, outer * 0.4), lift = op * 18;
         g.beginPath(); g.moveTo(CX - sh, CY - outer * 0.8 - lift + 30); g.lineTo(CX - sh, CY - outer - 12 - lift); g.arc(CX, CY - outer - 12 - lift, sh, Math.PI, 0); g.lineTo(CX + sh, CY - outer * 0.8 + 30 - lift * (openT > 0.5 ? 1.6 : 1)); g.stroke(); g.globalAlpha = 1;
         g.fillStyle = C.navy; g.beginPath(); g.arc(CX, CY, outer + 8, 0, 7); g.fill();
-        // beam
         if (openT > 0) { const gr = g.createLinearGradient(0, CY, 0, CY - outer - 10); gr.addColorStop(0, C.amber); gr.addColorStop(1, 'rgba(255,176,32,0)'); g.fillStyle = gr; g.globalAlpha = openT * (0.7 + 0.3 * Math.sin(clock * 7)); g.fillRect(CX - w * 0.35, CY - outer - 10, w * 0.7, outer + 10); g.globalAlpha = 1; }
         for (let i = 0; i < R; i++) {
           const rm = r0 + (i + 0.5) * w, a0 = ang[i] - Math.PI / 2, col = PAL[i % 5];
@@ -292,7 +285,6 @@
           if (!(idle && i === target)) { g.strokeStyle = 'rgba(244,239,230,0.07)'; g.beginPath(); g.arc(CX, CY, rm, a0 + ga + 0.04, a0 + Math.PI * 2 - ga - 0.04); g.stroke(); }
           g.strokeStyle = 'rgba(244,239,230,0.25)'; g.lineWidth = 1.5;
           for (let k = 1; k < (L.p.detents | 0); k++) { const a = a0 + k * s; g.beginPath(); g.moveTo(CX + Math.cos(a) * (rm - w * 0.3), CY + Math.sin(a) * (rm - w * 0.3)); g.lineTo(CX + Math.cos(a) * (rm + w * 0.3), CY + Math.sin(a) * (rm + w * 0.3)); g.stroke(); }
-          // key marks on both sides of the gap
           g.fillStyle = col;
           for (const sd of [-1, 1]) { const a = a0 + sd * (ga + 0.1); g.beginPath(); g.arc(CX + Math.cos(a) * rm, CY + Math.sin(a) * rm, Math.max(3, w * 0.2), 0, 7); g.fill(); }
         }
@@ -305,7 +297,6 @@
     },
   });
 
-  // 4. Tangram with ease-out-back snapping
   const TAN = [
     { p: [[0, 0], [4, 0], [2, 2]], c: 0 }, { p: [[0, 0], [2, 2], [0, 4]], c: 2 }, { p: [[2, 4], [4, 4], [4, 2]], c: 3 },
     { p: [[0, 4], [1, 3], [3, 3], [2, 4]], c: 1 }, { p: [[1, 3], [2, 2], [3, 3]], c: 4 }, { p: [[2, 2], [3, 1], [4, 2], [3, 3]], c: 1 }, { p: [[3, 1], [4, 0], [4, 2]], c: 4 },
@@ -321,7 +312,6 @@
       const g = stage.getContext('2d');
       const S = 54, OX = W / 2 - 2 * S, OY = 186 - 2 * S;
       const fx = makeConfetti(200);
-      // Slots are the home places; congruent pieces (the two big and the two small triangles) can fill each other's slots.
       const SL = TAN.map((q, i) => {
         const n = q.p.length, cx = q.p.reduce((s, v) => s + v[0], 0) / n, cy = q.p.reduce((s, v) => s + v[1], 0) / n;
         let area = 0, ra = 0;

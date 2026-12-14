@@ -46,7 +46,6 @@ sc.world = world
 world.use_nodes = True
 world.node_tree.nodes["Background"].inputs[0].default_value = (0.004, 0.004, 0.007, 1)
 
-# ---- Letter material: coral gloss on the front face, cream-gold metal on bevels and sides ----
 mat = bpy.data.materials.new("Logo")
 mat.use_nodes = True
 nt = mat.node_tree
@@ -61,7 +60,6 @@ edge = nt.nodes.new("ShaderNodeBsdfPrincipled")
 edge.inputs["Base Color"].default_value = (0.95, 0.80, 0.60, 1)
 edge.inputs["Metallic"].default_value = 1.0
 edge.inputs["Roughness"].default_value = 0.16
-# Front-face mask: object-space normal pointing along local +Z (the text front)
 geo = nt.nodes.new("ShaderNodeNewGeometry")
 vt = nt.nodes.new("ShaderNodeVectorTransform")
 vt.vector_type = "NORMAL"; vt.convert_from = "WORLD"; vt.convert_to = "OBJECT"
@@ -76,8 +74,6 @@ mix = nt.nodes.new("ShaderNodeMixShader")
 nt.links.new(mr.outputs["Result"], mix.inputs["Fac"])
 nt.links.new(edge.outputs["BSDF"], mix.inputs[1])
 nt.links.new(face.outputs["BSDF"], mix.inputs[2])
-# Glint: a bright diagonal band in world X that sweeps across the bevels.
-# GLINT_X is keyframed below; the band is tilted by world Z.
 glint_x = nt.nodes.new("ShaderNodeValue"); glint_x.name = "GLINT_X"
 glint_x.outputs[0].default_value = -10.0
 wpos = nt.nodes.new("ShaderNodeSeparateXYZ")
@@ -94,7 +90,6 @@ band.interpolation_type = "SMOOTHSTEP"
 band.inputs["From Min"].default_value = 0.22
 band.inputs["From Max"].default_value = 0.0
 nt.links.new(adist.outputs[0], band.inputs["Value"])
-# Strong on bevels, faint on the front face
 inv = nt.nodes.new("ShaderNodeMath"); inv.operation = "SUBTRACT"; inv.inputs[0].default_value = 1.0
 nt.links.new(mr.outputs["Result"], inv.inputs[1])
 bw = nt.nodes.new("ShaderNodeMath"); bw.operation = "MULTIPLY_ADD"
@@ -111,8 +106,6 @@ addsh = nt.nodes.new("ShaderNodeAddShader")
 nt.links.new(mix.outputs["Shader"], addsh.inputs[0]); nt.links.new(emit.outputs["Emission"], addsh.inputs[1])
 nt.links.new(addsh.outputs["Shader"], out_node.inputs["Surface"])
 
-# ---- Letters ----
-# A static bold TTF: Bahnschrift is a variable font and Blender only loads its Regular instance
 font = fonts.blender_font("bold")
 letters = []
 for ch in WORD:
@@ -126,7 +119,6 @@ for ch in WORD:
     tmp = bpy.data.objects.new("tmp_" + ch, cu)
     sc.collection.objects.link(tmp)
     bpy.context.view_layer.update()
-    # Curve -> mesh, weld the separate front/side pieces so the bevel can follow the edges
     me = bpy.data.meshes.new_from_object(tmp.evaluated_get(bpy.context.evaluated_depsgraph_get()))
     bpy.data.objects.remove(tmp)
     bm = bmesh.new(); bm.from_mesh(me)
@@ -150,9 +142,7 @@ FINAL_ROT = math.radians(90)
 for i, (o, w) in enumerate(zip(letters, widths)):
     cx = x + w / 2
     x += w + GAP
-    # Text lies in local XY; rotate 90 deg on X so it stands up facing -Y (camera).
-    # Baseline sits slightly above the floor so the extrusion back does not clip it.
-    start = -9 + i * 6     # first letters start before frame 1, so frame 1 already shows them rising
+    start = -9 + i * 6
     land = start + 22
     o.location = (cx, 0.0, -2.2)
     o.rotation_euler = (FINAL_ROT + math.radians(-75), 0, math.radians(-14 + 5 * i))
@@ -181,9 +171,6 @@ for o in letters:
         kp.easing = "EASE_OUT"
         kp.back = 2.2
 
-# ---- Floor and backdrop: one seamless cyc (floor curving up into a back wall) ----
-# Dark glossy everywhere, so there is no seam; the wall carries a soft violet glow that fades
-# out toward the floor. The floor part hides the letters before they rise.
 cbm = bmesh.new()
 CW, CD, CH = 80.0, 13.0, 26.0
 cv = [cbm.verts.new(v) for v in [(-CW / 2, -40, 0), (CW / 2, -40, 0), (CW / 2, CD, 0), (-CW / 2, CD, 0),
@@ -203,7 +190,6 @@ fp.inputs["Base Color"].default_value = (0.008, 0.008, 0.011, 1)
 fp.inputs["Roughness"].default_value = 0.2
 if "Specular IOR Level" in fp.inputs:
     fp.inputs["Specular IOR Level"].default_value = 0.5
-# Glow: an ellipse on the wall behind the word (world X and Z), faded out along the floor toward the camera
 fgeo = fnt.nodes.new("ShaderNodeNewGeometry")
 fsep = fnt.nodes.new("ShaderNodeSeparateXYZ")
 fnt.links.new(fgeo.outputs["Position"], fsep.inputs["Vector"])
@@ -229,14 +215,11 @@ fadd = fnt.nodes.new("ShaderNodeAddShader")
 fnt.links.new(fp.outputs["BSDF"], fadd.inputs[0]); fnt.links.new(fem.outputs["Emission"], fadd.inputs[1])
 fnt.links.new(fadd.outputs["Shader"], fnt.nodes["Material Output"].inputs["Surface"])
 cyc.data.materials.append(fm)
-# Sphere reflection probe: floor reflection rays that leave the screen fall back to this capture of
-# the glowing wall instead of the black world, so the reflection has no visible edge
 probe_d = bpy.data.lightprobes.new("Room", "SPHERE")
 probe_d.influence_distance = 40.0
 probe = bpy.data.objects.new("Room", probe_d); sc.collection.objects.link(probe)
 probe.location = (0, -2.0, 1.5)
 
-# ---- Lights ----
 def area(name, loc, rot, color, power, size, size_y=None):
     d = bpy.data.lights.new(name, "AREA"); d.color = color; d.energy = power
     if size_y:
@@ -249,18 +232,14 @@ def area(name, loc, rot, color, power, size, size_y=None):
 area("Key", (-5, -7, 6), (55, 0, -35), (1.0, 0.9, 0.82), 600, 5)
 rim = area("Rim", (6, 5, 8), (0, 0, 0), (0.3, 0.8, 1.0), 900, 2)
 back = area("Back", (0, 7, 6), (-55, 0, 0), (0.55, 0.38, 1.0), 700, 8)
-# Back light only adds violet edge light; keep its big rectangle out of the glossy floor
 back.data.specular_factor = 0.0
-# Rim light reaches the letters only (light linking); its floor reflection was a cyan corner glow
 rim_rx = bpy.data.collections.new("RimReceivers")
 for o in letters:
     rim_rx.objects.link(o)
 rim.light_linking.receiver_collection = rim_rx
 
-# Light sweep: a tall narrow strip that slides left to right in front of the letters
 sweep = area("Sweep", (-7, -3.0, 1.6), (90, 0, 0), (1.0, 0.95, 0.88), 0, 0.35, 2.0)
 sd = sweep.data
-# Specular only: it should travel as a reflection over the gloss and bevels, not flood the faces
 sd.diffuse_factor = 0.0
 for f, xpos, power in ((50, -7.0, 0), (58, -6.0, 700), (110, 6.0, 700), (118, 7.0, 0)):
     sweep.location.x = xpos
@@ -272,7 +251,6 @@ for f, gx in ((62, -8.0), (112, 8.0)):
     glint_x.outputs[0].default_value = gx
     glint_x.outputs[0].keyframe_insert("default_value", frame=f)
 
-# ---- Camera: push-in with shallow DOF on the word ----
 cam_d = bpy.data.cameras.new("Cam"); cam_d.lens = 50
 cam_d.dof.use_dof = True; cam_d.dof.aperture_fstop = 2.8
 cam = bpy.data.objects.new("Cam", cam_d); sc.collection.objects.link(cam)

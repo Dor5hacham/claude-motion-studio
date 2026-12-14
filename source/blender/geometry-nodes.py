@@ -38,7 +38,6 @@ world.use_nodes = True
 bg = world.node_tree.nodes["Background"]
 bg.inputs[0].default_value = (0.004, 0.005, 0.009, 1)
 
-# Instance source: a unit column with its origin at the base, beveled edges
 bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, 0))
 src = bpy.context.object
 src.name = "ColumnSource"
@@ -49,7 +48,6 @@ bpy.ops.object.shade_smooth()
 src.hide_render = True
 src.hide_viewport = True
 
-# Column material: color comes from the "wave" attribute stored per instance
 mat = bpy.data.materials.new("Columns")
 mat.use_nodes = True
 nt = mat.node_tree
@@ -70,7 +68,6 @@ for pos, col in stops[1:-1]:
     e = cr.elements.new(pos); e.color = col
 nt.links.new(attr.outputs["Fac"], ramp.inputs["Fac"])
 nt.links.new(ramp.outputs["Color"], p.inputs["Base Color"])
-# Peaks glow a little
 pw = nt.nodes.new("ShaderNodeMath"); pw.operation = "POWER"; pw.inputs[1].default_value = 4.0
 nt.links.new(attr.outputs["Fac"], pw.inputs[0])
 em = nt.nodes.new("ShaderNodeMath"); em.operation = "MULTIPLY"; em.inputs[1].default_value = 1.0
@@ -78,7 +75,6 @@ nt.links.new(pw.outputs[0], em.inputs[0])
 nt.links.new(ramp.outputs["Color"], p.inputs["Emission Color"])
 nt.links.new(em.outputs[0], p.inputs["Emission Strength"])
 
-# ---- Geometry Nodes tree ----
 ng = bpy.data.node_groups.new("WaveField", "GeometryNodeTree")
 ng.interface.new_socket(name="Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
 ng.interface.new_socket(name="Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
@@ -106,7 +102,6 @@ def mop(op, a=None, b=None, va=None, vb=None):
     if vb is not None: m.inputs[1].default_value = vb
     return m
 
-# Radial wave: sin(dist * k - t * speed)
 vlen = N.new("ShaderNodeVectorMath"); vlen.operation = "LENGTH"
 L(pos.outputs["Position"], vlen.inputs[0])
 dk = mop("MULTIPLY", vlen.outputs["Value"], vb=1.25)
@@ -116,7 +111,6 @@ sn = mop("SINE", ph.outputs[0])
 wave01 = mop("MULTIPLY_ADD", sn.outputs[0], vb=0.5)
 wave01.inputs[2].default_value = 0.5
 
-# Animated 4D noise, W driven by time
 noise = N.new("ShaderNodeTexNoise")
 noise.noise_dimensions = "4D"
 noise.inputs["Scale"].default_value = 0.16
@@ -129,18 +123,15 @@ nmap.inputs["From Min"].default_value = 0.3
 nmap.inputs["From Max"].default_value = 0.7
 L(noise.outputs["Fac"], nmap.inputs["Value"])
 
-# Mix: 55% wave, 45% noise, smoothed and clamped
 mixw = mop("MULTIPLY", wave01.outputs[0], vb=0.72)
 mixn = mop("MULTIPLY", nmap.outputs["Result"], vb=0.28)
 mix = mop("ADD", mixw.outputs[0], mixn.outputs[0])
 mix.use_clamp = True
-# Edge falloff so the field fades out toward the borders
 fall = N.new("ShaderNodeMapRange")
 fall.inputs["From Min"].default_value = SIZE * 0.42
 fall.inputs["From Max"].default_value = SIZE * 0.12
 L(vlen.outputs["Value"], fall.inputs["Value"])
 wave = mop("MULTIPLY", mix.outputs[0], fall.outputs["Result"])
-# Height curve: 0.15 .. 2.75
 hpow = mop("POWER", wave.outputs[0], vb=1.6)
 height = mop("MULTIPLY_ADD", hpow.outputs[0], vb=2.6)
 height.inputs[2].default_value = 0.15
@@ -150,7 +141,6 @@ scale.inputs["X"].default_value = SP * 0.82
 scale.inputs["Y"].default_value = SP * 0.82
 L(height.outputs[0], scale.inputs["Z"])
 
-# Slight twist proportional to the wave
 rotz = mop("MULTIPLY", wave.outputs[0], vb=0.6)
 rot = N.new("ShaderNodeCombineXYZ")
 L(rotz.outputs[0], rot.inputs["Z"])
@@ -181,14 +171,12 @@ setmat.inputs["Material"].default_value = mat
 L(store.outputs["Geometry"], setmat.inputs["Geometry"])
 L(setmat.outputs["Geometry"], gout.inputs[0])
 
-# Host object
 mesh = bpy.data.meshes.new("FieldHost")
 host = bpy.data.objects.new("Field", mesh)
 sc.collection.objects.link(host)
 mod = host.modifiers.new("WaveField", "NODES")
 mod.node_group = ng
 
-# Dark glossy floor
 fm = bpy.data.materials.new("Floor"); fm.use_nodes = True
 fp = fm.node_tree.nodes["Principled BSDF"]
 fp.inputs["Base Color"].default_value = (0.01, 0.01, 0.014, 1)
@@ -196,7 +184,6 @@ fp.inputs["Roughness"].default_value = 0.18
 bpy.ops.mesh.primitive_plane_add(size=120, location=(0, 0, 0))
 bpy.context.object.data.materials.append(fm)
 
-# Lights
 def area(name, loc, rot, color, power, size):
     d = bpy.data.lights.new(name, "AREA"); d.color = color; d.energy = power; d.size = size
     o = bpy.data.objects.new(name, d); sc.collection.objects.link(o)
@@ -205,7 +192,6 @@ area("Key", (-8, -9, 12), (40, 0, -40), (1.0, 0.88, 0.78), 1800, 8)
 area("Rim", (12, 6, 5), (70, 0, 120), (0.35, 0.8, 1.0), 1400, 5)
 area("Back", (0, 14, 7), (-60, 0, 0), (0.55, 0.38, 1.0), 1600, 10)
 
-# Camera on an orbiting pivot, tracking the center
 cam_d = bpy.data.cameras.new("Cam"); cam_d.lens = 40
 cam_d.dof.use_dof = True; cam_d.dof.aperture_fstop = 2.8
 cam = bpy.data.objects.new("Cam", cam_d); sc.collection.objects.link(cam)

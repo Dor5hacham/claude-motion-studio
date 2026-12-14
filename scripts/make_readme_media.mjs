@@ -59,7 +59,6 @@ async function preview(name, input, vf, out, stillOut) {
   await ff(...input, '-vf', vf, ...POSTER, path.join(HIGHLIGHTS, name + '.webp'));
 }
 
-// Learning demos: canvas id -> output name.
 const LEARN = [
   ['ease-race', 'learn-easing-race'], ['cmp-follow', 'learn-follow-through'], ['cmp-secondary', 'learn-secondary-motion'], ['cmp-arcs', 'learn-arcs'],
   ['cam-rig', 'learn-camera-orbit'], ['tr-player', 'learn-transition-iris'], ['pg-preview', 'learn-your-words'], ['mood-energetic', 'learn-mood-energetic'], ['logo-live', 'learn-logo-reveal'],
@@ -77,8 +76,6 @@ async function pool(items, n, worker) {
   await Promise.all(Array.from({ length: Math.min(n, queue.length) }, async () => { for (let x = queue.shift(); x !== undefined; x = queue.shift()) await worker(x); }));
 }
 
-// Replaces the page clock: nothing moves until __step(ms), which runs the due timers and animation
-// frames and advances CSS and Web Animations by the same time.
 function virtualClock() {
   let vt = 0, frames = [], timers = [], id = 1;
   const epoch = Date.now();
@@ -104,11 +101,10 @@ function virtualClock() {
       try {
         if (!seen.has(a)) { seen.add(a); a.pause(); }
         a.currentTime = Number(a.currentTime || 0) + ms;
-      } catch { /* the animation was removed */ }
+      } catch { }
     }
   };
 }
-// Advances the page by n steps of 1/60 s.
 const advance = (page, n) => page.evaluate(n => { for (let i = 0; i < n; i++) window.__step(1000 / 60); }, n);
 
 async function openIndex(browser, clock) {
@@ -117,7 +113,6 @@ async function openIndex(browser, clock) {
   await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => document.documentElement.classList.add('capturing')));
   await page.goto(INDEX + '?view=all');
   await page.waitForTimeout(600);
-  // Catalog sections show 6 cards until "Show all"; open them all so every card can be scrolled to.
   await page.evaluate(() => document.querySelectorAll('section.cat').forEach(s => s.classList.add('open')));
   return page;
 }
@@ -129,7 +124,6 @@ await first.close();
 const webpOf = c => path.join(CARDS, c.id + '.webp');
 const stillOf = c => path.join(STILLS, c.id + '.webp');
 
-// ---------- rendered clips ----------
 await pool(cards.filter(c => c.video && !LIVE_ONLY && want(c.id)), FFJOBS, async c => {
   const src = path.join(ROOT, c.src);
   const d = parseFloat((await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', src])).stdout);
@@ -137,7 +131,6 @@ await pool(cards.filter(c => c.video && !LIVE_ONLY && want(c.id)), FFJOBS, async
 });
 console.log('clip previews done');
 
-// ---------- Playground toys ----------
 const toys = cards.filter(c => c.cat === 'play' && !LIVE_ONLY && want(c.id));
 if (toys.length) {
   const missing = toys.filter(c => !fs.existsSync(path.join(TOYS, 'sd', c.id + '.mp4')));
@@ -151,7 +144,6 @@ if (toys.length) {
   console.log('toy previews done', toys.length);
 }
 
-// ---------- live demos and learning demos, recorded from the page ----------
 const live = [
   ...LEARN.filter(([, n]) => want(n)).map(([id, name]) => ({ el: id, name, out: path.join(OUT, name + '.webp'), card: false })),
   ...cards.filter(c => !c.video && c.cat !== 'play' && want(c.id)).map(c => ({ el: 'ex-' + c.id, name: c.id, out: webpOf(c), still: stillOf(c), card: true })),
@@ -161,7 +153,7 @@ async function record(page, item) {
   const el = await page.$('#' + item.el); if (!el) throw new Error(`#${item.el} is not on the page`);
   const target = item.card ? await el.$('.stagewrap') : el;
   await target.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(250); // real time, so the visibility observers start the demo
+  await page.waitForTimeout(250);
   await advance(page, 90);
   const buttons = item.card ? await el.$$('.ctl button') : [];
   const dir = path.join(TMP, item.name);
@@ -187,7 +179,6 @@ async function record(page, item) {
     await page.mouse.move(0, 0);
     return seen.size;
   };
-  // A demo that stands still on its own (a button, a card) is recorded again while its buttons or the mouse play with it.
   if (await shoot(false) < 4 && await shoot(true) < 4) still.push(item.name);
   await preview(item.card ? item.name : '', ['-framerate', '10', '-i', path.join(dir, 'f_%03d.png')], item.card ? CARD_VF : LEARN_VF, item.out, item.still);
   fs.rmSync(dir, { recursive: true, force: true });
@@ -209,7 +200,6 @@ if (live.length) {
   console.log('live previews done', live.length, still.length ? 'still: ' + still.join(',') : '');
 }
 
-// ---------- page shots: the Playground section as a visitor sees it ----------
 const SHOTS = [
   ['page-playground', { viewport: { width: 1700, height: 1000 } }],
   ['page-playground-phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }],
@@ -228,7 +218,6 @@ if (SHOTS.length) {
   }
 }
 
-// ---------- posters: one labeled grid per catalog section, cut from the card previews ----------
 async function webpFrame(page, file, ms, out) {
   const url = await page.evaluate(async ([data, ms]) => {
     const dec = new ImageDecoder({ data: Uint8Array.from(atob(data), ch => ch.charCodeAt(0)), type: 'image/webp' });
@@ -268,7 +257,6 @@ for (const cat of POSTERS) {
 }
 if (decoder) await decoder.close();
 
-// ---------- hero loops: short parts of each reel joined into one loop. Each part is [start, length] in seconds. ----------
 async function heroLoop(file, parts, name) {
   const src = path.join(ROOT, 'media', 'reel', file);
   if (!fs.existsSync(src) || !want(name)) return;

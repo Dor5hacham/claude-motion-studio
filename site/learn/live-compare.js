@@ -10,9 +10,6 @@
   const seg = (t, a, b) => clamp01((t - a) / (b - a));
   const eo = EASES['ease-out'][0], eio = EASES['ease-in-out'][0], eexpo = EASES['expo-out'][0];
 
-  // Mounts a demo (see addDemo); draw(g, t, W, H) runs only while visible, in design units.
-  // On phones, narrow 'split' stacks the two halves (WITHOUT on top) and narrow [W, H] switches to that design size.
-  // small is true while a phone layout draws, and px() then makes its text bigger.
   let small = false, stacked = false;
   const px = n => (small ? Math.round(n * 1.15) : n);
   const bg = (g, W, H) => { g.fillStyle = '#08080c'; g.fillRect(0, 0, W, H); };
@@ -23,7 +20,6 @@
     return addDemo(cv, size, (g, t, W, H, n) => {
       small = n && !!narrow; stacked = small && narrow === 'split';
       if (!stacked) { bg(g, W, H); draw(g, t, W, H); small = false; return; }
-      // Draw the whole split scene off screen, then put its right half under its left half.
       const k = cv.width / W, w = Math.round(W0 * k), h = Math.round(H0 * k);
       if (off.width !== w || off.height !== h) { off.width = w; off.height = h; }
       og.setTransform(k, 0, 0, k, 0, 0); og.globalAlpha = 1; bg(og, W0, H0); draw(og, t, W0, H0); small = stacked = false;
@@ -31,8 +27,6 @@
       g.strokeStyle = '#2a2a38'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.stroke();
     });
   }
-  // Split view: left "without", right "with" + the prompt words that cause the change.
-  // halfLabels draws only the divider and labels, for demos that paint their own backgrounds.
   function halves(g, W, H, right) {
     g.fillStyle = '#0d0d14'; g.fillRect(W / 2, 0, W / 2, H);
     halfLabels(g, W, H, right);
@@ -45,7 +39,6 @@
   const box = (g, x, y, s, col, r = 10) => { g.fillStyle = col; g.beginPath(); g.roundRect(x - s / 2, y - s / 2, s, s, r); g.fill(); };
   const ball = (g, x, y, r, col, sx = 1, sy = 1) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, r * sx, r * sy, 0, 0, 7); g.fill(); };
 
-  // ---- Timing ----
   live('cmp-timing', (g, t, W) => {
     const lanes = /** @type {[number, string, string, string][]} */ ([[0.25, '250 ms', 'snappy, energetic', CORAL], [0.6, '600 ms', 'normal', AMBER], [1.5, '1.5 s', 'calm or heavy', CYAN]]);
     lanes.forEach(([d, lab, feel, col], i) => {
@@ -57,7 +50,6 @@
     g.font = `600 ${px(13)}px Consolas`; g.fillStyle = DIM; g.fillText('SAME MOVE, THREE DURATIONS', 16, 24);
   }, [480, 240]);
 
-  // ---- Hold ----
   live('cmp-hold', (g, t, W, H) => {
     halves(g, W, H, '"hold the title 1.5 s before it exits"');
     [[0, 0.1], [1, 1.5]].forEach(([side, hold]) => {
@@ -65,7 +57,6 @@
       g.save(); g.beginPath(); g.rect(side * W / 2 + 10, 60, W / 2 - 20, 90); g.clip();
       g.globalAlpha = inK * (1 - outK); g.font = '700 46px Bahnschrift'; g.textAlign = 'center'; g.fillStyle = CREAM;
       g.fillText('SUMMER SALE', cx, 125 + (1 - inK) * 40 - outK * 50); g.restore(); g.globalAlpha = 1; g.textAlign = 'left';
-      // timeline: in, hold, out
       const x0 = side * W / 2 + 40, tw = W / 2 - 80, sc = tw / 3.6, y = 190;
       g.fillStyle = '#1e1e2a'; g.fillRect(x0, y, tw, 14);
       g.fillStyle = AMBER; g.fillRect(x0 + 0.3 * sc, y, 0.5 * sc, 14); g.fillStyle = CYAN; g.fillRect(x0 + 0.8 * sc, y, hold * sc, 14); g.fillStyle = CORAL; g.fillRect(x0 + outAt * sc, y, 0.35 * sc, 14);
@@ -74,18 +65,12 @@
     });
   }, 'split');
 
-  // ---- Follow-through and overlap ----
-  // Each ribbon is 9 fixed-length segments. On the right, every segment angle is its own damped spring
-  // driven by the box's acceleration, stepped at a fixed 1/240 s so it is stable at any frame rate.
-  // Tips are looser and slower than roots, so they swing further and settle later (overlap).
   const SEGS = 9, SEGL = 14, SUB = 1 / 240, REST = Math.PI - Math.atan2(2, SEGL);
   const boxK = tt => { const c = ((tt % 3.2) + 3.2) % 3.2; return eio(seg(c, 0.4, 0.9)) - eio(seg(c, 2.0, 2.5)); };
   const bend = [0, 1, 2].map(() => ({ b: new Float64Array(SEGS), v: new Float64Array(SEGS) }));
   let simT = -1;
   live('cmp-follow', (g, t, W, H) => {
     halves(g, W, H, '"add follow-through to the ribbons when it stops"');
-    // First frame, or back after being off screen: restart from rest two cycles back, so the ribbons
-    // show the state they would have if the demo had kept running.
     if (simT < 0 || t < simT || t - simT > 0.25) { bend.forEach(r => { r.b.fill(0); r.v.fill(0); }); simT = t - 6.4; }
     while (simT < t) {
       simT += SUB;
@@ -112,7 +97,6 @@
     });
   }, 'split');
 
-  // ---- Secondary motion ----
   live('cmp-secondary', (g, t, W, H) => {
     halves(g, W, H, '"add a dust puff and a wobble on landing"');
     [0, 1].forEach(side => {
@@ -124,7 +108,6 @@
     });
   }, 'split');
 
-  // ---- Arcs ----
   live('cmp-arcs', (g, t, W, H) => {
     halves(g, W, H, '"move it along an arc, not a straight line"');
     [0, 1].forEach(side => {
@@ -135,7 +118,6 @@
     });
   }, 'split');
 
-  // ---- Rhythm and beat sync (with optional click track) ----
   let ac = null, t0 = 0;
   const beatBtn = document.getElementById('beat-audio');
   if (beatBtn) beatBtn.onclick = () => {
@@ -162,7 +144,6 @@
     g.font = px(12) + 'px Consolas'; g.fillStyle = DIM; g.fillText('changes land between beats', 16, 232); g.fillText('one change per beat (0.5 s at 120 BPM)', W / 2 + 16, 232);
   }, 'split');
 
-  // ---- Seamless loop ----
   live('cmp-loop', (g, t, W, H) => {
     halves(g, W, H, '"make it a seamless 2-second loop"');
     const L = 2, cyc = t % L, u = cyc / L;
@@ -180,7 +161,6 @@
     g.font = px(12) + 'px Consolas'; g.fillStyle = DIM; g.fillText('last frame does not match the first', 16, 232); g.fillText('last frame flows into the first', W / 2 + 16, 232);
   }, 'split');
 
-  // ---- Parallax ----
   live('cmp-parallax', (g, t, W, H) => {
     [0, 1].forEach(side => {
       const ox = side * W / 2; g.save(); g.beginPath(); g.rect(ox, 34, W / 2, H - 34); g.clip();
@@ -195,7 +175,6 @@
     halfLabels(g, W, H, '"three-layer parallax as the camera slides right"');
   }, 'split');
 
-  // ---- Easing race ----
   live('ease-race', (g, t, W, H) => {
     const names = Object.keys(EASES), cyc = t % 3.4, p = clamp01((cyc - 0.4) / 1.6);
     names.forEach((n, i) => {
@@ -207,13 +186,10 @@
     g.fillStyle = 'rgba(255,255,255,0.15)'; g.fillRect(lerp(150, W - 40, p) - 1, 10, 2, H - 14);
   }, [480, 300]);
 
-  // ---- Frames and fps ----
   live('fps-demo', (g, t, W, H, narrow) => {
     const LANE = narrow ? 150 : 230;
     const pos = tt => { const u = (tt % 2) / 2; return lerp(LANE + 10, W - 60, 0.5 - 0.5 * Math.cos(u * Math.PI * 2)); };
-    // filmstrip: 12 stills of one bounce
     g.font = `600 ${px(13)}px Consolas`; g.fillStyle = DIM; g.fillText('12 FRAMES OF ONE SECOND, SHOWN FAST ONE AFTER ANOTHER', 16, 20);
-    // One row of 12 stills, or two rows of 6 in the phone layout.
     const cur = Math.floor((t % 1) * 12), per = W < 900 ? 6 : 12, rows = 12 / per;
     for (let i = 0; i < 12; i++) {
       const x = 16 + (i % per) * 77, y = 30 + Math.floor(i / per) * 80, u = i / 12, hgt = Math.abs(Math.sin(u * Math.PI)) * 40;

@@ -34,10 +34,9 @@ W, H, FPS = 1280, 720, 30
 DUR = 7.2
 N = int(round(DUR * FPS))
 
-# (start time in the master, label). Order: top-left, top-right, bottom-left, bottom-right.
 SHOTS = [(6.4, "01  PARTICLES"), (14.4, "02  RAY-MARCHED SDF"),
          (30.4, "03  SHAPE LAYERS"), (38.4, "04  INSTANCING")]
-HERO = 1                       # tile that expands
+HERO = 1
 T_IN0, T_STAG, T_INDUR = -0.12, 0.2, 0.8
 T_EXP0, T_EXP1 = 3.7, 4.6
 
@@ -50,7 +49,6 @@ TW, TH, GAP = 592, 333, 18
 X0 = (W - (2 * TW + GAP)) // 2
 Y0 = (H - (2 * TH + GAP)) // 2
 GRID = [(X0 + c * (TW + GAP), Y0 + r * (TH + GAP)) for r in range(2) for c in range(2)]
-# Direction each tile flies in from (dx, dy in pixels).
 FROM = [(-500, 0), (0, -420), (0, 420), (500, 0)]
 
 

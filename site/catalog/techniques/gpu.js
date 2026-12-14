@@ -10,7 +10,6 @@
   const gl = G.gl;
   const ASPECT = 'vec2(uRes.x/uRes.y,1.)';
 
-  // ---------------- reaction-diffusion ----------------
   EX.add({
     cat: 'gpu', id: 'reaction', title: 'Reaction-diffusion', aka: 'Gray-Scott, Turing patterns, organic growth', tool: 'WebGL2 fragment shaders, ping-pong float textures', runs: 'GPU',
     notice: 'Two virtual chemicals spread and react on a grid. The GPU updates every cell 16 times per frame. Two numbers (feed and kill) decide whether you get coral, spots or a maze.',
@@ -46,7 +45,6 @@
     },
   });
 
-  // ---------------- stable fluids ----------------
   EX.add({
     cat: 'gpu', id: 'fluid', title: 'Fluid simulation', aka: 'stable fluids, Navier-Stokes, ink in water, smoke 2D', tool: 'WebGL2 fragment shaders (advection, pressure solve, vorticity)', runs: 'GPU',
     notice: 'A real fluid solver: velocity is carried along by itself, a pressure step keeps the fluid from compressing, and vorticity adds curls. Three emitters stir colored dye. Drag the mouse across it to push the fluid.',
@@ -91,7 +89,6 @@
     },
   });
 
-  // ---------------- simple full-screen shaders ----------------
   const simple = (id, title, aka, tool, notice, use, prompt, body, controls) => EX.add({ cat: 'gpu', id, title, aka, tool, runs: 'GPU', notice, use, prompt, controls, setup: G.simple(body) });
 
   simple('mandelbrot', 'Fractal zoom', 'Mandelbrot set, infinite zoom, deep zoom', 'GLSL fragment shader',
@@ -212,7 +209,6 @@
       vec3 n=normalize(vec3((f-fx)/e.x,(f-fy)/e.x,5.)); col*=.55+.9*f*f; col+=pow(max(dot(n,normalize(vec3(.4,.5,1.))),0.),16.)*.25;
       o=vec4(col,1);}`);
 
-  // ---------------- post FX lab ----------------
   const FX = ['Original', 'Pixelate', 'Halftone', 'Dither', 'ASCII', 'CRT', 'Glitch', 'Toon + edges', 'Duotone'];
   EX.add({
     cat: 'gpu', id: 'fxlab', title: 'Post-processing lab', aka: 'post FX, filters, stylization, compositing', tool: 'GLSL fragment shader on an image or video', runs: 'GPU',
@@ -246,7 +242,6 @@
   });
 })();
 
-// Tweak sliders for the full-screen shader demos (values arrive as uniforms, see G.simple).
 EX.tweak('kaleido', [{ key: 'seg', label: 'Mirror segments', min: 2, max: 16, step: 1, value: 8 }], 'Kaleidoscope with {seg} mirrored segments over flowing fractal noise, slow rotation, rings pulse at 120 BPM, palette violet/coral/cyan.');
 EX.tweak('metaballs', [{ key: 'size', label: 'Blob size', min: 0.4, max: 2, step: 0.05, value: 1, unit: 'x' }], 'Lava-lamp metaballs: 8 blobs at {size} size drift and merge with smooth edges, color blends between blobs, soft rim light, dark background, 12 s loop.');
 EX.tweak('meshgrad', [{ key: 'warp', label: 'Noise warp', min: 0, max: 0.4, step: 0.01, value: 0.14 }, { key: 'grain', label: 'Film grain', min: 0, max: 0.15, step: 0.005, value: 0.045, dec: 3 }], 'Soft animated mesh gradient for a website hero in my brand colors, very slow movement (20 s cycle), noise warp {warp}, film grain {grain}, low contrast so text stays readable.');

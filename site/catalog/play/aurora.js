@@ -6,10 +6,10 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '18px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 14); g.globalAlpha = 1; };
-  /** Fixed star field. @returns {Float32Array} */
+  /** @returns {Float32Array} */
   const makeStars = (n, seed) => {
     const r = EX.rng(seed), s = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) { s[i * 3] = r() * W; s[i * 3 + 1] = r() * H; s[i * 3 + 2] = 0.3 + r() * r() * 1.4; }
@@ -49,7 +49,6 @@
       const NP = 5, hx = new Float32Array(NP), hy = new Float32Array(NP), bx = new Float32Array(NP), by = new Float32Array(NP);
       const reset = () => { for (let i = 0; i < NP; i++) { bx[i] = 70 + i * 125; by[i] = 220 - 40 * Math.sin(i * 1.3); hx[i] = bx[i]; hy[i] = by[i]; } };
       L.reset = reset; reset();
-      // ray sprites: vertical gradient strips, one per palette mix, built once
       const sprite = (top) => {
         const c = document.createElement('canvas'); c.width = 4; c.height = 128;
         const x = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d'));
@@ -80,7 +79,6 @@
       return (t, dt) => {
         const d = Math.min(dt, 0.05), p = L.p;
         time += d * p.ripple;
-        // handles ease to their targets and sway on their own
         for (let i = 0; i < NP; i++) {
           const sway = grab === i ? 0 : 14 * Math.sin(t * 0.5 + i * 1.7);
           hx[i] += (bx[i] + sway - hx[i]) * Math.min(1, d * 6); hy[i] += (by[i] + sway * 0.6 - hy[i]) * Math.min(1, d * 6);
@@ -167,7 +165,6 @@
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
         if (flash > 0) { g.globalAlpha = flash * 0.18; g.fillStyle = C.cyan; g.fillRect(0, 0, W, H); flash = Math.max(0, flash - d * 2.5); }
         drawStars(g, stars, t, 0.9);
-        // radiant marker
         g.globalAlpha = drag ? 0.9 : 0.4 + 0.15 * Math.sin(t * 3); g.strokeStyle = C.amber; g.lineWidth = 1.5;
         g.beginPath(); g.arc(rx, ry, 12, 0, Math.PI * 2); g.moveTo(rx - 20, ry); g.lineTo(rx + 20, ry); g.moveTo(rx, ry - 20); g.lineTo(rx, ry + 20); g.stroke();
         g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';

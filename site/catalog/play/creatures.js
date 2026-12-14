@@ -10,7 +10,6 @@
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '17px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 14); g.globalAlpha = 1; };
   const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
-  /** Pointer in stage pixels. `act` is the time of the last move or press, `down` is true while pressed. */
   const pointer = (stage, onDown) => {
     const p = { x: W / 2, y: H / 2, down: false, act: -1e9 };
     const at = e => { const r = stage.getBoundingClientRect(); p.x = (e.clientX - r.left) * W / r.width; p.y = (e.clientY - r.top) * H / r.height; p.act = performance.now(); };
@@ -22,10 +21,8 @@
     stage.addEventListener('pointercancel', up);
     return p;
   };
-  /** True while the pointer was used in the last 2.5 s, so the creature follows it instead of wandering. */
   const live = p => p.down || performance.now() - p.act < 2500;
 
-  /** Moves a follow-the-leader chain: each joint keeps distance seg from the one in front and bends at most maxBend. */
   const follow = (xs, ys, n, seg, headAng, maxBend) => {
     let a0 = headAng;
     for (let i = 1; i < n; i++) {
@@ -38,7 +35,6 @@
     }
   };
 
-  /** Steers a head toward (tx, ty) with a turn-rate limit. Returns the new heading and speed. */
   const steer = (s, tx, ty, top, turn, d) => {
     const dx = tx - s.x, dy = ty - s.y, dist = Math.hypot(dx, dy);
     const want = Math.atan2(dy, dx);
@@ -49,7 +45,6 @@
     s.x += Math.cos(s.a) * s.v * d; s.y += Math.sin(s.a) * s.v * d;
   };
 
-  // ---------------------------------------------------------------- gecko
   EX.add({
     cat: 'play', id: 'crit-gecko', title: 'Stepping gecko', aka: 'procedural animation, inverse kinematics legs, foot planting, two-bone IK, follow the leader spine, procedural walk cycle',
     tool: 'Canvas 2D + two-bone IK', runs: 'CPU',
@@ -70,7 +65,6 @@
       const s = { x: 240, y: 180, a: 0, v: 0 };
       for (let i = 0; i < MAX; i++) { xs[i] = s.x - i * SEG; ys[i] = s.y; }
       const width = i => (i === 0 ? 6 : i === 1 ? 10 : i === 2 ? 8 : i === 3 ? 11 : i === 4 ? 13 : i === 5 ? 13 : i === 6 ? 11 : 0);
-      // legs: joint index, side, front or rear
       const legs = [[3, -1, 1], [3, 1, 1], [6, -1, 0], [6, 1, 0]].map(([j, sd, fr]) => ({ j, sd, fr, fx: 0, fy: 0, ox: 0, oy: 0, nx: 0, ny: 0, k: 1, init: false }));
       const L1 = 20, L2 = 19;
       const out = new Float32Array(2 * (2 * MAX + 2));
@@ -83,7 +77,6 @@
       return (t, dt) => {
         const d = Math.min(dt, 0.05);
         const n = 7 + L.p.tail;
-        // head target: the pointer, or a slow wander when nobody plays
         let tx, ty;
         if (live(P)) { tx = P.x; ty = P.y; } else { wx += d; tx = 320 + 230 * Math.sin(wx * 0.37) * Math.cos(wx * 0.13); ty = 175 + 110 * Math.sin(wx * 0.53 + 1); }
         dash = Math.max(0, dash - d * 1.6);
@@ -93,7 +86,6 @@
         follow(xs, ys, MAX, SEG, s.a, 0.42);
         hd[0] = s.a;
         for (let i = 1; i < MAX; i++) hd[i] = Math.atan2(ys[i - 1] - ys[i], xs[i - 1] - xs[i]);
-        // feet: plant, and step in diagonal pairs when the body drifts too far from a foot
         const stride = L.p.stride, stepT = Math.max(0.07, Math.min(0.2, 0.9 * stride / Math.max(60, s.v + 60)));
         let moving0 = 0, moving1 = 0;
         for (let k = 0; k < 4; k++) if (legs[k].k < 1) { if (k === 0 || k === 3) moving0++; else moving1++; }
@@ -115,15 +107,12 @@
           }
         }
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // faint ground grid so the planted feet read as planted
         g.strokeStyle = 'rgba(244,239,230,0.05)'; g.lineWidth = 1; g.beginPath();
         for (let x = 0; x <= W; x += 40) { g.moveTo(x, 0); g.lineTo(x, H); }
         for (let y = 0; y <= H; y += 40) { g.moveTo(0, y); g.lineTo(W, y); }
         g.stroke();
-        // target marker
         g.strokeStyle = C.cream; g.globalAlpha = live(P) ? 0.35 : 0.12; g.lineWidth = 1.5;
         g.beginPath(); g.arc(tx, ty, 7, 0, TAU); g.stroke(); g.globalAlpha = 1;
-        // legs (two-bone IK; the elbow bends toward the tail for front legs and toward the head for rear legs)
         g.lineCap = 'round'; g.lineJoin = 'round';
         for (const lg of legs) {
           const a = hd[lg.j], c = Math.cos(a), sn = Math.sin(a);
@@ -139,7 +128,6 @@
           const lift = lg.k < 1 ? Math.sin(Math.PI * lg.k) : 0;
           g.strokeStyle = '#3a9a62'; g.lineWidth = 7;
           g.beginPath(); g.moveTo(sx, sy); g.lineTo(ex, ey); g.lineTo(fx, fy); g.stroke();
-          // toes spread around the foot direction
           const fa = Math.atan2(fy - ey, fx - ex), tl = 7 + lift * 3;
           g.strokeStyle = lift > 0 ? C.amber : C.green; g.lineWidth = 2.5;
           g.beginPath();
@@ -147,7 +135,6 @@
           g.stroke();
           g.fillStyle = lift > 0 ? C.amber : C.green; g.beginPath(); g.arc(fx, fy, 3.5 + lift * 2.5, 0, TAU); g.fill();
         }
-        // body outline: left side head to tail, then right side back, smoothed through midpoints
         let m = 0;
         out[m++] = xs[0] + Math.cos(s.a) * 9; out[m++] = ys[0] + Math.sin(s.a) * 9;
         for (let i = 0; i < n; i++) { const w = i < 7 ? width(i) : 9 * (1 - (i - 7) / (n - 6)) + 0.8; out[m++] = xs[i] + Math.sin(hd[i]) * w; out[m++] = ys[i] - Math.cos(hd[i]) * w; }
@@ -158,10 +145,8 @@
         for (let i = 1; i <= cnt; i++) { const a = i % cnt, b = (i + 1) % cnt; g.quadraticCurveTo(out[a * 2], out[a * 2 + 1], (out[a * 2] + out[b * 2]) / 2, (out[a * 2 + 1] + out[b * 2 + 1]) / 2); }
         g.closePath();
         g.fillStyle = C.green; g.fill(); g.strokeStyle = '#2b7a4b'; g.lineWidth = 2; g.stroke();
-        // amber spots along the spine
         g.fillStyle = C.amber;
         for (let i = 3; i < n - 2; i += 2) { const r = i < 7 ? 3.4 : Math.max(1, 3 * (1 - (i - 7) / (n - 6))); g.beginPath(); g.arc(xs[i], ys[i], r, 0, TAU); g.fill(); }
-        // tongue
         if (tongue > 0) {
           tongue = Math.max(0, tongue - d * 3.2);
           const tl = Math.sin(Math.PI * (1 - tongue)) * 34, c = Math.cos(s.a), sn = Math.sin(s.a);
@@ -169,7 +154,6 @@
           g.strokeStyle = C.coral; g.lineWidth = 3; g.beginPath(); g.moveTo(bx, by); g.lineTo(ex, ey); g.stroke();
           g.lineWidth = 2; g.beginPath(); g.moveTo(ex, ey); g.lineTo(ex + Math.cos(s.a + 0.5) * 5, ey + Math.sin(s.a + 0.5) * 5); g.moveTo(ex, ey); g.lineTo(ex + Math.cos(s.a - 0.5) * 5, ey + Math.sin(s.a - 0.5) * 5); g.stroke();
         }
-        // eyes
         for (const sd of [-1, 1]) {
           const a = hd[1], ex = xs[1] - Math.sin(a) * sd * 8 + Math.cos(a) * 2, ey = ys[1] + Math.cos(a) * sd * 8 + Math.sin(a) * 2;
           g.fillStyle = C.bg; g.beginPath(); g.arc(ex, ey, 3.6, 0, TAU); g.fill();
@@ -180,7 +164,6 @@
     },
   });
 
-  // ---------------------------------------------------------------- centipede
   EX.add({
     cat: 'play', id: 'crit-centipede', title: 'Hungry centipede', aka: 'metachronal leg wave, segmented creature, follow the leader chain, procedural crawl, snake game creature',
     tool: 'Canvas 2D + chain constraints', runs: 'CPU',
@@ -205,13 +188,11 @@
       return (t, dt) => {
         const d = Math.min(dt, 0.05);
         const n = L.p.segs + 1;
-        // target: nearest crumb, then the pointer, then a wander path
         let tx, ty, best = -1, bd = 1e9;
         for (let i = 0; i < crumbs.length; i++) { const q = Math.hypot(crumbs[i].x - s.x, crumbs[i].y - s.y); if (q < bd) { bd = q; best = i; } }
         if (best >= 0) { tx = crumbs[best].x; ty = crumbs[best].y; }
         else if (live(P)) { tx = P.x; ty = P.y; }
         else { wx += d; tx = 320 + 240 * Math.sin(wx * 0.29) * Math.cos(wx * 0.11); ty = 180 + 120 * Math.sin(wx * 0.41 + 2); }
-        // with nobody playing, drop a crumb now and then so the hunt shows by itself
         if (!live(P)) { auto += d; if (auto > 4 && crumbs.length < 2) { auto = 0; crumbs.push({ x: 60 + Math.random() * 520, y: 50 + Math.random() * 250, r: 0 }); } }
         if (best >= 0 && bd < 12) { crumbs.splice(best, 1); bulges.push(0); }
         const wig = Math.sin(t * 7) * 0.9 * d * Math.min(1, s.v / 60);
@@ -227,10 +208,8 @@
         const fat = i => { let f = 0; for (const b of bulges) { const q = i - b; f += Math.exp(-q * q * 0.5); } return f; };
 
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // crumbs
         for (const c of crumbs) { c.r = Math.min(1, c.r + d * 5); g.fillStyle = C.cream; g.globalAlpha = 0.85; g.beginPath(); g.arc(c.x, c.y, 4.5 * c.r, 0, TAU); g.fill(); g.globalAlpha = 0.18; g.beginPath(); g.arc(c.x, c.y, 11 * c.r, 0, TAU); g.fill(); }
         g.globalAlpha = 1;
-        // legs: two bones per leg, swing angle runs as a wave down the body
         g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = C.amber; g.lineWidth = 2;
         const lag = L.p.wave;
         g.beginPath();
@@ -246,7 +225,6 @@
           }
         }
         g.stroke();
-        // plates from tail to head so the front ones overlap
         for (let i = n - 1; i >= 1; i--) {
           const a = hd[i], tail = i / n, w = (7.5 - tail * 2.5) + fat(i) * 4;
           g.save(); g.translate(xs[i], ys[i]); g.rotate(a);
@@ -255,11 +233,9 @@
           g.strokeStyle = 'rgba(11,11,16,0.45)'; g.lineWidth = 1.5; g.stroke();
           g.restore();
         }
-        // tail feelers
         { const a = hd[n - 1], x = xs[n - 1], y = ys[n - 1]; g.strokeStyle = C.amber; g.lineWidth = 1.5; g.beginPath();
           for (const sd of [-1, 1]) { const aa = a + Math.PI + sd * 0.35 + Math.sin(t * 3 + sd) * 0.15; g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(aa) * 10, y + Math.sin(aa) * 10, x + Math.cos(aa + sd * 0.3) * 20, y + Math.sin(aa + sd * 0.3) * 20); }
           g.stroke(); }
-        // head with antennae and pincers
         g.save(); g.translate(xs[0], ys[0]); g.rotate(s.a);
         g.strokeStyle = C.amber; g.lineWidth = 1.8; g.beginPath();
         for (const sd of [-1, 1]) {
@@ -279,7 +255,6 @@
     },
   });
 
-  // ---------------------------------------------------------------- jellyfish
   EX.add({
     cat: 'play', id: 'crit-jelly', title: 'Pointer-chasing jellyfish', aka: 'jet propulsion swim, verlet tentacles, pulse and glide, follow-through, drag in water',
     tool: 'Canvas 2D + Verlet rope tentacles', runs: 'CPU',
@@ -308,11 +283,9 @@
         const nt = L.p.count, nl = L.p.len + 1;
         let tx, ty;
         if (live(P)) { tx = P.x; ty = P.y; } else { wx += d; tx = 320 + 220 * Math.sin(wx * 0.23); ty = 170 + 100 * Math.sin(wx * 0.37 + 0.6); }
-        // turn the bell top toward the target, slowly
         const dx = tx - j.x, dy = ty - j.y, dist = Math.hypot(dx, dy);
         const want = Math.atan2(dy, dx);
         j.a += wrap(want - j.a) * Math.min(1, d * 1.8);
-        // pulse cycle: fast squeeze, slow refill
         j.ph += d * L.p.rate;
         let fire = false;
         if (j.ph >= 1) { j.ph -= 1; fire = true; }
@@ -331,7 +304,6 @@
         if (j.y < 30) { j.y = 30; j.vy = Math.abs(j.vy) * 0.5; } if (j.y > H - 30) { j.y = H - 30; j.vy = -Math.abs(j.vy) * 0.5; }
         const ca = Math.cos(j.a), sa = Math.sin(j.a);
         const bw = 44 * (1 - 0.28 * j.sq), bh = 38 * (1 + 0.22 * j.sq);
-        // tentacles: Verlet ropes pinned around the rim
         for (let k = 0; k < nt; k++) {
           const o = k * NL, u = nt > 1 ? (k / (nt - 1)) * 2 - 1 : 0;
           const rx = -sa * u * bw * 0.85, ry = ca * u * bw * 0.85;
@@ -349,11 +321,9 @@
             if (i === 1) { px[b] -= ex * f; py[b] -= ey * f; } else { px[a] += ex * f * 0.5; py[a] += ey * f * 0.5; px[b] -= ex * f * 0.5; py[b] -= ey * f * 0.5; }
           }
         }
-        // tentacles that are not drawn sit at the root, so they look fresh when the sliders grow them
         for (let k = 0; k < NT; k++) for (let i = (k < nt ? nl : 0); i < NL; i++) { const m = k * NL + i, r = k * NL + Math.max(0, Math.min(nl, NL) - 1); if (k < nt) { px[m] = qx[m] = px[r]; py[m] = qy[m] = py[r]; } else { px[m] = qx[m] = j.x; py[m] = qy[m] = j.y; } }
 
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // marine snow drifts, and the strokes push it a little
         g.fillStyle = C.cream;
         for (const f of snow) {
           f.y += (6 * f.z) * d; f.x += Math.sin(t * 0.5 + f.z * 9) * 3 * d;
@@ -363,7 +333,6 @@
           g.globalAlpha = 0.12 + 0.25 * f.z; g.fillRect(f.x, f.y, 1.6 * f.z + 0.6, 1.6 * f.z + 0.6);
         }
         g.globalAlpha = 1;
-        // tentacles
         g.lineCap = 'round'; g.lineJoin = 'round';
         for (let k = 0; k < nt; k++) {
           const o = k * NL;
@@ -374,7 +343,6 @@
           g.stroke();
         }
         g.globalAlpha = 1;
-        // bell, drawn in its own frame: the dome points along the swim direction
         g.save(); g.translate(j.x, j.y); g.rotate(j.a + Math.PI / 2);
         const grd = g.createRadialGradient(0, -bh * 0.5, 4, 0, -bh * 0.3, bw * 1.3);
         grd.addColorStop(0, 'rgba(244,239,230,0.85)'); grd.addColorStop(0.35, 'rgba(122,92,255,0.75)'); grd.addColorStop(1, 'rgba(43,196,230,0.25)');
@@ -385,12 +353,10 @@
         for (let i = 6; i > 0; i--) { const x0 = bw - (2 * bw * i) / 6 + 2 * bw / 6; const x1 = x0 - 2 * bw / 6; g.quadraticCurveTo((x0 + x1) / 2, 7 - j.sq * 3, x1, 0); }
         g.closePath(); g.fill();
         g.shadowBlur = 0;
-        // inner gonads glow and rim line
         g.strokeStyle = 'rgba(244,239,230,0.55)'; g.lineWidth = 1.5;
         g.beginPath(); g.ellipse(0, -bh * 0.45, bw * 0.45, bh * 0.22, 0, 0, TAU); g.stroke();
         g.fillStyle = 'rgba(255,176,32,0.35)';
         for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + t * 0.3; g.beginPath(); g.ellipse(Math.cos(a) * bw * 0.22, -bh * 0.45 + Math.sin(a) * bh * 0.1, 6, 4, a, 0, TAU); g.fill(); }
-        // oral arms: short frilly ribbons under the bell
         g.strokeStyle = 'rgba(255,90,54,0.6)'; g.lineWidth = 3;
         g.beginPath();
         for (const sd of [-1, 1]) {
@@ -404,5 +370,4 @@
     },
   });
 
-  // ---------------------------------------------------------------- pill bug
 })();

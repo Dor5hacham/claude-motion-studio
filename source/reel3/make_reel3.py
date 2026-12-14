@@ -32,11 +32,10 @@ WEB = ROOT / "media" / "reel" / "claude-motion-reel-3.mp4"
 
 W, H, FPS = 1920, 1080, 60
 BEAT = 0.5
-BF = int(BEAT * FPS)  # 30 frames per beat
+BF = int(BEAT * FPS)
 BG, CREAM, CORAL, AMBER, CYAN, VIOLET = (11, 11, 16), (244, 239, 230), (255, 90, 54), (255, 176, 32), (43, 196, 230), (122, 92, 255)
 TRACKS = [CORAL, AMBER, CYAN, VIOLET, (95, 211, 141)]
 
-# (kind, count): heroes are 4 beats each, walls 2 beats each.
 TITLE_BEATS, MEGA_BEATS, END_BEATS = 8, 12, 8
 ACTS = [("hero", 8), ("wall", 10), ("hero", 8), ("wall", 8), ("hero", 9), ("wall", 8)]
 N_HERO = sum(n for k, n in ACTS if k == "hero")
@@ -204,7 +203,7 @@ def punch(frame, i, strength):
 def quiet_spot(clip, w, h):
     """The label position that covers the least detail (hint text, readouts, motion) during the shot."""
     xs, ys = (40, (W - w) // 2, W - 40 - w), (H - h - 40, 40)
-    spots = [(x, y) for y in ys for x in xs]  # lower left first, so it wins a tie
+    spots = [(x, y) for y in ys for x in xs]
     gray = clip[::10].astype(np.float32).mean(axis=3)
 
     def busy(spot):
@@ -303,7 +302,7 @@ def plan(toys, heroes):
     by_id = {t["id"]: t for t in toys}
     hero_list = [by_id[h] for h in heroes]
     wall_pool = list(toys)
-    wall_pool += hero_list[: N_WALL * 9 - len(wall_pool)]  # fill the last wall
+    wall_pool += hero_list[: N_WALL * 9 - len(wall_pool)]
     segs, h, w = [("title", TITLE_BEATS, None)], 0, 0
     for kind, count in ACTS:
         for _ in range(count):
@@ -317,8 +316,7 @@ def plan(toys, heroes):
     return segs
 
 
-# ---------------- soundtrack: D dorian, 120 BPM, toy-box mallets over the reel 2 drum kit ----------------
-CHORDS = [[62, 65, 69], [60, 64, 67], [58, 62, 65], [57, 60, 64]]  # Dm C Bb Am
+CHORDS = [[62, 65, 69], [60, 64, 67], [58, 62, 65], [57, 60, 64]]
 ROOTS = [38, 36, 34, 33]
 SCALE = [62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 81]
 
@@ -383,7 +381,6 @@ def soundtrack(segs, path):
                 r2.bass(t + k * step + 0.25, root + (12 if k == 6 else 0), 0.22, 0.9)
             elif full:
                 r2.bass(t + k * step, root + (12 if k % 4 == 3 else 0), step * 0.9, 0.8)
-        # mallet line: a 3-3-2 figure in the hero shots, running 16ths over the walls
         if full:
             for k in range(16):
                 mallet(t + k * 0.125, ch[k % 3] + 12 + (12 if k % 8 >= 5 else 0), 0.55, pan=0.6 * np.sin(k * 0.9))
@@ -393,7 +390,6 @@ def soundtrack(segs, path):
         t += 2.0
         bar += 1
 
-    # one hit on every cut, rising through the scale
     cut = 0
     for k, s, d in starts:
         if k in ("hero", "wall"):

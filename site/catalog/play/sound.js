@@ -10,8 +10,6 @@
   const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   const noteName = f => { const m = Math.round(69 + 12 * Math.log2(f / 440)); return NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1); };
 
-  // One shared audio graph for the file. It is made only inside a click or tap handler.
-  // If the browser blocks audio, AC stays null and the cards run silent.
   let AC = null, OUT = null;
   const audio = () => {
     try {
@@ -25,11 +23,10 @@
     } catch (e) { AC = null; }
     return AC;
   };
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const pt = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, text, y) => { g.font = '500 16px Segoe UI, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = HINT; g.fillText(text, W / 2, y); g.textAlign = 'left'; };
 
-  // ---------- 1. Strum harp ----------
   EX.add({
     cat: 'play', id: 'sound-harp', title: 'Strum harp', aka: 'Karplus-Strong harp, string vibration modes, standing waves, strummed strings, physical modeling instrument',
     tool: 'Web Audio API (Karplus-Strong buffers) + Canvas 2D', runs: 'CPU',
@@ -89,11 +86,9 @@
         const d = Math.min(dt, 0.05), n = count(), decay = 0.35 + 5 * (1 - L.p.sustain);
         idle += d;
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // neck and soundboard
         g.strokeStyle = C.navy; g.lineWidth = 10; g.lineCap = 'round';
         g.beginPath(); g.moveTo(58, 46); g.quadraticCurveTo(330, 60, 584, 166); g.stroke();
         g.fillStyle = C.navy; g.fillRect(54, 312, 532, 14); g.fillStyle = C.amber; g.fillRect(54, 312, 532, 2);
-        // a ghost hand strums back and forth while nobody plays (silent)
         if (idle > 2) {
           const p = idle - 2, cyc = Math.floor(p / 2.6), ph = p - cyc * 2.6, e = Math.min(1, ph / 1.1), dir = cyc % 2 ? -1 : 1;
           const gx = dir > 0 ? 50 + e * 540 : 590 - e * 540, gy = 250 + 36 * Math.sin(idle * 1.7);
@@ -132,7 +127,6 @@
     },
   });
 
-  // ---------- 2. Pointer theremin ----------
   EX.add({
     cat: 'play', id: 'sound-theremin', title: 'Pointer theremin', aka: 'theremin, continuous pitch, glissando, vibrato, oscilloscope trace, two-antenna instrument',
     tool: 'Web Audio API (oscillators, LFO vibrato, low-pass) + Canvas 2D', runs: 'CPU',
@@ -183,23 +177,18 @@
           nodes.o1.frequency.setTargetAtTime(ft, now, L.p.glide / 3); nodes.o2.frequency.setTargetAtTime(ft, now, L.p.glide / 3);
           nodes.lg.gain.setTargetAtTime(ft * 0.03 * L.p.vibrato, now, 0.05);
           nodes.g1.gain.setTargetAtTime(1 - L.p.timbre, now, 0.03); nodes.g2.gain.setTargetAtTime(L.p.timbre * 0.55, now, 0.03);
-          // the volume falls to zero by itself if frames stop (card scrolled away)
           a.cancelScheduledValues(now); a.setTargetAtTime(down ? volAt(hy) * 0.55 : 0, now, 0.03); a.setTargetAtTime(0, now + 0.3, 0.05);
         }
         g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-        // field rings around the pitch antenna, spaced by the wavelength
         const sp = 9000 / f; ring = (ring + d * 60) % sp;
         g.lineWidth = 1.5; g.strokeStyle = C.cyan;
         for (let r = ring + 8; r < 620; r += sp) { g.globalAlpha = 0.22 * (1 - r / 620); g.beginPath(); g.arc(612, 175, r, Math.PI * 0.55, Math.PI * 1.45); g.stroke(); }
         g.globalAlpha = 1;
-        // antennas: pitch rod on the right, volume loop at the bottom left
         g.strokeStyle = C.amber; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(612, 50); g.lineTo(612, 300); g.stroke();
         g.lineWidth = 4; g.beginPath(); g.ellipse(36, 318, 22, 8, 0, 0, 7); g.stroke();
         g.fillStyle = C.navy; g.fillRect(52, 300, 576, 10);
-        // pitch scale: a tick for every C
         g.font = '600 13px Cascadia Mono, Consolas, monospace'; g.textAlign = 'center';
         for (let o = 0; o <= 3; o++) { const x = 40 + (Math.log2(130.81 * Math.pow(2, o) / 110) / 3) * 540; if (x > 600) continue; g.fillStyle = 'rgba(244,239,230,0.35)'; g.fillRect(x - 1, 290, 2, 10); g.fillText('C' + (3 + o), x, 342); }
-        // the wave you hear: sine plus a saw, vibrato in its spacing, height from volume
         const A = 8 + vol * 70, cyc = f / 40, vib = 1 + 0.03 * L.p.vibrato * Math.sin(t * 2 * Math.PI * 5.6), tb = L.p.timbre;
         ph += d * 1.5;
         for (let pass = 0; pass < 2; pass++) {
@@ -211,7 +200,6 @@
           }
           g.stroke();
         }
-        // hand and its trail
         for (let i = TR - 1; i > 0; i--) { tx[i] = tx[i - 1]; ty[i] = ty[i - 1]; }
         tx[0] = hx; ty[0] = hy;
         g.strokeStyle = C.coral; g.lineWidth = 3; g.globalAlpha = 0.35; g.beginPath(); g.moveTo(tx[0], ty[0]); for (let i = 1; i < TR; i++) g.lineTo(tx[i], ty[i]); g.stroke();
@@ -226,7 +214,6 @@
     },
   });
 
-  // ---------- 3. Swipe wind chimes ----------
   EX.add({
     cat: 'play', id: 'sound-chimes', title: 'Swipe wind chimes', aka: 'wind chimes, hanging tubes, pendulum collisions, inharmonic bell partials, tubular bells',
     tool: 'Web Audio API (inharmonic partials) + Canvas 2D pendulums', runs: 'CPU',
@@ -282,14 +269,12 @@
       return (t, dt) => {
         const d = Math.min(dt, 0.05), n = count(), h = d / 4;
         idle += d;
-        // wind: smooth noise per tube plus a slow gust; a gentle breeze always blows so the card is alive
         const gust = 0.35 + 0.65 * Math.max(0, Math.sin(t * 0.45)) * EX.noise(t * 0.3, 5.1), wind = L.p.wind * (idle > 2 ? 1 : 0.4) + 0.08;
         for (let sub = 0; sub < 4; sub++) {
           for (let i = 0; i < n; i++) {
             const b = len(i), f = wind * gust * (EX.noise(t * 0.8, i * 0.7) - 0.42) * 26;
             om[i] += (-GRAV / b * Math.sin(th[i]) - 0.5 * om[i] + f) * h; th[i] += om[i] * h;
           }
-          // neighbors touch at the depth of the shorter tube
           for (let i = 0; i < n - 1; i++) {
             const y = Math.min(len(i), len(i + 1)), gap = (px(i + 1) + Math.sin(th[i + 1]) * y) - (px(i) + Math.sin(th[i]) * y) - TW;
             const vi = om[i] * y, vj = om[i + 1] * y, close = vi - vj;

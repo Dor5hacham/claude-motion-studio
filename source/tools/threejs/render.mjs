@@ -22,7 +22,6 @@ const W = 1280, H = 720;
 fs.mkdirSync(outDir, { recursive: true });
 
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wgsl': 'text/plain', '.json': 'application/json' };
-// Only this machine (127.0.0.1) can connect; paths that resolve outside this folder get 403.
 const server = http.createServer((req, res) => {
   let p;
   try { p = path.resolve(ROOT, '.' + decodeURIComponent(req.url.split('?')[0])); } catch { res.writeHead(400); res.end(); return; }
@@ -35,7 +34,6 @@ const server = http.createServer((req, res) => {
   } catch { res.writeHead(400); res.end(); }
 }).listen(8124, '127.0.0.1');
 
-// Chrome binary and profile come from scripts/chrome.mjs: CHROME_PATH if set, else the first browser found for this OS.
 const browser = await launchChrome(chromium, ['--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu',
   '--disable-gpu-vsync', '--disable-frame-rate-limit'], { viewport: { width: W, height: H }, deviceScaleFactor: 1 });
 let next = 0, done = 0;

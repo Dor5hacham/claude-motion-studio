@@ -6,7 +6,7 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
-  /** Maps a pointer event to stage pixels. @returns {number[]} */
+  /** @returns {number[]} */
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const hint = (g, s) => { g.globalAlpha = 0.5; g.fillStyle = C.cream; g.font = '19px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 14); g.globalAlpha = 1; };
 
@@ -126,7 +126,6 @@
         time += d;
         if ((L.p.rows | 0) !== rows) build();
         const GR = L.p.gravity;
-        // throws: queued volley, then self play when nobody touches the stage
         if (queue > 0) {
           queueT -= d;
           if (queueT <= 0) {
@@ -145,7 +144,6 @@
           nextAuto = time + 1.3 + rnd() * 0.8;
         }
         if (falling && !back && time - lastHit > L.p.restack) { restack(); nextAuto = time + 1.6; }
-        // balls
         for (let i = 0; i < balls.length; i++) {
           const b = balls[i];
           if (!b.on) continue;
@@ -159,7 +157,6 @@
             if (b.life <= 0 || b.y > H + 40) b.on = 0;
           } else { b.r -= d * 9; b.y += d * 30; b.life -= d; if (b.life <= 0) b.on = 0; }
         }
-        // support rule: a stacked can falls a moment after it loses a can below it
         for (let i = 0; i < cans.length; i++) {
           const c = cans[i];
           if (c.st !== STACK || c.row === 0) { c.wait = 0; continue; }
@@ -169,7 +166,6 @@
           c.wait += d;
           if (c.wait > 0.07) { const dir = lo === ro ? rnd() - 0.5 : lo ? 1 : -1; loose(c, dir * (50 + rnd() * 60), -20, dir * (2 + rnd() * 4)); }
         }
-        // loose cans: gravity, spin, shelf and ground, then can against can
         for (let i = 0; i < cans.length; i++) {
           const c = cans[i];
           if (c.pop > 0) c.pop = Math.max(0, c.pop - d * 5);
@@ -212,12 +208,10 @@
             }
           }
         }
-        // draw
         shake = Math.max(0, shake - d * 4);
         g.save();
         g.translate((rnd() - 0.5) * shake * 7, (rnd() - 0.5) * shake * 7);
         g.fillStyle = C.bg; g.fillRect(-10, -10, W + 20, H + 20);
-        // string of bulbs
         g.strokeStyle = 'rgba(244,239,230,0.25)'; g.lineWidth = 1.5; g.beginPath();
         for (let i = 0; i <= 32; i++) { const u = i / 32, x = u * W, y = 14 + Math.sin(u * Math.PI * 3) ** 2 * 16 + Math.sin(time * 1.3 + u * 9) * 1.2; if (i) g.lineTo(x, y); else g.moveTo(x, y); }
         g.stroke();
@@ -227,7 +221,6 @@
           g.globalAlpha = 0.45 + 0.55 * tw; g.fillStyle = i % 3 === 0 ? C.coral : i % 3 === 1 ? C.amber : C.cyan; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill();
         }
         g.globalAlpha = 1;
-        // fence
         for (let i = 0; i < 16; i++) {
           const x = i * 40, top = SHELF + 22 + (i % 2) * 5;
           g.fillStyle = C.navy; g.beginPath(); g.moveTo(x + 2, H); g.lineTo(x + 2, top + 10); g.lineTo(x + 20, top); g.lineTo(x + 38, top + 10); g.lineTo(x + 38, H); g.fill();
@@ -237,11 +230,9 @@
         g.fillStyle = C.amber; g.beginPath(); g.roundRect(SX0, SHELF, SX1 - SX0, 9, 3); g.fill();
         g.fillStyle = 'rgba(11,11,16,0.35)'; g.fillRect(SX0, SHELF + 6, SX1 - SX0, 3);
         g.fillStyle = C.navy; g.fillRect(SX0 + 22, SHELF + 9, 10, 20); g.fillRect(SX1 - 32, SHELF + 9, 10, 20);
-        // missed balls go behind the cans
         for (let i = 0; i < balls.length; i++) { const b = balls[i]; if (b.on === 3 && b.r > 0.5) { g.globalAlpha = Math.max(0, b.life / 0.35) * 0.7; g.fillStyle = C.cream; g.beginPath(); g.arc(b.x, b.y, b.r, 0, 7); g.fill(); g.globalAlpha = 1; } }
         for (let i = 0; i < cans.length; i++) if (cans[i].st === STACK) drawCan(cans[i]);
         for (let i = 0; i < cans.length; i++) if (cans[i].st !== STACK) drawCan(cans[i]);
-        // sparks
         g.strokeStyle = C.cream; g.lineWidth = 2; g.beginPath();
         for (let i = 0; i < sparks.length; i++) {
           const s = sparks[i];
@@ -250,7 +241,6 @@
           g.moveTo(s.x, s.y); g.lineTo(s.x - s.vx * 0.03, s.y - s.vy * 0.03);
         }
         g.stroke();
-        // aim ring and flying balls
         if (hover && my < SHELF + 40) {
           g.globalAlpha = 0.55; g.strokeStyle = C.cream; g.lineWidth = 1.5;
           g.beginPath(); g.arc(mx, my, 12 + Math.sin(time * 6) * 1.5, 0, 7); g.moveTo(mx - 18, my); g.lineTo(mx - 6, my); g.moveTo(mx + 6, my); g.lineTo(mx + 18, my); g.moveTo(mx, my - 18); g.lineTo(mx, my - 6); g.moveTo(mx, my + 6); g.lineTo(mx, my + 18); g.stroke();
