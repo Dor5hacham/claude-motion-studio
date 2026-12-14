@@ -38,6 +38,7 @@ function steps(py) {
     ['ruff', () => run('uvx', ['ruff', 'check', '--select', 'F,E9', '--ignore', 'F403,F405', 'source', 'scripts'])],
     ['typescript', () => run('npx', ['-y', '-p', 'typescript@7', 'tsc', '-p', 'site'])],
     ['links', () => run(py, ['scripts/check_links.py'])],
+    ['sizes', () => run('node', ['scripts/check_sizes.mjs'])],
     ['site dependencies', siteDeps],
     ['site', () => run('node', QUICK ? ['scripts/check_site.mjs', '--quick'] : ['scripts/check_site.mjs'])],
   ];
