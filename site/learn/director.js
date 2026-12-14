@@ -463,7 +463,7 @@
     const ac = audio(); ac.resume().catch(() => {});
     S.mode = mode; S.t0 = ac.currentTime + LEAD; S.next = 0;
     S.master.gain.cancelScheduledValues(ac.currentTime); S.master.gain.setValueAtTime(0.55, ac.currentTime);
-    clearInterval(S.timer); S.timer = setInterval(schedule, TICK); schedule(); syncTransport();
+    clearInterval(S.timer); S.timer = setInterval(schedule, TICK); schedule(); syncTransport(); wake();
   }
   function stop() {
     if (S.mode === 'preview') return;
@@ -518,11 +518,13 @@
     const w = Math.round(cw * devicePixelRatio), h = Math.round(w * TL.H / TL.W);
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   }
-  let last = 0;
+  let last = 0, raf = 0;
+  function wake() { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } }
   function tick(now) {
-    requestAnimationFrame(tick);
-    const dt = Math.min(0.05, last ? (now - last) / 1000 : 1 / 60); last = now;
+    raf = 0;
     if (!S.vis && S.mode !== 'rec') return;
+    raf = requestAnimationFrame(tick);
+    const dt = Math.min(0.05, last ? (now - last) / 1000 : 1 / 60); last = now;
     S.frameNo++;
     const p = position(dt), gP = UI.gP, gT = UI.gT;
     if (S.mode === 'preview' && S.frameNo % WARM_EVERY === 0) prewarm();
@@ -715,9 +717,9 @@
     autoEdit(); buildEdit(); renderList(); outputs(); syncControls(); syncTransport(); bindControls();
     const ro = new ResizeObserver(() => { fitProgram(); fitTimeline(); }); ro.observe(UI.cvP); ro.observe(UI.cvT);
     fitProgram(); fitTimeline();
-    new IntersectionObserver(es => es.forEach(e => { S.vis = e.isIntersecting; if (!S.vis && S.mode === 'play') stop(); }), { threshold: 0.02 }).observe(UI.root);
+    new IntersectionObserver(es => es.forEach(e => { S.vis = e.isIntersecting; if (S.vis) wake(); else if (S.mode === 'play') stop(); }), { threshold: 0.02 }).observe(UI.root);
     document.addEventListener('visibilitychange', () => { if (document.hidden && S.mode === 'play') stop(); });
-    requestAnimationFrame(tick);
+    wake();
   }
   whenShown(document.getElementById('director-root'), init);
 })();
