@@ -23,7 +23,7 @@ ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
 WORK = Path(ARGS[0]) if ARGS else ROOT / "_work" / "reel4"
 DRAFT = "--draft" in sys.argv
 WEB = ROOT / "media" / "reel" / "claude-motion-reel-4.mp4"
-GIF = ROOT / "readme" / "assets" / "hero-reel-4.gif"
+GIF = ROOT / "readme" / "assets" / "hero-reel-4.webp"
 CATALOG = ROOT / "site" / "catalog"
 
 W, H, FPS = 1920, 1080, 30
@@ -439,10 +439,9 @@ def make_gif(tl):
     lst = WORK / "gif.txt"
     lst.write_text("\n".join(f"file '{p.as_posix()}'" for p in files), encoding="utf8")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-vf",
-                    "scale=560:-2:flags=lanczos,hqdn3d=3:3:6:6,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];"
-                    "[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle",
-                    str(GIF)], check=True)
-    print(f"gif {GIF.stat().st_size / 1e6:.2f} MB -> {GIF}")
+                    "scale=560:-2:flags=lanczos", "-c:v", "libwebp_anim", "-lossless", "0", "-q:v", "75",
+                    "-compression_level", "6", "-loop", "0", str(GIF)], check=True)
+    print(f"webp {GIF.stat().st_size / 1e6:.2f} MB -> {GIF}")
 
 
 def load():
