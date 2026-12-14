@@ -183,8 +183,9 @@ whenShown(document.getElementById('wb-beat'), () => {
     return b % S.P.span;
   }
   function anchor(mb, lead) { S.pos = mb; if (!S.playing) return; S.t0 = S.ctx.currentTime + lead - mb / MB * 60 / S.bpm; S.next = Math.ceil(mb / MB - 1e-9); }
+  function halt() { if (!S.playing) return; S.pos = posNow(); S.playing = false; clearInterval(S.timer); playBtn.textContent = 'Play'; playBtn.classList.remove('on'); }
   function play() {
-    if (S.playing) { S.pos = posNow(); S.playing = false; clearInterval(S.timer); playBtn.textContent = 'Play'; playBtn.classList.remove('on'); return; }
+    if (S.playing) { halt(); return; }
     S.ctx = S.ctx || new AudioContext(); S.ctx.resume().catch(() => {});
     S.playing = true; anchor(S.pos, LEAD); S.timer = setInterval(schedule, TICK); schedule();
     playBtn.textContent = 'Stop'; playBtn.classList.add('on');
@@ -408,6 +409,8 @@ whenShown(document.getElementById('wb-beat'), () => {
 
   const stacked = () => matchMedia('(max-width: 700px)').matches;
   reset(); bindControls(); bindPointer();
+  new IntersectionObserver(es => { if (!es[es.length - 1].isIntersecting) halt(); }).observe(root);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) halt(); });
   addDemo(cvM, (n, cw) => { const W = stacked() ? 440 : 360; MON.K = Math.min(1.6, Math.max(1, W / cw)); return [W, monGeo(W, MON.K).H]; }, drawMonitor);
   addDemo(cvT, () => stacked() ? [440, 380] : [700, 300], drawTimeline);
 });
