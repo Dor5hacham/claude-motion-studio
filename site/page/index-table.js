@@ -3,12 +3,12 @@
  * SPDX-License-Identifier: MIT
  */
 
-// The technique index: one table group per part of the page, learning demos first, then every catalog card. Built the first time the index is about to show.
+// The technique index: table groups for the learning demos, the Motion workbench and the Make tools, then one per catalog section. Built the first time the index is about to show.
 (function () {
   const S = /** @type {any} */ (window).Site;
   const LEARN = [['Easing', 'easing', 'Canvas 2D', 'CPU'], ['Easing race', 'easing', 'Canvas 2D', 'CPU'], ['Stagger', 'stagger', 'Canvas 2D', 'CPU'], ['Squash and stretch', 'vocabulary', 'Canvas 2D', 'CPU'], ['Anticipation and overshoot', 'vocabulary', 'Canvas 2D', 'CPU'],
     ['Timing', 'compare', 'Canvas 2D', 'CPU'], ['Hold', 'compare', 'Canvas 2D', 'CPU'], ['Follow-through and overlap', 'compare', 'Canvas 2D', 'CPU'], ['Secondary motion', 'compare', 'Canvas 2D', 'CPU'], ['Arcs', 'compare', 'Canvas 2D', 'CPU'], ['Rhythm and beat sync', 'compare', 'Canvas 2D + Web Audio', 'CPU'], ['Seamless loop', 'compare', 'Canvas 2D', 'CPU'], ['Parallax (comparison)', 'compare', 'Canvas 2D', 'CPU'],
-    ['Frames and frame rate', 'pipeline', 'Canvas 2D', 'CPU'], ['Camera moves (11)', 'camera', 'Canvas 2D 3D projection', 'CPU'], ['Transitions (11)', 'transitions', 'Canvas 2D compositing', 'CPU'], ['Post effects stack', 'post', 'WebGL2 fragment shader', 'GPU'], ['Mood recipes (6)', 'prompting', 'Canvas 2D', 'CPU'], ['Prompt playground', 'words', 'Canvas 2D', 'CPU'], ['Logo reveal, played live', 'examples', 'Canvas 2D', 'CPU']];
+    ['Frames and frame rate', 'pipeline', 'Canvas 2D', 'CPU'], ['Camera moves (11)', 'camera', 'Canvas 2D 3D projection', 'CPU'], ['Transitions (11)', 'transitions', 'Canvas 2D compositing', 'CPU'], ['Post effects stack', 'post', 'WebGL2 fragment shader', 'GPU'], ['Mood recipes (6)', 'prompting', 'Canvas 2D', 'CPU'], ['Your words, live', 'words', 'Canvas 2D', 'CPU'], ['Logo reveal, played live', 'examples', 'Canvas 2D', 'CPU']];
   const WORKBENCH = [['Easing curve editor', 'wb-curve'], ['Spring designer', 'wb-spring'], ['Stagger choreographer', 'wb-stagger'], ['Motion path maker', 'wb-path'], ['Beat and cut planner', 'wb-beat'], ['Shutter and motion blur lab', 'wb-shutter'], ['Recipe mixer', 'wb-mixer']];
   const MAKE = [['Director', 'director', 'Canvas 2D + Web Audio + MediaRecorder', 'live tool, records a reel'], ['Brand motion kit', 'brandkit', 'Canvas 2D + MediaRecorder', 'live tool, writes motion tokens']];
   const table = /** @type {HTMLTableElement} */ (document.getElementById('tech-index'));

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-// Front page and small page widgets: highlight tiles as proof cards whose videos play only while visible, the Motion switch and the prompt anatomy hover.
+// Front page and small page widgets: the highlights as cards whose videos play only while visible, the Motion switch and the prompt anatomy hover.
 (function () {
   const S = /** @type {any} */ (window).Site;
   document.querySelectorAll('div.hl > a[href^="#ex-"]').forEach(a => {
@@ -24,7 +24,7 @@
   const showMotion = () => { const on = !EX.reducedMotion; motionB.textContent = 'Motion: ' + (on ? 'on' : 'off'); motionB.setAttribute('aria-pressed', String(on)); };
   motionB.onclick = () => EX.setMotion(EX.reducedMotion);
   EX.onMotion(showMotion); showMotion();
-  (S.nav.querySelector('.stylepick') || S.nav.querySelector('.sub') || S.nav.firstElementChild).after(motionB);
+  (S.nav.querySelector('.sub') || S.nav.firstElementChild).after(motionB);
 
   const parts = /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('#anatomy div')), spans = /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('#annot span'));
   parts.forEach(p => {

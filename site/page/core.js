@@ -8,7 +8,7 @@
   EX.build();
   const S = /** @type {any} */ ({});
   /** @type {any} */ (window).Site = S;
-  S.SECTION = { reel: 'The reel', play: 'Playground', combo: 'Combos', style: 'Art styles', type: 'Text in motion', mg: '2D motion graphics', ui: 'App and web UI', sim: 'Simulation and generative', gpu: 'GPU shaders', audio: 'Sound and motion', libs: 'Animation libraries', engine: '3D engine', tools: 'Code-to-video tools', edit: 'Editing tricks', scratch: 'Built from scratch' };
+  S.SECTION = { reel: 'The reel, scene by scene', play: 'Playground', combo: 'Combos', style: 'Art styles', type: 'Text in motion', mg: '2D motion graphics', ui: 'App and web UI', sim: 'Simulation and generative', gpu: 'GPU shaders', audio: 'Sound and motion', libs: 'Animation libraries', engine: '3D engines (Blender, Unreal)', tools: 'Code-to-video tools', edit: 'Editing tricks', scratch: 'Built from scratch' };
   S.RUNS = { CPU: 'cpu', GPU: 'gpu', WEB: 'web', ENGINE: 'engine' };
   S.nav = document.getElementById('sidenav');
   S.links = /** @type {HTMLAnchorElement[]} */ ([...S.nav.querySelectorAll('a')]);

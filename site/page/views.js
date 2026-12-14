@@ -55,13 +55,13 @@
     if (S.nav.classList.contains('open')) S.setMenu(false);
   });
   window.addEventListener('popstate', () => setMode(isViews()));
-  (S.nav.querySelector('.motionpick') || S.nav.querySelector('.stylepick') || S.nav.firstElementChild).after(toggle);
+  (S.nav.querySelector('.motionpick') || S.nav.firstElementChild).after(toggle);
 
   const tabbed = [];
   function tabsOf(sec) {
     const had = tabbed.find(x => x.sec === sec); if (had || !sec.matches('[data-tabs]')) return had;
     const panes = /** @type {HTMLElement[]} */ ([...sec.querySelectorAll(':scope > .demo')]);
-    const bar = document.createElement('div'); bar.className = 'tabbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Show one tool');
+    const bar = document.createElement('div'); bar.className = 'tabbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Show one instrument');
     const pick = p => panes.forEach((x, i) => { x.classList.toggle('tab-on', x === p); bar.children[i].classList.toggle('on', x === p); bar.children[i].setAttribute('aria-pressed', String(x === p)); });
     panes.forEach(p => { const b = document.createElement('button'); b.type = 'button'; const h = p.querySelector('h3'); b.textContent = h ? h.textContent.trim() : p.id; b.addEventListener('click', () => pick(p)); bar.appendChild(b); });
     if (panes.length) { panes[0].before(bar); pick(panes[0]); }
