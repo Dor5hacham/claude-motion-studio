@@ -25,7 +25,7 @@
       { key: 'spring', label: 'Spring back', min: 0.05, max: 3, step: 0.05, value: 0.5 },
       { key: 'cols', label: 'Pins per row', min: 18, max: 44, step: 1, value: 34 },
     ],
-    prompt: 'A pin art toy seen at an angle: a board with {cols} steel pins per row that push up {depth} pixels where a hand presses from below, hand size {hand}, pins spring back at rate {spring}, shaded round pin heads colored by height from slate blue to cyan, amber and cream, long soft shadows on the board, a star pressed into the pins, dark background, Canvas 2D.',
+    prompt: 'A pin art toy seen at an angle: a board with {cols} steel pins per row that push up {depth} px where a hand presses from below, hand size {hand}, pins spring back at rate {spring}, shaded round pin heads colored by height from slate blue to cyan, amber and cream, long soft shadows on the board, a star pressed into the pins, dark background, Canvas 2D.',
     controls: [
       { label: 'Press a star', fn: L => { if (L.stamp) L.stamp(1); } },
       { label: 'Roll a wave', fn: L => { if (L.stamp) L.stamp(2); } },

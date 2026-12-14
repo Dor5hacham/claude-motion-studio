@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
  * SPDX-License-Identifier: MIT
  */
-// Playground weather toy: a tornado you drag across a field that spins dust, lifts debris, flings it out and bends the grass (Canvas 2D, CPU).
+// Playground vortex toys: a tornado you drag across a field that spins dust, lifts debris, flings it out and bends the grass, and a bathtub drain whirlpool (Canvas 2D, CPU).
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
@@ -20,7 +20,7 @@
       { key: 'dust', label: 'Dust grains', min: 200, max: 2000, step: 50, value: 1100 },
       { key: 'debris', label: 'Debris pieces', min: 0, max: 80, step: 1, value: 40 },
     ],
-    prompt: 'A tornado funnel of {dust} swirling dust grains hanging from a dark storm cloud over a grassy field, funnel width {width} pixels, spin {spin}, {debris} planks, leaves and cans lifted up the funnel and flung out, grass bending toward the base, Rankine vortex motion, flat vector style in amber, cream, coral and green on a near-black background.',
+    prompt: 'A tornado funnel of {dust} swirling dust grains hanging from a dark storm cloud over a grassy field, funnel width {width} px, spin {spin}, {debris} planks, leaves and cans lifted up the funnel and flung out, grass bending toward the base, Rankine vortex motion, flat vector style in amber, cream, coral and green on a near-black background.',
     controls: [{ label: 'Scatter debris', fn: L => { if (L.scatter) L.scatter(); } }],
     setup(stage, L) {
       const g = stage.getContext('2d');

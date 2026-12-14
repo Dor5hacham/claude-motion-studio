@@ -28,7 +28,7 @@
     use: 'game feel prototypes, board game apps, loading toys, physics explainers',
     params: [
       { key: 'count', label: 'Dice', min: 1, max: 6, step: 1, value: 3 },
-      { key: 'size', label: 'Die size', min: 14, max: 32, step: 1, value: 22, unit: 'px' },
+      { key: 'size', label: 'Die size', min: 14, max: 32, step: 1, value: 22, unit: ' px' },
       { key: 'bounce', label: 'Bounciness', min: 0.1, max: 0.8, step: 0.05, value: 0.45 },
       { key: 'spin', label: 'Spin', min: 2, max: 30, step: 1, value: 14 },
     ],

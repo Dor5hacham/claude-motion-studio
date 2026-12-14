@@ -146,7 +146,7 @@
       { key: 'power', label: 'Blast power', min: 0.4, max: 1.6, step: 0.05, value: 1 },
       { key: 'steam', label: 'Steam', min: 0, max: 1, step: 0.05, value: 0.6 },
     ],
-    prompt: 'A geyser in cutaway, an underground chamber filling with heating water and a pressure gauge climbing, blasting a tall water column every {every} seconds with power {power} and steam amount {steam}, one hand capping the vent to build extra pressure, flat vector style in cyan, cream and coral on a near-black background.',
+    prompt: 'A geyser in cutaway, an underground chamber filling with heating water and a pressure gauge climbing, blasting a tall water column every {every} s with power {power} and steam amount {steam}, one hand capping the vent to build extra pressure, flat vector style in cyan, cream and coral on a near-black background.',
     controls: [{ label: 'Blast now', fn: L => { if (L.blast) L.blast(); } }],
     setup(stage, L) {
       const g = stage.getContext('2d');

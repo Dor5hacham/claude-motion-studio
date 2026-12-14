@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
  * SPDX-License-Identifier: MIT
  */
-// Playground sailing toy: a top-down fleet of sailboats that trim their sails and tack round three buoys while you drag the wind (Canvas 2D, CPU).
+// Playground sailing toys: a top-down fleet of sailboats that trim their sails and tack round three buoys while you drag the wind, and a paper boat race down a gutter stream (Canvas 2D, CPU).
 (function () {
   const { C } = EX;
   const W = 640, H = 360, PI = Math.PI, TAU = PI * 2;
@@ -12,8 +12,8 @@
   const sm = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
 
   EX.add({
-    cat: 'play', id: 'w4sail-tack-fleet', title: 'Sailboats that tack to your wind', aka: 'Top-down sailing toy, tacking upwind, sail trim, points of sail, regatta round the buoys, wake trail', tool: 'Canvas 2D + polar speed model', runs: 'CPU',
-    notice: 'A small fleet races round three buoys, seen from above, and each boat leaves a wake. A boat cannot sail straight into the wind, so when its buoy is upwind it zig-zags, and its speed comes from a simple polar curve of the angle between its heading and the wind while the sail swings out to match. Drag anywhere to turn the wind (it blows from the centre toward your pointer) and watch every boat trim, tack or gybe.',
+    cat: 'play', id: 'w4sail-tack-fleet', title: 'Sailboats that tack to your wind', aka: 'top-down sailing toy, tacking upwind, sail trim, points of sail, regatta round the buoys, wake trail', tool: 'Canvas 2D + polar speed model', runs: 'CPU',
+    notice: 'A small fleet races round three buoys, seen from above, and each boat leaves a wake. A boat cannot sail straight into the wind, so when its buoy is upwind it zig-zags, and its speed comes from a simple polar curve of the angle between its heading and the wind while the sail swings out to match. Drag anywhere to turn the wind (it blows from the center toward your pointer) and watch every boat trim, tack or gybe.',
     use: 'explainers for points of sail, game feel prototypes, calm hero backgrounds',
     params: [
       { key: 'boats', label: 'Boats', min: 1, max: 6, step: 1, value: 4 },
@@ -169,8 +169,8 @@
   });
 
   EX.add({
-    cat: 'play', id: 'w4sail-gutter-race', title: 'Paper boat race in a gutter stream', aka: 'Paper boats, gutter stream race, pooh sticks, raindrop ripples push boats, meandering current', tool: 'Canvas 2D + channel flow', runs: 'CPU',
-    notice: 'Folded paper boats ride a winding stream from left to right, and the scoreboard counts each finish. The current is fastest in the middle and slow at the banks, each boat follows the local flow, and raindrops make ripple rings that shove any boat they touch. Click or drag on the water to drop your own splashes and push your favourite boat ahead.',
+    cat: 'play', id: 'w4sail-gutter-race', title: 'Paper boat race in a gutter stream', aka: 'paper boats, gutter stream race, pooh sticks, raindrop ripples push boats, meandering current', tool: 'Canvas 2D + channel flow', runs: 'CPU',
+    notice: 'Folded paper boats ride a winding stream from left to right, and the scoreboard counts each finish. The current is fastest in the middle and slow at the banks, each boat follows the local flow, and raindrops make ripple rings that shove any boat they touch. Click or drag on the water to drop your own splashes and push your favorite boat ahead.',
     use: 'playful loading screens, flow explainers, rainy day hero sections',
     params: [
       { key: 'boats', label: 'Boats', min: 2, max: 8, step: 1, value: 5 },

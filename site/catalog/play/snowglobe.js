@@ -20,7 +20,7 @@
       { key: 'visc', label: 'Viscosity', min: 0.3, max: 6, step: 0.1, value: 1.6 },
       { key: 'sink', label: 'Sink speed', min: 2, max: 60, step: 1, value: 14 },
     ],
-    prompt: 'A glass jar of thick clear liquid with {count} glitter flakes in coral, amber, cyan and violet, viscosity {visc}, flakes sinking at {sink} pixels per second, the jar shaken so the glitter swirls in a vortex and twinkles, then slowly settles in a heap at the bottom, flat vector style on a near-black background.',
+    prompt: 'A glass jar of thick clear liquid with {count} glitter flakes in coral, amber, cyan and violet, viscosity {visc}, flakes sinking at {sink} px per second, the jar shaken so the glitter swirls in a vortex and twinkles, then slowly settles in a heap at the bottom, flat vector style on a near-black background.',
     controls: [{ label: 'Shake it', fn: L => { if (L.shake) L.shake(); } }],
     setup(stage, L) {
       const g = stage.getContext('2d');
@@ -116,7 +116,7 @@
       { key: 'fill', label: 'Sand amount', min: 0.2, max: 0.9, step: 0.05, value: 0.6 },
     ],
     prompt: 'An hourglass with a neck {neck} grains wide, sand flowing at speed {speed}, filled to {fill} of one bulb, amber grains falling through the neck and piling into a cone at the angle of repose, the glass flipping over with a smooth half turn when tapped, flat vector style in cream and amber on a near-black background.',
-    controls: [{ label: 'Flip', fn: L => { if (L.flip) L.flip(); } }],
+    controls: [{ label: 'Flip', fn: L => { if (L.flip) L.flip(); } }], stepped: true,
     setup(stage, L) {
       const g = stage.getContext('2d');
       stage.style.touchAction = 'none';

@@ -135,10 +135,10 @@
   // 2. Planarity untangle
   EX.add({
     cat: 'play', id: 'puzz-untangle', title: 'Untangle the springy graph', aka: 'planarity game, untangle, graph drawing puzzle, crossing number, planar graph', tool: 'Canvas 2D + segment intersection + springs', runs: 'CPU',
-    notice: 'A planar graph is thrown into a circle so its edges cross everywhere; crossing edges glow coral and clean ones cyan. Every node chases its target on a spring and tugs its neighbours as you drag, and when you leave it alone the demo walks nodes home one at a time. Drag the dots until no lines cross, and the graph turns green and pulses.',
+    notice: 'A planar graph is thrown into a circle so its edges cross everywhere; crossing edges glow coral and clean ones cyan. Every node chases its target on a spring and tugs its neighbors as you drag, and when you leave it alone the demo walks nodes home one at a time. Drag the dots until no lines cross, and the graph turns green and pulses.',
     use: 'puzzle games, graph layout explainers, interactive teaching',
     params: [{ key: 'size', label: 'Graph size', min: 3, max: 6, step: 1, value: 4 }, { key: 'spring', label: 'Node spring', min: 20, max: 300, step: 5, value: 90 }, { key: 'demo', label: 'Demo speed', min: 0.3, max: 4, step: 0.1, value: 1.2, unit: ' nodes/s' }],
-    prompt: 'A planarity untangle puzzle with a {size} by {size} planar graph scrambled into a circle, nodes that follow their targets on springs of stiffness {spring} and tug their neighbours when dragged, crossing edges glowing coral and clean edges cyan, a demo that moves nodes home at {demo} when idle, and a green pulse when no edges cross.',
+    prompt: 'A planarity untangle puzzle with a {size} by {size} planar graph scrambled into a circle, nodes that follow their targets on springs of stiffness {spring} and tug their neighbors when dragged, crossing edges glowing coral and clean edges cyan, a demo that moves nodes home at {demo} when idle, and a green pulse when no edges cross.',
     controls: [{ label: 'Shuffle', fn: L => L.shuffle && L.shuffle() }],
     setup(stage, L) {
       const g = stage.getContext('2d');
@@ -228,10 +228,10 @@
   // 3. Concentric lock rings
   EX.add({
     cat: 'play', id: 'puzz-rings', title: 'Concentric lock rings', aka: 'cryptex, combination lock, rotary puzzle, safe dial, ring alignment', tool: 'Canvas 2D + detent springs + coupled rotation', runs: 'CPU',
-    notice: 'Nested rings each carry a gap and a coloured key, and the lock opens when every gap lines up at the top: a beam of light shoots through the channel and the shackle springs up. Rings spin with inertia and click into detents on a spring, and turning one ring drags the next ring out by the coupling amount. Drag a ring around the centre to turn it, or wait and the demo solves it ring by ring.',
+    notice: 'Nested rings each carry a gap and a colored key, and the lock opens when every gap lines up at the top: a beam of light shoots through the channel and the shackle springs up. Rings spin with inertia and click into detents on a spring, and turning one ring drags the next ring out by the coupling amount. Drag a ring around the center to turn it, or wait and the demo solves it ring by ring.',
     use: 'puzzle games, unlock animations, rotary input UI, safe and vault reveals',
     params: [{ key: 'rings', label: 'Rings', min: 2, max: 6, step: 1, value: 4 }, { key: 'detents', label: 'Detents', min: 6, max: 24, step: 1, value: 12 }, { key: 'couple', label: 'Coupling', min: 0, max: 1, step: 0.05, value: 0.35 }],
-    prompt: 'A lock made of {rings} concentric rings, each with a gap and a coloured key, that spin with inertia and click into {detents} detents on a spring, where turning one ring also turns the next by a coupling of {couple}; when all gaps align at the top a light beam shoots through and the shackle springs open with overshoot, warm coral, amber, cyan and violet on a dark background.',
+    prompt: 'A lock made of {rings} concentric rings, each with a gap and a colored key, that spin with inertia and click into {detents} detents on a spring, where turning one ring also turns the next by a coupling of {couple}; when all gaps align at the top a light beam shoots through and the shackle springs open with overshoot, warm coral, amber, cyan and violet on a dark background.',
     controls: [{ label: 'Shuffle', fn: L => L.shuffle && L.shuffle() }],
     setup(stage, L) {
       const g = stage.getContext('2d');

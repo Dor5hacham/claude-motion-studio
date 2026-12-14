@@ -18,7 +18,7 @@
     params: [
       { key: 'size', label: 'Size', min: 40, max: 95, step: 1, value: 72 },
       { key: 'pull', label: 'Pull together', min: 0, max: 1, step: 0.05, value: 0.5 },
-      { key: 'heal', label: 'Time before merge', unit: 's', min: 0.3, max: 4, step: 0.1, value: 1.2 },
+      { key: 'heal', label: 'Time before merge', unit: ' s', min: 0.3, max: 4, step: 0.1, value: 1.2 },
     ],
     prompt: 'A glossy violet slime blob of radius {size} drifting on a near-black background, a fast cream slash cuts it in two, the halves fly apart, then crawl back with pull {pull} and fuse into one skin again after {heal}, metaball necks where pieces touch, soft highlights, flat vector style.',
     controls: [{ label: 'Chop it up', fn: L => { if (L.chop) L.chop(); } }],

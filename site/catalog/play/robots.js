@@ -17,12 +17,12 @@
     notice: 'A three joint robot arm keeps picking up blocks and stacking them on its pad, then moves the pad and starts again. Each frame FABRIK solves the shoulder and elbow so the wrist hangs above the target, and the gripper link stays vertical. Drag a block away (even out of its claw) and throw it, or click empty floor to move the pad.',
     use: 'robotics explainers, IK demos, playful loading screens',
     params: [
-      { key: 'speed', label: 'Arm speed', min: 80, max: 900, step: 10, value: 320, unit: 'px/s' },
+      { key: 'speed', label: 'Arm speed', min: 80, max: 900, step: 10, value: 320, unit: ' px/s' },
       { key: 'reach', label: 'Arm reach', min: 0.7, max: 1.3, step: 0.01, value: 1 },
       { key: 'blocks', label: 'Blocks', min: 2, max: 7, step: 1, value: 4 },
       { key: 'grav', label: 'Gravity', min: 200, max: 2000, step: 50, value: 1000 },
     ],
-    prompt: 'A three joint robot arm on a dark floor solving FABRIK inverse kinematics, picking up {blocks} colored blocks with a claw and stacking them on a pad, arm speed {speed} px per second, reach scale {reach}, block gravity {grav}, flat vector style in cream, cyan, amber and coral on a near-black background.',
+    prompt: 'A three joint robot arm on a dark floor solving FABRIK inverse kinematics, picking up {blocks} colored blocks with a claw and stacking them on a pad, arm speed {speed}, reach scale {reach}, block gravity {grav}, flat vector style in cream, cyan, amber and coral on a near-black background.',
     controls: [{ label: 'Scatter blocks', fn: L => { if (L.scatter) L.scatter(); } }],
     setup(stage, L) {
       const g = stage.getContext('2d');
@@ -194,9 +194,9 @@
       { key: 'kp', label: 'P gain', min: 0, max: 80, step: 1, value: 40 },
       { key: 'kd', label: 'D gain', min: 0, max: 20, step: 0.5, value: 9 },
       { key: 'ki', label: 'I gain', min: 0, max: 20, step: 0.5, value: 2 },
-      { key: 'height', label: 'Body height', min: 0.5, max: 1.6, step: 0.05, value: 1, unit: 'm' },
+      { key: 'height', label: 'Body height', min: 0.5, max: 1.6, step: 0.05, value: 1, unit: ' m' },
     ],
-    prompt: 'A cute two wheeled self-balancing robot with a tall body and round head on a dark floor, PID controller with P gain {kp}, D gain {kd}, I gain {ki}, body height {height} meters, it gets shoved and recovers with a wobble, a live tilt graph at the top, flat vector style in cream, cyan, amber and coral on a near-black background.',
+    prompt: 'A cute two wheeled self-balancing robot with a tall body and round head on a dark floor, PID controller with P gain {kp}, D gain {kd}, I gain {ki}, body height {height}, it gets shoved and recovers with a wobble, a live tilt graph at the top, flat vector style in cream, cyan, amber and coral on a near-black background.',
     controls: [{ label: 'Shove it', fn: L => { if (L.shove) L.shove(); } }],
     setup(stage, L) {
       const g = stage.getContext('2d');

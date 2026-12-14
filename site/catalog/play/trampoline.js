@@ -9,8 +9,8 @@
 
 
   EX.add({
-    cat: 'play', id: 'w4tramp-bead-thump', title: 'Bead mat you can thump', aka: 'Wave trampoline, bouncing beads on a springy mat, press and release launcher, 1D wave equation toy', tool: 'Canvas 2D + 1D wave equation', runs: 'CPU',
-    notice: 'Coloured beads sit on a long springy mat while taps send waves along it and toss the beads into the air. The mat is a line of points joined by springs, and each bead rides the mat until the mat drops away under it. Press the mat down and let go to fling the beads above that spot, or drag along it to make your own waves.',
+    cat: 'play', id: 'w4tramp-bead-thump', title: 'Bead mat you can thump', aka: 'wave trampoline, bouncing beads on a springy mat, press and release launcher, 1D wave equation toy', tool: 'Canvas 2D + 1D wave equation', runs: 'CPU',
+    notice: 'Colored beads sit on a long springy mat while taps send waves along it and toss the beads into the air. The mat is a line of points joined by springs, and each bead rides the mat until the mat drops away under it. Press the mat down and let go to fling the beads above that spot, or drag along it to make your own waves.',
     use: 'physics explainers, playful footers, wave equation lessons',
     params: [
       { key: 'balls', label: 'Beads', min: 8, max: 60, step: 1, value: 32 },
@@ -18,7 +18,7 @@
       { key: 'tap', label: 'Tap strength', min: 200, max: 1200, step: 50, value: 900 },
       { key: 'rate', label: 'Taps per minute', min: 0, max: 120, step: 5, value: 50 },
     ],
-    prompt: '{balls} small coloured beads resting on a long springy trampoline mat held up by a row of coil springs, mat tension {tension}, an unseen finger taps the mat {rate} times per minute with strength {tap}, waves run along the mat and toss the beads into the air, side view, flat vector style in coral, amber, cyan, green and violet on a near-black background.',
+    prompt: '{balls} small colored beads resting on a long springy trampoline mat held up by a row of coil springs, mat tension {tension}, an unseen finger taps the mat {rate} times per minute with strength {tap}, waves run along the mat and toss the beads into the air, side view, flat vector style in coral, amber, cyan, green and violet on a near-black background.',
     controls: [{ label: 'Big thump', fn: L => { if (L.thump) L.thump(); } }],
     setup(stage, L) {
       const g = stage.getContext('2d');

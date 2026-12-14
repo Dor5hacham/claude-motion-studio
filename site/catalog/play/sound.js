@@ -32,7 +32,7 @@
   // ---------- 1. Strum harp ----------
   EX.add({
     cat: 'play', id: 'sound-harp', title: 'Strum harp', aka: 'Karplus-Strong harp, string vibration modes, standing waves, strummed strings, physical modeling instrument',
-    tool: 'Web Audio (Karplus-Strong buffers) + Canvas 2D', runs: 'CPU',
+    tool: 'Web Audio API (Karplus-Strong buffers) + Canvas 2D', runs: 'CPU',
     notice: 'A row of strings that you strum by dragging across them. Each pluck is a Karplus-Strong string in Web Audio, and on screen the same pluck point bends the string into a triangle that rings out as a sum of its standing-wave modes. Drag across the strings to strum, or tap one string; the first touch turns the sound on.',
     use: 'music toys, physics of sound explainers, playful instrument UI',
     params: [
@@ -135,7 +135,7 @@
   // ---------- 2. Pointer theremin ----------
   EX.add({
     cat: 'play', id: 'sound-theremin', title: 'Pointer theremin', aka: 'theremin, continuous pitch, glissando, vibrato, oscilloscope trace, two-antenna instrument',
-    tool: 'Web Audio (oscillators, LFO vibrato, low-pass) + Canvas 2D', runs: 'CPU',
+    tool: 'Web Audio API (oscillators, LFO vibrato, low-pass) + Canvas 2D', runs: 'CPU',
     notice: 'Hold the pointer down and move it: closer to the right antenna is higher, over three octaves, and higher on the stage is louder, like the two antennas of a theremin. The trace in the middle is the same wave you hear, drawn from the live pitch, volume, vibrato and timbre. When nobody plays, a ghost hand glides through a slow tune in silence.',
     use: 'music toys, sound design explainers, playful pointer interaction',
     params: [
@@ -229,7 +229,7 @@
   // ---------- 3. Swipe wind chimes ----------
   EX.add({
     cat: 'play', id: 'sound-chimes', title: 'Swipe wind chimes', aka: 'wind chimes, hanging tubes, pendulum collisions, inharmonic bell partials, tubular bells',
-    tool: 'Web Audio (inharmonic partials) + Canvas 2D pendulums', runs: 'CPU',
+    tool: 'Web Audio API (inharmonic partials) + Canvas 2D pendulums', runs: 'CPU',
     notice: 'Metal tubes hang from a bar as real pendulums, a noise wind pushes them, and when two neighbors touch they bounce apart and both ring. Each ring is a tube sound built from inharmonic partials at 1, 2.76, 5.4 and 8.9 times the base pitch, and the tube shimmers while it rings. Swipe the pointer through the tubes to knock them; a click turns the sound on.',
     use: 'ambient music toys, calm loading screens, physics plus sound demos',
     params: [

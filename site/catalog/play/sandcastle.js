@@ -15,11 +15,11 @@
     use: 'playful hero sections, erosion explainers, idle toys, game feel prototypes',
     params: [
       { key: 'tide', label: 'Tide strength', min: 0, max: 1, step: 0.05, value: 0.6 },
-      { key: 'period', label: 'Tide cycle seconds', min: 6, max: 30, step: 1, value: 14 },
+      { key: 'period', label: 'Tide cycle', min: 6, max: 30, step: 1, value: 14, unit: ' s' },
       { key: 'wave', label: 'Wave height', min: 0, max: 14, step: 0.5, value: 6 },
       { key: 'tower', label: 'Tower height', min: 20, max: 80, step: 1, value: 44 },
     ],
-    prompt: 'A side view of a beach at dusk with a sandcastle of stacked towers {tower} pixels tall, the tide coming in at strength {tide} on a {period} second cycle with foamy waves {wave} pixels high, the water eroding the castle grain by grain as wet sand slumps into the sea, flat vector style in amber, cyan, cream and coral on a near-black background.',
+    prompt: 'A side view of a beach at dusk with a sandcastle of stacked towers {tower} px tall, the tide coming in at strength {tide} on a {period} cycle with foamy waves {wave} px high, the water eroding the castle grain by grain as wet sand slumps into the sea, flat vector style in amber, cyan, cream and coral on a near-black background.',
     controls: [
       { label: 'Build a castle', fn: L => { if (L.castle) L.castle(); } },
       { label: 'Flatten beach', fn: L => { if (L.flat) L.flat(); } },

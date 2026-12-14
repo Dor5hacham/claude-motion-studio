@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
  * SPDX-License-Identifier: MIT
  */
-// Playground rope toys: a thick knotted rope on a table that you pull tight by its ends (Canvas 2D, CPU).
+// Playground rope toy: a thick knotted rope on a table that you pull tight by its ends (Canvas 2D, CPU).
 (function () {
   const { C } = EX;
   const W = 640, H = 360;

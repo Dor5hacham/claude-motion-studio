@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
  * SPDX-License-Identifier: MIT
  */
-// Playground portal toys: a linked portal pair that throws balls back out with their momentum, and two lens portals that show each other's side of the world (Canvas 2D, CPU).
+// Playground portal toys: a linked portal pair that throws balls back out with their momentum, two lens portals that show each other's side of the world, and a ring of portals that passes balls round in an endless loop (Canvas 2D, CPU).
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
@@ -17,7 +17,7 @@
     params: [
       { key: 'rate', label: 'Balls per second', min: 0, max: 30, step: 1, value: 8 },
       { key: 'grav', label: 'Gravity', min: 100, max: 1400, step: 10, value: 600 },
-      { key: 'size', label: 'Portal size', unit: 'px', min: 50, max: 160, step: 2, value: 96 },
+      { key: 'size', label: 'Portal size', unit: ' px', min: 50, max: 160, step: 2, value: 96 },
       { key: 'bounce', label: 'Wall bounce', min: 0, max: 0.95, step: 0.05, value: 0.6 },
     ],
     prompt: 'Two linked portals drawn as glowing cyan and coral ellipses on a near-black stage, {rate} balls per second pour from a spout under gravity {grav}, fall into one portal and shoot out of the other keeping their speed relative to the portal mouth, portals {size} wide, walls bounce {bounce}, flat vector style with motion trails.',
@@ -131,7 +131,7 @@
     notice: 'Two round windows float over a world of drifting creatures, and each one shows what is at the other window, so a creature can swim into one and appear in the other. Each window clips a circle and draws the whole world again, moved, turned and scaled so the far window lands at its center. Drag either window across the scene and watch the view slide, and tap empty space to scare the creatures.',
     use: 'portal and camera explainers, magnifier effects, playful hero sections',
     params: [
-      { key: 'radius', label: 'Window size', unit: 'px', min: 40, max: 120, step: 2, value: 74 },
+      { key: 'radius', label: 'Window size', unit: ' px', min: 40, max: 120, step: 2, value: 74 },
       { key: 'zoom', label: 'View zoom', min: 0.5, max: 2.5, step: 0.05, value: 1.3 },
       { key: 'spin', label: 'View spin', min: -1, max: 1, step: 0.05, value: 0.25 },
       { key: 'count', label: 'Creatures', min: 5, max: 60, step: 1, value: 30 },
@@ -234,7 +234,7 @@
       { key: 'speed', label: 'Ball speed', min: 60, max: 600, step: 10, value: 260 },
       { key: 'trail', label: 'Trail length', min: 4, max: 60, step: 1, value: 30 },
     ],
-    prompt: 'A ring of {n} glowing portals around a circle on a near-black stage, each portal sends balls out of the portal {step} places further round, balls fly at {speed} pixels per second and loop forever, trails {trail} points long weave a star polygon, cyan, coral, amber and violet, flat vector style.',
+    prompt: 'A ring of {n} glowing portals around a circle on a near-black stage, each portal sends balls out of the portal {step} places further round, balls fly at {speed} px per second and loop forever, trails {trail} points long weave a star polygon, cyan, coral, amber and violet, flat vector style.',
     controls: [{ label: 'Clear balls', fn: L => { if (L.clear) L.clear(); } }],
     setup(stage, L) {
       const g = stage.getContext('2d');

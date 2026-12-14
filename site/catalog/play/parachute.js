@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
  * SPDX-License-Identifier: MIT
  */
-// Playground parachute drops: tap the sky to drop small jumpers that free fall, snap a canopy open, swing under it in the wind and roll onto a target (Canvas 2D, CPU).
+// Playground parachute toys: tap the sky to drop small jumpers that free fall, snap a canopy open, swing under it in the wind and roll onto a target, and toy parachutes that ride air vents (Canvas 2D, CPU).
 (function () {
   const { C } = EX;
   const W = 640, H = 360, GY = 318, MJ = 40, MP = 90, G0 = 420, LN = 34, TAU = Math.PI * 2;

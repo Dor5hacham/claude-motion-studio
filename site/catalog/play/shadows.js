@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
  * SPDX-License-Identifier: MIT
  */
-// Playground shadow toys: a shadow puppet theatre where puppets grow and blur as they near the lamp, and a shadow that disagrees with its owner (Canvas 2D, CPU).
+// Playground shadow toys: a shadow puppet theater where puppets grow and blur as they near the lamp, and a shadow that disagrees with its owner (Canvas 2D, CPU).
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
@@ -11,16 +11,16 @@
   const hint = (g, s) => { g.globalAlpha = 0.55; g.fillStyle = C.cream; g.font = '18px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, 14, H - 12); g.globalAlpha = 1; };
 
   EX.add({
-    cat: 'play', id: 'w4shadow-puppet-theatre', title: 'Shadow puppet theatre', aka: 'shadow play, wayang, lamp and screen, penumbra blur, cut-out puppets on sticks',
+    cat: 'play', id: 'w4shadow-puppet-theatre', title: 'Shadow puppet theater', aka: 'shadow play, wayang, lamp and screen, penumbra blur, cut-out puppets on sticks',
     tool: 'Canvas 2D + point-light projection', runs: 'CPU',
     notice: 'A bird, a rabbit and a fish dance as shadows on a paper screen lit by a lamp behind it. Each shadow is the puppet projected from the lamp, so a puppet near the lamp casts a big, soft shadow and a puppet near the screen casts a small, sharp one. Drag a shadow sideways to move it, drag it up to pull it toward the lamp, and drag the glowing lamp spot to swing every shadow at once.',
-    use: 'storytelling intros, theatre and lighting explainers, playful loading scenes',
+    use: 'storytelling intros, theater and lighting explainers, playful loading scenes',
     params: [
       { key: 'lamp', label: 'Lamp distance', min: 1.3, max: 4, step: 0.05, value: 2 },
       { key: 'soft', label: 'Lamp size', min: 0, max: 1, step: 0.05, value: 0.5 },
       { key: 'dance', label: 'Dance speed', min: 0, max: 2, step: 0.05, value: 1 },
     ],
-    prompt: 'A shadow puppet theatre: a warm paper screen lit from behind by a lamp {lamp} screen widths away, lamp size {soft}, cut-out bird, rabbit and fish puppets on sticks dancing at speed {dance}, shadows growing larger and blurrier as puppets move toward the lamp, deep navy shadows on amber and cream paper.',
+    prompt: 'A shadow puppet theater: a warm paper screen lit from behind by a lamp {lamp} screen widths away, lamp size {soft}, cut-out bird, rabbit and fish puppets on sticks dancing at speed {dance}, shadows growing larger and blurrier as puppets move toward the lamp, deep navy shadows on amber and cream paper.',
     controls: [{ label: 'Reset puppets', fn: L => { if (L.reset) L.reset(); } }],
     setup(stage, L) {
       const g = stage.getContext('2d');
@@ -153,7 +153,7 @@
     use: 'character animation demos, playful 404 pages, storytelling intros',
     params: [
       { key: 'rebel', label: 'Rebellion', min: 0, max: 1, step: 0.05, value: 0.7 },
-      { key: 'lag', label: 'Shadow delay', min: 0, max: 1.5, step: 0.05, value: 0.4, unit: 's' },
+      { key: 'lag', label: 'Shadow delay', min: 0, max: 1.5, step: 0.05, value: 0.4, unit: ' s' },
       { key: 'lampx', label: 'Lamp position', min: 60, max: 580, step: 10, value: 200 },
     ],
     prompt: 'A small cream stick figure walking in front of a floor lamp at x {lampx}, its huge navy shadow on the wall behind copying it {lag} late and then rebelling with strength {rebel}: dancing, waving and wandering off on its own, flat vector style on a dark wall.',

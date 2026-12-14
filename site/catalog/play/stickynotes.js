@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
  * SPDX-License-Identifier: MIT
  */
-// Playground: a wall of sticky notes you peel by the corner, drop and stick back, with a breeze that makes loose paper flap (Canvas 2D, CPU).
+// Playground sticky note toys: a wall of notes you peel by the corner, drop and stick back, with a breeze that makes loose paper flap, and a tear-off pad whose sheets play a cartoon (Canvas 2D, CPU).
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
@@ -18,7 +18,7 @@
       { key: 'glue', label: 'Glue strength', min: 0.15, max: 0.85, step: 0.05, value: 0.4 },
       { key: 'fall', label: 'Fall speed', min: 0.4, max: 2, step: 0.1, value: 1 },
     ],
-    prompt: 'A wall of colourful square sticky notes on a dark board, breeze strength {breeze} lifting their bottom corners, one note peeled by its corner with a clean page curl that shows the pale back of the paper, glue strength {glue}, loose notes tumbling and fluttering to the floor at fall speed {fall}, flat vector style in amber, coral, cyan, green and violet on a near-black background.',
+    prompt: 'A wall of colorful square sticky notes on a dark board, breeze strength {breeze} lifting their bottom corners, one note peeled by its corner with a clean page curl that shows the pale back of the paper, glue strength {glue}, loose notes tumbling and fluttering to the floor at fall speed {fall}, flat vector style in amber, coral, cyan, green and violet on a near-black background.',
     controls: [
       { label: 'Peel them all', fn: L => { if (L.peelAll) L.peelAll(); } },
       { label: 'Stick them back', fn: L => { if (L.stickAll) L.stickAll(); } },
@@ -195,7 +195,7 @@
   });
 
   EX.add({
-    cat: 'play', id: 'w4note-tear-pad', title: 'Tear-off pad that plays a cartoon', aka: 'Note pad flip animation, rip off sheets, tear away pages, paper sheets flying, bouncing ball frames', tool: 'Canvas 2D + paper flutter', runs: 'CPU',
+    cat: 'play', id: 'w4note-tear-pad', title: 'Tear-off pad that plays a cartoon', aka: 'note pad flip animation, rip off sheets, tear away pages, paper sheets flying, bouncing ball frames', tool: 'Canvas 2D + paper flutter', runs: 'CPU',
     notice: 'A fat pad of notes tears off its top sheet again and again, and each sheet under it holds the next drawing of a bouncing ball, so the pad plays a cartoon while the used sheets tumble away. Each loose sheet falls fast when it is edge-on and slow when it is flat, which gives the flutter. Click the pad to rip one sheet, or drag across it to rip a whole stream of sheets in the direction of your swipe.',
     use: 'loading states, countdown and calendar reveals, playful page transitions',
     params: [
@@ -203,7 +203,7 @@
       { key: 'breeze', label: 'Breeze', min: 0, max: 1, step: 0.05, value: 0.3 },
       { key: 'fall', label: 'Fall speed', min: 0.4, max: 2, step: 0.1, value: 1 },
     ],
-    prompt: 'A thick square pad of sticky notes in the centre of a dark frame, the top sheet tearing off {rate} times per second, each sheet showing the next frame of a bouncing ball cartoon, torn sheets tumbling and fluttering away in a breeze of strength {breeze} at fall speed {fall}, flat vector style in amber, coral and cyan on a near-black background.',
+    prompt: 'A thick square pad of sticky notes in the center of a dark frame, the top sheet tearing off {rate} times per second, each sheet showing the next frame of a bouncing ball cartoon, torn sheets tumbling and fluttering away in a breeze of strength {breeze} at fall speed {fall}, flat vector style in amber, coral and cyan on a near-black background.',
     controls: [{ label: 'Rip twenty sheets', fn: L => { if (L.burst) L.burst(); } }],
     setup(stage, L) {
       const g = stage.getContext('2d');

@@ -21,9 +21,9 @@
     params: [
       { key: 'darkness', label: 'Toast darkness', min: 0, max: 1, step: 0.05, value: 0.55 },
       { key: 'power', label: 'Pop power', min: 0.6, max: 1.8, step: 0.05, value: 1.1 },
-      { key: 'time', label: 'Toast time (s)', min: 1, max: 6, step: 0.5, value: 2.5 },
+      { key: 'time', label: 'Toast time', min: 1, max: 6, step: 0.5, value: 2.5, unit: ' s' },
     ],
-    prompt: 'A retro coral toaster on a dark kitchen counter: the lever is pressed down, the coils glow amber, the timer ticks and the toaster shakes with anticipation for {time} seconds, then two slices toasted to darkness {darkness} pop up with power {power}, overshoot, flip in the air with squash and stretch and land in a stack on a cream plate, flat vector style in coral, cream and amber on a near-black background.',
+    prompt: 'A retro coral toaster on a dark kitchen counter: the lever is pressed down, the coils glow amber, the timer ticks and the toaster shakes with anticipation for {time}, then two slices toasted to darkness {darkness} pop up with power {power}, overshoot, flip in the air with squash and stretch and land in a stack on a cream plate, flat vector style in coral, cream and amber on a near-black background.',
     controls: [{ label: 'Toast now', fn: L => { if (L.go) L.go(); } }, { label: 'Clear plate', fn: L => { if (L.clear) L.clear(); } }],
     setup(stage, L) {
       const g = stage.getContext('2d');

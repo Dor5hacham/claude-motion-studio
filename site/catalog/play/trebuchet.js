@@ -16,7 +16,7 @@
       { key: 'release', label: 'Release angle', min: 15, max: 75, step: 1, value: 45 },
       { key: 'sling', label: 'Sling length', min: 40, max: 80, step: 1, value: 64 },
     ],
-    prompt: 'A side view of a counterweight trebuchet throwing a ball at a wall of stacked blocks, counterweight {weight} times the ball mass, sling release angle {release} degrees, sling length {sling} pixels, the arm whipping round, a dotted flight trail, blocks flying off the wall, flat vector style in cream, amber, coral and cyan on a near-black background.',
+    prompt: 'A side view of a counterweight trebuchet throwing a ball at a wall of stacked blocks, counterweight {weight} times the ball mass, sling release angle {release} degrees, sling length {sling} px, the arm whipping round, a dotted flight trail, blocks flying off the wall, flat vector style in cream, amber, coral and cyan on a near-black background.',
     controls: [{ label: 'Rebuild wall', fn: L => { if (L.rebuild) L.rebuild(); } }],
     setup(stage, L) {
       const g = stage.getContext('2d');
