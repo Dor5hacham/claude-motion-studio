@@ -419,6 +419,17 @@ for (const W of [820, 390]) {
   await w.click('#workbench .tabbar button:first-child'); await w.waitForTimeout(300);
   if ((await w.evaluate(() => [...document.querySelectorAll('#workbench > .demo')].filter(x => x.getClientRects().length).map(x => x.id).join())) !== 'wb-curve') vw('the first workbench tab does not show the easing curve editor');
   await w.close();
+  const beat = await open(1700, 'beat planner tabs', null, '#wb-beat', true); await beat.waitForTimeout(500);
+  await beat.click('.wb-beat-play'); await beat.waitForTimeout(300); await beat.click('#workbench .tabbar button:first-child'); await beat.waitForTimeout(300);
+  const clicks = await beat.evaluate(() => document.querySelector('.wb-beat-play').textContent);
+  if (clicks !== 'Play') vw(`the beat planner click track keeps playing in another workbench tab (its button shows ${clicks})`);
+  await beat.close();
+  const still = await open(1700, 'Director with Motion off', () => localStorage.setItem('motion-studio-motion', 'off'), '#director', true); await still.waitForTimeout(1000);
+  const program = () => still.evaluate(() => { const c = /** @type {HTMLCanvasElement} */ (document.getElementById('director-program')), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 97) h = (h * 31 + d[i]) | 0; return h; });
+  const a0 = await program(); await still.waitForTimeout(800); const a1 = await program();
+  await still.click('.director-play'); await still.waitForTimeout(400); const b0 = await program(); await still.waitForTimeout(400); const b1 = await program(); await still.click('.director-play');
+  if (a0 !== a1 || b0 === b1) vw(`with Motion off the Director preview ${a0 !== a1 ? 'keeps moving' : 'stays still'}${b0 === b1 ? ' and Play does not start it' : ''}`);
+  await still.close();
   lazy = true; const z = await open(1700, 'all lazy'); lazy = false;
   const built = () => z.evaluate(() => [document.getElementById('wb-spring').children.length > 0, document.querySelectorAll('#tech-index tbody tr:not(.grp)').length > 0]);
   if ((await built()).some(Boolean)) vw('?view=all built the workbench or the technique index before it came near the viewport');

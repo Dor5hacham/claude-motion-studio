@@ -7,6 +7,7 @@
 (() => {
   const W = 1280, H = 720, OPEN = 4, CLOSE = 4, MIN_BPM = 80, MAX_BPM = 160, BARS = [8, 12, 16, 24], MAX_SHOTS = 32, MAX_LOOP = 4096;
   const LOOK = 0.2, TICK = 25, LEAD = 0.15, PICK_MIN = 8, PICK_MAX = 12, BANDS = 14, FIRST_SEED = 2026, REC_BPS = 10e6, SLOW_MS = 50, WARM_EVERY = 20;
+  const STILL_T = 1.5, STILL_DT = 1 / 60, STILL_MAX = 120, REC_MS = 1000 / 60, STALL_MS = 100;
   const C = { bg: '#0b0b10', deep: '#08080c', ink: '#ece7de', cream: '#f4efe6', paper: '#efe8dc', dim: '#8d8894', faint: '#2a2a38', coral: '#ff5a36', amber: '#ffb020', cyan: '#2bc4e6', violet: '#a993ff', green: '#5fd38d', dark: '#140806' };
   const SEC = { gpu: ['GPU shaders', C.cyan], sim: ['Simulation', C.green], type: ['Text in motion', C.coral], combo: ['Combos', C.violet], play: ['Playground', C.amber], mg: ['2D motion graphics', C.cream], ui: ['App and web UI', '#ff7eb6'], audio: ['Sound and motion', '#6aa7ff'], scratch: ['Built from scratch', '#e8d35a'] };
   const FILTERS = [['all', 'All'], ['gpu', 'GPU'], ['sim', 'Simulation'], ['type', 'Type'], ['combo', 'Combos'], ['play', 'Playground'], ['mg', '2D'], ['ui', 'UI'], ['audio', 'Sound'], ['scratch', 'Scratch']];
@@ -30,7 +31,7 @@
   };
   const BASS = [55, 43.65, 65.41, 49], PENTA = [440, 523.25, 587.33, 659.25, 783.99, 880];
   const DISPLAY = 'Bahnschrift, "Segoe UI", sans-serif', MONO = '"Cascadia Mono", Consolas, monospace';
-  const S = /** @type {any} */ ({ bpm: 120, bars: 16, style: 'mixed', title: 'MOTION', seed: FIRST_SEED, auto: true, filter: 'all', picks: [], E: null, mode: 'preview', pos: 0, vis: false, ac: null, master: null, out: null, noise: null, t0: 0, next: 0, timer: 0, rec: null, chunks: [], dest: null, url: '', frameNo: 0, drag: false });
+  const S = /** @type {any} */ ({ bpm: 120, bars: 16, style: 'mixed', title: 'MOTION', seed: FIRST_SEED, auto: true, filter: 'all', picks: [], E: null, mode: 'preview', pos: 0, vis: false, ac: null, master: null, out: null, noise: null, t0: 0, next: 0, timer: 0, watch: 0, rec: null, chunks: [], dest: null, url: '', frameNo: 0, drag: false });
   const BAD = new Set(), cache = new Map(), TL = { W: 1280, H: 132, narrow: false };
   const UI = /** @type {any} */ ({});
   let CARDS = new Map(), ENERGY = new Map(), BY = [], BH = [], BT = [], VIG = null, GRAIN = null;
@@ -143,11 +144,13 @@
     for (const k of run) {
       const x = S.E.items[k]; if (!x || x.kind !== 'card') continue;
       const src = source(x.d); if (!src || src === prev) continue; prev = src;
+      if (!dt) { try { settle(src.L); } catch { markBad(x.d.id); } continue; }
       const t0 = performance.now();
       try { src.L.t += dt; src.L.frame(src.L.t, dt); } catch { markBad(x.d.id); continue; }
       if (performance.now() - t0 > SLOW_MS && ++src.slow > 3) markBad(x.d.id);
     }
   }
+  function settle(L) { for (let k = 0; k < STILL_MAX && L.t < STILL_T; k++) { L.t += STILL_DT; L.frame(L.t, STILL_DT); } }
   function prewarm() {
     const it = S.E.items.find(x => x.kind === 'card' && !BAD.has(x.d.id) && !cache.has(x.d.id));
     if (it) source(it.d);
@@ -340,7 +343,8 @@
   function finish(g) {
     g.drawImage(VIG, 0, 0, W, H);
     g.save(); g.globalAlpha = 0.07; g.globalCompositeOperation = 'overlay';
-    g.translate(-hash(S.frameNo) * 128, -hash(S.frameNo + 0.5) * 128); g.fillStyle = GRAIN; g.fillRect(0, 0, W + 128, H + 128); g.restore();
+    const f = EX.reducedMotion && S.mode !== 'rec' ? 0 : S.frameNo;
+    g.translate(-hash(f) * 128, -hash(f + 0.5) * 128); g.fillStyle = GRAIN; g.fillRect(0, 0, W + 128, H + 128); g.restore();
   }
   function drawProgram(g, p) {
     g.fillStyle = C.bg; g.fillRect(0, 0, W, H); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
@@ -487,11 +491,12 @@
     S.chunks = []; S.rec = rec;
     rec.ondataavailable = e => { if (e.data && e.data.size) S.chunks.push(e.data); };
     rec.onstop = () => saved(mime, stream);
-    rec.start(500);
+    rec.start(500); S.watch = setInterval(watch, REC_MS);
     recNote(`Recording ${num(secs(S.E.total))} s at 1280x720, ${mime.replace('video/webm;codecs=', 'WebM ').replace(',', ' + ')}. The file appears here when the reel ends.`);
     start('rec');
   }
   function endRecording() {
+    clearInterval(S.watch); S.watch = 0;
     if (S.rec && S.rec.state !== 'inactive') S.rec.stop();
     if (S.dest) { try { S.out.disconnect(S.dest); } catch { S.dest = null; } }
     S.dest = null;
@@ -518,13 +523,18 @@
     const w = Math.round(cw * devicePixelRatio), h = Math.round(w * TL.H / TL.W);
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   }
-  let last = 0, raf = 0;
+  let last = 0, raf = 0, lastRaf = 0;
+  const held = () => S.mode === 'preview' && EX.reducedMotion;
   function wake() { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } }
+  function watch() { const now = performance.now(); if (S.mode === 'rec' && now - lastRaf > STALL_MS) draw(now); }
   function tick(now) {
-    raf = 0;
+    raf = 0; lastRaf = now;
     if (!S.vis && S.mode !== 'rec') return;
-    raf = requestAnimationFrame(tick);
-    const dt = Math.min(0.05, last ? (now - last) / 1000 : 1 / 60); last = now;
+    if (!held()) raf = requestAnimationFrame(tick);
+    draw(now);
+  }
+  function draw(now) {
+    const dt = held() ? 0 : Math.min(0.05, last ? (now - last) / 1000 : 1 / 60); last = now;
     S.frameNo++;
     const p = position(dt), gP = UI.gP, gT = UI.gT;
     if (S.mode === 'preview' && S.frameNo % WARM_EVERY === 0) prewarm();
@@ -586,7 +596,7 @@
     chip.textContent = two(i + 1); chip.style.background = col; seek.textContent = d.title; seek.title = 'Jump the preview to this shot';
     /** @type {HTMLElement} */ (li.querySelector('.director-sec')).textContent = name;
     /** @type {HTMLElement} */ (li.querySelector('.director-len')).textContent = it ? `${it.beats} beats, ${TR[it.tr].label.toLowerCase()} in` : 'does not fit';
-    seek.onclick = () => { if (!it) return; stop(); S.pos = it.start; };
+    seek.onclick = () => { if (!it) return; stop(); S.pos = it.start; wake(); };
     const acts = /** @type {NodeListOf<HTMLButtonElement>} */ (li.querySelectorAll('.director-acts button'));
     acts[0].disabled = i === 0; acts[1].disabled = i === S.picks.length - 1;
     acts[0].onclick = () => movePick(i, -1); acts[1].onclick = () => movePick(i, 1);
@@ -602,7 +612,7 @@
   function changed() {
     if (S.mode === 'play') stop();
     buildEdit(); renderList(); outputs(); syncControls();
-    S.pos = Math.min(S.pos, S.E.total - 0.01);
+    S.pos = Math.min(S.pos, S.E.total - 0.01); wake();
   }
   function addPick(d) {
     if (S.mode === 'rec' || S.picks.length >= MAX_SHOTS) return;
@@ -673,7 +683,7 @@
     UI.shuffle.onclick = () => { S.seed = 1 + Math.floor(EX.rng(S.seed * 7 + 13)() * 99998); autoEdit(); changed(); };
     UI.clear.onclick = () => { S.picks = []; S.auto = false; changed(); };
     UI.bpm.addEventListener('input', () => { S.bpm = Math.min(MAX_BPM, Math.max(MIN_BPM, Number(UI.bpm.value) || 120)); changed(); });
-    UI.title.addEventListener('input', () => { S.title = UI.title.value.trim().toUpperCase() || 'MOTION'; outputs(); });
+    UI.title.addEventListener('input', () => { S.title = UI.title.value.trim().toUpperCase() || 'MOTION'; outputs(); wake(); });
     UI.find.addEventListener('input', filterPicker);
     UI.cvP.addEventListener('click', () => { if (S.mode !== 'rec') UI.play.click(); });
     bindSegs(); bindTimeline();
@@ -681,7 +691,7 @@
   }
   function bindTimeline() {
     const cv = UI.cvT;
-    const seek = e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * TL.W / r.width; S.pos = Math.min(S.E.total - 0.01, Math.max(0, (x - 14) / (TL.W - 28) * S.E.total)); };
+    const seek = e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * TL.W / r.width; S.pos = Math.min(S.E.total - 0.01, Math.max(0, (x - 14) / (TL.W - 28) * S.E.total)); wake(); };
     cv.addEventListener('pointerdown', e => { if (S.mode !== 'preview') return; S.drag = true; cv.setPointerCapture(e.pointerId); seek(e); });
     cv.addEventListener('pointermove', e => { if (S.drag) seek(e); });
     const end = () => { S.drag = false; };
@@ -715,9 +725,10 @@
     buildDom(root); grab(root); assets(); buildPicker();
     UI.title.value = S.title;
     autoEdit(); buildEdit(); renderList(); outputs(); syncControls(); syncTransport(); bindControls();
-    const ro = new ResizeObserver(() => { fitProgram(); fitTimeline(); }); ro.observe(UI.cvP); ro.observe(UI.cvT);
+    const ro = new ResizeObserver(() => { fitProgram(); fitTimeline(); wake(); }); ro.observe(UI.cvP); ro.observe(UI.cvT);
     fitProgram(); fitTimeline();
     new IntersectionObserver(es => es.forEach(e => { S.vis = e.isIntersecting; if (S.vis) wake(); else if (S.mode === 'play') stop(); }), { threshold: 0.02 }).observe(UI.root);
+    EX.onMotion(wake);
     document.addEventListener('visibilitychange', () => { if (document.hidden && S.mode === 'play') stop(); });
     wake();
   }
