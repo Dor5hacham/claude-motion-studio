@@ -3,4 +3,5 @@
  * SPDX-License-Identifier: MIT
  */
 
+// Type references for the Motion Canvas project, so TypeScript knows the ?scene imports.
 /// <reference types="@motion-canvas/core/project" />

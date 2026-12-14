@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
+// Remotion entry point: registers the root with the StatReel composition.
 import { registerRoot } from 'remotion';
 import { RemotionRoot } from './Root';
 

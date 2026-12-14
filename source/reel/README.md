@@ -1,6 +1,6 @@
 # The reel
 
-Source for the first reel: 60 s at 1920x1080, with web scenes, one Blender physics shot and a synthesized soundtrack.
+Source for the first reel: 60 s at 1920x1080, with web scenes, one Blender physics shot and a synthesized soundtrack. The nine clips in `media/clips/` (1280x720, 30 fps) are single scenes and transitions of this reel; no script in the repository cuts them.
 
 | Output | Format | Where |
 |---|---|---|
@@ -32,7 +32,7 @@ Source for the first reel: 60 s at 1920x1080, with web scenes, one Blender physi
 
 ## Rebuild
 
-Needs Node, Chrome, Blender 5.2, FFmpeg on PATH and, for step 4, uv. `render.mjs` finds Chrome like [`scripts/chrome.mjs`](../../scripts/chrome.mjs): Chrome in its usual install folder, else Chromium or Edge; set `CHROME_PATH` to use another browser executable. The text uses the Windows fonts Bahnschrift, Segoe UI and Cascadia Mono or Consolas; on other systems Chrome uses its fallback fonts, so the text looks a little different.
+Needs Node, Chrome, Blender 5.2, FFmpeg on PATH and, for step 4, uv. `render.mjs` finds Chrome through [`scripts/chrome.mjs`](../../scripts/chrome.mjs): Chrome in its usual install folder, else Chromium or Edge; set `CHROME_PATH` to use another browser executable. The text uses the Windows fonts Bahnschrift, Segoe UI and Cascadia Mono or Consolas; on other systems Chrome uses its fallback fonts, so the text looks a little different.
 
 Run these from this folder (`source/reel`) in bash (Git Bash on Windows). Steps 1 to 3 write about 11 GB; delete `frames/`, `blender/`, `test/` and `node_modules/` afterwards. The times below are from one machine (Ryzen 9 9950X, Radeon RX 9070 XT).
 

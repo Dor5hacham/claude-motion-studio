@@ -4,14 +4,14 @@ Source for the fourth reel, "Recipes": a 77 s showreel of the 36 combo cards at 
 
 | Output | Format | Where |
 |---|---|---|
-| `media/reel/claude-motion-reel-4.mp4` | 1920x1080, 30 fps, H.264 CRF 20 + AAC | In the repository and on the page |
+| `media/reel/claude-motion-reel-4.mp4` | 1920x1080, 30 fps, H.264 + AAC; `make_reel4.py` writes it at CRF 20, and the committed file was re-encoded with [`scripts/encode_media.mjs`](../../scripts/encode_media.mjs) | In the repository and on the page |
 | `readme/assets/hero-reel-4.webp` | animated WebP, 10 fps, 12 s | README hero image |
 
 | File | What it does |
 |---|---|
 | `gestures.json` | What the pointer does with each of the 36 combo cards, and where its best 2 s start |
 | `edit.json` | The 14 combo cards that get a recipe and a full-screen shot, in order |
-| `make_reel4.py` | Title card, recipe beats, hero shots, 3x3 walls, the 6x6 wall of all 36, end card, the synthesized soundtrack and the README GIF |
+| `make_reel4.py` | Title card, recipe beats, hero shots, 3x3 walls, the 6x6 wall of all 36, end card, the synthesized soundtrack and, with `--gif`, the animated WebP README hero image |
 
 The capture runs through `source/reel3/capture.mjs` with `--cat combo` (core.js and the combo card files only). `make_reel4.py` imports the drawing helpers of `source/reel3/make_reel3.py` and the instruments of `source/reel2/make_reel2.py`.
 

@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
+// Motion Canvas scene: a code explainer where a sequential await loop morphs into Promise.all next to a network timeline.
 import {
   Circle,
   Code,

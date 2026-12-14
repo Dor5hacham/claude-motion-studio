@@ -53,7 +53,7 @@ If `BLENDER` is not set, the commands run `blender` from your `PATH`:
 ffmpeg -framerate 30 -i _work/cloth/f_%04d.png -c:v libx264 -crf 22 -preset slow -pix_fmt yuv420p -movflags +faststart media/engine/cloth.mp4
 ```
 
-The scripts resolve a relative output folder such as `_work/cloth` against the current folder. The last command overwrites the committed clip. Delete `_work/cloth` when done. The newer clips (`anamorphic`, `beat-speaker`, `cymatics`, `domino`, `engrave`, `exploded-view`, `ferrofluid`, `god-rays`, `harmonograph`, `iron-filings`, `kinetic-sand`, `letter-pour`, `paper-lanterns`, `skipping-stone`, `toon-line-art`, `vine-growth`, `zoetrope`) were encoded with `-crf 20`, the others with `-crf 22`.
+The scripts resolve a relative output folder such as `_work/cloth` against the current folder. The last command overwrites the committed clip. Delete `_work/cloth` when done. The newer clips (`anamorphic`, `beat-speaker`, `cymatics`, `domino`, `engrave`, `exploded-view`, `ferrofluid`, `god-rays`, `harmonograph`, `iron-filings`, `kinetic-sand`, `letter-pour`, `paper-lanterns`, `skipping-stone`, `toon-line-art`, `vine-growth`, `zoetrope`) were encoded with `-crf 20`, the others with `-crf 22`. The committed clips, except `particles-fur.mp4`, were later re-encoded with [`scripts/encode_media.mjs`](../../scripts/encode_media.mjs) at the highest CRF that keeps a VMAF of 95 against these encodes, so a run of the command above gives a larger file.
 
 Each script's header comment describes the scene and its arguments:
 

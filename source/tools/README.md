@@ -2,7 +2,9 @@
 
 Each folder is a small project that turns code into one clip in `media/tools/`. All ten clips are
 1280x720 at 30 fps. The other clips in `media/tools/` (`go-*` and `rust-*`) come from
-[`../scratch/`](../scratch/).
+[`../scratch/`](../scratch/). The committed clips were later re-encoded with
+[`scripts/encode_media.mjs`](../../scripts/encode_media.mjs) at the highest CRF that keeps a VMAF of
+95 against the encodes of the folder READMEs, so a render with those commands gives a larger file.
 
 | Folder | Tool | How it makes video | Clip | Length |
 |---|---|---|---|---|

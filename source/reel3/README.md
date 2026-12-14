@@ -4,7 +4,7 @@ Source for the third reel: a 90 s showreel of all 230 Playground toys at 120 BPM
 
 | Output | Format | Where |
 |---|---|---|
-| `media/reel/claude-motion-reel-3.mp4` | 1920x1080, 30 fps, H.264 + AAC | In the repository and on the page |
+| `media/reel/claude-motion-reel-3.mp4` | 1920x1080, 30 fps, H.264 + AAC; `make_reel3.py` writes it at CRF 21, and the committed file was re-encoded with [`scripts/encode_media.mjs`](../../scripts/encode_media.mjs) | In the repository and on the page |
 | `media/reel/master/claude-motion-reel-3-master.mp4` | 1920x1080, 60 fps, H.264 CRF 16 + AAC | Release v2.0 asset (git-ignored) |
 
 | File | What it does |
