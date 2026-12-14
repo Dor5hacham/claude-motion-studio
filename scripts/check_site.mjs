@@ -8,7 +8,8 @@
 //    every vendor file is used and every file the page references exists
 //  - card ids are unique, every internal #link has a target and every card has a section
 //  - every prompt {placeholder} has a slider with that key, and no slider unit is written twice next to it
-//  - every card and every learning demo renders while on screen at 1700 px, with no console or page errors
+//  - cards load as light shells and build their body when they come near the screen; every card and every
+//    learning demo renders while on screen at 1700 px, with no console or page errors
 //  - narrow layouts at 820 and 390 px: no sideways scroll, DOM stages scaled to the card width (--k), split
 //    demos stacked, learning demos drawn at their phone design size, tweak panels inside their card, the mobile menu
 //  - search, filters, folded sections (Show all, Show fewer), links to folded or filtered cards and sections,
@@ -120,7 +121,8 @@ let n = 0;
 for (const id of info.cards) {
   if (quick || (filter && !id.includes(filter))) continue;
   const el = await page.$('#' + id); await el.scrollIntoViewIfNeeded(); await page.waitForTimeout(shots ? 1800 : 400);
-  const st = await el.evaluate(a => { const v = a.querySelector('video'); return v ? { video: true, ready: v.readyState, err: v.error ? v.error.code : 0, w: v.videoWidth } : { video: false }; });
+  const st = await el.evaluate(a => { const v = a.querySelector('video'), built = !!a.querySelector('.stagewrap > *') && !!a.querySelector('.info h3'); return v ? { built, video: true, ready: v.readyState, err: v.error ? v.error.code : 0, w: v.videoWidth } : { built, video: false }; });
+  if (!st.built) problems.push(`${id} has no body after it scrolled into view`);
   if (st.video && (st.err || st.w === 0)) problems.push(`video not playing in ${id} (readyState ${st.ready}, error ${st.err})`);
   await shot(el, id);
   n++;
@@ -142,7 +144,7 @@ await page.close();
 // ---------- narrow layouts ----------
 for (const W of [820, 390]) {
   const p = await open(W, W + ' px');
-  await p.evaluate(() => document.querySelectorAll('section.cat').forEach(s => s.classList.add('open')));
+  await p.evaluate(() => { document.querySelectorAll('section.cat').forEach(s => s.classList.add('open')); document.querySelectorAll('article.ex').forEach(a => EX.ensure(a)); });
   await p.waitForTimeout(300);
   const lay = await p.evaluate(() => {
     const out = [];
@@ -337,6 +339,8 @@ for (const W of [820, 390]) {
   const p = await open(1700, 'views 1700 px', null, '', true);
   const state = () => p.evaluate(() => ({ on: [...document.querySelectorAll('main > section.sec')].filter(x => x.getClientRects().length).map(x => x.id), hash: location.hash, title: document.title, cur: (document.querySelector('nav.side a.cur') || { getAttribute: () => '' }).getAttribute('href'), foot: document.querySelector('footer').getClientRects().length > 0, h: document.documentElement.scrollHeight, search: location.search }));
   let st = await state();
+  const early = await p.evaluate(() => ({ cards: document.querySelectorAll('article.ex').length, built: document.querySelectorAll('article.ex .info').length, loops: EX.loops.length }));
+  if (!early.cards || early.built || early.loops) vw(`the overview opens with ${early.built} of ${early.cards} card bodies built and ${early.loops} card loops, expected none`);
   if (st.on.join() !== 'overview' || !st.foot) vw(`the page opens with ${st.on.join(', ')} (footer shown=${st.foot}), expected only the overview`);
   await p.click('nav.side a[href="#vocabulary"]'); await p.waitForTimeout(500);
   st = await state();
@@ -468,15 +472,18 @@ for (const W of [820, 390]) {
 // ---------- galley proof sheet ----------
 {
   const gal = msg => problems.push('galley: ' + msg);
-  const p = await open(1700, 'galley 1700 px');
-  const btns = await p.evaluate(() => [...document.querySelectorAll('article.ex')].filter(a => a.querySelectorAll('.proofopen').length !== 1 || a.querySelectorAll('.info .copy').length !== 1).map(a => a.id));
+  const all = await open(1700, 'galley cards 1700 px');
+  const btns = await all.evaluate(() => [...document.querySelectorAll('article.ex')].filter(a => !EX.ensure(a) || a.querySelectorAll('.proofopen').length !== 1 || a.querySelectorAll('.info .copy').length !== 1).map(a => a.id));
   btns.forEach(id => gal(`${id} does not have one Pull a galley proof and one Copy prompt button`));
-  await p.evaluate(() => document.querySelectorAll('section.cat').forEach(x => x.classList.add('open'))); await p.waitForTimeout(600);
-  const kWide = await p.evaluate(() => [...document.querySelectorAll('.stagewrap > .domstage')].map(st => { const w = st.parentElement.getBoundingClientRect().width, k = parseFloat(getComputedStyle(st).getPropertyValue('--k')) || 1; return Math.abs(k - w / 640) > 0.01 ? st.closest('article').id + ' --k ' + k.toFixed(3) + ' for ' + Math.round(w) + ' px' : ''; }).filter(Boolean));
+  await all.evaluate(() => document.querySelectorAll('section.cat').forEach(x => x.classList.add('open'))); await all.waitForTimeout(600);
+  const kWide = await all.evaluate(() => [...document.querySelectorAll('.stagewrap > .domstage')].map(st => { const w = st.parentElement.getBoundingClientRect().width, k = parseFloat(getComputedStyle(st).getPropertyValue('--k')) || 1; return Math.abs(k - w / 640) > 0.01 ? st.closest('article').id + ' --k ' + k.toFixed(3) + ' for ' + Math.round(w) + ' px' : ''; }).filter(Boolean));
   kWide.slice(0, 5).forEach(x => gal('1700 px DOM stage does not fill its card: ' + x));
+  await all.close();
+  const p = await open(1700, 'galley 1700 px');
   await p.evaluate(() => { document.querySelectorAll('section.cat').forEach(x => x.classList.remove('open')); window.scrollTo({ top: 0, behavior: 'instant' }); }); await p.waitForTimeout(300);
   const mixPair = await p.evaluate(() => { for (const c of EX.cards) { const a = document.getElementById('ex-' + c.id), t = c.mix && document.getElementById('ex-' + c.mix[0]); if (a && t && a.getClientRects().length && t.classList.contains('fold')) return [c.id, c.mix[0]]; } return null; });
   if (mixPair) {
+    await p.evaluate(id => document.getElementById('ex-' + id).scrollIntoView({ block: 'center', behavior: 'instant' }), mixPair[0]); await p.waitForTimeout(300);
     await p.click(`#ex-${mixPair[0]} .proofopen`); await p.waitForTimeout(300);
     await p.click(`#galley .galley-notes a[href="#ex-${mixPair[1]}"]`); await p.waitForTimeout(500);
     const shown = await p.evaluate(() => { const a = document.querySelector('article.ex.proofing'); return a && a.id; });
@@ -581,6 +588,7 @@ for (const W of [820, 390]) {
   await p.close();
   for (const W of [820, 390]) {
     const m = await open(W, `galley ${W} px`);
+    await m.evaluate(() => document.querySelector('article.ex').scrollIntoView({ behavior: 'instant' })); await m.waitForTimeout(300);
     await m.click('article.ex .proofopen'); await m.waitForTimeout(300);
     const r = await m.evaluate(() => { const g = document.getElementById('galley').getBoundingClientRect(), s = document.querySelector('.galley-scrim'); return { w: Math.round(g.width), scrim: !!s && s.getClientRects().length > 0, wide: document.documentElement.scrollWidth, gw: document.getElementById('galley').scrollWidth > document.getElementById('galley').clientWidth + 1 }; });
     if (r.w !== Math.min(660, W) || !r.scrim) gal(`${W} px: sheet is ${r.w} px wide, scrim shown=${r.scrim}`);
