@@ -1498,8 +1498,8 @@ site/
   css/, page/           page styles and wiring, one file per area
   galley.js             the galley proof sheet of a card
   themes.css, themes.js the page styles of the style picker
-  learn/                the Learn section demos and the Motion workbench (wb-*.js)
-  catalog/              the card runtime (core.js) and the clip catalog
+  learn/                the Learn section demos, the Motion workbench (wb-*.js), the Director and the brand motion kit
+  catalog/              the card runtime (core.js), the card index (cards-index.js) and the clip catalog
     techniques/         the live technique demos
     play/               the Playground toys
     combo/              the combo cards
@@ -1515,7 +1515,7 @@ source/
   libs/                 source of the bundled Three.js demo
   styles/               art style research and the rules of every style
   common/               shared font finder and Cycles GPU picker
-scripts/                catalog build, site check, README generation and art
+scripts/                catalog and card index build, checks, size and speed budgets, video encoder, README generation and art
 ```
 
 </details>
