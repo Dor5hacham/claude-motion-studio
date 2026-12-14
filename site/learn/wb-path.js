@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-// Motion workbench: motion path maker. Points become a Catmull-Rom curve written as cubic beziers, an arc-length table moves a banking paper plane along it, and the instrument writes SVG, CSS, WAAPI and prompt output.
+/* Motion workbench: motion path maker. Points become a Catmull-Rom curve written as cubic beziers, an arc-length table moves a banking paper plane along it, and the instrument writes SVG, CSS, Web Animations API and prompt output. */
 whenShown(document.getElementById('wb-path'), () => {
   const host = document.getElementById('wb-path'); if (!host) return;
   const PW = 640, PH = 360, MAXP = 32, SUB = 64, N = 1024, STOPS = 25, UNDO = 60, FPS = 24, MAXT = 120, TRAIL = 16, LAT = 3000, HIT = 18, PS = 1.2, TAU = Math.PI * 2;
@@ -287,7 +287,7 @@ whenShown(document.getElementById('wb-path'), () => {
 
   function copyBtn(parent, src, cls) {
     const b = el('button', cls, 'Copy', parent);
-    b.onclick = () => navigator.clipboard.writeText(src.textContent).then(() => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1200); }, () => { b.textContent = 'Blocked'; setTimeout(() => { b.textContent = 'Copy'; }, 1200); });
+    b.onclick = () => navigator.clipboard.writeText(src.textContent).then(() => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1200); }, () => { b.textContent = 'Copy failed'; });
     return b;
   }
 

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-/* Motion workbench: stagger choreographer. Previews a 14 x 8 grid stagger and writes it as GSAP, CSS, WAAPI and a prompt. */
+/* Motion workbench: stagger choreographer. Previews a 14 x 8 grid stagger and writes it as GSAP, CSS, Web Animations API and a prompt. */
 whenShown(document.getElementById('wb-stagger'), () => {
   const COLS = 14, ROWS = 8, N = COLS * ROWS, HOLD = 600, OUT = 300, REST = 300, GOLD = 0.618034;
   const PERSP = 400, RISE = 24, TILE_PX = 48, GAP_PX = 8, PING = 380, EXIT_CSS = 'cubic-bezier(0.3333, 0, 0.6667, 0)';
@@ -161,7 +161,7 @@ whenShown(document.getElementById('wb-stagger'), () => {
   const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const hl = t => esc(t).replace(/(\/\*[\s\S]*?\*\/|\/\/[^\n]*)|("[^"\n]*"|'[^'\n]*')|(\b\d+(?:\.\d+)?(?:ms|px|deg|s|%)?)/g, (m, c, q) => `<span class="tk-${c ? 'c' : q ? 's' : 'n'}">${m}</span>`);
   const mix = u => { const s = Math.min(2.999, Math.max(0, u * 3)), j = Math.floor(s), k = s - j, a = PAL[j], b = PAL[j + 1]; return `rgb(${a.map((v, n) => Math.round(v + (b[n] - v) * k)).join(',')})`; };
-  const copyBtn = (parent, get) => { const b = mk('button', 'wb-stagger-copy', parent, 'Copy'); b.onclick = () => { navigator.clipboard.writeText(get()); b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1200); }; return b; };
+  const copyBtn = (parent, get) => { const b = mk('button', 'wb-stagger-copy', parent, 'Copy'); b.onclick = () => navigator.clipboard.writeText(get()).then(() => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1200); }, () => { b.textContent = 'Copy failed'; }); return b; };
   const groups = [], ranges = [], OUTS = {};
 
   function group(parent, label, key, values, labels) {
