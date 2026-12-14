@@ -248,7 +248,7 @@ for (const W of [820, 390]) {
   let s = await state();
   for (const x of s.secs) {
     const want = Math.min(FOLD, x.total); if (x.shown !== want) ui(`${x.id} shows ${x.shown} of ${x.total} cards folded, expected ${want}`);
-    if (x.total > FOLD && x.more !== `Show all ${x.total} examples (${x.total - FOLD} more)`) ui(`${x.id} Show all button reads "${x.more}"`);
+    if (x.total > FOLD && x.more !== `Show all ${x.total} cards (${x.total - FOLD} more)`) ui(`${x.id} Show all button reads "${x.more}"`);
   }
   const long = s.secs.find(x => x.total > FOLD);
   if (long) {

@@ -40,7 +40,7 @@
       cards.forEach(a => { const hit = match(a, s); a.classList.toggle('hide', !hit); a.classList.toggle('fold', hit && !narrowed && ++k > FOLD); if (hit) shown++; });
       sec.style.display = narrowed && !sec.querySelector('article.ex:not(.hide)') ? 'none' : '';
       const b = /** @type {HTMLButtonElement} */ (sec.querySelector('button.more'));
-      if (b) { b.hidden = narrowed; b.textContent = sec.classList.contains('open') ? 'Show fewer' : `Show all ${cards.length} examples (${cards.length - FOLD} more)`; }
+      if (b) { b.hidden = narrowed; b.textContent = sec.classList.contains('open') ? 'Show fewer' : `Show all ${cards.length} cards (${cards.length - FOLD} more)`; }
     });
     heads.forEach(([h, list]) => { h.style.display = list.every(x => x.style.display === 'none') ? 'none' : ''; });
     return shown;

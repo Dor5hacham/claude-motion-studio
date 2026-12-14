@@ -35,7 +35,7 @@ SECTIONS = [
     ("libs", "Animation libraries", "The same ideas with Three.js, GSAP, PixiJS, p5.js, D3, Matter.js and more."),
     ("engine", "3D engines (Blender, Unreal)", "Blender and Unreal shots: physics, cloth, liquid, fire, Lumen, Niagara."),
     ("tools", "Code-to-video tools", "Remotion, HyperFrames, Motion Canvas, Manim, Taichi and other code-to-video tools."),
-    ("edit", "Editing and post-production", "Work on footage: speed ramps, grades, datamosh, tracking, stabilization."),
+    ("edit", "Editing and post-production tricks", "Work on footage: speed ramps, grades, datamosh, tracking, stabilization."),
     ("scratch", "Built from scratch", "Renderers, solvers and synths written with no engine or library."),
 ]
 
