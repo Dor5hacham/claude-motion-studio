@@ -69,7 +69,7 @@
     segCounts(s);
     hint.textContent = s ? (onIndex ? say : matches(shown)) + (filtered ? ' with the filters' : '') : '';
     fcount.textContent = filtered && !s ? matches(shown) + ' the filters' : '';
-    document.body.classList.toggle('narrowed', narrowed);
+    document.body.classList.toggle('narrowed', narrowed); if (S.views) S.views.syncNear();
     clearTimeout(sayT); sayT = setTimeout(() => { announce.textContent = narrowed ? say : ''; }, SAY_MS);
     if (back) window.scrollTo({ top: preY, behavior: 'instant' });
     return { s, shown };

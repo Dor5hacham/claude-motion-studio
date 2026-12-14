@@ -126,7 +126,7 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
   }
 
   // ---------- motion preference ----------
-  const MOTION_KEY = 'motion-studio-motion', STILL_T = 1.5, STILL_DT = 1 / 60, STEP_HZ = 60, MAX_STEPS = 8, CARD_FRAME_MS = 1000 / 60;
+  const MOTION_KEY = 'motion-studio-motion', STILL_T = 1.5, STILL_DT = 1 / 60, STEP_HZ = 60, MAX_STEPS = 8, CARD_FRAME_MS = 1000 / 60, LAG_EASE = 0.1, IDLE_POLL_MS = 250;
   const osReduce = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   const motionSubs = [];
   function storedMotion() { try { return localStorage.getItem(MOTION_KEY); } catch (err) { return null; } }
@@ -217,6 +217,7 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
   // DOM stages are laid out at 640 x 360; --k scales one to its card width (site/css/cards.css).
   const fitDom = new ResizeObserver(es => es.forEach(e => /** @type {HTMLElement} */ (e.target.firstElementChild).style.setProperty('--k', String(e.contentRect.width / 640))));
   const shells = new Map(), built = new Map();
+  let nearRoot = null;
   function makeShell(d, host, byId) {
     const card = document.createElement('article'); card.className = 'ex'; card.id = 'ex-' + d.id;
     card.dataset.search = (d.title + ' ' + d.aka + ' ' + d.tool + ' ' + d.cat + ' ' + (d.mix || []).map(id => (byId.get(id) || { title: '' }).title).join(' ')).toLowerCase();
@@ -224,8 +225,12 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
     const sw = document.createElement('div'); sw.className = 'stagewrap';
     const ph = document.createElement('div'); ph.className = d.controls ? 'ex-ph has-ctl' : 'ex-ph';
     card.append(sw, ph); host.appendChild(card);
-    shells.set(card, d); near.observe(card);
+    shells.set(card, d); if (!nearRoot || nearRoot.contains(card)) near.observe(card);
   }
+  EX.nearIn = function (root) {
+    nearRoot = root || null; near.disconnect();
+    for (const card of shells.keys()) if (!nearRoot || nearRoot.contains(card)) near.observe(card);
+  };
   EX.build = function () {
     const byId = new Map(EX.cards.map(d => [d.id, d]));
     for (const d of EX.cards) { const host = document.getElementById('cat-' + d.cat); if (host) makeShell(d, host, byId); }
@@ -283,9 +288,10 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
     return info;
   }
   function watchHot(L) {
-    const on = () => { L.hot = true; }, off = () => { L.hot = false; };
+    const on = () => { L.hot = true; wake(); }, off = () => { L.hot = false; };
     L.card.addEventListener('pointerenter', on); L.card.addEventListener('pointerleave', off);
     L.card.addEventListener('focusin', on); L.card.addEventListener('focusout', off);
+    L.card.addEventListener('click', wake); L.card.addEventListener('input', wake);
   }
   EX.ensure = function (card) {
     if (!card) return null;
@@ -308,7 +314,7 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
   EX.loops = [];
   const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) EX.ensure(e.target); }), { rootMargin: '100% 0px' });
   const io = new IntersectionObserver(es => es.forEach(e => {
-    const L = EX.loops.find(l => l.el === e.target); if (!L) return; L.vis = e.isIntersecting;
+    const L = EX.loops.find(l => l.el === e.target); if (!L) return; L.vis = e.isIntersecting; wake();
     if (L.vis && !L.started) {
       L.started = true;
       if (L.d.kind === 'video') { L.el.src = L.el.dataset.src; L.el.playbackRate = L.speed; }
@@ -316,14 +322,28 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
     }
     if (L.d.kind === 'video') { if (L.vis && !L.paused) L.el.play().catch(() => {}); else L.el.pause(); }
   }), { rootMargin: '100px', threshold: 0.01 });
-  let last = performance.now();
+  let last = performance.now(), raf = 0, timer = 0, firedAt = 0, lag = 0, due = 0;
+  function wake() { if (raf) return; clearTimeout(timer); timer = 0; firedAt = 0; raf = requestAnimationFrame(tick); }
+  function frameAgain() { timer = 0; firedAt = performance.now(); raf = requestAnimationFrame(tick); }
+  function chain() { firedAt = 0; raf = requestAnimationFrame(tick); }
+  function schedule(now, busy, hot) {
+    if (!realClock || hot) { chain(); return; }
+    if (!busy) { timer = setTimeout(frameAgain, IDLE_POLL_MS); return; }
+    due = now - due > CARD_FRAME_MS ? now + CARD_FRAME_MS : due + CARD_FRAME_MS;
+    const wait = due - performance.now() - lag;
+    if (wait > 1) timer = setTimeout(frameAgain, wait); else chain();
+  }
   // Demos marked stepped advance one simulation step per call, so speed changes how many calls run per frame.
   function tick(now) {
-    const frameMs = now - last, dt = Math.min(0.05, frameMs / 1000); last = now; let stills = 1;
+    raf = 0;
+    if (firedAt) lag += (Math.max(0, now - firedAt) - lag) * LAG_EASE;
+    const frameMs = now - last, dt = Math.min(0.05, frameMs / 1000); last = now; let stills = 1, busy = false, hot = false;
     for (const L of EX.loops) {
       while (L.wait.length && gl.getProgramParameter(L.wait[0].p, KHR.COMPLETION_STATUS_KHR)) check(L.wait.shift());
-      if (L.wait.length || !L.vis || !L.frame) continue;
-      if (L.paused) { if (L.still && stills-- > 0) drawStill(L); continue; }
+      if (L.wait.length) { busy = true; continue; }
+      if (!L.vis || !L.frame) continue;
+      if (L.paused) { if (L.still && stills-- > 0) drawStill(L); if (L.still) busy = true; continue; }
+      busy = true; if (L.hot) hot = true;
       L.pend = (L.pend || 0) + dt;
       if (realClock && !L.hot && now - (L.drawnAt || 0) + frameMs / 2 < CARD_FRAME_MS) continue;
       const step = Math.min(0.05, L.pend); L.pend = 0; L.drawnAt = now;
@@ -332,7 +352,7 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
         else { L.t += step * L.speed; L.frame(L.t, step * L.speed); }
       } catch (err) { console.error(L.d.id, err); L.frame = null; }
     }
-    requestAnimationFrame(tick);
+    schedule(now, busy, hot);
   }
-  requestAnimationFrame(tick);
+  wake();
 })();

@@ -33,8 +33,9 @@
     document.body.classList.toggle('on-index', sec.id === 'index');
     if (document.body.classList.contains('narrowed')) S.view();
     document.title = sec.id === order[0].id ? TITLE : nameOf(sec) + ': ' + BRAND;
-    S.setCurrent(sec.id);
+    S.setCurrent(sec.id); syncNear();
   }
+  function syncNear() { if (window.EX && EX.nearIn) EX.nearIn(isViews() && !document.body.classList.contains('narrowed') ? cur : null); }
   const isViews = () => document.body.classList.contains('views');
   function setMode(views) {
     document.body.classList.toggle('views', views);
@@ -42,6 +43,7 @@
     const u = new URL(location.href);
     if (views) u.searchParams.delete('view'); else u.searchParams.set('view', 'all');
     if (u.href !== location.href) history.replaceState(history.state, '', u);
+    syncNear();
   }
   toggle.addEventListener('click', () => {
     const views = !isViews(), at = cur;
@@ -74,6 +76,7 @@
       if (p) t.pick(p);
     },
     isViews,
+    syncNear,
   };
   setMode(new URLSearchParams(location.search).get('view') !== 'all');
   show(sectionOf(location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null) || order[0]);
