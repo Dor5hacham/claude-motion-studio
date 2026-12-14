@@ -5,7 +5,7 @@
 
 // Library demos, second set (ids l2-*): each card shows a different strength of one vendored library:
 // D3, Matter.js, anime.js, Rough.js, p5.js, Motion, Lottie, GSAP, PixiJS and Three.js.
-// Loads after vendor/ and libs.js. Library globals are read inside setup(), and every card is driven by the shared frame(t, dt) loop.
+// Each card loads its library from vendor/ on demand with EX.lib (site/catalog/vendor.js) and reads the library global inside setup(), and every card is driven by the shared frame(t, dt) loop.
 // PixiJS and Three.js render into the shared EX.G context (960 x 540) and restoreGL() puts its state back afterwards.
 (function () {
   const { C, lerp, ease, clamp01 } = EX;
@@ -44,7 +44,7 @@
       { key: 'lift', label: 'Arc height', min: 0, max: 0.6, step: 0.02, value: 0.3 },
       { key: 'flights', label: 'Flights', min: 4, max: 20, step: 1, value: 12, unit: '', restart: true },
     ],
-    setup(cv, L) {
+    setup: EX.lib(['d3.min.js'], (cv, L) => {
       const d3 = W.d3; if (!d3 || !d3.geoOrthographic) return missing(cv, 'D3');
       const g = cv.getContext('2d'), CX = 404, CY = 186, R = 152, TILT = -20, P = 10;
       // land dots as unit vectors
@@ -167,7 +167,7 @@
         g.globalAlpha = 1;
         g.fillStyle = '#58607a'; g.font = `11px ${MONO}`; g.fillText(`geoOrthographic().rotate([${((lamD % 360 + 540) % 360 - 180).toFixed(0)}, ${TILT}])`, 22, 344);
       };
-    },
+    }),
   });
 
   // ---------------------------------------------------------------- Matter.js
@@ -185,7 +185,7 @@
       { key: 'bounce', label: 'Bounce', min: 0, max: 0.8, step: 0.05, value: 0.3 },
       { key: 'stiff', label: 'Spring stiffness', min: 0.005, max: 0.08, step: 0.005, value: 0.02, dec: 3 },
     ],
-    setup(cv, L) {
+    setup: EX.lib(['matter.min.js'], (cv, L) => {
       const M = W.Matter; if (!M) return missing(cv, 'Matter.js');
       const g = cv.getContext('2d'), FONT = `700 28px ${DISP}`, H = 46, GAP = 10, FLOOR = 330, LOOP = 11;
       g.font = FONT;
@@ -279,7 +279,7 @@
         g.font = `12px ${MONO}`; g.fillStyle = '#8a8794'; g.fillText(ph, 100, 26);
         g.textAlign = 'right'; g.fillText(lt > 1.2 && lt < 6 ? 'drag a loose word' : '', 622, 26); g.textAlign = 'left';
       };
-    },
+    }),
   });
 
   EX.add({
@@ -292,7 +292,7 @@
       { key: 'slow', label: 'Slow motion', min: 0.1, max: 1, step: 0.05, value: 0.25 },
       { key: 'hold', label: 'Slow-mo time', min: 0.3, max: 3, step: 0.1, value: 1.4, unit: ' s' },
     ],
-    setup(cv, L) {
+    setup: EX.lib(['matter.min.js'], (cv, L) => {
       const M = W.Matter; if (!M) return missing(cv, 'Matter.js');
       const g = cv.getContext('2d'), FLOOR = 332, AX = 256, AY = 18, LEN = 236, BR = 30, BW = 30, BH = 17, LOOP = 9;
       const COLS = ['#c9573c', '#d9693f', '#b84a35', '#e07a4a', '#a8432f'];
@@ -370,7 +370,7 @@
         g.font = `600 13px ${MONO}`; g.fillStyle = C.cream; g.fillText('Matter.js', 18, 340);
         g.font = `12px ${MONO}`; g.fillStyle = scale < 0.98 ? C.amber : '#a8a2b8'; g.fillText(`engine.timing.timeScale = ${scale.toFixed(2)}`, 100, 340);
       };
-    },
+    }),
   });
 
 
@@ -420,7 +420,7 @@
       { key: 'stg', label: 'Stagger', min: 0, max: 200, step: 10, value: 80, unit: ' ms', restart: true },
       { key: 'morph', label: 'Morph time', min: 400, max: 2000, step: 100, value: 1100, unit: '', restart: true },
     ],
-    setup(st, L) {
+    setup: EX.lib(['anime.umd.min.js'], (st, L) => {
       const A = W.anime; if (!A || !A.createDrawable || !A.morphTo || !A.createMotionPath) return missing(st, 'anime.js');
       if (st._tl) { try { st._tl.pause(); } catch (e) { /* done */ } }
       const p = Object.assign({ stripes: 4, stg: 80, morph: 1100 }, L.p), n = Math.round(p.stripes), STG = p.stg, MS = p.morph;
@@ -471,7 +471,7 @@
         const since = ms - phases[ph][0];
         name.style.opacity = (phases[ph][1] === 'erase' ? 1 - clamp01(since / 900) : clamp01(since / 400)).toFixed(3);
       };
-    },
+    }),
   });
 
 
@@ -492,7 +492,7 @@
       { key: 'every', label: 'Switch every', min: 1.5, max: 6, step: 0.5, value: 3, unit: '' },
       { key: 'pad', label: 'Padding', min: 0, max: 6, step: 0.5, value: 2, unit: '' },
     ],
-    setup(cv, L) {
+    setup: EX.lib(['d3.min.js'], (cv, L) => {
       const d3 = W.d3; if (!d3 || !d3.treemap) return missing(cv, 'D3');
       const g = cv.getContext('2d'), X0 = 16, Y0 = 44, WD = 608, HT = 300;
       const TILES = [['treemapSquarify', 'squarify'], ['treemapBinary', 'binary'], ['treemapSliceDice', 'sliceDice'], ['treemapSlice', 'slice'], ['treemapSquarify', 'squarify'], ['treemapDice', 'dice']];
@@ -530,7 +530,7 @@
         g.font = `12px ${MONO}`; g.fillStyle = '#8a8794'; g.fillText(`d3.treemap().tile(d3.${fn})`, 150, 28);
         g.textAlign = 'right'; g.fillText(`${total(step)} GB used`, 622, 28); g.textAlign = 'left';
       };
-    },
+    }),
   });
 
   // ---------------------------------------------------------------- D3 shape
@@ -547,7 +547,7 @@
       { key: 'every', label: 'Switch every', min: 2, max: 8, step: 0.5, value: 3.5, unit: '' },
       { key: 'morph', label: 'Morph time', min: 0.3, max: 2.5, step: 0.1, value: 1.3, unit: '' },
     ],
-    setup(cv, L) {
+    setup: EX.lib(['d3.min.js'], (cv, L) => {
       const d3 = W.d3; if (!d3 || !d3.stack || !d3.area) return missing(cv, 'D3');
       const g = cv.getContext('2d'), NL = GENRES.length, M = 52, X0 = 40, X1 = 620, TOP = 56, BOT = 318;
       const xs = d3.scaleLinear().domain([0, M - 1]).range([X0, X1]);
@@ -619,7 +619,7 @@
           g.fillText(`${GENRES[hot]}  week ${wi + 1}  ${(raw * 1000).toFixed(0)}k plays`, ptr.x + (ptr.x > 480 ? -8 : 8), Math.max(TOP + 4, ptr.y - 10)); g.textAlign = 'left';
         }
       };
-    },
+    }),
   });
 
   // ---------------------------------------------------------------- Rough.js
@@ -644,7 +644,7 @@
       { key: 'rough', label: 'Roughness', min: 0.2, max: 3, step: 0.1, value: 1.3 },
       { key: 'boil', label: 'Boil fps', min: 0, max: 10, step: 1, value: 3, unit: '' },
     ],
-    setup(cv, L) {
+    setup: EX.lib(['rough.js'], (cv, L) => {
       const rough = W.rough; if (!rough) return missing(cv, 'Rough.js');
       const g = cv.getContext('2d'), rc = rough.canvas(cv), gen = rc.generator, INK = '#3b2a1e', R = EX.rng(9), LOOP = 12;
       const HAND = '"Segoe Print", "Comic Sans MS", cursive';
@@ -710,7 +710,7 @@
         stamp([452, 276], 9.3, () => { g.font = `700 15px ${HAND}`; g.fillStyle = '#a8321e'; g.textAlign = 'center'; g.fillText('X marks the spot', 452, 278); g.textAlign = 'left'; });
         if (lt > LOOP - 0.6) { g.fillStyle = `rgba(232,214,176,${clamp01((lt - LOOP + 0.6) / 0.5)})`; g.fillRect(0, 0, 640, 360); }
       };
-    },
+    }),
   });
 
 
@@ -729,7 +729,7 @@
       { key: 'tc', label: 'Time constant', min: 100, max: 900, step: 25, value: 325, unit: ' ms' },
       { key: 'every', label: 'Flick every', min: 1, max: 6, step: 0.2, value: 2.4, unit: '' },
     ],
-    setup(st, L) {
+    setup: EX.lib(['motion.js'], (st, L) => {
       const Mo = W.Motion; if (!Mo || !Mo.inertia) return missing(st, 'Motion');
       const IH = 36, STEP = 20, RZ = IH / 2 / Math.tan(STEP / 2 * RAD);
       st.innerHTML = `<style>.mp{position:absolute;inset:0;background:radial-gradient(90% 120% at 50% 0%,#20203a 0%,#0b0b10 70%);font-family:${DISP};color:${C.cream}}
@@ -809,7 +809,7 @@
           gg.fillStyle = '#8a8794'; gg.font = `11px ${MONO}`; gg.fillText('lands on ' + last.label, 10, Y(last.to) - 5 < 14 ? Y(last.to) + 14 : Y(last.to) - 5);
         }
       };
-    },
+    }),
   });
 
   // ---------------------------------------------------------------- Lottie
@@ -874,7 +874,7 @@
       { label: 'Rig off', on: true, fn: L => { L.state.rig = false; } },
       { label: 'Rig on', fn: L => { L.state.rig = true; } },
     ],
-    setup(st, L) {
+    setup: EX.lib(['lottie_svg.min.js'], (st, L) => {
       const lottie = W.lottie; if (!lottie) return missing(st, 'Lottie');
       if (st._anim) { try { st._anim.destroy(); } catch (e) { /* gone */ } }
       const S = { rig: !!(L.state && L.state.rig) }; L.state = S;
@@ -908,7 +908,7 @@
         rg.lineWidth = 2; rg.strokeStyle = C.amber; rg.fillStyle = C.amber;
         for (const b of bones) { rg.beginPath(); b.forEach(([x, y], i) => (i ? rg.lineTo(x, y) : rg.moveTo(x, y))); rg.stroke(); b.forEach(([x, y]) => { rg.beginPath(); rg.arc(x, y, 3.5, 0, 7); rg.fill(); }); }
       };
-    },
+    }),
   });
 
   // ---------------------------------------------------------------- GSAP
@@ -925,7 +925,7 @@
       { key: 'skew', label: 'Max skew', min: 0, max: 30, step: 1, value: 14, unit: '' },
       { key: 'every', label: 'Flick every', min: 1.5, max: 8, step: 0.5, value: 3.5, unit: '' },
     ],
-    setup(st, L) {
+    setup: EX.lib(['gsap.min.js', 'SplitText.min.js'], (st, L) => {
       const gsap = W.gsap; if (!gsap || !gsap.quickSetter || !gsap.utils) return missing(st, 'GSAP');
       const SplitText = W.SplitText; if (SplitText) gsap.registerPlugin(SplitText);
       st.innerHTML = `<style>.gm{position:absolute;inset:0;background:${C.paper};overflow:hidden;cursor:grab;touch-action:none}
@@ -966,7 +966,7 @@
         S.shown += (S.vel - S.shown) * 0.25;
         hud.innerHTML = `velocity <b>${S.shown.toFixed(1)}x</b> &nbsp; skewX <b>${clampSkew(p.skew, (S.shown - 1) * 2.2).toFixed(1)}&deg;</b> &nbsp; drag to throw`;
       };
-    },
+    }),
   });
 
   EX.add({
@@ -979,7 +979,7 @@
       { key: 'stagger', label: 'Letter stagger', min: 0.01, max: 0.2, step: 0.01, value: 0.06, unit: '', restart: true },
       { key: 'speed', label: 'Speed', min: 0.25, max: 2, step: 0.05, value: 1, unit: '' },
     ],
-    setup(st, L) {
+    setup: EX.lib(['gsap.min.js', 'SplitText.min.js'], (st, L) => {
       const gsap = W.gsap; if (!gsap || !gsap.timeline) return missing(st, 'GSAP');
       const SplitText = W.SplitText; if (SplitText) gsap.registerPlugin(SplitText);
       if (st._tl) { st._tl.kill(); st._tl = null; }
@@ -1048,7 +1048,7 @@
         const tt = Math.min(T, D); tl.time(tt);
         ph.style.left = X(tt); tc.textContent = `master.time(${tt.toFixed(2)}) / ${D.toFixed(1)} s`;
       };
-    },
+    }),
   });
 
   // ---------------------------------------------------------------- shared WebGL helpers for library renderers
@@ -1110,7 +1110,7 @@
       { key: 'hold', label: 'Hold', min: 0.5, max: 4, step: 0.1, value: 2.2, unit: '' },
       { key: 'fly', label: 'Flight time', min: 0.6, max: 3, step: 0.1, value: 1.6, unit: '' },
     ],
-    setup(cv, L) {
+    setup: EX.lib(['pixi.min.js'], (cv, L) => {
       const PIXI = W.PIXI; if (!PIXI || !PIXI.ParticleContainer || !PIXI.Particle) return missing(cv, 'PixiJS');
       if (!EX.G.gl) return missing(cv, 'WebGL2');
       const g = cv.getContext('2d'), n = Math.round((L.p && L.p.count) || 50000), rnd = EX.rng(12);
@@ -1160,7 +1160,7 @@
         g.font = `12px ${MONO}`; g.fillStyle = '#8a8794'; g.fillText(`ParticleContainer, ${n.toLocaleString('en-US')} sprites`, 76, 26);
         g.textAlign = 'right'; g.fillText('move the pointer to push', 622, 346); g.textAlign = 'left';
       };
-    },
+    }),
   });
 
 
@@ -1269,7 +1269,7 @@
       { key: 'day', label: 'Day length', min: 6, max: 60, step: 1, value: 16, unit: '' },
       { key: 'orbit', label: 'Orbit', min: 0, max: 0.5, step: 0.01, value: 0.08 },
     ],
-    setup(cv, L) {
+    setup: EX.lib(['three-demo.js'], (cv, L) => {
       const LT = W.LIBS_THREE, T = LT && LT.THREE; if (!T) return missing(cv, 'Three.js');
       if (!EX.G.gl) return missing(cv, 'WebGL2');
       const S = cv._island || (cv._island = islandScene(T)), g = cv.getContext('2d');
@@ -1295,7 +1295,7 @@
         g.font = `12px ${MONO}`; g.fillStyle = sy > 0 ? C.amber : '#9fb4ff'; g.fillText(sy > 0 ? 'sun' : 'moon', 104, 34);
         g.fillStyle = '#b8b4c8'; g.fillText(`el ${(Math.asin(sy) / RAD).toFixed(0)}°`, 104, 50);
       };
-    },
+    }),
   });
 
   EX.add({
@@ -1310,7 +1310,7 @@
       { key: 'bank', label: 'Bank', min: 0, max: 1.2, step: 0.05, value: 0.5 },
       { key: 'fog', label: 'Fog density', min: 0, max: 0.08, step: 0.002, value: 0.03, dec: 3 },
     ],
-    setup(cv, L) {
+    setup: EX.lib(['three-demo.js'], (cv, L) => {
       const LT = W.LIBS_THREE, T = LT && LT.THREE; if (!T) return missing(cv, 'Three.js');
       if (!EX.G.gl) return missing(cv, 'WebGL2');
       const S = cv._course || (cv._course = gateCourse(T)), g = cv.getContext('2d');
@@ -1340,6 +1340,6 @@
         g.font = `12px ${MONO}`; g.fillStyle = '#b3aed0';
         g.fillText(`curve.getPointAt(${u.toFixed(3)})`, 18, 324); g.fillText(`camera.lookAt(getPointAt(${ua.toFixed(3)}))   roll ${roll.toFixed(2)}`, 18, 344);
       };
-    },
+    }),
   });
 })();

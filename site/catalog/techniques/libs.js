@@ -4,24 +4,16 @@
  */
 
 // Animation library demos for index.html: one card per third-party library.
-// The libraries load from vendor/ as classic scripts. Every demo is driven by the shared
+// Each card loads its libraries from vendor/ on demand with EX.lib (site/catalog/vendor.js). Every demo is driven by the shared
 // frame(t, dt) loop, so library timelines stay paused and are seeked by time.
 (function () {
   const { C, lerp, ease, clamp01 } = EX;
   const MONO = '"Cascadia Mono", Consolas, monospace', DISP = 'Bahnschrift, "Segoe UI", sans-serif';
   const HAND = '"Segoe Print", "Comic Sans MS", "Segoe UI", sans-serif';
-  // Library globals from the vendor/ scripts loaded before this file (undefined if a file failed to load).
+  // Library globals from the vendor/ scripts (undefined if a file failed to load); every card setup calls grab() after EX.lib loaded its files.
   const G = /** @type {any} */ (window);
-  const { LIBS_THREE, PIXI, p5, gsap, SplitText, MorphSVGPlugin, Motion, anime, lottie, d3, Matter, rough } = G;
-  // Tone.js is loaded on the first Play click, so no AudioContext is created before a user gesture.
-  const VENDOR = (document.currentScript && /** @type {HTMLScriptElement} */ (document.currentScript).src || '').replace(/catalog\/libs\.js(\?.*)?$/, '') + 'vendor/';
-  let tonePromise = null;
-  const loadTone = () => tonePromise || (tonePromise = new Promise((res, rej) => {
-    if (G.Tone) return res(G.Tone);
-    const sc = document.createElement('script'); sc.src = VENDOR + 'Tone.js';
-    sc.onload = () => res(G.Tone); sc.onerror = () => { tonePromise = null; rej(new Error('Tone.js did not load from ' + sc.src)); };
-    document.head.appendChild(sc);
-  }));
+  let LIBS_THREE, PIXI, p5, gsap, SplitText, MorphSVGPlugin, Motion, anime, lottie, d3, Matter, rough;
+  const grab = () => ({ LIBS_THREE, PIXI, p5, gsap, SplitText, MorphSVGPlugin, Motion, anime, lottie, d3, Matter, rough } = G);
 
   // Shows a short message in the stage when a library file did not load.
   function missing(stage, name) {
@@ -50,7 +42,7 @@
       { key: 'thick', label: 'Glass thickness', min: 0, max: 3, step: 0.1, value: 1.2 },
       { key: 'env', label: 'Reflections', min: 0, max: 2, step: 0.05, value: 1 },
     ],
-    setup(st, L) { if (!LIBS_THREE) return missing(st, 'Three.js'); return LIBS_THREE.setup(st, L); },
+    setup: EX.lib(['three-demo.js'], (st, L) => { grab(); if (!LIBS_THREE) return missing(st, 'Three.js'); return LIBS_THREE.setup(st, L); }),
   });
 
   // ---------------------------------------------------------------- PixiJS
@@ -207,7 +199,8 @@
       { label: 'Filters on', on: true, fn: L => { L.state.filters = true; } },
       { label: 'Filters off', fn: L => { L.state.filters = false; } },
     ],
-    setup(cv, L) {
+    setup: EX.lib(['pixi.min.js'], (cv, L) => {
+      grab();
       if (!PIXI) return missing(cv, 'PixiJS');
       const st = { filters: keep(L, 'filters', true), food: /** @type {any} */ (null) }; L.state = st;
       let frame = null;
@@ -223,7 +216,7 @@
       cv.onclick = e => { const r = cv.getBoundingClientRect(); st.food = { x: (e.clientX - r.left) * 640 / r.width, y: (e.clientY - r.top) * 360 / r.height, t: L.t }; };
       cv.style.cursor = 'pointer';
       return (t, dt) => { if (frame) frame(t, dt); };
-    },
+    }),
   });
 
   // ---------------------------------------------------------------- p5.js
@@ -243,7 +236,8 @@
       { label: 'Tubes', fn: L => { L.state.mode = 1; } },
       { label: 'Maze', fn: L => { L.state.mode = 2; } },
     ],
-    setup(st, L) {
+    setup: EX.lib(['p5.min.js'], (st, L) => {
+      grab();
       if (!p5) return missing(st, 'p5.js');
       if (st._p5) { try { st._p5.remove(); } catch (e) { /* already gone */ } }
       const S = { mode: keep(L, 'mode', 0) }; L.state = S;
@@ -298,7 +292,7 @@
         }
         if (ready) inst.redraw();
       };
-    },
+    }),
   });
 
   // ---------------------------------------------------------------- GSAP
@@ -312,7 +306,8 @@
       { key: 'scrub', label: 'Scrub lag', min: 0, max: 2, step: 0.1, value: 0.6, unit: ' s' },
       { key: 'stagger', label: 'Letter stagger', min: 0.01, max: 0.12, step: 0.01, value: 0.04, unit: '', restart: true },
     ],
-    setup(st, L) {
+    setup: EX.lib(['gsap.min.js', 'SplitText.min.js', 'MorphSVGPlugin.min.js'], (st, L) => {
+      grab();
       if (!gsap) return missing(st, 'GSAP');
       if (st._tl) { st._tl.kill(); st._tl = null; }
       const plugins = [SplitText, MorphSVGPlugin].filter(Boolean); if (plugins.length) gsap.registerPlugin(...plugins);
@@ -372,7 +367,7 @@
         bar.style.top = (target * (344 - 62)) + 'px';
         hud.innerHTML = `scroll <b>${Math.round(target * 100)}%</b> &nbsp; tl.progress(<b>${shown.toFixed(2)}</b>)`;
       };
-    },
+    }),
   });
 
   // ---------------------------------------------------------------- Motion
@@ -388,7 +383,8 @@
       { key: 'stg', label: 'Stagger', min: 0, max: 0.12, step: 0.005, value: 0.03, dec: 3 },
       { key: 'hold', label: 'Hold time', min: 1.2, max: 4, step: 0.1, value: 2.2 },
     ],
-    setup(st, L) {
+    setup: EX.lib(['motion.js'], (st, L) => {
+      grab();
       if (!Motion || !Motion.animate) return missing(st, 'Motion');
       (st._anims || []).forEach(a => { try { a.stop(); } catch (e) { /* done */ } });
       css(st, `.mo{position:absolute;inset:0;background:#101018}
@@ -439,7 +435,7 @@
         anims.forEach((a, i) => { a.time = Math.max(0, lt - delays[i]); });
         const s2 = k + '|' + d; if (s2 !== sig) { sig = s2; drawGraph(k, d); }
       };
-    },
+    }),
   });
 
   // ---------------------------------------------------------------- anime.js
@@ -459,7 +455,8 @@
       { label: 'Push', fn: L => { L.state.mode = 1; } },
       { label: 'Spin', fn: L => { L.state.mode = 2; } },
     ],
-    setup(st, L) {
+    setup: EX.lib(['anime.umd.min.js'], (st, L) => {
+      grab();
       if (!anime || !anime.createTimeline) return missing(st, 'anime.js');
       if (st._tl) { try { st._tl.pause(); } catch (e) { /* done */ } }
       const S = { mode: keep(L, 'mode', 0), click: /** @type {number|null} */ (null) }; L.state = S;
@@ -507,7 +504,7 @@
         tl.seek(Math.min(lt, tl.duration));
         const rk = clamp01(lt / 700); ring.style.opacity = (1 - rk).toFixed(3); ring.style.transform = `scale(${1 + rk * 3})`;
       };
-    },
+    }),
   });
 
   // ---------------------------------------------------------------- Lottie
@@ -575,7 +572,8 @@
       { key: 'sw', label: 'Stroke width', min: 3, max: 12, step: 1, value: 7, unit: '', restart: true },
       { key: 'swing', label: 'Bell swing', min: 0, max: 40, step: 1, value: 20, unit: '', restart: true },
     ],
-    setup(st, L) {
+    setup: EX.lib(['lottie_svg.min.js'], (st, L) => {
+      grab();
       if (!lottie) return missing(st, 'Lottie');
       if (st._anim) { try { st._anim.destroy(); } catch (e) { /* gone */ } }
       css(st, `.lo{position:absolute;inset:0;background:#101018}
@@ -598,7 +596,7 @@
         bar.style.width = (f / 90 * 100).toFixed(2) + '%';
         code.innerHTML = `anim.goToAndStop(<b>${f.toFixed(1)}</b>, true) &nbsp; frame ${Math.floor(f)} / 90`;
       };
-    },
+    }),
   });
 
   // ---------------------------------------------------------------- D3
@@ -619,7 +617,8 @@
       { label: 'Clusters', fn: L => { L.state.auto = false; L.state.mode = 1; } },
       { label: 'Beeswarm', fn: L => { L.state.auto = false; L.state.mode = 2; } },
     ],
-    setup(st, L) {
+    setup: EX.lib(['d3.min.js'], (st, L) => {
+      grab();
       if (!d3) return missing(st, 'D3');
       const S = { auto: keep(L, 'auto', true), mode: keep(L, 'mode', 0) }; L.state = S;
       const R = EX.rng(21), names = ['design', 'code', 'audio', '3D', 'video'], cols = [C.coral, C.amber, C.cyan, C.violet, C.cream];
@@ -669,7 +668,7 @@
         nodeSel.attr('cx', d => d.x).attr('cy', d => d.y).attr('r', (d, i) => d.r * Math.max(0, ease.back(clamp01((t - i * 0.012) / 0.5))));
         axisG.attr('opacity', ao); labSel.attr('opacity', go);
       };
-    },
+    }),
   });
 
   // ---------------------------------------------------------------- Matter.js
@@ -684,7 +683,8 @@
       { key: 'rate', label: 'Drop rate', min: 4, max: 30, step: 1, value: 14, unit: '' },
       { key: 'bounce', label: 'Bounce', min: 0, max: 0.9, step: 0.05, value: 0.2 },
     ],
-    setup(cv, L) {
+    setup: EX.lib(['matter.min.js'], (cv, L) => {
+      grab();
       if (!Matter) return missing(cv, 'Matter.js');
       const M = Matter, g = cv.getContext('2d');
       const ROWS = 13, SX = 20, SY = 14, TOP = 52, CX = 320, LAST = ROWS - 1, BIN_TOP = TOP + LAST * SY + 12, BOT = 352, BR = 3.1, PR = 3;
@@ -743,7 +743,7 @@
         g.textAlign = 'right'; g.fillText('dashed line =', 616, 300); g.fillText('binomial curve', 616, 316); g.textAlign = 'left';
         if (endT > 4) { g.fillStyle = `rgba(11,11,16,${clamp01(endT - 4)})`; g.fillRect(0, 0, 640, 360); }
       };
-    },
+    }),
   });
 
   // ---------------------------------------------------------------- Rough.js
@@ -765,7 +765,8 @@
       { label: 'Cross-hatch', fn: L => { L.state.style = 2; } },
       { label: 'Dots', fn: L => { L.state.style = 3; } },
     ],
-    setup(cv, L) {
+    setup: EX.lib(['rough.js'], (cv, L) => {
+      grab();
       if (!rough) return missing(cv, 'Rough.js');
       const g = cv.getContext('2d'), rc = rough.canvas(cv), gen = rc.generator;
       const S = { style: keep(L, 'style', -1) }; L.state = S;
@@ -810,7 +811,7 @@
         g.font = `13px ${MONO}`; g.fillStyle = '#8a8070'; g.textAlign = 'right'; g.fillText(`fillStyle: '${style}'   seed: ${seed}`, 620, 346); g.textAlign = 'left';
         const out = clamp01((lt - (CY - 0.6)) / 0.6); if (out > 0) { g.fillStyle = `rgba(239,232,220,${out})`; g.fillRect(0, 0, 640, 360); }
       };
-    },
+    }),
   });
 
   // ---------------------------------------------------------------- Tone.js
@@ -874,7 +875,7 @@
       const S = {
         play: async () => {
           try {
-            await loadTone();
+            await EX.need(['Tone.js']);
             await G.Tone.start();
             if (!toneRig) toneRig = makeToneRig();
             toneRig.pat = pat; const tr = transport();
