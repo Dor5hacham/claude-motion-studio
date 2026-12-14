@@ -11,5 +11,4 @@ interface Window {
   EX: any;
   CLIPS: any[];
   FX_SOURCE: string;
-  MG_titleScene: any;
 }

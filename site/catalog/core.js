@@ -121,7 +121,17 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
   // ---------- cards ----------
   const TAG = { CPU: 'cpu', GPU: 'gpu', WEB: 'web', ENGINE: 'engine' };
   let building = null;
+  const stageListeners = new WeakMap();
+  function trackListeners(el) {
+    if (stageListeners.has(el)) return stageListeners.get(el);
+    const list = [], add = el.addEventListener, remove = el.removeEventListener;
+    el.addEventListener = function (type, fn, opts) { list.push([type, fn, opts]); return add.call(el, type, fn, opts); };
+    el.removeEventListener = function (type, fn, opts) { const i = list.findIndex(x => x[0] === type && x[1] === fn); if (i >= 0) list.splice(i, 1); return remove.call(el, type, fn, opts); };
+    stageListeners.set(el, list); return list;
+  }
   function runSetup(L) {
+    const list = trackListeners(L.el);
+    for (const [type, fn, opts] of list.splice(0)) L.el.removeEventListener(type, fn, opts);
     L.wait = []; building = L;
     try { L.frame = L.d.setup(L.el, L); } catch (err) { console.error(L.d.id, err); }
     building = null; L.still = L.paused;
@@ -237,7 +247,7 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
     const byId = new Map(EX.cards.map(d => [d.id, d]));
     for (const d of EX.cards) { const host = document.getElementById('cat-' + d.cat); if (host) makeShell(d, host, byId); }
     document.querySelectorAll('article.ex').forEach((a, i) => { /** @type {HTMLElement} */ (a).dataset.no = String(i + 1).padStart(3, '0'); });
-    document.querySelectorAll('section.cat').forEach(sec => { const n = sec.querySelectorAll('article.ex').length; const h = sec.querySelector('h2'); if (h && n) { const c = document.createElement('span'); c.className = 'count'; c.textContent = n + (n === 1 ? ' example' : ' examples'); h.appendChild(c); } });
+    document.querySelectorAll('section.cat').forEach(sec => { const n = sec.querySelectorAll('article.ex').length; const h = sec.querySelector('h2'); if (h && n) { const c = document.createElement('span'); c.className = 'count'; c.textContent = n + (n === 1 ? ' card' : ' cards'); h.appendChild(c); } });
   };
   function makeStage(d) {
     let stage;

@@ -46,7 +46,7 @@ const PHONE = { 'fps-demo': [480, 380], 'c-ease': [500, 430], 'ease-race': [480,
 SPLIT.forEach(id => { PHONE[id] = [480, 480]; });
 const LEARN = [...Object.keys(PHONE), 'c-stagger', 'c-squash', 'c-antic', 'fx-stack', 'pg-preview',
   ...['premium', 'energetic', 'playful', 'technical', 'dreamy', 'cinematic'].map(m => 'mood-' + m),
-  'wb-curve-graph', 'wb-curve-preview', 'wb-spring-curve', 'wb-spring-drop', 'wb-stagger-stage', 'wb-path-canvas', 'wb-beat-timeline', 'wb-beat-monitor', 'wb-shutter-view', 'wb-mixer-view',
+  'wb-curve-graph', 'wb-curve-preview', 'wb-spring-curve', 'wb-spring-drop', 'wb-stagger-stage', 'wb-path-canvas', 'wb-beat-timeline', 'wb-beat-monitor', 'wb-shutter-view', 'wb-shutter-disc', 'wb-mixer-view',
   'director-program', 'brandkit-sting', 'brandkit-lower', 'brandkit-wipe', 'brandkit-loop'];
 
 // 1. every script is referenced
