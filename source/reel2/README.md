@@ -1,6 +1,6 @@
 # Reel 2
 
-Source for `media/reel/claude-motion-reel-2.mp4`: a 42.5 s beat-synced showreel of the second set of clips (29 of the 35 new clips in `media/edit/`, `media/engine/` and `media/tools/`). It is 1920x1080, 30 fps, H.264 with an AAC soundtrack, about 19 MB.
+Source for `media/reel/claude-motion-reel-2.mp4`: a 42.5 s beat-synced showreel of the second set of clips (29 of the 35 new clips in `media/edit/`, `media/engine/` and `media/tools/`). It is 1920x1080, 30 fps, H.264 with an AAC soundtrack, about 9 MB. The committed file was re-encoded with [`scripts/encode_media.mjs`](../../scripts/encode_media.mjs) after the build (VMAF 95 or higher against the build's CRF 20 output), so a rebuild gives a larger file.
 
 | File | What it does |
 |---|---|

@@ -1,6 +1,6 @@
 # Unreal Engine project (built through the Unreal MCP)
 
-`media/engine/unreal-niagara.mp4`: about 45,000 GPU particles (two emitters) spiral into a glowing coral core over a glossy black studio floor, while the camera orbits and comes down from a high angle to a grazing view. This clip is 5 s long; the four others described below are 8 s. All are 1280x720 at 30 fps. Built in Unreal Engine 5.8 by talking to the editor's built-in MCP server, rendered with Movie Render Queue.
+`media/engine/unreal-niagara.mp4`: about 45,000 GPU particles (two emitters) spiral into a glowing coral core over a glossy black studio floor, while the camera orbits and comes down from a high angle to a grazing view. This clip is 5 s long; the four others described below are 8 s. All are 1280x720 at 30 fps. The committed clips were re-encoded with [`scripts/encode_media.mjs`](../../scripts/encode_media.mjs) after the render (VMAF 95 or higher against the scripts' output), so a render gives a larger file. Built in Unreal Engine 5.8 by talking to the editor's built-in MCP server, rendered with Movie Render Queue.
 
 | File | What it is |
 |---|---|

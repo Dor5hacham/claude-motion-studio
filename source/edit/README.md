@@ -1,6 +1,6 @@
 # Editing tricks
 
-Scripts that change existing footage with FFmpeg and Python. Each one writes a 1280x720 clip of 6 to 9 s to `media/edit/`. Five of them cut shots from the full-quality reel master; the other twelve read clips that are already in `media/`.
+Scripts that change existing footage with FFmpeg and Python. Each one writes a 1280x720 clip of 6 to 9 s (`boomerang.mp4`: 5.8 s) to `media/edit/`. Five of them cut shots from the full-quality reel master; the other twelve read clips that are already in `media/`.
 
 | Script | Clip | Reads | Trick | How |
 |---|---|---|---|---|
@@ -24,7 +24,7 @@ Scripts that change existing footage with FFmpeg and Python. Each one writes a 1
 
 ## Run them
 
-You need [uv](https://docs.astral.sh/uv/) (it fetches the Python packages) and FFmpeg. The Python scripts draw their labels in Bahnschrift and Consolas, found by [`source/common/fonts.py`](../common/README.md) on Windows, macOS and Linux; without them they use a similar font, and `MOTION_FONT_DIR` sets a folder to search first. `color-grade.sh` gets its two fonts from the same file. Run each command from this folder (`source/edit`) in bash (Git Bash on Windows). A run overwrites the committed clip. The same command is in each file's header.
+You need [uv](https://docs.astral.sh/uv/) (it fetches the Python packages) and FFmpeg. The Python scripts draw their labels in Bahnschrift and Consolas, found by [`source/common/fonts.py`](../common/README.md) on Windows, macOS and Linux; without them they use a similar font, and `MOTION_FONT_DIR` sets a folder to search first. `color-grade.sh` gets its two fonts from the same file. Run each command from this folder (`source/edit`) in bash (Git Bash on Windows). A run overwrites the committed clip. The same command is in each file's header. The committed clips, except `super8.mp4`, were later re-encoded with [`scripts/encode_media.mjs`](../../scripts/encode_media.mjs) at the highest CRF that keeps a VMAF of 95 against these encodes, so a run gives a larger file.
 
 ```
 uv run --with numpy --with pillow speed-ramp.py

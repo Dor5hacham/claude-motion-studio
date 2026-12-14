@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
+# SPDX-License-Identifier: MIT
+
 # color-grade.sh - Color grading before/after with a moving wipe.
 #
 # The Blender wall smash from the master reel (22.3 to 29.3 s: coral, amber and

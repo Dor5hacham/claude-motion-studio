@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
+// Remotion StatReel composition: a kinetic title, three stat cards with charts, an outro, and a progress bar with timecode.
 import React from 'react';
 import {
   AbsoluteFill,

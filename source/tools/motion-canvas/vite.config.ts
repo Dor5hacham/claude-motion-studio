@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
+// Vite config for the Motion Canvas editor, with the FFmpeg exporter plugin.
 import {defineConfig} from 'vite';
 import motionCanvas from '@motion-canvas/vite-plugin';
 import ffmpeg from '@motion-canvas/ffmpeg';

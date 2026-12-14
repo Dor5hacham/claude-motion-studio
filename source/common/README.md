@@ -4,7 +4,7 @@
 
 `cycles_gpu.py` picks the Cycles GPU backend for the Blender scripts that render with Cycles (`liquid.py`, `ocean.py`, `cycles-photoreal.py`): the backend in `CYCLES_DEVICE` if you set it (`HIP`, `OPTIX`, `CUDA`, `METAL`, `ONEAPI` or `CPU`), else the first of HIP, OptiX, CUDA, Metal and oneAPI that has a device. It skips an integrated GPU when a discrete one of the same backend is present.
 
-The scripts in `source/edit`, `source/tools` (Matplotlib, PyVista, Taichi), `source/reel2`, `source/reel3` (and so reel 4) and `source/blender` use it. Each one adds this folder to `sys.path` from its own location (`Path(__file__).resolve().parents[N] / "common"`), so it works from any working directory and inside `blender -b -P`.
+`fonts.py` is used by the scripts in `source/edit` (`color-grade.sh` through `uv run python`), `source/tools` (Matplotlib, PyVista, Taichi), `source/reel2`, `source/reel3` (and so reel 4) and five scripts in `source/blender`. Each script adds this folder to `sys.path` from its own location (for example `Path(__file__).resolve().parents[N] / "common"`), so it works from any working directory and inside `blender -b -P`.
 
 ## Roles
 

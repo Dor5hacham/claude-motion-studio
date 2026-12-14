@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
+// Remotion root: the StatReel composition, 1280x720 at 30 fps, 225 frames.
 import React from 'react';
 import { Composition } from 'remotion';
 import { StatReel } from './StatReel';
