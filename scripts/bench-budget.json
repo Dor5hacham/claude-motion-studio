@@ -1,12 +1,1 @@
-{
- "requests": 270,
- "mbRead": 13,
- "loadMs": 650,
- "scriptMs": 120,
- "mainThreadMs": 850,
- "heapMb": 6.5,
- "domNodes": 28000,
- "idleCpuPct": 3.5,
- "playCpuPct": 14,
- "searchKeyMs": 10
-}
+{"requests":90,"mbRead":8,"loadMs":450,"scriptMs":50,"mainThreadMs":500,"heapMb":5,"domNodes":14000,"idleCpuPct":1,"playCpuPct":9,"searchKeyMs":8}

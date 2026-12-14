@@ -17,7 +17,7 @@ const args = process.argv.slice(2);
 const RUNS = Number(args.find(a => /^\d+$/.test(a)) || 3);
 const OUT = args.includes('--out') ? args[args.indexOf('--out') + 1] : null;
 const BUDGET = args.includes('--budget') ? args[args.indexOf('--budget') + 1] : null;
-const IDLE_MS = 3000, SETTLE_MS = 1500, FRAMES = 120, WORD = 'spring';
+const IDLE_MS = 3000, PLAY_MS = 3000, SETTLE_MS = 1500, FRAMES = 120, WORD = 'spring';
 const URL = pathToFileURL(path.join(ROOT, 'index.html')).href;
 
 const median = a => { const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
@@ -45,8 +45,8 @@ async function run(browser) {
   const idle0 = m.TaskDuration; await page.waitForTimeout(IDLE_MS); m = await metrics(cdp);
   r.idleCpuPct = (m.TaskDuration - idle0) / (IDLE_MS / 1000) * 100;
   await page.evaluate(() => { location.hash = '#play'; }); await page.waitForTimeout(SETTLE_MS);
-  m = await metrics(cdp); const play0 = m.TaskDuration; const ft = await frameTime(page); m = await metrics(cdp);
-  r.playCpuPct = (m.TaskDuration - play0) / (ft * FRAMES / 1000) * 100; r.playFrameMs = ft;
+  m = await metrics(cdp); const play0 = m.TaskDuration; await page.waitForTimeout(PLAY_MS); m = await metrics(cdp);
+  r.playCpuPct = (m.TaskDuration - play0) / (PLAY_MS / 1000) * 100; r.playFrameMs = await frameTime(page);
   r.searchKeyMs = await typeSearch(page);
   await page.close();
   return r;
