@@ -9,3 +9,4 @@
 html:not(.motion-off) .rm-play{display:none}
 html.motion-off{scroll-behavior:auto}
 html.motion-off *:not(article.ex.playing .domstage *),html.motion-off *:not(article.ex.playing .domstage *)::before,html.motion-off *:not(article.ex.playing .domstage *)::after{scroll-behavior:auto!important;animation-duration:.001s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001s!important;transition-delay:0s!important}
+@media (prefers-reduced-motion: reduce){.ld-grid *{animation-duration:4s!important}}
