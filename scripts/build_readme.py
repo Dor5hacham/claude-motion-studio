@@ -37,7 +37,6 @@ SECTIONS = [
     ("reel", "The reel, scene by scene", "Scenes and transitions of the first reel."),
 ]
 
-# Section ids in index.html that differ from the category id.
 PAGE_IDS = {"reel": "reelscenes"}
 
 
