@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-// Motion workbench: easing curve editor that writes CSS, Web Animations API, prompt and After Effects easing values.
+/* Motion workbench: easing curve editor that writes CSS, Web Animations API, prompt and After Effects easing values. */
 whenShown(document.getElementById('wb-curve'), () => {
   const root = /** @type {HTMLElement} */ (document.getElementById('wb-curve')); if (!root) return;
   const PAL = { coral: '#ff5a36', amber: '#ffb020', cyan: '#2bc4e6', violet: '#a993ff', green: '#5fd38d', cream: '#ece7de', dim: '#6d6a76', line: '#2a2a38', bg: '#08080c' };
@@ -137,7 +137,7 @@ whenShown(document.getElementById('wb-curve'), () => {
   function step(now) {
     const dt = Math.min(0.1, Math.max(0, (now - S.last) / 1000)); S.last = now;
     if (S.m0 >= 0) {
-      const k = Math.min(1, (now - S.m0) / 1000 / MORPH), e = 1 - Math.pow(1 - k, 3);
+      const k = guideMotionOff() ? 1 : Math.min(1, (now - S.m0) / 1000 / MORPH), e = 1 - Math.pow(1 - k, 3);
       for (let i = 0; i < 4; i++) S.p[i] = S.from[i] + (S.to[i] - S.from[i]) * e;
       if (k >= 1) S.m0 = -1;
     }
@@ -147,7 +147,7 @@ whenShown(document.getElementById('wb-curve'), () => {
       const s = Math.max(-12, Math.min(12, slopeAt(p, t))); curveV[i] = s; vlo = Math.min(vlo, s); vhi = Math.max(vhi, s);
     }
     const lo = Math.min(0, p[1], p[3]), hi = Math.max(1, p[1], p[3]), pad = (hi - lo) * 0.16;
-    const a = 1 - Math.exp(-dt * 9);
+    const a = guideMotionOff() ? 1 : 1 - Math.exp(-dt * 9);
     S.lo += (lo - pad - S.lo) * a; S.hi += (hi + pad - S.hi) * a;
     S.vlo += (vlo * 1.15 - S.vlo) * a; S.vhi += (vhi * 1.15 - S.vhi) * a;
   }

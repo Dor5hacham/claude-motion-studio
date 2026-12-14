@@ -25,7 +25,7 @@ whenShown(document.getElementById('wb-beat'), () => {
     return '';
   }
   function secText(mb, bpm) { const n = mb * 3, d = 50 * bpm, ex = decimal(n, d, 6); return ex || '~' + (n / d).toFixed(4); }
-  function frameAt(mb, bpm, fps) { const n = mb * 3 * fps, d = 50 * bpm; return { f: Math.floor((2 * n + d) / (2 * d)), whole: n % d === 0, exact: n / d }; }
+  function frameAt(mb, bpm, fps) { const n = mb * 3 * fps, d = 50 * bpm; return { f: Math.floor((2 * n + d) / (2 * d)), whole: n % d === 0 }; }
   function unitOf(snap, n) { return snap === 'half' ? MB / 2 : snap === 'bar' ? n * MB : MB; }
   function barBeat(mb, n) { const bar = n * MB; return `${Math.floor(mb / bar) + 1}:${num((mb % bar) / MB + 1, 3)}`; }
 

@@ -220,7 +220,7 @@ whenShown(document.getElementById('wb-spring'), () => {
     const dt = Math.min(0.1, Math.max(0, t - vw.last)); vw.last = t;
     if (st.drag) return;
     const tt = Math.max(0.2, R.T * 1.08), lo = Math.min(0, R.an.lo) - 0.12, hi = Math.max(1, R.an.hi) + 0.16;
-    const a = vw.init ? 1 - Math.exp(-dt * 8) : 1; vw.init = true;
+    const a = vw.init && !guideMotionOff() ? 1 - Math.exp(-dt * 8) : 1; vw.init = true;
     vw.t += (tt - vw.t) * a; vw.lo += (lo - vw.lo) * a; vw.hi += (hi - vw.hi) * a;
   }
 

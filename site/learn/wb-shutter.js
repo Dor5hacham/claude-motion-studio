@@ -118,7 +118,7 @@ whenShown(document.getElementById('wb-shutter'), () => {
   const root = document.getElementById('wb-shutter');
   if (!root) return;
 
-  const COL = { bg: '#09090e', ink: '#ece7de', dim: '#8d8894', faint: '#2a2a38', coral: '#ff5a36', amber: '#ffb020', cyan: '#2bc4e6', violet: '#7a5cff', green: '#5fd38d' };
+  const COL = { bg: '#09090e', ink: '#ece7de', dim: '#8d8894', faint: '#2a2a38', coral: '#ff5a36', amber: '#ffb020', cyan: '#2bc4e6', green: '#5fd38d' };
   const DISPLAY = 'Bahnschrift, "Segoe UI", sans-serif', MONO = '"Cascadia Mono", Consolas, monospace', UI = '"Segoe UI", system-ui, sans-serif';
   const LAYOUT = {
     wide: { W: 1000, H: 520, fs: 13, pane: [22, 64, 640, 300], time: [686, 64, 292, 128], alias: [686, 212, 292, 152], strip: [22, 398, 956], cols: 6 },
@@ -256,7 +256,7 @@ whenShown(document.getElementById('wb-shutter'), () => {
     V.clock += dt * (st.slow ? SLOW : 1);
     const f = Math.floor(V.clock * st.fps + EPS);
     if (f !== V.f || V.dirty) { capture(f, frameCv); V.f = f; V.dirty = false; }
-    if (V.strip < STRIP) { capture(V.strip, stripCv[V.strip]); V.strip++; }
+    for (let i = 0, k = guideMotionOff() ? STRIP : 1; i < k && V.strip < STRIP; i++) { capture(V.strip, stripCv[V.strip]); V.strip++; }
   }
 
   function chip(g, x, y, text, color, fs, right) {
