@@ -3,12 +3,12 @@
  * SPDX-License-Identifier: MIT
  */
 
-// Makes the images the README and CATALOG.md use, all into readme/assets/, and copies the page's highlight previews into media/highlights/:
-//  - cards/<card id>.gif: one GIF for every catalog card
+// Makes the images the README and CATALOG.md use, all into readme/assets/, and the page's highlight videos and posters into media/highlights/:
+//  - cards/<card id>.webp: one animated WebP for every catalog card
 //      Playground toys come from the frame-exact captures of source/reel3 (with the scripted cursor),
 //      rendered clips are cut with FFmpeg, and the other live demos are recorded from index.html
-//      on a virtual clock, so every GIF frame is exactly 0.1 s of the animation
-//  - learn-*.gif: the learning demos, and hero-reel*.gif: short loops of the reels
+//      on a virtual clock, so every frame is exactly 0.1 s of the animation
+//  - learn-*.webp: the learning demos, and hero-reel*.webp: short loops of the reels
 //  - one poster per catalog section: a labeled grid of every card
 //  - page shots of the Playground section as a visitor sees it, on a desktop and on a phone
 // Usage: node scripts/make_readme_media.mjs [--only name1,name2] [--jobs 8]   (needs ffmpeg on PATH)
@@ -38,12 +38,24 @@ const LIVE_ONLY = process.argv.includes('--live');
 const want = name => !ONLY || ONLY.includes(name);
 const JOBS = +(arg('jobs') || 8);
 const FFJOBS = Math.min(16, os.cpus().length);
-const gifVf = (width, colors) => `scale=${width}:-2:flags=lanczos,hqdn3d=3:3:6:6,split[a][b];[a]palettegen=max_colors=${colors}:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle`;
-const GIF_VF = gifVf(360, 64);
-const LEARN_VF = gifVf(400, 96);
-const HERO_VF = gifVf(560, 128);
+const webpVf = width => `scale=${width}:-2:flags=lanczos,hqdn3d=3:3:6:6`;
+const CARD_VF = webpVf(360);
+const LEARN_VF = webpVf(400);
+const HERO_VF = webpVf(560);
+const WEBP = ['-c:v', 'libwebp_anim', '-lossless', '0', '-q:v', '75', '-compression_level', '6', '-loop', '0'];
+const H264 = ['-an', '-c:v', 'libx264', '-preset', 'veryslow', '-tune', 'animation', '-crf', '20', '-profile:v', 'high', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart'];
+const TO_BT709 = 'scale=out_color_matrix=bt709:out_range=tv:flags=bicubic+accurate_rnd+full_chroma_int,format=yuv420p';
+const POSTER = ['-frames:v', '1', '-c:v', 'libwebp', '-quality', '80', '-compression_level', '6'];
+const HIGHLIGHTS = path.join(ROOT, 'media', 'highlights');
+const HIGHLIGHT_IDS = new Set([...fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAll(/src="media\/highlights\/([\w-]+)\.mp4"/g)].map(m => m[1]));
+async function preview(name, input, vf, out) {
+  await ff(...input, '-vf', vf, ...WEBP, out);
+  if (!HIGHLIGHT_IDS.has(name)) return;
+  await ff(...input, '-vf', `${vf},${TO_BT709}`, ...H264, path.join(HIGHLIGHTS, name + '.mp4'));
+  await ff(...input, '-vf', vf, ...POSTER, path.join(HIGHLIGHTS, name + '.webp'));
+}
 
-// Learning demos: canvas id -> gif name.
+// Learning demos: canvas id -> output name.
 const LEARN = [
   ['ease-race', 'learn-easing-race'], ['cmp-follow', 'learn-follow-through'], ['cmp-secondary', 'learn-secondary-motion'], ['cmp-arcs', 'learn-arcs'],
   ['cam-rig', 'learn-camera-orbit'], ['tr-player', 'learn-transition-iris'], ['pg-preview', 'learn-your-words'], ['mood-energetic', 'learn-mood-energetic'], ['logo-live', 'learn-logo-reveal'],
@@ -110,15 +122,15 @@ const first = await launch();
 const probe = await openIndex(first);
 const cards = await probe.evaluate(() => EX.cards.filter(c => document.getElementById('cat-' + c.cat)).map(c => ({ id: c.id, cat: c.cat, title: c.title, video: c.kind === 'video', src: c.src || null })));
 await first.close();
-const gifOf = c => path.join(CARDS, c.id + '.gif');
+const webpOf = c => path.join(CARDS, c.id + '.webp');
 
 // ---------- rendered clips ----------
 await pool(cards.filter(c => c.video && !LIVE_ONLY && want(c.id)), FFJOBS, async c => {
   const src = path.join(ROOT, c.src);
   const d = parseFloat((await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', src])).stdout);
-  await ff('-ss', String(Math.max(0, Math.min(d * 0.3, d - 3.5))), '-t', '3.5', '-i', src, '-vf', 'fps=10,' + GIF_VF, gifOf(c));
+  await preview(c.id, ['-ss', String(Math.max(0, Math.min(d * 0.3, d - 3.5))), '-t', '3.5', '-i', src], 'fps=10,' + CARD_VF, webpOf(c));
 });
-console.log('clip gifs done');
+console.log('clip previews done');
 
 // ---------- Playground toys ----------
 const toys = cards.filter(c => c.cat === 'play' && !LIVE_ONLY && want(c.id));
@@ -129,15 +141,15 @@ if (toys.length) {
   const gestures = loadGestures();
   await pool(toys, FFJOBS, async c => {
     const start = Math.max(0, Math.min(2.5, (gestures[c.id]?.peak ?? 2) - 0.5));
-    await ff('-ss', String(start), '-t', '3.5', '-i', path.join(TOYS, 'sd', c.id + '.mp4'), '-vf', 'fps=10,' + GIF_VF, gifOf(c));
+    await preview(c.id, ['-ss', String(start), '-t', '3.5', '-i', path.join(TOYS, 'sd', c.id + '.mp4')], 'fps=10,' + CARD_VF, webpOf(c));
   });
-  console.log('toy gifs done', toys.length);
+  console.log('toy previews done', toys.length);
 }
 
 // ---------- live demos and learning demos, recorded from the page ----------
 const live = [
-  ...LEARN.filter(([, n]) => want(n)).map(([id, name]) => ({ el: id, name, out: path.join(OUT, name + '.gif'), card: false })),
-  ...cards.filter(c => !c.video && c.cat !== 'play' && want(c.id)).map(c => ({ el: 'ex-' + c.id, name: c.id, out: gifOf(c), card: true })),
+  ...LEARN.filter(([, n]) => want(n)).map(([id, name]) => ({ el: id, name, out: path.join(OUT, name + '.webp'), card: false })),
+  ...cards.filter(c => !c.video && c.cat !== 'play' && want(c.id)).map(c => ({ el: 'ex-' + c.id, name: c.id, out: webpOf(c), card: true })),
 ];
 const still = [];
 async function record(page, item) {
@@ -172,7 +184,7 @@ async function record(page, item) {
   };
   // A demo that stands still on its own (a button, a card) is recorded again while its buttons or the mouse play with it.
   if (await shoot(false) < 4 && await shoot(true) < 4) still.push(item.name);
-  await ff('-framerate', '10', '-i', path.join(dir, 'f_%03d.png'), '-vf', item.card ? GIF_VF : LEARN_VF, item.out);
+  await preview(item.card ? item.name : '', ['-framerate', '10', '-i', path.join(dir, 'f_%03d.png')], item.card ? CARD_VF : LEARN_VF, item.out);
   fs.rmSync(dir, { recursive: true, force: true });
 }
 if (live.length) {
@@ -189,7 +201,7 @@ if (live.length) {
     }
     await browser.close();
   }));
-  console.log('live gifs done', live.length, still.length ? 'still: ' + still.join(',') : '');
+  console.log('live previews done', live.length, still.length ? 'still: ' + still.join(',') : '');
 }
 
 // ---------- page shots: the Playground section as a visitor sees it ----------
@@ -211,38 +223,58 @@ if (SHOTS.length) {
   }
 }
 
-// ---------- posters: one labeled grid per catalog section, cut from the card GIFs ----------
+// ---------- posters: one labeled grid per catalog section, cut from the card previews ----------
+async function webpFrame(page, file, ms, out) {
+  const url = await page.evaluate(async ([data, ms]) => {
+    const dec = new ImageDecoder({ data: Uint8Array.from(atob(data), ch => ch.charCodeAt(0)), type: 'image/webp' });
+    await dec.tracks.ready;
+    const count = dec.tracks.selectedTrack.frameCount;
+    let image = null;
+    for (let k = 0; k < count; k++) {
+      if (image) image.close();
+      ({ image } = await dec.decode({ frameIndex: k }));
+      if (image.timestamp + (image.duration || 0) > ms * 1000) break;
+    }
+    const cv = new OffscreenCanvas(image.displayWidth, image.displayHeight);
+    cv.getContext('2d').drawImage(image, 0, 0); image.close(); dec.close();
+    const blob = await cv.convertToBlob({ type: 'image/png' });
+    return new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(blob); });
+  }, [fs.readFileSync(file).toString('base64'), ms]);
+  fs.writeFileSync(out, Buffer.from(url.slice(url.indexOf(',') + 1), 'base64'));
+}
 const POSTERS = [...new Set(cards.map(c => c.cat))].filter(c => want('poster-' + c));
 const FONT = POSTERS.length ? drawtextFont('sans') : '';
+const decoder = POSTERS.length ? await launch() : null;
+const framePage = decoder ? await decoder.newPage() : null;
+if (framePage) await framePage.goto(pathToFileURL(TMP).href);
 for (const cat of POSTERS) {
-  const list = cards.filter(c => c.cat === cat && fs.existsSync(gifOf(c)));
+  const list = cards.filter(c => c.cat === cat && fs.existsSync(webpOf(c)));
   const dir = path.join(TMP, 'poster-' + cat); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir);
   const cols = list.length > 100 ? 8 : 4;
   await pool(list.map((c, i) => [c, i]), FFJOBS, async ([c, i]) => {
     const title = c.title.replace(/'/g, '').replace(/:/g, ' -').replace(/%/g, ' percent');
-    await ff('-i', gifOf(c), '-vf', `select='eq(n,18)',scale=400:225,drawbox=y=ih-30:w=iw:h=30:color=black@0.65:t=fill,drawtext=text='${title}':fontcolor=white:fontsize=17:x=10:y=h-23:${FONT}`, '-frames:v', '1', path.join(dir, `t_${String(i).padStart(4, '0')}.png`));
+    const frame = path.join(dir, `f_${String(i).padStart(4, '0')}.png`);
+    await webpFrame(framePage, webpOf(c), 1800, frame);
+    await ff('-i', frame, '-vf', `scale=400:225,drawbox=y=ih-30:w=iw:h=30:color=black@0.65:t=fill,drawtext=text='${title}':fontcolor=white:fontsize=17:x=10:y=h-23:${FONT}`, '-frames:v', '1', path.join(dir, `t_${String(i).padStart(4, '0')}.png`));
   });
   const rows = Math.ceil(list.length / cols);
   await ff('-framerate', '1', '-i', path.join(dir, 't_%04d.png'), '-vf', `tile=${cols}x${rows}:color=black`, '-frames:v', '1', '-q:v', '4', path.join(OUT, `poster-${cat}.jpg`));
   console.log('poster', cat, list.length, 'cards');
 }
+if (decoder) await decoder.close();
 
-// ---------- hero GIFs: short parts of each reel joined into one loop. Each part is [start, length] in seconds. ----------
-async function heroGif(file, parts, name) {
+// ---------- hero loops: short parts of each reel joined into one loop. Each part is [start, length] in seconds. ----------
+async function heroLoop(file, parts, name) {
   const src = path.join(ROOT, 'media', 'reel', file);
   if (!fs.existsSync(src) || !want(name)) return;
   const files = [];
   for (const [i, [s, len]] of parts.entries()) { const f = path.join(TMP, `${name}${i}.mp4`); await ff('-ss', String(s), '-t', String(len), '-i', src, '-an', '-vf', 'fps=10,scale=560:-2', f); files.push(f); }
   fs.writeFileSync(path.join(TMP, name + '.txt'), files.map(p => `file '${p.replace(/\\/g, '/')}'`).join('\n'));
-  await ff('-f', 'concat', '-safe', '0', '-i', path.join(TMP, name + '.txt'), '-vf', HERO_VF, path.join(OUT, name + '.gif'));
-  console.log('gif', name);
+  await ff('-f', 'concat', '-safe', '0', '-i', path.join(TMP, name + '.txt'), '-vf', HERO_VF, ...WEBP, path.join(OUT, name + '.webp'));
+  console.log('hero', name);
 }
-await heroGif('claude-motion-reel.mp4', [8, 16, 24.5, 33, 41, 48.5].map(s => [s, 1.4]), 'hero-reel');
-await heroGif('claude-motion-reel-2.mp4', [[5.4, 1.2], [9.4, 1.2], [13.4, 1.2], [15.4, 1.2], [19, 2], [23, 2], [29.4, 1.2], [31.4, 1.2], [35.6, 1.4]], 'hero-reel-2');
-await heroGif('claude-motion-reel-3.mp4', [[1.8, 1.4], [4.2, 1.2], [10.2, 1.2], [20.2, 1.6], [30.3, 1.2], [38.4, 1.2], [54.4, 1.2], [60.4, 1.2], [82, 2]], 'hero-reel-3');
-const HIGHLIGHTS = path.join(ROOT, 'media', 'highlights');
-for (const m of fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAll(/src="media\/highlights\/([\w-]+)\.gif"/g)) {
-  if (fs.existsSync(path.join(CARDS, m[1] + '.gif'))) fs.copyFileSync(path.join(CARDS, m[1] + '.gif'), path.join(HIGHLIGHTS, m[1] + '.gif'));
-}
+await heroLoop('claude-motion-reel.mp4', [8, 16, 24.5, 33, 41, 48.5].map(s => [s, 1.4]), 'hero-reel');
+await heroLoop('claude-motion-reel-2.mp4', [[5.4, 1.2], [9.4, 1.2], [13.4, 1.2], [15.4, 1.2], [19, 2], [23, 2], [29.4, 1.2], [31.4, 1.2], [35.6, 1.4]], 'hero-reel-2');
+await heroLoop('claude-motion-reel-3.mp4', [[1.8, 1.4], [4.2, 1.2], [10.2, 1.2], [20.2, 1.6], [30.3, 1.2], [38.4, 1.2], [54.4, 1.2], [60.4, 1.2], [82, 2]], 'hero-reel-3');
 fs.rmSync(TMP, { recursive: true, force: true });
 console.log('done', cards.length, 'cards');
