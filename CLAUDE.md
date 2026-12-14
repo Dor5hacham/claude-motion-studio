@@ -8,7 +8,7 @@ A motion-design showcase and tutorial: a code-made reel, one offline page (`inde
 - `media/`: clips (`clips/`, `engine/`, `tools/`, `edit/`), the page's highlight previews (`highlights/`), the four reels (`reel/`; the masters in `reel/master/` are git-ignored and published as release assets).
 - `readme/`: everything only `README.md` needs, apart from the page's files: art, animated WebP previews and posters (`assets/`), the catalog pages, and the tutorial and cheat sheet sources. `index.html` loads nothing from it.
 - `source/`: how every clip was made (`reel/`, `reel2/`, `reel3/`, `reel4/`, `blender/`, `unreal/`, `tools/`, `edit/`, `scratch/`, `libs/`, `styles/` with the art style research and rules, and `common/` with the shared font finder and Cycles GPU picker). Each folder has a README.
-- `scripts/`: catalog build, site check, README generation, and `chrome.mjs`, which every script uses to start Chrome with a seeded temporary profile.
+- `scripts/`: catalog build, site check, storage budgets (`check_sizes.mjs`), the page benchmark with its budgets (`bench.mjs`, `bench-budget.json`), the VMAF-checked video encoder (`encode_media.mjs`), README generation, and `chrome.mjs`, which every script uses to start Chrome with a seeded temporary profile.
 - `LICENSE`, `THIRD_PARTY_NOTICES.md`: the MIT license, and the licenses of the bundled third-party files.
 
 ## Rules

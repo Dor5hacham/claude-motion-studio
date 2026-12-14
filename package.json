@@ -10,6 +10,7 @@
     "check:fast": "node scripts/check_all.mjs --fast",
     "check:site": "node scripts/check_site.mjs",
     "check:quick": "node scripts/check_all.mjs --quick",
+    "bench": "node scripts/bench.mjs 5 --budget scripts/bench-budget.json",
     "readme": "node scripts/export_catalog.mjs && node scripts/make_readme_media.mjs && node scripts/make_readme_art.mjs && python scripts/build_readme.py"
   }
 }
