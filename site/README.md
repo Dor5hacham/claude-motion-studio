@@ -112,6 +112,13 @@ Captions under split demos say WITHOUT and WITH, not left and right, because the
 
 ## Check before committing
 
+Performance and storage have budgets, so a change that makes the page slower or the repository bigger fails:
+
+- `node scripts/check_sizes.mjs` (a step of `npm run check` and `check:fast`) fails when `readme/assets/`, `media/`, `media/highlights/` or `site/` grows past its budget, when one file is too large, or when a GIF comes back where WebP or video is used.
+- `npm run bench` opens the page in Chrome five times and measures its real workloads: opening (requests, MB read, load time, script and main-thread time, JS heap, DOM nodes), idle CPU, CPU while the Playground runs, and the time of one search keystroke. It fails when a median is over `scripts/bench-budget.json`. Run it on a quiet machine; other programs change the numbers.
+- New videos: `node scripts/encode_media.mjs --write <file.mp4>` finds the smallest H.264 encoding whose VMAF against the file stays at 95 or higher (5th percentile 90 or higher) and replaces the file only when it is at least 20% smaller.
+
+
 Run all checks with one command from the repository root (Node 22 or later, Python 3, [uv](https://docs.astral.sh/uv/) and Chrome on PATH):
 
 ```
