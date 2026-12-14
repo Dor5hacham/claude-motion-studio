@@ -234,7 +234,7 @@
     use: 'engraving and print-style art, logo builds from particles, data-art portraits, generative posters',
     params: [{ key: 'dots', label: 'Dots', min: 800, max: 5000, step: 100, value: 2200, restart: true }, { key: 'relax', label: 'Step toward centroid', min: 0.1, max: 1.9, step: 0.05, value: 1 }],
     prompt: 'Weighted Voronoi stippling with d3-delaunay, a 14 s loop on near-black: {dots} dots are rejection-sampled from a ringed planet drawn in an offscreen canvas and fly in from random noise, then Lloyd relaxation (each step moves {relax} of the way to the brightness-weighted centroid of the Voronoi cell, 40 steps per second, faint Voronoi web visible) turns the clumpy scatter into an even stipple. After 7 s the target becomes a big Georgia italic ampersand: dots are paired by Hilbert-curve order and fly there with a staggered ease-in-out, then relax again. Dot size and color follow brightness from violet to coral to cream, a small target thumbnail and a mono HUD with the phase and iteration count.',
-    setup(cv, L) {
+    setup: EX.lib(['d3.min.js'], (cv, L) => {
       const g = cv.getContext('2d'); const d3 = /** @type {any} */ (window).d3;
       if (!d3 || !d3.Delaunay) { g.fillStyle = C.bg; g.fillRect(0, 0, W, H); g.fillStyle = C.cream; g.font = '14px Segoe UI'; g.fillText('D3 did not load.', 24, 40); return () => {}; }
       const DW = 256, DH = 144, SX = W / DW, SY = H / DH, N = L.p.dots, HALF = 7, FLY = 1.5, STAG = 0.7;
@@ -301,7 +301,7 @@
         if (flying) hud(g, 'SAMPLE AND FLY', `${N} dots, paired in Hilbert order`, 1);
         else hud(g, 'WEIGHTED LLOYD RELAXATION', `iteration ${iter}${ph >= 5.2 ? '   settled' : ''}`, 1);
       };
-    },
+    }),
   });
 
   EX.add({
@@ -695,7 +695,7 @@
     use: 'computational geometry explainers, "order emerges" reveals, generative cell patterns',
     params: [{ key: 'sites', label: 'Sites', min: 6, max: 80, step: 1, value: 26, restart: true }],
     prompt: "Visualize Fortune's sweep-line Voronoi algorithm, a 10 s loop on near-black: {sites} evenly spread sites, a glowing coral sweep line moves down at constant speed, each site above it shows its faint parabola, the lower envelope is a bright cream beach line, and the finished Voronoi cells (deep coral, amber, cyan and violet tones with cream edges) are revealed only above the beach line. Sites light up with a ring when the line passes them; a circle flashes at each circle event where a Voronoi vertex is fixed. Hold the full diagram, fade, new sites.",
-    setup(cv, L) {
+    setup: EX.lib(['d3.min.js'], (cv, L) => {
       const g = cv.getContext('2d'); const d3 = /** @type {any} */ (window).d3;
       if (!d3 || !d3.Delaunay) { g.fillStyle = C.bg; g.fillRect(0, 0, W, H); g.fillStyle = C.cream; g.font = '14px Segoe UI'; g.fillText('D3 did not load.', 24, 40); return () => {}; }
       const N = L.p.sites, T = 10, Y0 = -10, Y1 = H + 320, SWEEP = 7.4, XS = 161;
@@ -736,7 +736,7 @@
         hud(g, done ? 'VORONOI DIAGRAM' : "FORTUNE'S SWEEP", done ? `${N} cells` : `sweep y ${Math.round(ly)}`, 1);
         const fo = ease.inOut(seg(lt, T - 0.6, T)) + (1 - seg(lt, 0, 0.3)); if (fo > 0) { g.fillStyle = `rgba(11,11,16,${Math.min(1, fo)})`; g.fillRect(0, 0, W, H); }
       };
-    },
+    }),
   });
 
   EX.add({
@@ -1037,7 +1037,7 @@
     use: 'network and connection stories, clustering explainers, star-map and constellation visuals',
     params: [{ key: 'stars', label: 'Stars', min: 30, max: 400, step: 10, value: 170, restart: true }, { key: 'cut', label: 'Clusters after the cut', min: 2, max: 9, step: 1, value: 5, restart: true }],
     prompt: "Kruskal's minimum spanning tree as a night-sky constellation, a 14 s loop: {stars} twinkling stars in five loose groups, candidate links from a Delaunay triangulation checked from shortest to longest at a rate that doubles every second; kept links glow in their group's color and the smaller group's stars blend to the larger group's color, links that would close a loop flash red and vanish. When the tree is complete, the longest links snap one by one with a white spark until {cut} clusters remain, each recolored. Mono HUD with links kept, links skipped and total length.",
-    setup(cv, L) {
+    setup: EX.lib(['d3.min.js'], (cv, L) => {
       const g = cv.getContext('2d'); const d3 = /** @type {any} */ (window).d3;
       if (!d3 || !d3.Delaunay) { g.fillStyle = C.bg; g.fillRect(0, 0, W, H); g.fillStyle = C.cream; g.font = '14px Segoe UI'; g.fillText('D3 did not load.', 24, 40); return () => {}; }
       const N = L.p.stars, KC = L.p.cut, T = 14, PALK = [C.coral, C.amber, C.cyan, C.violet, C.green, '#ff8ad8', '#4c6fff', C.cream, '#c6f36b'].map(hexRGB);
@@ -1096,7 +1096,7 @@
         hud(g, cutting ? 'CUT THE LONGEST LINKS' : 'KRUSKAL', cutting ? `${KC} clusters` : `kept ${kept.length} / ${N - 1}   skipped ${shown - kept.length}   length ${Math.round(total)}`, 1);
         const fo = Math.max(ease.inOut(seg(lt, T - 0.6, T)), 1 - seg(lt, 0, 0.25)); if (fo > 0) { g.fillStyle = `rgba(7,7,13,${fo})`; g.fillRect(0, 0, W, H); }
       };
-    },
+    }),
   });
 
 
