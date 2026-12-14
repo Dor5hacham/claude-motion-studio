@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-// Shared helpers and the vocabulary demos for the Motion Studio page:
+// Shared helpers and the vocabulary demos for the Learn sections:
 // easing playground, stagger, squash and stretch, anticipation, prompt builder, copy buttons.
 // addLoop(el, fn) runs fn(t) every frame only while el is on screen and returns the loop L.
 // redraw(L) runs fn again at the last t while el is on screen, for example after a resize cleared the canvas.
@@ -43,7 +43,7 @@ function guidePlayButton(L) {
 }
 function guideFrame(now) {
   const off = guideMotionOff();
-  if (off !== guideHeld) { guideHeld = off; for (const L of loops) { L.play = false; L.t0 = now - L.t * 1000; guideShowPlay(L); } }
+  if (off !== guideHeld) { guideHeld = off; for (const L of loops) { L.play = false; L.still = off; L.t0 = now - L.t * 1000; guideShowPlay(L); } }
   let busy = false;
   for (const L of loops) {
     if (!L.vis) continue;
