@@ -46,14 +46,16 @@ const LEARN = [...Object.keys(PHONE), 'c-stagger', 'c-squash', 'c-antic', 'fx-st
 
 // 1. every script is referenced
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+// Card files load on demand from the list in site/catalog/cards-index.js (scripts/build_cards_index.mjs).
+const cardFiles = JSON.parse(fs.readFileSync(path.join(ROOT, 'site/catalog/cards-index.js'), 'utf8').match(/EX\.index\((\[[^\]]*\])/)[1]).map(f => 'site/catalog/' + f);
 for (const dir of ['site/catalog', 'site/catalog/techniques', 'site/catalog/play', 'site/catalog/combo', 'site/catalog/styles', 'site/learn']) {
   if (!fs.existsSync(path.join(ROOT, dir))) continue;
   for (const f of fs.readdirSync(path.join(ROOT, dir)).filter(f => f.endsWith('.js'))) {
-    if (!html.includes(`${dir}/${f}`)) problems.push(`script not loaded by index.html: ${dir}/${f}`);
+    if (!html.includes(`${dir}/${f}`) && !cardFiles.includes(`${dir}/${f}`)) problems.push(`script not loaded by index.html or site/catalog/cards-index.js: ${dir}/${f}`);
   }
 }
-// vendor scripts: loaded by the page, or loaded on demand by name with EX.lib([...]) or EX.need([...]) (site/catalog/vendor.js) in a page script
-const pageSrc = [...html.matchAll(/src="(site\/[^"]+\.js)"/g)].filter(m => fs.existsSync(path.join(ROOT, m[1]))).map(m => fs.readFileSync(path.join(ROOT, m[1]), 'utf8')).join('\n');
+// vendor scripts: loaded by the page, or loaded on demand by name with EX.lib([...]) or EX.need([...]) (site/catalog/vendor.js) in a page script or card file
+const pageSrc = [...[...html.matchAll(/src="(site\/[^"]+\.js)"/g)].map(m => m[1]), ...cardFiles].filter(f => fs.existsSync(path.join(ROOT, f))).map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
 const onDemand = new Set([...pageSrc.matchAll(/EX\.(?:lib|need)\(\[([^\]]*)\]/g)].flatMap(m => [...m[1].matchAll(/'([^']+)'/g)].map(q => q[1])));
 for (const f of fs.readdirSync(path.join(ROOT, 'site/vendor')).filter(f => f.endsWith('.js'))) {
   if (!html.includes(`site/vendor/${f}`) && !onDemand.has(f)) problems.push(`vendor script never used: site/vendor/${f}`);

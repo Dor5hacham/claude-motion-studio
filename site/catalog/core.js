@@ -155,7 +155,53 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
     catch (err) { console.error(L.d.id, err); L.frame = null; }
   }
 
-  EX.add = function (d) { EX.cards.push(d); };
+  const CARD_BASE = new URL('./', /** @type {HTMLScriptElement} */ (document.currentScript).src).href;
+  const fileOf = new Map(), fileLoads = Object.create(null), waiting = new Map();
+  function loadCardFile(file) {
+    if (!fileLoads[file]) fileLoads[file] = new Promise(res => {
+      const sc = document.createElement('script'); sc.src = CARD_BASE + file; sc.async = false;
+      sc.onload = () => res(true);
+      sc.onerror = () => { delete fileLoads[file]; console.error('card file did not load: ' + sc.src); res(false); };
+      document.head.appendChild(sc);
+    });
+    return fileLoads[file];
+  }
+  EX.cardCode = function (d) { const f = d && fileOf.get(d); return f ? loadCardFile(f) : Promise.resolve(true); };
+  function runLoaded(d, stub, stage, L, viaLoop) {
+    if (d.setup === stub) { console.error(d.id + ': its card file did not define it'); return; }
+    if (viaLoop) { L.wait = []; building = L; }
+    try { L.frame = d.setup(stage, L); } catch (err) { L.frame = null; console.error(d.id, err); }
+    if (viaLoop) building = null;
+    if (!L.card && stage.getContext && !stage.getContext('2d')) L.frame = null;
+    L.t = 0; L.still = L.paused;
+  }
+  function deferSetup(d) {
+    const stub = function (stage, L) {
+      const tok = L.codeTok = {}, viaLoop = building === L;
+      EX.cardCode(d).then(ok => { if (ok && L.codeTok === tok) runLoaded(d, stub, stage, L, viaLoop); });
+      return () => {};
+    };
+    return stub;
+  }
+  function deferControl(d, c) {
+    const stub = L => EX.cardCode(d).then(ok => { if (ok && c.fn !== stub) c.fn(L); });
+    return stub;
+  }
+  EX.index = function (files, rows) {
+    if (!Array.isArray(files) || !Array.isArray(rows)) throw new TypeError('EX.index: needs a file array and a row array');
+    for (const [fi, d, needsGL] of rows) {
+      if (needsGL && !gl) continue;
+      d.setup = deferSetup(d); (d.controls || []).forEach(c => { c.fn = deferControl(d, c); });
+      fileOf.set(d, files[fi]); waiting.set(d.id, d); EX.cards.push(d);
+    }
+    if (!realClock) files.forEach(loadCardFile);
+  };
+  EX.add = function (d) {
+    const s = waiting.get(d.id);
+    if (!s) { EX.cards.push(d); return; }
+    waiting.delete(d.id); s.setup = d.setup;
+    (s.controls || []).forEach((c, i) => { c.fn = d.controls[i].fn; });
+  };
   // Adds tweak sliders (and optionally a templated prompt) to a card registered elsewhere.
   EX.tweak = function (id, params, prompt) { const d = EX.cards.find(c => c.id === id); if (!d) { console.warn('EX.tweak: no card', id); return; } d.params = params; if (prompt) d.prompt = prompt; };
   // Fills {key} placeholders in a prompt with the current tweak values.
@@ -245,7 +291,7 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
     if (!card) return null;
     const had = built.get(card); if (had) return had;
     const d = shells.get(card); if (!d) return null;
-    shells.delete(card); near.unobserve(card);
+    shells.delete(card); near.unobserve(card); if (waiting.has(d.id)) EX.cardCode(d);
     const stage = makeStage(d), sw = card.querySelector('.stagewrap');
     const L = { el: stage, card, pauseB: null, vis: false, t: 0, started: false, d, frame: null, speed: 1, paused: EX.reducedMotion, held: EX.reducedMotion, still: false, acc: 0, p: {}, wait: [] };
     (d.params || []).forEach(q => { L.p[q.key] = q.value; });

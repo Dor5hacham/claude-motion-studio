@@ -35,6 +35,8 @@ function steps(py) {
   const all = [
     ['catalog', () => run(py, ['scripts/build_catalog.py'])],
     ['catalog is current', () => run('git', ['diff', '--exit-code', '--', 'site/catalog/clips.js'])],
+    ['card index', () => run('node', ['scripts/build_cards_index.mjs'])],
+    ['card index is current', () => run('git', ['diff', '--exit-code', '--', 'site/catalog/cards-index.js'])],
     ['ruff', () => run('uvx', ['ruff', 'check', '--select', 'F,E9', '--ignore', 'F403,F405', 'source', 'scripts'])],
     ['typescript', () => run('npx', ['-y', '-p', 'typescript@7', 'tsc', '-p', 'site'])],
     ['links', () => run(py, ['scripts/check_links.py'])],
@@ -58,6 +60,7 @@ function main() {
     if (code !== 0) {
       console.error(`\nFAILED: ${name} (exit ${code}, ${secs} s). Passed before it: ${done.join(', ') || 'none'}.`);
       if (name === 'catalog is current') console.error('site/catalog/clips.js changed. Run python scripts/build_catalog.py and commit the result.');
+      if (name === 'card index is current') console.error('site/catalog/cards-index.js changed. Run node scripts/build_cards_index.mjs and commit the result.');
       return 1;
     }
     done.push(`${name} (${secs} s)`);

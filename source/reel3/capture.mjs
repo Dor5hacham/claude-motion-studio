@@ -28,10 +28,10 @@ const OUT = path.resolve(opt('out', path.join(ROOT, '_work', 'reel3', mode || 'o
 const JOBS = +opt('jobs', 8);
 const CAT = opt('cat', 'play');
 
-// The card files of one folder of site/catalog (play or combo), in the order index.html loads them.
+// The card files of one folder of site/catalog (play or combo), in the order of site/catalog/cards-index.js.
 export function cardFiles(folder = 'play') {
-  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  return [...html.matchAll(/<script src="site\/catalog\/([\w-]+\/[\w-]+\.js)"><\/script>/g)].map(m => m[1]).filter(f => f.startsWith(folder + '/'));
+  const index = fs.readFileSync(path.join(ROOT, 'site', 'catalog', 'cards-index.js'), 'utf8');
+  return JSON.parse(index.match(/EX\.index\((\[[^\]]*\])/)[1]).filter(f => f.startsWith(folder + '/'));
 }
 
 export function loadGestures(file) {
