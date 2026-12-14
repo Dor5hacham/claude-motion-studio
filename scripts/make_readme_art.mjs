@@ -42,7 +42,7 @@ const COPYRIGHT = '<!-- Copyright (c) 2026 Dor5hacham d5shacham@gmail.com SPDX-L
 const RM = '@media (prefers-reduced-motion:reduce){*{animation:none!important}}';
 
 const SECTIONS = [
-  ['reel', 'The reel, scene by scene', 'reel', C.text], ['play', 'Playground', 'play', C.amber],
+  ['play', 'Playground', 'play', C.amber],
   ['combo', 'Combos', 'combo', C.violet],
   ['style', 'Art styles in motion', 'styles', C.coral],
   ['type', 'Text in motion', 'type', C.coral],
@@ -50,7 +50,8 @@ const SECTIONS = [
   ['sim', 'Simulation and generative art', 'sim', C.cyan], ['gpu', 'GPU shaders', 'GPU', C.violet],
   ['audio', 'Sound and motion', 'sound', C.amber], ['libs', 'Animation libraries', 'libs', C.cyan],
   ['engine', '3D engines (Blender, Unreal)', '3D', C.green], ['tools', 'Code-to-video tools', 'tools', C.violet],
-  ['edit', 'Editing and post-production', 'edit', C.amber], ['scratch', 'Built from scratch', 'scratch', C.green],
+  ['edit', 'Editing and post-production tricks', 'edit', C.amber], ['scratch', 'Built from scratch', 'scratch', C.green],
+  ['reel', 'The reel, scene by scene', 'reel', C.text],
 ];
 const count = (pred) => cards.filter(pred).length;
 const TOTAL = cards.length, LIVE = count((c) => c.kind === 'live'), CLIPS = TOTAL - LIVE;
@@ -323,68 +324,6 @@ function drawBanner(P) {
     bannerCss(), body.join('\n'));
 }
 
-const CHAPTERS = [
-  ['reels', 'Reels', C.coral, 'expo-out', E.expoOut, `${REELS} videos where every frame comes from code`],
-  ['quick-start', 'Quick start', C.cyan, 'ease-out', E.out, 'Open one file. No install, no server'],
-  ['playground', 'Playground', C.amber, 'bounce', E.bounce, `${perCat('play').n} toys to poke, drag, pluck and break`],
-  ['combos', 'Combos', C.violet, 'ease-in-out', E.inOut, `${perCat('combo').n} shots that each combine two or three techniques`],
-  ['workbench', 'Workbench', C.cyan, 'spring', E.spring, 'Seven instruments that write motion code'],
-  ['styles', 'Styles', C.amber, 'back', E.back, 'Art history as motion, and styles invented here'],
-  ['tutorial', 'Tutorial', C.green, 'ease-in-out', E.inOut, 'How a video is made, the words, and how to ask'],
-  ['cheat-sheet', 'Cheat sheet', C.violet, 'spring', E.spring, 'A prompt template and which tool to ask for'],
-  ['catalog', 'Catalog', C.coral, 'back', E.back, `${TOTAL} techniques, each with a preview and its prompt`],
-  ['tools', 'Tools', C.cyan, 'elastic', E.elastic, 'What made each part'],
-  ['reproduce', 'Reproduce', C.green, 'steps(7)', E.steps7, 'Rebuild any clip, reel, image or check'],
-  ['license', 'License', C.dim, 'linear', E.linear, 'MIT, credits and maintenance'],
-];
-
-function trackCss(ease, G) {
-  const DUR = 8, RUN = 22;
-  return `.nar{display:none}\n@media (max-width:600px){.wide{display:none}.nar{display:inline}}\n` +
-    `.ph{${anim('ph', DUR)}}\n${moveKF('ph', 'x', 150, 1010, RUN, ease, 0.5)}\n` +
-    `.gx{${anim('gx', DUR)}}\n${moveKF('gx', 'x', 0, G.W, RUN, E.linear)}\n.gy{${anim('gy', DUR)}}\n${moveKF('gy', 'y', 0, -G.H, RUN, ease, 0.5)}\n` +
-    `.ln{${anim('ln', DUR, M.easeOut)}}@keyframes ln{0%{opacity:0;transform:translate(-26px,0)}9%,100%{opacity:1;transform:translate(0,0)}}\n` +
-    `.rule{transform-box:fill-box;transform-origin:0 50%;${anim('rule', DUR, M.easeInOut)}}@keyframes rule{0%{transform:scaleX(0)}12%,100%{transform:scaleX(1)}}`;
-}
-
-function drawTrack(P, idx) {
-  const [, label, key, easeName, ease, line] = CHAPTERS[idx];
-  const W = 1280, H = 96, num = String(idx).padStart(2, '0'), color = P[key], G = { X: 1084, W: 146, Y: 74, H: 40 };
-  const curve = curvePath(ease, (t) => G.X + t * G.W, (v) => G.Y - v * G.H);
-  const o = [sheet(P, W, H), ruled(P, W, 24, H - 2), cornerTicks(P, W, H), pegBar(P, W / 2, 10, 0.7), `<g class="wide">`];
-  o.push(`<rect x="20" y="16" width="6" height="64" fill="${color}"/>`);
-  o.push(dtext(40, 72, num, 62, { fill: P.text }));
-  o.push(`<path d="M126.5,16V80" stroke="${P.line2}"/>`);
-  o.push(mtext(150, 29, `TRACK ${num} / ${label.toUpperCase()}`, 11, { fill: P.coral, ls: '2px', weight: 700 }));
-  o.push(`<g class="ln">${dtext(150, 59, line, 28, { fill: P.text })}</g>`);
-  o.push(ruler(P.line2, 150, 1010, 80, 43, 5, 3, 7, 1));
-  o.push(`<path class="rule" d="M150,80.5H1010.5v-9" fill="none" stroke="${P.text}"/>`);
-  o.push(`<g class="ph" transform="translate(1010,0)">${playhead(P, 66, 87)}</g>`);
-  o.push(shadow(P, G.X - 16, 14, G.W + 36, 68) + `<rect x="${G.X - 15.5}" y="14.5" width="${G.W + 35}" height="67" rx="2" fill="${P.panel}" stroke="${P.line2}"/>`);
-  o.push(mtext(G.X + G.W + 12, 75, easeName, 11.5, { fill: P.dim, anchor: 'end' }));
-  o.push(`<path d="${curve}" fill="none" stroke="${P.text}" stroke-width="2" stroke-linejoin="round"/>`);
-  o.push(`<g transform="translate(${G.X},${G.Y})"><g class="gx" transform="translate(${G.W},0)"><g class="gy" transform="translate(0,${-G.H})"><circle r="4.5" fill="${P.coral}"/></g></g></g>`);
-  o.push(`</g><g class="nar">`);
-  o.push(`<rect x="20" y="16" width="10" height="64" fill="${color}"/>`);
-  o.push(dtext(52, 74, num, 72, { fill: P.text }));
-  o.push(mtext(200, 63, easeName, 48, { fill: P.dim }));
-  o.push(`</g>`);
-  return doc(W, H, `Track ${num}: ${line}`, `Chapter header ${num}: ${line}. A playhead crosses it with ${easeName} motion.`, trackCss(ease, G), o.join('\n'));
-}
-
-function drawNav(P, idx) {
-  const [, label, key] = CHAPTERS[idx];
-  const num = String(idx).padStart(2, '0'), color = P[key], NW = Math.round(textWidth(label, 17) + 66), NH = 40, run = NW - 20 - 22;
-  const n = [`<rect x="3.5" y="3.5" width="${NW - 4}" height="${NH - 4}" fill="${P.text}" fill-opacity=".14"/>`,
-    `<rect x=".5" y=".5" width="${NW - 4}" height="${NH - 4}" rx="2" fill="${P.panel}" stroke="${P.line2}"/>`];
-  n.push(mtext(11, 23, num, 12.5, { fill: color, weight: 700 }));
-  n.push(dtext(37, 24, label, 17, { fill: P.text }));
-  n.push(`<path d="M8,30.5H${NW - 12}" stroke="${P.line2}"/>`);
-  n.push(`<g transform="translate(8,29)"><rect class="run" width="22" height="3" fill="${color}"/></g>`);
-  return doc(NW, NH, label, `Jump to ${label}.`,
-    `.run{${anim('run', 4, M.easeInOut, idx * 0.2)}}@keyframes run{0%,100%{transform:translate(0,0)}50%{transform:translate(${run}px,0)}}`, n.join('\n'));
-}
-
 const PL = { W: 1280, H: 240, NW: 232, GAP: 88, NX: 44, NY: 52, NH: 164, PORT: 92, LOOP: 4 };
 const NODES = [['coral', 'INPUT', 'You describe it'], ['violet', 'CODE', 'Claude writes code'],
   ['cyan', 'RENDER', 'A renderer draws every frame'], ['amber', 'ENCODE', 'FFmpeg makes the MP4']];
@@ -592,9 +531,6 @@ function drawFooter(P) {
 function pieces() {
   const KB = 1024, list = [['banner', drawBanner, 40 * KB], ['pipeline', drawPipeline, 12 * KB], ['prompt-anatomy', drawAnatomy, 12 * KB],
     ['catalog-overview', drawCatalog, 14 * KB], ['footer', drawFooter, 12 * KB]];
-  CHAPTERS.forEach(([slug], i) => {
-    list.push([`track-${slug}`, (P) => drawTrack(P, i), 12 * KB], [`nav-${slug}`, (P) => drawNav(P, i), 12 * KB]);
-  });
   GLYPHS.forEach(([slug], i) => list.push([`ease-${slug}`, (P) => drawGlyph(P, i), 12 * KB]));
   return list;
 }
