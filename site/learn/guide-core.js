@@ -73,7 +73,7 @@ function addDemo(cv, size, draw) {
     const w = Math.round(cw * devicePixelRatio), h = Math.round(w * H / W);
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; redraw(L); }
   };
-  new ResizeObserver(fit).observe(cv); fit();
+  new ResizeObserver(fit).observe(cv);
   return L;
 }
 

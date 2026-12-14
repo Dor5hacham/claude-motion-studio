@@ -111,7 +111,7 @@
 
   // =============== Post-FX stack (WebGL on a reel still) ===============
   (function () {
-    const cv = /** @type {HTMLCanvasElement} */ (document.getElementById('fx-stack')); if (!cv || !window.FX_SOURCE) return; const gl = cv.getContext('webgl2'); if (!gl) return;
+    const cv = /** @type {HTMLCanvasElement} */ (document.getElementById('fx-stack')); if (!cv || !window.FX_SOURCE) return;
     const AR = cv.height / cv.width;
     const vs = `#version 300 es
 const vec2 P[3]=vec2[](vec2(-1,-1),vec2(3,-1),vec2(-1,3)); out vec2 v; void main(){v=P[gl_VertexID]*.5+.5;gl_Position=vec4(P[gl_VertexID],0,1);}`;
@@ -131,16 +131,22 @@ void main(){vec2 u=v; vec3 c;
   if(fSplit>.5&&u.x<.5) c=img(u);
   if(fSplit>.5&&abs(u.x-.5)<.0015) c=vec3(1);
   o=vec4(c,1);}`;
-    const P = gl.createProgram(); /** @type {[number, string][]} */ ([[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]).forEach(([k, s]) => { const sh = gl.createShader(k); gl.shaderSource(sh, s); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(sh)); gl.attachShader(P, sh); }); gl.linkProgram(P);
-    const tex = gl.createTexture(); let ready = false; const im = new Image(); im.onload = () => { gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); ready = true; }; im.src = window.FX_SOURCE;
     const FX = [['Bloom', 'subtle bloom on highlights'], ['Grain', 'light film grain'], ['Vig', 'soft vignette'], ['CA', 'slight chromatic aberration'], ['Grade', 'teal-and-orange color grade'], ['DOF', 'tilt-shift depth of field'], ['Letter', '2.39:1 letterbox bars'], ['Scan', 'CRT scanlines']];
     const on = { Bloom: true, Grain: true, Vig: true }; let split = false;
     const host = document.getElementById('fx-btns'), say = document.getElementById('fx-say');
     const upd = () => { const w = FX.filter(([k]) => on[k]).map(([, s]) => s); say.textContent = w.length ? 'Post: ' + w.join(', ') + '.' : 'No post effects.'; };
     FX.forEach(([k, s]) => { const b = document.createElement('button'); b.textContent = { Bloom: 'Bloom', Grain: 'Film grain', Vig: 'Vignette', CA: 'Chromatic aberration', Grade: 'Color grade', DOF: 'Depth of field', Letter: 'Letterbox', Scan: 'Scanlines' }[k]; b.classList.toggle('on', !!on[k]); b.onclick = () => { on[k] = !on[k]; b.classList.toggle('on', on[k]); upd(); }; host.appendChild(b); void s; });
     const sb = document.createElement('button'); sb.textContent = 'Before / after split'; sb.style.marginLeft = '12px'; sb.onclick = () => { split = !split; sb.classList.toggle('on', split); }; host.appendChild(sb); upd();
-    const vao = gl.createVertexArray(); const U = n => gl.getUniformLocation(P, n);
-    const L = addLoop(cv, t => { if (!ready) return; gl.viewport(0, 0, cv.width, cv.height); gl.useProgram(P); gl.bindVertexArray(vao); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(U('uI'), 0); gl.uniform1f(U('uT'), t); gl.uniform2f(U('uR'), cv.width, cv.height); FX.forEach(([k]) => gl.uniform1f(U('f' + k), on[k] ? 1 : 0)); gl.uniform1f(U('fSplit'), split ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3); });
+    /** @type {WebGL2RenderingContext | null | undefined} */ let gl; /** @type {WebGLProgram} */ let P; /** @type {WebGLTexture} */ let tex; /** @type {WebGLVertexArrayObject} */ let vao; let ready = false;
+    function start() {
+      const c = cv.getContext('webgl2'); if (!c) return null;
+      P = c.createProgram(); const sh = /** @type {[number, string][]} */ ([[c.VERTEX_SHADER, vs], [c.FRAGMENT_SHADER, fs]]).map(([k, s]) => { const x = c.createShader(k); c.shaderSource(x, s); c.compileShader(x); c.attachShader(P, x); return x; }); c.linkProgram(P);
+      tex = c.createTexture(); vao = c.createVertexArray();
+      const im = new Image(); im.onload = () => { sh.forEach(x => { if (!c.getShaderParameter(x, c.COMPILE_STATUS)) console.error(c.getShaderInfoLog(x)); }); c.bindTexture(c.TEXTURE_2D, tex); c.pixelStorei(c.UNPACK_FLIP_Y_WEBGL, true); c.texImage2D(c.TEXTURE_2D, 0, c.RGBA, c.RGBA, c.UNSIGNED_BYTE, im); c.texParameteri(c.TEXTURE_2D, c.TEXTURE_MIN_FILTER, c.LINEAR); c.texParameteri(c.TEXTURE_2D, c.TEXTURE_WRAP_S, c.CLAMP_TO_EDGE); c.texParameteri(c.TEXTURE_2D, c.TEXTURE_WRAP_T, c.CLAMP_TO_EDGE); ready = true; redraw(L); }; im.src = window.FX_SOURCE;
+      return c;
+    }
+    const U = n => gl.getUniformLocation(P, n);
+    const L = addLoop(cv, t => { if (gl === undefined) gl = start(); if (!ready) return; gl.viewport(0, 0, cv.width, cv.height); gl.useProgram(P); gl.bindVertexArray(vao); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(U('uI'), 0); gl.uniform1f(U('uT'), t); gl.uniform2f(U('uR'), cv.width, cv.height); FX.forEach(([k]) => gl.uniform1f(U('f' + k), on[k] ? 1 : 0)); gl.uniform1f(U('fSplit'), split ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3); });
     // The bitmap follows the shown size times devicePixelRatio, as in addDemo, so the still stays sharp.
     // A resize clears it before paint, so it redraws at once.
     new ResizeObserver(() => { const w = Math.round(cv.clientWidth * devicePixelRatio); if (w && cv.width !== w) { cv.width = w; cv.height = Math.round(w * AR); redraw(L); } }).observe(cv);
