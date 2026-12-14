@@ -20,7 +20,7 @@
       { key: 'damp', label: 'Damping', min: 1, max: 14, step: 0.5, value: 3 },
       { key: 'len', label: 'Spring length', min: 60, max: 150, step: 5, value: 115 },
     ],
-    prompt: 'A toy jack-in-the-box on a near-black background: a coral box shakes while its crank handle makes {turns} full turns, then the lid flips open and a jester head on a coil spring shoots up {len} pixels and wobbles with a big overshoot, spring stiffness {stiff}, damping {damp}, a burst of confetti, flat vector style in cream, coral, amber and cyan.',
+    prompt: 'A toy jack-in-the-box on a near-black background: a coral box shakes while its crank handle makes {turns} full turns, then the lid flips open and a jester head on a coil spring shoots up {len} px and wobbles with a big overshoot, spring stiffness {stiff}, damping {damp}, a burst of confetti, flat vector style in cream, coral, amber and cyan.',
     controls: [{ label: 'Pop now', fn: L => { if (L.pop) L.pop(); } }],
     setup(stage, L) {
       const g = stage.getContext('2d');

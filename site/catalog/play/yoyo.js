@@ -14,7 +14,7 @@
     notice: 'Two glowing weights whirl on strings around a pair of hands and leave light trails that draw loops and flowers. Each weight is a Verlet point held by a string that can pull but not push, so it goes slack and drops when the hands slow down. Move the pointer in circles to whirl both poi yourself, and click to kick them faster.',
     use: 'flow art visuals, logo reveals, playful hero sections',
     params: [
-      { key: 'len', label: 'String length', min: 50, max: 140, step: 2, value: 96, unit: 'px' },
+      { key: 'len', label: 'String length', min: 50, max: 140, step: 2, value: 96, unit: ' px' },
       { key: 'trail', label: 'Trail length', min: 8, max: 90, step: 1, value: 54 },
       { key: 'grav', label: 'Gravity', min: 0, max: 1600, step: 20, value: 700 },
     ],

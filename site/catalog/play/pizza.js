@@ -19,7 +19,7 @@
       { key: 'toppings', label: 'Toppings', min: 8, max: 60, step: 1, value: 30 },
       { key: 'cuts', label: 'Cuts per pizza', min: 2, max: 9, step: 1, value: 5 },
     ],
-    prompt: 'A top view of a pizza with {toppings} toppings on a dark background, a cutting wheel rolls across it in straight lines, each cut splits the pizza into more convex pieces that slide {gap} pixels apart, after {cuts} cuts the pieces fly outward and a fresh pizza pops in',
+    prompt: 'A top view of a pizza with {toppings} toppings on a dark background, a cutting wheel rolls across it in straight lines, each cut splits the pizza into more convex pieces that slide {gap} px apart, after {cuts} cuts the pieces fly outward and a fresh pizza pops in',
     controls: [{ label: 'New pizza', fn: L => { if (L.serve) L.serve(); } }],
     setup(stage, L) {
       const g = stage.getContext('2d');

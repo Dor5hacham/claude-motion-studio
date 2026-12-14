@@ -25,7 +25,7 @@
     use: 'calm loading screens, gardening apps, playful empty states',
     params: [
       { key: 'depth', label: 'Branch depth', min: 4, max: 8, step: 1, value: 7 },
-      { key: 'spread', label: 'Spread', unit: 'deg', min: 10, max: 50, step: 1, value: 28 },
+      { key: 'spread', label: 'Spread', unit: ' deg', min: 10, max: 50, step: 1, value: 28 },
       { key: 'regrow', label: 'Regrow speed', min: 0, max: 1, step: 0.05, value: 0.35 },
       { key: 'wind', label: 'Wind', min: 0, max: 1, step: 0.05, value: 0.3 },
     ],
@@ -185,8 +185,8 @@
     params: [
       { key: 'count', label: 'Flowers', min: 10, max: 80, step: 1, value: 44 },
       { key: 'petals', label: 'Petals', min: 4, max: 12, step: 1, value: 7 },
-      { key: 'reach', label: 'Reach', unit: 'px', min: 30, max: 160, step: 5, value: 80 },
-      { key: 'linger', label: 'Linger', unit: 's', min: 0.3, max: 5, step: 0.1, value: 1.6 },
+      { key: 'reach', label: 'Reach', unit: ' px', min: 30, max: 160, step: 5, value: 80 },
+      { key: 'linger', label: 'Linger', unit: ' s', min: 0.3, max: 5, step: 0.1, value: 1.6 },
     ],
     prompt: 'A dark meadow of {count} closed flower buds on swaying stems, each flower opening {petals} petals when the pointer passes within {reach} and folding shut after {linger}, a small bee wandering and opening a trail of blooms, pollen puffs on click, flat vector style in coral, amber, violet and cyan on a near-black background.',
     setup(stage, L) {

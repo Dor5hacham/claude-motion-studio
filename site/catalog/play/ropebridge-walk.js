@@ -21,7 +21,7 @@
       { key: 'slack', label: 'Rope slack', min: 0, max: 1, step: 0.05, value: 0.5 },
       { key: 'speed', label: 'Walk speed', min: 0, max: 80, step: 1, value: 34 },
     ],
-    prompt: 'A tightrope walker holding a balance pole {pole} pixels long, crossing a rope with slack {slack} that dips under their weight, gusts of wind at strength {gusts} making them lean and wobble, walking at {speed} pixels per second, a safety net below that they bounce into and climb back from, flat vector style in cream, coral and amber on a near-black background.',
+    prompt: 'A tightrope walker holding a balance pole {pole} px long, crossing a rope with slack {slack} that dips under their weight, gusts of wind at strength {gusts} making them lean and wobble, walking at {speed} px per second, a safety net below that they bounce into and climb back from, flat vector style in cream, coral and amber on a near-black background.',
     controls: [{ label: 'Big gust', fn: L => { if (L.gust) L.gust(); } }],
     setup(stage, L) {
       const g = stage.getContext('2d');

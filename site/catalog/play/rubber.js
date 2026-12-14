@@ -10,7 +10,7 @@
   const at = (stage, e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
 
   EX.add({
-    cat: 'play', id: 'w4rubber-band-range', title: 'Rubber band shooting range', aka: 'Elastic band between two pegs, pluck and fire, traveling wave on a string, paper targets, desk toy', tool: 'Canvas 2D + spring chain', runs: 'CPU',
+    cat: 'play', id: 'w4rubber-band-range', title: 'Rubber band shooting range', aka: 'elastic band between two pegs, pluck and fire, traveling wave on a string, paper targets, desk toy', tool: 'Canvas 2D + spring chain', runs: 'CPU',
     notice: 'A rubber band sits between two pegs, gets pulled back and fires across the stage, where it knocks paper targets flat. The band is a chain of 21 points joined by springs, so a release sends a wave along it, and it leaves the pegs when it swings past them. Drag the band back and let go to shoot, or drag it a little to pluck it and watch the wave run.',
     use: 'game feel prototypes, physics explainers, playful hero sections',
     params: [

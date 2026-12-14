@@ -18,7 +18,7 @@
     params: [
       { key: 'wind', label: 'Wind', min: 0, max: 1, step: 0.05, value: 0.55 },
       { key: 'gust', label: 'Gustiness', min: 0, max: 1, step: 0.05, value: 0.5 },
-      { key: 'line', label: 'Line length', min: 120, max: 330, step: 5, value: 240, unit: 'px' },
+      { key: 'line', label: 'Line length', min: 120, max: 330, step: 5, value: 240, unit: ' px' },
       { key: 'tail', label: 'Tail bows', min: 4, max: 24, step: 1, value: 14 },
     ],
     prompt: 'A coral diamond kite flying on a sagging cream line of {line}, wind strength {wind} with gustiness {gust}, a long ribbon tail with {tail} bows whipping behind it, the kite climbs when the line is pulled fast and dives when it goes slack, drifting wind streaks, flat vector style on a near-black background.',

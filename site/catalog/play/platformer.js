@@ -17,10 +17,10 @@
     params: [
       { key: 'grav', label: 'Gravity', min: 900, max: 4000, step: 50, value: 2200 },
       { key: 'jump', label: 'Jump height', min: 40, max: 160, step: 5, value: 90 },
-      { key: 'coyote', label: 'Coyote time (ms)', min: 0, max: 250, step: 10, value: 100 },
-      { key: 'buffer', label: 'Jump buffer (ms)', min: 0, max: 250, step: 10, value: 120 },
+      { key: 'coyote', label: 'Coyote time', min: 0, max: 250, step: 10, value: 100, unit: ' ms' },
+      { key: 'buffer', label: 'Jump buffer', min: 0, max: 250, step: 10, value: 120, unit: ' ms' },
     ],
-    prompt: 'A platformer jump feel lab in Canvas 2D: a small round blob auto-runs over ground with gaps, gravity {grav} px per second squared, jump height {jump} px, coyote time {coyote} ms, jump buffer {buffer} ms, variable jump height when the button is released early, the jump arc drawn as a ghost trail of dots in cyan while rising and amber while falling, a dashed preview of the full jump, squash on landing and stretch on take-off, small popups that say coyote save and buffered, flat vector style on a near-black background.',
+    prompt: 'A platformer jump feel lab in Canvas 2D: a small round blob auto-runs over ground with gaps, gravity {grav} px per second squared, jump height {jump} px, coyote time {coyote}, jump buffer {buffer}, variable jump height when the button is released early, the jump arc drawn as a ghost trail of dots in cyan while rising and amber while falling, a dashed preview of the full jump, squash on landing and stretch on take-off, small popups that say coyote save and buffered, flat vector style on a near-black background.',
     controls: [
       { label: 'Variable jump on or off', fn: L => { L.varJump = !L.varJump; } },
       { label: 'Clear trail', fn: L => { if (L.clear) L.clear(); } },

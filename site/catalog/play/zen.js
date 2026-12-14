@@ -17,7 +17,7 @@
     use: 'calm loading screens, wellness apps, ambient hero sections',
     params: [
       { key: 'tines', label: 'Rake tines', min: 2, max: 9, step: 1, value: 5 },
-      { key: 'gap', label: 'Tine gap', min: 6, max: 18, step: 1, value: 10, unit: 'px' },
+      { key: 'gap', label: 'Tine gap', min: 6, max: 18, step: 1, value: 10, unit: ' px' },
       { key: 'depth', label: 'Groove depth', min: 0.2, max: 1.5, step: 0.05, value: 0.8 },
       { key: 'settle', label: 'Sand settling', min: 0, max: 1, step: 0.05, value: 0.05 },
     ],

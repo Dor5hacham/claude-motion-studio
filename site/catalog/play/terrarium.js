@@ -14,8 +14,8 @@
     notice: 'A corked glass jar holds moss, two clumps of ferns that sway in the warm air and a snail that slowly crawls over the moss. Water condenses on the glass as tiny drops that grow, merge when they touch and slide down once they are heavy, wiping clear streaks through the fog. Tap the glass to mist it, tap the snail to make it hide in its shell, and move the pointer inside the jar to bend the ferns.',
     use: 'cozy ambient scenes, nature and biology explainers, idle screens, weather and humidity widgets',
     params: [
-      { key: 'hum', label: 'Humidity', min: 0, max: 100, step: 1, value: 60, unit: ' %' },
-      { key: 'light', label: 'Light', min: 0, max: 100, step: 1, value: 70, unit: ' %' },
+      { key: 'hum', label: 'Humidity', min: 0, max: 100, step: 1, value: 60, unit: '%' },
+      { key: 'light', label: 'Light', min: 0, max: 100, step: 1, value: 70, unit: '%' },
       { key: 'snail', label: 'Snail speed', min: 0, max: 3, step: 0.05, value: 1 },
     ],
     prompt: 'A sealed apothecary-jar terrarium on a dark wooden table, cork stopper, soil and pebble layers visible through the glass, green moss mounds, two clumps of ferns swaying gently, a small snail with an amber spiral shell crawling over the moss and leaving a glistening trail. Condensation on the glass at {hum} humidity: tiny drops nucleate, grow, merge and slide down in streaks that clear the fog. Warm light from the upper left at {light} brightness, glowing mushrooms when it is dark, snail speed {snail}, cozy painterly palette of greens, amber and cream on near black.',

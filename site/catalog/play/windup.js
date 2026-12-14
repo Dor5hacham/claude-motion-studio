@@ -19,7 +19,7 @@
       { key: 'wobble', label: 'Waddle angle', min: 0, max: 18, step: 1, value: 8 },
       { key: 'run', label: 'Spring run time', min: 2, max: 12, step: 0.5, value: 6 },
     ],
-    prompt: 'A wind-up tin toy robot in coral and cream with an amber key on its back, wound {turns} turns, waddling across a table top at {speed} pixels per second with a jerky clockwork gait that rocks {wobble} degrees on each step, slowing down as the spring runs out over {run} seconds, then tipping off the table edge, flat vector style on a near-black background.',
+    prompt: 'A wind-up tin toy robot in coral and cream with an amber key on its back, wound {turns} turns, waddling across a table top at {speed} px per second with a jerky clockwork gait that rocks {wobble} degrees on each step, slowing down as the spring runs out over {run} s, then tipping off the table edge, flat vector style on a near-black background.',
     controls: [
       { label: 'Wind it fully', fn: L => { if (L.wind) L.wind(); } },
       { label: 'Back to start', fn: L => { if (L.reset) L.reset(); } },
@@ -208,7 +208,7 @@
       { key: 'pull', label: 'Pull for full charge', min: 40, max: 240, step: 10, value: 130 },
       { key: 'drag', label: 'Rolling drag', min: 0.3, max: 3, step: 0.1, value: 1.1 },
     ],
-    prompt: 'A pull-back toy car in coral and cream on a flat track, pulled back {pull} pixels to charge its spring, then launched at {power} pixels per second and coasting to a stop with rolling drag {drag}, wheels spinning, dust puffs and speed lines behind it, flat vector style on a near-black background.',
+    prompt: 'A pull-back toy car in coral and cream on a flat track, pulled back {pull} px to charge its spring, then launched at {power} px per second and coasting to a stop with rolling drag {drag}, wheels spinning, dust puffs and speed lines behind it, flat vector style on a near-black background.',
     controls: [{ label: 'Launch at full charge', fn: L => { if (L.launch) L.launch(); } }],
     setup(stage, L) {
       const g = stage.getContext('2d');

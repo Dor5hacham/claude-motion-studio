@@ -15,11 +15,11 @@
     notice: 'A little steam engine pulls its cars around a rail loop, puffing smoke and leaning out in the bends. The track is resampled to even steps, so each car sits a fixed arc length behind the one in front and the train keeps its spacing on any curve. Draw a new loop with the pointer (an open stroke becomes a long oval around it) and the train moves onto it; tap without drawing to blow the whistle and boost the speed.',
     use: 'onboarding doodles, kids apps, path following demos, playful loaders',
     params: [
-      { key: 'speed', label: 'Speed', min: 20, max: 260, step: 5, value: 110, unit: 'px/s' },
+      { key: 'speed', label: 'Speed', min: 20, max: 260, step: 5, value: 110, unit: ' px/s' },
       { key: 'cars', label: 'Cars', min: 1, max: 12, step: 1, value: 5 },
       { key: 'lean', label: 'Lean in bends', min: 0, max: 2, step: 0.05, value: 1 },
     ],
-    prompt: 'A toy steam train with {cars} cars running at {speed} px/s around a hand drawn rail loop with sleepers, cars keeping equal spacing along the curve and leaning out by {lean} in the bends, smoke puffs from the engine, flat vector style in cream, coral, amber and cyan on a near-black background.',
+    prompt: 'A toy steam train with {cars} cars running at {speed} around a hand drawn rail loop with sleepers, cars keeping equal spacing along the curve and leaning out by {lean} in the bends, smoke puffs from the engine, flat vector style in cream, coral, amber and cyan on a near-black background.',
     controls: [{ label: 'Reset loop', fn: L => { if (L.reset) L.reset(); } }],
     setup(stage, L) {
       const g = stage.getContext('2d');
@@ -188,9 +188,9 @@
     params: [
       { key: 'grav', label: 'Gravity', min: 200, max: 1200, step: 10, value: 600 },
       { key: 'fric', label: 'Friction', min: 0, max: 0.3, step: 0.01, value: 0.05 },
-      { key: 'lift', label: 'Lift speed', min: 20, max: 160, step: 5, value: 70, unit: 'px/s' },
+      { key: 'lift', label: 'Lift speed', min: 20, max: 160, step: 5, value: 70, unit: ' px/s' },
     ],
-    prompt: 'A side view roller coaster on a smooth spline track with draggable hill handles, a little car with two riders pulled up a chain lift at {lift} px/s, then running down with gravity {grav} and friction {fric}, rolling back when a hill is too tall, track colored by speed, flat vector style in cream, coral, cyan and amber on a near-black background.',
+    prompt: 'A side view roller coaster on a smooth spline track with draggable hill handles, a little car with two riders pulled up a chain lift at {lift}, then running down with gravity {grav} and friction {fric}, rolling back when a hill is too tall, track colored by speed, flat vector style in cream, coral, cyan and amber on a near-black background.',
     controls: [{ label: 'Reset hills', fn: L => { if (L.reset) L.reset(); } }],
     setup(stage, L) {
       const g = stage.getContext('2d');

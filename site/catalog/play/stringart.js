@@ -104,7 +104,7 @@
 
   EX.add({
     cat: 'play', id: 'w4string-cats-cradle', title: 'Cat\'s cradle between two hands', aka: 'cat\'s cradle, string figure, string game, finger web, yarn between hands', tool: 'Canvas 2D + spring strings', runs: 'CPU',
-    notice: 'Two hands hold a web of coloured strings looped between their fingers and sway by themselves. Each string has a weighted middle on a spring, so it droops when the hands come together, pulls tight when they move apart, and swings after every move. Drag a hand to stretch, squeeze or turn the web, or sweep or drag the pointer across the strings between the hands to strum them.',
+    notice: 'Two hands hold a web of colored strings looped between their fingers and sway by themselves. Each string has a weighted middle on a spring, so it droops when the hands come together, pulls tight when they move apart, and swings after every move. Drag a hand to stretch, squeeze or turn the web, or sweep or drag the pointer across the strings between the hands to strum them.',
     use: 'playful hero sections, connection metaphors, physics toys',
     params: [
       { key: 'fingers', label: 'Fingers', min: 3, max: 8, step: 1, value: 5 },
@@ -204,14 +204,14 @@
 
   EX.add({
     cat: 'play', id: 'w4string-curve-stitch', title: 'Curve stitching on pegs you drag', aka: 'curve stitching, straight lines make a curve, parabola envelope, nail and thread star, string art corners', tool: 'Canvas 2D', runs: 'CPU',
-    notice: 'A few big pegs float around the board with thread stitched between each pair of arms that meet at the centre. Every thread is a straight line, but together they draw smooth curved sails, and a bright stitch runs along them all the time. Drag any peg, or the centre knot, and the whole web tightens again at once.',
+    notice: 'A few big pegs float around the board with thread stitched between each pair of arms that meet at the center. Every thread is a straight line, but together they draw smooth curved sails, and a bright stitch runs along them all the time. Drag any peg, or the center knot, and the whole web tightens again at once.',
     use: 'logo marks, geometry explainers, section backgrounds',
     params: [
       { key: 'arms', label: 'Pegs', min: 3, max: 8, step: 1, value: 5 },
       { key: 'threads', label: 'Threads per corner', min: 6, max: 40, step: 1, value: 22 },
       { key: 'drift', label: 'Drift', min: 0, max: 1, step: 0.05, value: 0.5 },
     ],
-    prompt: 'Curve stitching string art: {arms} pegs around a centre knot, {threads} straight threads stitched across each corner so they form smooth curved sails, the pegs drift slowly with amount {drift} and the threads stay tight, a bright stitch travels along the web, thin coral, amber, cyan and violet threads with cream pegs on a near-black background.',
+    prompt: 'Curve stitching string art: {arms} pegs around a center knot, {threads} straight threads stitched across each corner so they form smooth curved sails, the pegs drift slowly with amount {drift} and the threads stay tight, a bright stitch travels along the web, thin coral, amber, cyan and violet threads with cream pegs on a near-black background.',
     controls: [{ label: 'Scatter pegs', fn: L => { if (L.scatter) L.scatter(); } }],
     setup(stage, L) {
       const g = stage.getContext('2d');
