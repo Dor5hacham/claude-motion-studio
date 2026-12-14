@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: MIT
 
 # Writes the generated parts of the docs from scripts/catalog.json (made by export_catalog.mjs):
-#  - readme/catalog/<section>.md: every technique of a section with its animated WebP preview and prompt
+#  - readme/catalog/<section>.md: every technique of a section with its still preview (a link to
+#    the animated WebP) and prompt
 #  - readme/CATALOG.md: the list of those pages
 #  - README.md: the catalog as folded text tables (CATALOG markers), and a copy of
 #    readme/tutorial.md and readme/cheat-sheet.md (TUTORIAL and CHEATSHEET markers)
@@ -47,15 +48,18 @@ def cell(text: str) -> str:
 
 
 def preview_table(rows) -> list[str]:
-    """A section page in readme/catalog/: animated WebP preview, name, tool and prompt for every card."""
+    """A section page in readme/catalog/: still preview, name, tool and prompt for every card.
+    The page loads only the small stills; a click on a still opens its animated WebP."""
     out = ["| Preview | Technique | Prompt to copy |", "|---|---|---|"]
     for c in rows:
-        webp = f"readme/assets/cards/{c['id'].removeprefix('ex-')}.webp"
-        if not (ROOT / webp).is_file():
-            raise SystemExit(f"missing preview {webp}: run node scripts/make_readme_media.mjs")
+        stem = c["id"].removeprefix("ex-")
+        webp, still = f"readme/assets/cards/{stem}.webp", f"readme/assets/stills/{stem}.webp"
+        for path in (webp, still):
+            if not (ROOT / path).is_file():
+                raise SystemExit(f"missing preview {path}: run node scripts/make_readme_media.mjs")
         link = f"../../index.html#{c['id']}"
         kind = " (clip)" if c["kind"] == "clip" else ""
-        preview = f'<a href="{link}"><img src="../../{webp}" width="240" alt="{html.escape(c["title"])}"></a>'
+        preview = f'<a href="../../{webp}"><img src="../../{still}" width="240" alt="{html.escape(c["title"])}"></a>'
         name = f"**[{cell(c['title'])}]({link})**{kind}<br><sub>{cell(c['tool'])} / {c['runs']}</sub>"
         out.append(f"| {preview} | {name} | {cell(c['prompt'])} |")
     return out
@@ -126,7 +130,7 @@ def section_page(cat, name, blurb, rows) -> str:
         GENERATED,
         f"# {name} ({len(rows)})",
         "",
-        blurb + " Click a preview or a name to open the card in `index.html` (open the file locally; the link jumps to the card).",
+        blurb + " Click a preview to see it move, or a name to open the card in `index.html` (open the file locally; the link jumps to the card).",
         "",
         "[All sections](../CATALOG.md) / [README](../../README.md)",
         "",

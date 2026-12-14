@@ -4,7 +4,8 @@
  */
 
 // Makes the images the README and CATALOG.md use, all into readme/assets/, and the page's highlight videos and posters into media/highlights/:
-//  - cards/<card id>.webp: one animated WebP for every catalog card
+//  - cards/<card id>.webp: one animated WebP for every catalog card, and stills/<card id>.webp: its frame at 1.8 s
+//      (the last frame of a shorter preview), the still the catalog tables show (it links to the animated WebP)
 //      Playground toys come from the frame-exact captures of source/reel3 (with the scripted cursor),
 //      rendered clips are cut with FFmpeg, and the other live demos are recorded from index.html
 //      on a virtual clock, so every frame is exactly 0.1 s of the animation
@@ -27,9 +28,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'readme', 'assets');
 const CARDS = path.join(OUT, 'cards');
+const STILLS = path.join(OUT, 'stills');
 const TMP = path.join(ROOT, '_work', 'readme-frames');
 const TOYS = path.join(ROOT, '_work', 'reel3');
-fs.mkdirSync(CARDS, { recursive: true }); fs.mkdirSync(TMP, { recursive: true });
+fs.mkdirSync(CARDS, { recursive: true }); fs.mkdirSync(STILLS, { recursive: true }); fs.mkdirSync(TMP, { recursive: true });
 const run = promisify(execFile);
 const ff = (...a) => run('ffmpeg', ['-nostdin', '-y', '-loglevel', 'error', ...a], { maxBuffer: 1 << 24 });
 const arg = name => process.argv.includes('--' + name) ? process.argv[process.argv.indexOf('--' + name) + 1] : null;
@@ -45,11 +47,12 @@ const HERO_VF = webpVf(560);
 const WEBP = ['-c:v', 'libwebp_anim', '-lossless', '0', '-q:v', '75', '-compression_level', '6', '-loop', '0'];
 const H264 = ['-an', '-c:v', 'libx264', '-preset', 'veryslow', '-tune', 'animation', '-crf', '20', '-profile:v', 'high', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart'];
 const TO_BT709 = 'scale=out_color_matrix=bt709:out_range=tv:flags=bicubic+accurate_rnd+full_chroma_int,format=yuv420p';
+const STILL = ['-fps_mode', 'passthrough', '-c:v', 'libwebp', '-quality', '80', '-compression_level', '6', '-f', 'image2', '-update', '1'];
 const POSTER = ['-frames:v', '1', '-c:v', 'libwebp', '-quality', '80', '-compression_level', '6'];
 const HIGHLIGHTS = path.join(ROOT, 'media', 'highlights');
 const HIGHLIGHT_IDS = new Set([...fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAll(/src="media\/highlights\/([\w-]+)\.mp4"/g)].map(m => m[1]));
-async function preview(name, input, vf, out) {
-  await ff(...input, '-vf', vf, ...WEBP, out);
+async function preview(name, input, vf, out, stillOut) {
+  await ff(...input, '-vf', vf, ...WEBP, out, ...(stillOut ? ['-vf', `${vf},select=lt(t\\,1.85)`, ...STILL, stillOut] : []));
   if (!HIGHLIGHT_IDS.has(name)) return;
   await ff(...input, '-vf', `${vf},${TO_BT709}`, ...H264, path.join(HIGHLIGHTS, name + '.mp4'));
   await ff(...input, '-vf', vf, ...POSTER, path.join(HIGHLIGHTS, name + '.webp'));
@@ -123,12 +126,13 @@ const probe = await openIndex(first);
 const cards = await probe.evaluate(() => EX.cards.filter(c => document.getElementById('cat-' + c.cat)).map(c => ({ id: c.id, cat: c.cat, title: c.title, video: c.kind === 'video', src: c.src || null })));
 await first.close();
 const webpOf = c => path.join(CARDS, c.id + '.webp');
+const stillOf = c => path.join(STILLS, c.id + '.webp');
 
 // ---------- rendered clips ----------
 await pool(cards.filter(c => c.video && !LIVE_ONLY && want(c.id)), FFJOBS, async c => {
   const src = path.join(ROOT, c.src);
   const d = parseFloat((await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', src])).stdout);
-  await preview(c.id, ['-ss', String(Math.max(0, Math.min(d * 0.3, d - 3.5))), '-t', '3.5', '-i', src], 'fps=10,' + CARD_VF, webpOf(c));
+  await preview(c.id, ['-ss', String(Math.max(0, Math.min(d * 0.3, d - 3.5))), '-t', '3.5', '-i', src], 'fps=10,' + CARD_VF, webpOf(c), stillOf(c));
 });
 console.log('clip previews done');
 
@@ -141,7 +145,7 @@ if (toys.length) {
   const gestures = loadGestures();
   await pool(toys, FFJOBS, async c => {
     const start = Math.max(0, Math.min(2.5, (gestures[c.id]?.peak ?? 2) - 0.5));
-    await preview(c.id, ['-ss', String(start), '-t', '3.5', '-i', path.join(TOYS, 'sd', c.id + '.mp4')], 'fps=10,' + CARD_VF, webpOf(c));
+    await preview(c.id, ['-ss', String(start), '-t', '3.5', '-i', path.join(TOYS, 'sd', c.id + '.mp4')], 'fps=10,' + CARD_VF, webpOf(c), stillOf(c));
   });
   console.log('toy previews done', toys.length);
 }
@@ -149,7 +153,7 @@ if (toys.length) {
 // ---------- live demos and learning demos, recorded from the page ----------
 const live = [
   ...LEARN.filter(([, n]) => want(n)).map(([id, name]) => ({ el: id, name, out: path.join(OUT, name + '.webp'), card: false })),
-  ...cards.filter(c => !c.video && c.cat !== 'play' && want(c.id)).map(c => ({ el: 'ex-' + c.id, name: c.id, out: webpOf(c), card: true })),
+  ...cards.filter(c => !c.video && c.cat !== 'play' && want(c.id)).map(c => ({ el: 'ex-' + c.id, name: c.id, out: webpOf(c), still: stillOf(c), card: true })),
 ];
 const still = [];
 async function record(page, item) {
@@ -184,7 +188,7 @@ async function record(page, item) {
   };
   // A demo that stands still on its own (a button, a card) is recorded again while its buttons or the mouse play with it.
   if (await shoot(false) < 4 && await shoot(true) < 4) still.push(item.name);
-  await preview(item.card ? item.name : '', ['-framerate', '10', '-i', path.join(dir, 'f_%03d.png')], item.card ? CARD_VF : LEARN_VF, item.out);
+  await preview(item.card ? item.name : '', ['-framerate', '10', '-i', path.join(dir, 'f_%03d.png')], item.card ? CARD_VF : LEARN_VF, item.out, item.still);
   fs.rmSync(dir, { recursive: true, force: true });
 }
 if (live.length) {

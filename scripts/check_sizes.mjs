@@ -13,6 +13,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MB = 1048576;
 const BUDGETS = [
   { dir: 'readme/assets/', maxMb: 155, maxFileMb: 4, noExt: ['.gif'] },
+  { dir: 'readme/assets/stills/', maxMb: 6, maxFileMb: 0.05, noExt: ['.gif'] },
   { dir: 'media/highlights/', maxMb: 4, maxFileMb: 1, noExt: ['.gif'] },
   { dir: 'media/', maxMb: 230, maxFileMb: 45, noExt: [] },
   { dir: 'site/', maxMb: 12, maxFileMb: 1.2, noExt: ['.gif'] },

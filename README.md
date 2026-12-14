@@ -96,43 +96,43 @@ git clone --depth 1 https://github.com/Dor5hacham/claude-motion-studio.git
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/track-playground-dark.svg"><img src="readme/assets/art/track-playground-light.svg" width="100%" alt="Track 02: 230 toys to poke, drag, pluck and break"></picture>
 
-Every card reacts to your pointer or finger, has sliders to tinker with, and comes with the prompt that made it. They are the Playground section of the page: open `index.html` and choose Playground, or open `index.html#play`. The [full list](#playground-230) has every prompt, and the [preview page](readme/catalog/play.md) shows each one moving.
+Every card reacts to your pointer or finger, has sliders to tinker with, and comes with the prompt that made it. They are the Playground section of the page: open `index.html` and choose Playground, or open `index.html#play`. The [full list](#playground-230) has every prompt, and the [preview page](readme/catalog/play.md) has a preview of each one. Click a preview to see it move.
 
 <table>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-w4zoe-zoetrope"><img src="readme/assets/cards/w4zoe-zoetrope.webp" width="100%" alt="Zoetrope with a true strobe" loading="lazy"></a><br><sub>Zoetrope with a true strobe</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-w4glass-chapel"><img src="readme/assets/cards/w4glass-chapel.webp" width="100%" alt="Sunlight through a stained glass window" loading="lazy"></a><br><sub>Sunlight through a stained glass window</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-w4musicbox-crank"><img src="readme/assets/cards/w4musicbox-crank.webp" width="100%" alt="Hand-cranked music box" loading="lazy"></a><br><sub>Hand-cranked music box</sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/w4zoe-zoetrope.webp"><img src="readme/assets/stills/w4zoe-zoetrope.webp" width="100%" alt="Zoetrope with a true strobe" loading="lazy"></a><br><sub><a href="index.html#ex-w4zoe-zoetrope">Zoetrope with a true strobe</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/w4glass-chapel.webp"><img src="readme/assets/stills/w4glass-chapel.webp" width="100%" alt="Sunlight through a stained glass window" loading="lazy"></a><br><sub><a href="index.html#ex-w4glass-chapel">Sunlight through a stained glass window</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/w4musicbox-crank.webp"><img src="readme/assets/stills/w4musicbox-crank.webp" width="100%" alt="Hand-cranked music box" loading="lazy"></a><br><sub><a href="index.html#ex-w4musicbox-crank">Hand-cranked music box</a></sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-w4terra-jar"><img src="readme/assets/cards/w4terra-jar.webp" width="100%" alt="Sealed terrarium" loading="lazy"></a><br><sub>Sealed terrarium</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-w4ferris-dusk-wheel"><img src="readme/assets/cards/w4ferris-dusk-wheel.webp" width="100%" alt="Ferris wheel with swinging gondolas" loading="lazy"></a><br><sub>Ferris wheel with swinging gondolas</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-w4claw-crane-toy"><img src="readme/assets/cards/w4claw-crane-toy.webp" width="100%" alt="Claw crane toy" loading="lazy"></a><br><sub>Claw crane toy</sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/w4terra-jar.webp"><img src="readme/assets/stills/w4terra-jar.webp" width="100%" alt="Sealed terrarium" loading="lazy"></a><br><sub><a href="index.html#ex-w4terra-jar">Sealed terrarium</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/w4ferris-dusk-wheel.webp"><img src="readme/assets/stills/w4ferris-dusk-wheel.webp" width="100%" alt="Ferris wheel with swinging gondolas" loading="lazy"></a><br><sub><a href="index.html#ex-w4ferris-dusk-wheel">Ferris wheel with swinging gondolas</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/w4claw-crane-toy.webp"><img src="readme/assets/stills/w4claw-crane-toy.webp" width="100%" alt="Claw crane toy" loading="lazy"></a><br><sub><a href="index.html#ex-w4claw-crane-toy">Claw crane toy</a></sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-w4castle-tide"><img src="readme/assets/cards/w4castle-tide.webp" width="100%" alt="Sandcastle against the tide" loading="lazy"></a><br><sub>Sandcastle against the tide</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-w4kinetic-dusk-moire"><img src="readme/assets/cards/w4kinetic-dusk-moire.webp" width="100%" alt="Dusk wind sculpture with moire rings" loading="lazy"></a><br><sub>Dusk wind sculpture with moire rings</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-w4cat-laser-pounce"><img src="readme/assets/cards/w4cat-laser-pounce.webp" width="100%" alt="Cat that hunts the laser dot" loading="lazy"></a><br><sub>Cat that hunts the laser dot</sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/w4castle-tide.webp"><img src="readme/assets/stills/w4castle-tide.webp" width="100%" alt="Sandcastle against the tide" loading="lazy"></a><br><sub><a href="index.html#ex-w4castle-tide">Sandcastle against the tide</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/w4kinetic-dusk-moire.webp"><img src="readme/assets/stills/w4kinetic-dusk-moire.webp" width="100%" alt="Dusk wind sculpture with moire rings" loading="lazy"></a><br><sub><a href="index.html#ex-w4kinetic-dusk-moire">Dusk wind sculpture with moire rings</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/w4cat-laser-pounce.webp"><img src="readme/assets/stills/w4cat-laser-pounce.webp" width="100%" alt="Cat that hunts the laser dot" loading="lazy"></a><br><sub><a href="index.html#ex-w4cat-laser-pounce">Cat that hunts the laser dot</a></sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-w4umbrella-downpour"><img src="readme/assets/cards/w4umbrella-downpour.webp" width="100%" alt="Umbrella in a downpour" loading="lazy"></a><br><sub>Umbrella in a downpour</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-w4gearsky-brass-sky"><img src="readme/assets/cards/w4gearsky-brass-sky.webp" width="100%" alt="Brass clockwork sky you crank" loading="lazy"></a><br><sub>Brass clockwork sky you crank</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-w4flip-magnet-wall"><img src="readme/assets/cards/w4flip-magnet-wall.webp" width="100%" alt="Flip-disc wall you sweep with a magnet" loading="lazy"></a><br><sub>Flip-disc wall you sweep with a magnet</sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/w4umbrella-downpour.webp"><img src="readme/assets/stills/w4umbrella-downpour.webp" width="100%" alt="Umbrella in a downpour" loading="lazy"></a><br><sub><a href="index.html#ex-w4umbrella-downpour">Umbrella in a downpour</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/w4gearsky-brass-sky.webp"><img src="readme/assets/stills/w4gearsky-brass-sky.webp" width="100%" alt="Brass clockwork sky you crank" loading="lazy"></a><br><sub><a href="index.html#ex-w4gearsky-brass-sky">Brass clockwork sky you crank</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/w4flip-magnet-wall.webp"><img src="readme/assets/stills/w4flip-magnet-wall.webp" width="100%" alt="Flip-disc wall you sweep with a magnet" loading="lazy"></a><br><sub><a href="index.html#ex-w4flip-magnet-wall">Flip-disc wall you sweep with a magnet</a></sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-poke-jelly-critters"><img src="readme/assets/cards/poke-jelly-critters.webp" width="100%" alt="Jelly critters" loading="lazy"></a><br><sub>Jelly critters</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-crit-gecko"><img src="readme/assets/cards/crit-gecko.webp" width="100%" alt="Stepping gecko" loading="lazy"></a><br><sub>Stepping gecko</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-fire-shells"><img src="readme/assets/cards/fire-shells.webp" width="100%" alt="Shaped firework shells" loading="lazy"></a><br><sub>Shaped firework shells</sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/poke-jelly-critters.webp"><img src="readme/assets/stills/poke-jelly-critters.webp" width="100%" alt="Jelly critters" loading="lazy"></a><br><sub><a href="index.html#ex-poke-jelly-critters">Jelly critters</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/crit-gecko.webp"><img src="readme/assets/stills/crit-gecko.webp" width="100%" alt="Stepping gecko" loading="lazy"></a><br><sub><a href="index.html#ex-crit-gecko">Stepping gecko</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/fire-shells.webp"><img src="readme/assets/stills/fire-shells.webp" width="100%" alt="Shaped firework shells" loading="lazy"></a><br><sub><a href="index.html#ex-fire-shells">Shaped firework shells</a></sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-spin-island"><img src="readme/assets/cards/spin-island.webp" width="100%" alt="Pocket voxel island" loading="lazy"></a><br><sub>Pocket voxel island</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-shade-ferro"><img src="readme/assets/cards/shade-ferro.webp" width="100%" alt="Ferrofluid magnet" loading="lazy"></a><br><sub>Ferrofluid magnet</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-juice-breakout"><img src="readme/assets/cards/juice-breakout.webp" width="100%" alt="Juicy breakout" loading="lazy"></a><br><sub>Juicy breakout</sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/spin-island.webp"><img src="readme/assets/stills/spin-island.webp" width="100%" alt="Pocket voxel island" loading="lazy"></a><br><sub><a href="index.html#ex-spin-island">Pocket voxel island</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/shade-ferro.webp"><img src="readme/assets/stills/shade-ferro.webp" width="100%" alt="Ferrofluid magnet" loading="lazy"></a><br><sub><a href="index.html#ex-shade-ferro">Ferrofluid magnet</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/juice-breakout.webp"><img src="readme/assets/stills/juice-breakout.webp" width="100%" alt="Juicy breakout" loading="lazy"></a><br><sub><a href="index.html#ex-juice-breakout">Juicy breakout</a></sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-w4pit-ball-pit"><img src="readme/assets/cards/w4pit-ball-pit.webp" width="100%" alt="Ball pit you can dive into" loading="lazy"></a><br><sub>Ball pit you can dive into</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-w4tank-fish-tank"><img src="readme/assets/cards/w4tank-fish-tank.webp" width="100%" alt="Fish tank you can feed" loading="lazy"></a><br><sub>Fish tank you can feed</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-w4confetti-cannon"><img src="readme/assets/cards/w4confetti-cannon.webp" width="100%" alt="Confetti cannon with a floor to sweep" loading="lazy"></a><br><sub>Confetti cannon with a floor to sweep</sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/w4pit-ball-pit.webp"><img src="readme/assets/stills/w4pit-ball-pit.webp" width="100%" alt="Ball pit you can dive into" loading="lazy"></a><br><sub><a href="index.html#ex-w4pit-ball-pit">Ball pit you can dive into</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/w4tank-fish-tank.webp"><img src="readme/assets/stills/w4tank-fish-tank.webp" width="100%" alt="Fish tank you can feed" loading="lazy"></a><br><sub><a href="index.html#ex-w4tank-fish-tank">Fish tank you can feed</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/w4confetti-cannon.webp"><img src="readme/assets/stills/w4confetti-cannon.webp" width="100%" alt="Confetti cannon with a floor to sweep" loading="lazy"></a><br><sub><a href="index.html#ex-w4confetti-cannon">Confetti cannon with a floor to sweep</a></sub></td>
 </tr>
 </table>
 
@@ -155,24 +155,24 @@ Most good motion design is a combination: a simulation that writes type, a shade
 
 <table>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-combo-flow-logo"><img src="readme/assets/cards/combo-flow-logo.webp" width="100%" alt="Fluid wordmark" loading="lazy"></a><br><sub>Fluid wordmark</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-combo-shatter-glass"><img src="readme/assets/cards/combo-shatter-glass.webp" width="100%" alt="Glass smash transition" loading="lazy"></a><br><sub>Glass smash transition</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-combo-worlds-vertigo"><img src="readme/assets/cards/combo-worlds-vertigo.webp" width="100%" alt="Dolly zoom down a night street" loading="lazy"></a><br><sub>Dolly zoom down a night street</sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/combo-flow-logo.webp"><img src="readme/assets/stills/combo-flow-logo.webp" width="100%" alt="Fluid wordmark" loading="lazy"></a><br><sub><a href="index.html#ex-combo-flow-logo">Fluid wordmark</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/combo-shatter-glass.webp"><img src="readme/assets/stills/combo-shatter-glass.webp" width="100%" alt="Glass smash transition" loading="lazy"></a><br><sub><a href="index.html#ex-combo-shatter-glass">Glass smash transition</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/combo-worlds-vertigo.webp"><img src="readme/assets/stills/combo-worlds-vertigo.webp" width="100%" alt="Dolly zoom down a night street" loading="lazy"></a><br><sub><a href="index.html#ex-combo-worlds-vertigo">Dolly zoom down a night street</a></sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-combo-beat-wordcut"><img src="readme/assets/cards/combo-beat-wordcut.webp" width="100%" alt="Beat-cut kinetic type" loading="lazy"></a><br><sub>Beat-cut kinetic type</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-combo-typesim-murmur"><img src="readme/assets/cards/combo-typesim-murmur.webp" width="100%" alt="Murmuration that writes" loading="lazy"></a><br><sub>Murmuration that writes</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-combo-light-lamp"><img src="readme/assets/cards/combo-light-lamp.webp" width="100%" alt="Pendant lamp over block letters" loading="lazy"></a><br><sub>Pendant lamp over block letters</sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/combo-beat-wordcut.webp"><img src="readme/assets/stills/combo-beat-wordcut.webp" width="100%" alt="Beat-cut kinetic type" loading="lazy"></a><br><sub><a href="index.html#ex-combo-beat-wordcut">Beat-cut kinetic type</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/combo-typesim-murmur.webp"><img src="readme/assets/stills/combo-typesim-murmur.webp" width="100%" alt="Murmuration that writes" loading="lazy"></a><br><sub><a href="index.html#ex-combo-typesim-murmur">Murmuration that writes</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/combo-light-lamp.webp"><img src="readme/assets/stills/combo-light-lamp.webp" width="100%" alt="Pendant lamp over block letters" loading="lazy"></a><br><sub><a href="index.html#ex-combo-light-lamp">Pendant lamp over block letters</a></sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-combo-retro-ascii"><img src="readme/assets/cards/combo-retro-ascii.webp" width="100%" alt="ASCII ray marcher on a phosphor CRT" loading="lazy"></a><br><sub>ASCII ray marcher on a phosphor CRT</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-combo-growth-signature"><img src="readme/assets/cards/combo-growth-signature.webp" width="100%" alt="A signature that grows a garden" loading="lazy"></a><br><sub>A signature that grows a garden</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-combo-datamotion-liquid"><img src="readme/assets/cards/combo-datamotion-liquid.webp" width="100%" alt="Liquid bar chart that pours" loading="lazy"></a><br><sub>Liquid bar chart that pours</sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/combo-retro-ascii.webp"><img src="readme/assets/stills/combo-retro-ascii.webp" width="100%" alt="ASCII ray marcher on a phosphor CRT" loading="lazy"></a><br><sub><a href="index.html#ex-combo-retro-ascii">ASCII ray marcher on a phosphor CRT</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/combo-growth-signature.webp"><img src="readme/assets/stills/combo-growth-signature.webp" width="100%" alt="A signature that grows a garden" loading="lazy"></a><br><sub><a href="index.html#ex-combo-growth-signature">A signature that grows a garden</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/combo-datamotion-liquid.webp"><img src="readme/assets/stills/combo-datamotion-liquid.webp" width="100%" alt="Liquid bar chart that pours" loading="lazy"></a><br><sub><a href="index.html#ex-combo-datamotion-liquid">Liquid bar chart that pours</a></sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-combo-uiphys-island"><img src="readme/assets/cards/combo-uiphys-island.webp" width="100%" alt="Liquid island notifications" loading="lazy"></a><br><sub>Liquid island notifications</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-combo-time-pencil"><img src="readme/assets/cards/combo-time-pencil.webp" width="100%" alt="Pencil test on ones, twos and threes" loading="lazy"></a><br><sub>Pencil test on ones, twos and threes</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-combo-worlds-powers"><img src="readme/assets/cards/combo-worlds-powers.webp" width="100%" alt="Powers of ten, on a loop" loading="lazy"></a><br><sub>Powers of ten, on a loop</sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/combo-uiphys-island.webp"><img src="readme/assets/stills/combo-uiphys-island.webp" width="100%" alt="Liquid island notifications" loading="lazy"></a><br><sub><a href="index.html#ex-combo-uiphys-island">Liquid island notifications</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/combo-time-pencil.webp"><img src="readme/assets/stills/combo-time-pencil.webp" width="100%" alt="Pencil test on ones, twos and threes" loading="lazy"></a><br><sub><a href="index.html#ex-combo-time-pencil">Pencil test on ones, twos and threes</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/combo-worlds-powers.webp"><img src="readme/assets/stills/combo-worlds-powers.webp" width="100%" alt="Powers of ten, on a loop" loading="lazy"></a><br><sub><a href="index.html#ex-combo-worlds-powers">Powers of ten, on a loop</a></sub></td>
 </tr>
 </table>
 
@@ -490,75 +490,75 @@ Give each technique one job, drive them from one clock, and say how they connect
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/track-catalog-dark.svg"><img src="readme/assets/art/track-catalog-light.svg" width="100%" alt="Track 08: 664 techniques, each with a preview and its prompt"></picture>
 
-Every technique Claude made for this project. Click a preview below or a name in the tables to open the card in `index.html` (open the file locally; the link jumps to the card).
+Every technique Claude made for this project. Click a preview below to see it move, or a name below or in the tables to open the card in `index.html` (open the file locally; the link jumps to the card).
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/assets/art/catalog-overview-dark.svg"><img src="readme/assets/art/catalog-overview-light.svg" width="100%" alt="The 15 catalog sections as bars, sized by technique count"></picture></p>
 
 <table>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-fluid"><img src="readme/assets/cards/fluid.webp" width="100%" alt="Fluid simulation" loading="lazy"></a><br><sub>Fluid simulation</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-reaction"><img src="readme/assets/cards/reaction.webp" width="100%" alt="Reaction-diffusion" loading="lazy"></a><br><sub>Reaction-diffusion</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-physarum"><img src="readme/assets/cards/physarum.webp" width="100%" alt="Slime mold network" loading="lazy"></a><br><sub>Slime mold network</sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/fluid.webp"><img src="readme/assets/stills/fluid.webp" width="100%" alt="Fluid simulation" loading="lazy"></a><br><sub><a href="index.html#ex-fluid">Fluid simulation</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/reaction.webp"><img src="readme/assets/stills/reaction.webp" width="100%" alt="Reaction-diffusion" loading="lazy"></a><br><sub><a href="index.html#ex-reaction">Reaction-diffusion</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/physarum.webp"><img src="readme/assets/stills/physarum.webp" width="100%" alt="Slime mold network" loading="lazy"></a><br><sub><a href="index.html#ex-physarum">Slime mold network</a></sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-blackhole"><img src="readme/assets/cards/blackhole.webp" width="100%" alt="Black hole" loading="lazy"></a><br><sub>Black hole</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-ocean"><img src="readme/assets/cards/ocean.webp" width="100%" alt="Ocean waves" loading="lazy"></a><br><sub>Ocean waves</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-isocity"><img src="readme/assets/cards/isocity.webp" width="100%" alt="Isometric city build" loading="lazy"></a><br><sub>Isometric city build</sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/blackhole.webp"><img src="readme/assets/stills/blackhole.webp" width="100%" alt="Black hole" loading="lazy"></a><br><sub><a href="index.html#ex-blackhole">Black hole</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/ocean.webp"><img src="readme/assets/stills/ocean.webp" width="100%" alt="Ocean waves" loading="lazy"></a><br><sub><a href="index.html#ex-ocean">Ocean waves</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/isocity.webp"><img src="readme/assets/stills/isocity.webp" width="100%" alt="Isometric city build" loading="lazy"></a><br><sub><a href="index.html#ex-isocity">Isometric city build</a></sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-particletext"><img src="readme/assets/cards/particletext.webp" width="100%" alt="Particle text" loading="lazy"></a><br><sub>Particle text</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-liquidtype"><img src="readme/assets/cards/liquidtype.webp" width="100%" alt="Liquid-filled type" loading="lazy"></a><br><sub>Liquid-filled type</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-splitflap"><img src="readme/assets/cards/splitflap.webp" width="100%" alt="Split-flap board" loading="lazy"></a><br><sub>Split-flap board</sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/particletext.webp"><img src="readme/assets/stills/particletext.webp" width="100%" alt="Particle text" loading="lazy"></a><br><sub><a href="index.html#ex-particletext">Particle text</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/liquidtype.webp"><img src="readme/assets/stills/liquidtype.webp" width="100%" alt="Liquid-filled type" loading="lazy"></a><br><sub><a href="index.html#ex-liquidtype">Liquid-filled type</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/splitflap.webp"><img src="readme/assets/stills/splitflap.webp" width="100%" alt="Split-flap board" loading="lazy"></a><br><sub><a href="index.html#ex-splitflap">Split-flap board</a></sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-softblob"><img src="readme/assets/cards/softblob.webp" width="100%" alt="Soft-body blobs (2D)" loading="lazy"></a><br><sub>Soft-body blobs (2D)</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-oscilloscope"><img src="readme/assets/cards/oscilloscope.webp" width="100%" alt="Oscilloscope music" loading="lazy"></a><br><sub>Oscilloscope music</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-like"><img src="readme/assets/cards/like.webp" width="100%" alt="Like-button burst" loading="lazy"></a><br><sub>Like-button burst</sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/softblob.webp"><img src="readme/assets/stills/softblob.webp" width="100%" alt="Soft-body blobs (2D)" loading="lazy"></a><br><sub><a href="index.html#ex-softblob">Soft-body blobs (2D)</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/oscilloscope.webp"><img src="readme/assets/stills/oscilloscope.webp" width="100%" alt="Oscilloscope music" loading="lazy"></a><br><sub><a href="index.html#ex-oscilloscope">Oscilloscope music</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/like.webp"><img src="readme/assets/stills/like.webp" width="100%" alt="Like-button burst" loading="lazy"></a><br><sub><a href="index.html#ex-like">Like-button burst</a></sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-clip-liquid"><img src="readme/assets/cards/clip-liquid.webp" width="100%" alt="Liquid pour" loading="lazy"></a><br><sub>Liquid pour</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-clip-cloth"><img src="readme/assets/cards/clip-cloth.webp" width="100%" alt="Cloth simulation" loading="lazy"></a><br><sub>Cloth simulation</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-clip-unreal-niagara"><img src="readme/assets/cards/clip-unreal-niagara.webp" width="100%" alt="Niagara particle vortex" loading="lazy"></a><br><sub>Niagara particle vortex</sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/clip-liquid.webp"><img src="readme/assets/stills/clip-liquid.webp" width="100%" alt="Liquid pour" loading="lazy"></a><br><sub><a href="index.html#ex-clip-liquid">Liquid pour</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/clip-cloth.webp"><img src="readme/assets/stills/clip-cloth.webp" width="100%" alt="Cloth simulation" loading="lazy"></a><br><sub><a href="index.html#ex-clip-cloth">Cloth simulation</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/clip-unreal-niagara.webp"><img src="readme/assets/stills/clip-unreal-niagara.webp" width="100%" alt="Niagara particle vortex" loading="lazy"></a><br><sub><a href="index.html#ex-clip-unreal-niagara">Niagara particle vortex</a></sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-clip-shatter"><img src="readme/assets/cards/clip-shatter.webp" width="100%" alt="Shatter in slow motion" loading="lazy"></a><br><sub>Shatter in slow motion</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-clip-cycles-photoreal"><img src="readme/assets/cards/clip-cycles-photoreal.webp" width="100%" alt="Photoreal product turntable" loading="lazy"></a><br><sub>Photoreal product turntable</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-clip-webgpu"><img src="readme/assets/cards/clip-webgpu.webp" width="100%" alt="WebGPU: one million particles" loading="lazy"></a><br><sub>WebGPU: one million particles</sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/clip-shatter.webp"><img src="readme/assets/stills/clip-shatter.webp" width="100%" alt="Shatter in slow motion" loading="lazy"></a><br><sub><a href="index.html#ex-clip-shatter">Shatter in slow motion</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/clip-cycles-photoreal.webp"><img src="readme/assets/stills/clip-cycles-photoreal.webp" width="100%" alt="Photoreal product turntable" loading="lazy"></a><br><sub><a href="index.html#ex-clip-cycles-photoreal">Photoreal product turntable</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/clip-webgpu.webp"><img src="readme/assets/stills/clip-webgpu.webp" width="100%" alt="WebGPU: one million particles" loading="lazy"></a><br><sub><a href="index.html#ex-clip-webgpu">WebGPU: one million particles</a></sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-clip-threejs-render"><img src="readme/assets/cards/clip-threejs-render.webp" width="100%" alt="Three.js rendered to video" loading="lazy"></a><br><sub>Three.js rendered to video</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-clip-remotion"><img src="readme/assets/cards/clip-remotion.webp" width="100%" alt="Remotion: React to video" loading="lazy"></a><br><sub>Remotion: React to video</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-clip-hyperframes"><img src="readme/assets/cards/clip-hyperframes.webp" width="100%" alt="HyperFrames: HTML to video" loading="lazy"></a><br><sub>HyperFrames: HTML to video</sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/clip-threejs-render.webp"><img src="readme/assets/stills/clip-threejs-render.webp" width="100%" alt="Three.js rendered to video" loading="lazy"></a><br><sub><a href="index.html#ex-clip-threejs-render">Three.js rendered to video</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/clip-remotion.webp"><img src="readme/assets/stills/clip-remotion.webp" width="100%" alt="Remotion: React to video" loading="lazy"></a><br><sub><a href="index.html#ex-clip-remotion">Remotion: React to video</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/clip-hyperframes.webp"><img src="readme/assets/stills/clip-hyperframes.webp" width="100%" alt="HyperFrames: HTML to video" loading="lazy"></a><br><sub><a href="index.html#ex-clip-hyperframes">HyperFrames: HTML to video</a></sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-clip-manim"><img src="readme/assets/cards/clip-manim.webp" width="100%" alt="Manim: math animation" loading="lazy"></a><br><sub>Manim: math animation</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-clip-speed-ramp"><img src="readme/assets/cards/clip-speed-ramp.webp" width="100%" alt="Speed ramp" loading="lazy"></a><br><sub>Speed ramp</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-clip-datamosh"><img src="readme/assets/cards/clip-datamosh.webp" width="100%" alt="Datamosh" loading="lazy"></a><br><sub>Datamosh</sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/clip-manim.webp"><img src="readme/assets/stills/clip-manim.webp" width="100%" alt="Manim: math animation" loading="lazy"></a><br><sub><a href="index.html#ex-clip-manim">Manim: math animation</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/clip-speed-ramp.webp"><img src="readme/assets/stills/clip-speed-ramp.webp" width="100%" alt="Speed ramp" loading="lazy"></a><br><sub><a href="index.html#ex-clip-speed-ramp">Speed ramp</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/clip-datamosh.webp"><img src="readme/assets/stills/clip-datamosh.webp" width="100%" alt="Datamosh" loading="lazy"></a><br><sub><a href="index.html#ex-clip-datamosh">Datamosh</a></sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-ui2-glass"><img src="readme/assets/cards/ui2-glass.webp" width="100%" alt="Liquid glass lens" loading="lazy"></a><br><sub>Liquid glass lens</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-g2-planet"><img src="readme/assets/cards/g2-planet.webp" width="100%" alt="Living planet" loading="lazy"></a><br><sub>Living planet</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-clip-toon-line-art"><img src="readme/assets/cards/clip-toon-line-art.webp" width="100%" alt="Anime floating island" loading="lazy"></a><br><sub>Anime floating island</sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/ui2-glass.webp"><img src="readme/assets/stills/ui2-glass.webp" width="100%" alt="Liquid glass lens" loading="lazy"></a><br><sub><a href="index.html#ex-ui2-glass">Liquid glass lens</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/g2-planet.webp"><img src="readme/assets/stills/g2-planet.webp" width="100%" alt="Living planet" loading="lazy"></a><br><sub><a href="index.html#ex-g2-planet">Living planet</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/clip-toon-line-art.webp"><img src="readme/assets/stills/clip-toon-line-art.webp" width="100%" alt="Anime floating island" loading="lazy"></a><br><sub><a href="index.html#ex-clip-toon-line-art">Anime floating island</a></sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-mg2-walk"><img src="readme/assets/cards/mg2-walk.webp" width="100%" alt="Procedural walk cycle" loading="lazy"></a><br><sub>Procedural walk cycle</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-t2-neon"><img src="readme/assets/cards/t2-neon.webp" width="100%" alt="Neon sign power-on" loading="lazy"></a><br><sub>Neon sign power-on</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-clip-exploded-view"><img src="readme/assets/cards/clip-exploded-view.webp" width="100%" alt="Exploded product view" loading="lazy"></a><br><sub>Exploded product view</sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/mg2-walk.webp"><img src="readme/assets/stills/mg2-walk.webp" width="100%" alt="Procedural walk cycle" loading="lazy"></a><br><sub><a href="index.html#ex-mg2-walk">Procedural walk cycle</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/t2-neon.webp"><img src="readme/assets/stills/t2-neon.webp" width="100%" alt="Neon sign power-on" loading="lazy"></a><br><sub><a href="index.html#ex-t2-neon">Neon sign power-on</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/clip-exploded-view.webp"><img src="readme/assets/stills/clip-exploded-view.webp" width="100%" alt="Exploded product view" loading="lazy"></a><br><sub><a href="index.html#ex-clip-exploded-view">Exploded product view</a></sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-x-raster"><img src="readme/assets/cards/x-raster.webp" width="100%" alt="Software rasterizer" loading="lazy"></a><br><sub>Software rasterizer</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-au2-polyrhythm"><img src="readme/assets/cards/au2-polyrhythm.webp" width="100%" alt="Polyrhythm arcs" loading="lazy"></a><br><sub>Polyrhythm arcs</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-clip-rust-pathtracer"><img src="readme/assets/cards/clip-rust-pathtracer.webp" width="100%" alt="Spectral path tracer in Rust" loading="lazy"></a><br><sub>Spectral path tracer in Rust</sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/x-raster.webp"><img src="readme/assets/stills/x-raster.webp" width="100%" alt="Software rasterizer" loading="lazy"></a><br><sub><a href="index.html#ex-x-raster">Software rasterizer</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/au2-polyrhythm.webp"><img src="readme/assets/stills/au2-polyrhythm.webp" width="100%" alt="Polyrhythm arcs" loading="lazy"></a><br><sub><a href="index.html#ex-au2-polyrhythm">Polyrhythm arcs</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/clip-rust-pathtracer.webp"><img src="readme/assets/stills/clip-rust-pathtracer.webp" width="100%" alt="Spectral path tracer in Rust" loading="lazy"></a><br><sub><a href="index.html#ex-clip-rust-pathtracer">Spectral path tracer in Rust</a></sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-l2-d3-globe"><img src="readme/assets/cards/l2-d3-globe.webp" width="100%" alt="Dotted globe with flight arcs" loading="lazy"></a><br><sub>Dotted globe with flight arcs</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-s2-attractors"><img src="readme/assets/cards/s2-attractors.webp" width="100%" alt="Strange attractors" loading="lazy"></a><br><sub>Strange attractors</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-clip-unreal-lumen"><img src="readme/assets/cards/clip-unreal-lumen.webp" width="100%" alt="Lumen daylight time-lapse" loading="lazy"></a><br><sub>Lumen daylight time-lapse</sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/l2-d3-globe.webp"><img src="readme/assets/stills/l2-d3-globe.webp" width="100%" alt="Dotted globe with flight arcs" loading="lazy"></a><br><sub><a href="index.html#ex-l2-d3-globe">Dotted globe with flight arcs</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/s2-attractors.webp"><img src="readme/assets/stills/s2-attractors.webp" width="100%" alt="Strange attractors" loading="lazy"></a><br><sub><a href="index.html#ex-s2-attractors">Strange attractors</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/clip-unreal-lumen.webp"><img src="readme/assets/stills/clip-unreal-lumen.webp" width="100%" alt="Lumen daylight time-lapse" loading="lazy"></a><br><sub><a href="index.html#ex-clip-unreal-lumen">Lumen daylight time-lapse</a></sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="index.html#ex-h2-lenia"><img src="readme/assets/cards/h2-lenia.webp" width="100%" alt="Lenia creatures" loading="lazy"></a><br><sub>Lenia creatures</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-clip-go-flip-hourglass"><img src="readme/assets/cards/clip-go-flip-hourglass.webp" width="100%" alt="Liquid hourglass (FLIP solver in Go)" loading="lazy"></a><br><sub>Liquid hourglass (FLIP solver in Go)</sub></td>
-<td align="center" width="33%"><a href="index.html#ex-clip-taichi-mpm"><img src="readme/assets/cards/clip-taichi-mpm.webp" width="100%" alt="Taichi: water, jelly and snow (MPM)" loading="lazy"></a><br><sub>Taichi: water, jelly and snow (MPM)</sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/h2-lenia.webp"><img src="readme/assets/stills/h2-lenia.webp" width="100%" alt="Lenia creatures" loading="lazy"></a><br><sub><a href="index.html#ex-h2-lenia">Lenia creatures</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/clip-go-flip-hourglass.webp"><img src="readme/assets/stills/clip-go-flip-hourglass.webp" width="100%" alt="Liquid hourglass (FLIP solver in Go)" loading="lazy"></a><br><sub><a href="index.html#ex-clip-go-flip-hourglass">Liquid hourglass (FLIP solver in Go)</a></sub></td>
+<td align="center" width="33%"><a href="readme/assets/cards/clip-taichi-mpm.webp"><img src="readme/assets/stills/clip-taichi-mpm.webp" width="100%" alt="Taichi: water, jelly and snow (MPM)" loading="lazy"></a><br><sub><a href="index.html#ex-clip-taichi-mpm">Taichi: water, jelly and snow (MPM)</a></sub></td>
 </tr>
 </table>
 
@@ -1481,7 +1481,7 @@ index.html              Motion Studio: the whole resource in one offline page
 README.md               this page
 CHANGELOG.md            what changed in each version
 readme/                 everything only this README needs, apart from the page's files
-  assets/               animated WebP previews (cards/), hero loops, posters and SVG art (art/)
+  assets/               animated WebP previews (cards/), their stills (stills/), hero loops, posters and SVG art (art/)
   CATALOG.md, catalog/  one page per section: previews and prompts (generated)
   tutorial.md, cheat-sheet.md   sources of the Tutorial and Cheat sheet chapters
 LICENSE                 MIT License
