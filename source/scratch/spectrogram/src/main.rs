@@ -35,8 +35,6 @@ const PLOT_TOP: f32 = 40.0;
 const PLOT_BOT: f32 = 596.0;
 const F_MAX: f32 = 9000.0;
 
-// ---------- TrueType outlines (same reader as fontraster) ----------
-
 struct Font {
     d: Vec<u8>,
     glyf: usize,
@@ -170,7 +168,6 @@ impl Font {
     }
 }
 
-// Closed polyline of a contour in pixel space; consecutive off-curve points imply an on-curve midpoint.
 fn polyline(c: &[Pt], tf: &dyn Fn(f32, f32) -> (f32, f32)) -> Vec<(f32, f32)> {
     let n = c.len();
     let mid = |a: Pt, b: Pt| Pt { x: 0.5 * (a.x + b.x), y: 0.5 * (a.y + b.y), on: true };
@@ -205,7 +202,6 @@ fn polyline(c: &[Pt], tf: &dyn Fn(f32, f32) -> (f32, f32)) -> Vec<(f32, f32)> {
     out
 }
 
-// Nonzero coverage of closed polylines, sampled 4x4 per pixel (small image, so brute force is fine).
 fn coverage(polys: &[Vec<(f32, f32)>], w: usize, h: usize) -> Vec<f32> {
     let mut out = vec![0f32; w * h];
     let mut xs: Vec<(f32, i32)> = Vec::new();
@@ -232,12 +228,8 @@ fn coverage(polys: &[Vec<(f32, f32)>], w: usize, h: usize) -> Vec<f32> {
     out
 }
 
-// ---------- audio ----------
-
 fn smooth(a: f32, b: f32, x: f32) -> f32 { let t = ((x - a) / (b - a)).clamp(0.0, 1.0); t * t * (3.0 - 2.0 * t) }
 
-// Additive synthesis: one sine per image row, its loudness read from the image column at that moment.
-// A rising chirp opens the piece and a low drone holds it together.
 fn synth(img: &[f32], iw: usize) -> Vec<f32> {
     let n = (DUR * SR as f32) as usize;
     let mut out = vec![0f32; n];
@@ -259,14 +251,12 @@ fn synth(img: &[f32], iw: usize) -> Vec<f32> {
             }
         }
         s *= 0.05;
-        // Chirp from 300 Hz to 8 kHz between 0.25 and 1.1 s.
         if (0.25..1.1).contains(&t) {
             let u = (t - 0.25) / 0.85;
             let f = 300.0 * (8000.0f32 / 300.0).powf(u);
             pc += 2.0 * PI * f / SR as f32;
             s += 0.35 * pc.sin() * smooth(0.0, 0.08, u) * smooth(1.0, 0.85, u);
         }
-        // Drone on 110 and 165 Hz, fading in and out.
         pd1 += 2.0 * PI * 110.0 / SR as f32;
         pd2 += 2.0 * PI * 165.0 / SR as f32;
         s += (0.18 * pd1.sin() + 0.12 * pd2.sin()) * smooth(0.0, 1.2, t) * smooth(DUR, DUR - 0.8, t);
@@ -296,9 +286,6 @@ fn write_wav(path: &str, s: &[f32]) {
     std::fs::File::create(path).unwrap().write_all(&b).unwrap();
 }
 
-// ---------- analysis ----------
-
-// In-place radix-2 FFT (real input in re, im zero).
 fn fft(re: &mut [f32], im: &mut [f32]) {
     let n = re.len();
     let mut j = 0;
@@ -326,7 +313,6 @@ fn fft(re: &mut [f32], im: &mut [f32]) {
     }
 }
 
-// One spectrum column (dB) per screen pixel of scroll, Hann window.
 fn stft(s: &[f32]) -> Vec<Vec<f32>> {
     let cols = (DUR * PXS) as usize + 1;
     let win: Vec<f32> = (0..NFFT).map(|i| 0.5 - 0.5 * (2.0 * PI * i as f32 / NFFT as f32).cos()).collect();
@@ -340,7 +326,6 @@ fn stft(s: &[f32]) -> Vec<Vec<f32>> {
 }
 
 type Rgb = [f32; 3];
-// Navy, violet, coral, amber and cream ramp for decibels.
 fn palette(t: f32) -> Rgb {
     let st: [(f32, Rgb); 6] = [
         (0.0, [11.0 / 255.0, 11.0 / 255.0, 16.0 / 255.0]),
@@ -382,7 +367,6 @@ fn render(t: f32, spec: &[Vec<f32>], audio: &[f32], path: &str) {
             img[y * W + x] = [c[0] * age + bg[0] * (1.0 - age), c[1] * age + bg[1] * (1.0 - age), c[2] * age + bg[2] * (1.0 - age)];
         }
     }
-    // Faint grid every 1 kHz, ticks on the right.
     for khz in 1..9 {
         let y = (PLOT_BOT - (khz as f32 * 1000.0) / F_MAX * (PLOT_BOT - PLOT_TOP)) as usize;
         for x in 0..W {
@@ -391,7 +375,6 @@ fn render(t: f32, spec: &[Vec<f32>], audio: &[f32], path: &str) {
             for c in 0..3 { p[c] += ([0.96, 0.93, 0.86][c] - p[c]) * a; }
         }
     }
-    // Waveform strip: min and max of the samples behind each column.
     let (wy, wh) = (660.0f32, 44.0f32);
     for x in 0..=(PLAY_X as usize) {
         let t1 = t - (PLAY_X - x as f32) / PXS;
@@ -406,7 +389,6 @@ fn render(t: f32, spec: &[Vec<f32>], audio: &[f32], path: &str) {
             for c in 0..3 { p[c] += ([0.96, 0.93, 0.86][c] - p[c]) * 0.55; }
         }
     }
-    // Playhead with a soft glow.
     for y in (PLOT_TOP as usize - 10)..(H - 6) {
         for dx in -6i32..=6 {
             let x = (PLAY_X as i32 + dx) as usize;
@@ -471,7 +453,6 @@ fn main() {
     let font = args.iter().position(|a| a == "--font").and_then(|i| args.get(i + 1)).cloned().unwrap_or_else(|| find_font(&SANS_FONTS, "--font"));
     std::fs::create_dir_all(&out).unwrap();
     let f = Font::load(&font);
-    // The word, as an image whose rows are tones (row 0 is the highest).
     let size = ROWS as f32 * 0.86 / 0.7;
     let k = size / f.upem;
     let mut polys = Vec::new();

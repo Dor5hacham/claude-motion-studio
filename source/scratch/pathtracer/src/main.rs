@@ -17,8 +17,6 @@ use std::ops::{Add, Div, Mul, Neg, Sub};
 use std::sync::{Mutex, OnceLock};
 use std::time::Instant;
 
-// ---------- math ----------
-
 #[derive(Clone, Copy, Default, Debug)]
 struct V {
     x: f32,
@@ -74,7 +72,6 @@ fn ease_io(t: f32) -> f32 {
     if t < 0.5 { 4.0 * t * t * t } else { 1.0 - (-2.0 * t + 2.0).powi(3) / 2.0 }
 }
 
-// Orthonormal tangent frame around a unit normal (Duff et al. 2017).
 fn onb(n: V) -> (V, V) {
     let s = if n.z >= 0.0 { 1.0 } else { -1.0 };
     let a = -1.0 / (s + n.z);
@@ -86,7 +83,6 @@ fn rot_y(p: V, a: f32) -> V { let (s, c) = a.sin_cos(); v(c * p.x + s * p.z, p.y
 fn rot_x(p: V, a: f32) -> V { let (s, c) = a.sin_cos(); v(p.x, c * p.y - s * p.z, s * p.y + c * p.z) }
 fn rot_z(p: V, a: f32) -> V { let (s, c) = a.sin_cos(); v(c * p.x - s * p.y, s * p.x + c * p.y, p.z) }
 
-// PCG32 random numbers, one stream per pixel.
 struct Rng(u64);
 impl Rng {
     fn new(seed: u64) -> Rng {
@@ -103,11 +99,8 @@ impl Rng {
     fn f(&mut self) -> f32 { (self.next() >> 8) as f32 * (1.0 / 16777216.0) }
 }
 
-// ---------- geometry ----------
-
 #[derive(Clone, Copy)]
 enum Shape {
-    // Sphere moving linearly during the shutter: center(t) = c + vel * t.
     Sphere { c: V, vel: V, r: f32 },
     Tri { p0: V, e1: V, e2: V, n: [V; 3] },
 }
@@ -159,7 +152,6 @@ impl Prim {
             }
         }
     }
-    // Geometric and shading normals at a hit point.
     fn normals(&self, p: V, u: f32, w: f32, time: f32) -> (V, V) {
         match self.s {
             Shape::Sphere { c, vel, r } => { let n = (p - (c + vel * time)) / r; (n, n) }
@@ -171,8 +163,6 @@ impl Prim {
         }
     }
 }
-
-// ---------- BVH (binned SAH) ----------
 
 #[derive(Clone, Copy, Default)]
 struct Node {
@@ -274,7 +264,6 @@ impl Bvh {
         nodes[ni].right = ri;
         ni as u32
     }
-    // Closest hit (or any hit when `any`) as (t, prim, u, w).
     fn intersect(&self, prims: &[Prim], o: V, d: V, time: f32, mut tmax: f32, any: bool) -> Option<(f32, u32, f32, f32)> {
         let inv = v(1.0 / d.x, 1.0 / d.y, 1.0 / d.z);
         let mut stack = [0u32; 64];
@@ -324,16 +313,11 @@ fn slab(n: &Node, o: V, inv: V, tmax: f32) -> Option<f32> {
     if tn <= tf { Some(tn) } else { None }
 }
 
-// ---------- materials ----------
-
 #[derive(Clone, Copy)]
 enum Mat {
     Diffuse(V),
-    // Rough conductor: F0 color and GGX alpha.
     Metal { f0: V, a: f32 },
-    // Diffuse base under a rough clear coat (the floor).
     Coat { alb: V, a: f32 },
-    // Smooth dielectric. disp > 0 makes the index depend on wavelength (Cauchy).
     Glass { ior: f32, disp: f32 },
     Light(V),
 }
@@ -358,7 +342,6 @@ fn ggx_h(n: V, a: f32, rng: &mut Rng) -> V {
     let phi = 2.0 * PI * u2;
     to_world(n, v(st * phi.cos(), st * phi.sin(), ct))
 }
-// GGX reflection: returns (f * cos, pdf of sampling wi through the half vector).
 fn spec_eval(n: V, wo: V, wi: V, a: f32, f0: V) -> (V, f32) {
     let h = (wo + wi).norm();
     let (nh, vh) = (dot(n, h).max(0.0), dot(wo, h).max(1e-6));
@@ -368,7 +351,6 @@ fn spec_eval(n: V, wo: V, wi: V, a: f32, f0: V) -> (V, f32) {
     let g = ggx_g1(nv, a2) * ggx_g1(nl, a2);
     (schlick(f0, vh) * (d * g / (4.0 * nv)), d * nh / (4.0 * vh))
 }
-// BSDF value times cosine, and the pdf `sample` would use for wi.
 fn eval(m: &Mat, n: V, wo: V, wi: V) -> (V, f32) {
     let (nl, nv) = (dot(n, wi), dot(n, wo));
     if nl <= 0.0 || nv <= 0.0 { return (V0, 0.0); }
@@ -383,7 +365,6 @@ fn eval(m: &Mat, n: V, wo: V, wi: V) -> (V, f32) {
         _ => (V0, 0.0),
     }
 }
-// Samples a direction: (wi, f*cos/pdf, pdf).
 fn sample(m: &Mat, n: V, wo: V, rng: &mut Rng) -> Option<(V, V, f32)> {
     let wi = match *m {
         Mat::Diffuse(a) => {
@@ -415,7 +396,6 @@ fn fresnel_dielectric(ci: f32, ct: f32, eta: f32) -> f32 {
     0.5 * (rs * rs + rp * rp)
 }
 
-// RGB weight of one wavelength (nm), scaled so the average over 380..720 nm is white.
 fn spec_rgb(lam: f32) -> V {
     fn g(x: f32, m: f32, s: f32) -> f32 { (-0.5 * ((x - m) / s).powi(2)).exp() }
     fn raw(l: f32) -> V { v(g(l, 605.0, 38.0) + 0.22 * g(l, 430.0, 18.0), g(l, 545.0, 38.0), g(l, 455.0, 28.0)) }
@@ -428,8 +408,6 @@ fn spec_rgb(lam: f32) -> V {
     });
     raw(lam) * k
 }
-
-// ---------- scene ----------
 
 struct Light {
     prim: u32,
@@ -468,7 +446,6 @@ impl Scene {
         let bvh = Bvh::build(&prims, shutter);
         Scene { prims, mats, lights, light_of, bvh }
     }
-    // Picks a light by power and a point on it: (wi, distance, radiance, solid-angle pdf).
     fn sample_light(&self, p: V, time: f32, rng: &mut Rng) -> Option<(V, f32, V, f32)> {
         let u = rng.f();
         let k = self.lights.iter().position(|l| u < l.cdf).unwrap_or(self.lights.len() - 1);
@@ -509,7 +486,6 @@ impl Scene {
             }
         }
     }
-    // Solid-angle pdf that sample_light would give for a BSDF ray from o that hit light prim pi at distance t.
     fn light_pdf(&self, pi: u32, o: V, d: V, t: f32, time: f32) -> f32 {
         let k = self.light_of[pi as usize];
         if k < 0 { return 0.0; }
@@ -546,7 +522,6 @@ const CLAMP: f32 = 12.0;
 
 fn clampv(c: V) -> V { let m = c.max_c(); if m > CLAMP { c * (CLAMP / m) } else { c } }
 
-// One path sample. Fills the denoiser features from the first non-glass hit.
 fn radiance(sc: &Scene, mut o: V, mut d: V, time: f32, rng: &mut Rng, ft: &mut Feat) -> V {
     let mut l = V0;
     let mut thr = V1;
@@ -635,8 +610,6 @@ fn radiance(sc: &Scene, mut o: V, mut d: V, time: f32, rng: &mut Rng, ft: &mut F
     l
 }
 
-// ---------- shot ----------
-
 struct Cam {
     o: V,
     u: V,
@@ -653,7 +626,6 @@ const PRISM_C: V = v(-1.3, 0.0, 1.05);
 const GEM_C: V = v(0.95, 0.42, 1.25);
 
 fn quad(prims: &mut Vec<Prim>, c: V, ax: V, ay: V, m: u16) {
-    // Rectangle centered at c with half axes ax, ay; it faces along ax x ay.
     let (a, b, cc, d) = (c - ax - ay, c + ax - ay, c + ax + ay, c - ax + ay);
     tri(prims, a, b, cc, m);
     tri(prims, a, cc, d, m);
@@ -669,7 +641,6 @@ fn sphere(prims: &mut Vec<Prim>, c: V, vel: V, r: f32, m: u16) {
     prims.push(Prim { s: Shape::Sphere { c, vel, r }, m });
 }
 
-// Icosphere with one subdivision, flat facets: the cut gem.
 fn gem(prims: &mut Vec<Prim>, c: V, r: f32, rot: f32, m: u16) {
     let t = (1.0 + 5f32.sqrt()) / 2.0;
     let vs = [
@@ -695,7 +666,6 @@ fn gem(prims: &mut Vec<Prim>, c: V, r: f32, rot: f32, m: u16) {
     }
 }
 
-// Upright triangular glass prism standing on the floor, turned by `yaw` about its vertical axis.
 fn prism(prims: &mut Vec<Prim>, c: V, side: f32, hgt: f32, yaw: f32, m: u16) {
     let r = side / 3f32.sqrt();
     let cs: Vec<V> = (0..3).map(|k| { let a = yaw + k as f32 * 2.0 * PI / 3.0; v(a.cos() * r, 0.0, a.sin() * r) }).collect();
@@ -709,7 +679,6 @@ fn prism(prims: &mut Vec<Prim>, c: V, side: f32, hgt: f32, yaw: f32, m: u16) {
     }
 }
 
-// Upright torus with smooth normals, spun about the vertical axis.
 fn torus(prims: &mut Vec<Prim>, c: V, rr: f32, r: f32, spin: f32, m: u16) {
     let (nu, nv) = (72, 28);
     let pt = |i: usize, j: usize| {
@@ -729,28 +698,26 @@ fn torus(prims: &mut Vec<Prim>, c: V, rr: f32, r: f32, spin: f32, m: u16) {
     }
 }
 
-// Builds the scene and camera at time ts (seconds).
 fn shot(ts: f32, dur: f32, aspect: f32) -> (Vec<Prim>, Vec<Mat>, Cam) {
     let mats = vec![
-        Mat::Coat { alb: v(0.045, 0.045, 0.055), a: 0.07 },              // 0 floor
-        Mat::Metal { f0: v(1.0, 0.74, 0.32), a: 0.16 },                // 1 gold
-        Mat::Metal { f0: v(0.95, 0.55, 0.42), a: 0.32 },               // 2 rough copper
-        Mat::Glass { ior: 1.52, disp: 0.045 },                         // 3 flint prism
-        Mat::Glass { ior: 2.0, disp: 0.05 },                           // 4 gem
-        Mat::Light(v(1.0, 0.92, 0.82) * 5.0),                          // 5 key softbox
-        Mat::Light(v(1.0, 0.33, 0.20) * 9.0),                          // 6 coral bar
-        Mat::Light(v(0.25, 0.80, 1.0) * 8.0),                          // 7 cyan bar
-        Mat::Light(v(1.0, 0.90, 0.75) * 9.0),                          // 8 cream bar
-        Mat::Light(v(1.0, 0.36, 0.20) * 22.0),                         // 9 coral orbiter
-        Mat::Light(v(0.30, 0.85, 1.0) * 20.0),                         // 10 cyan orbiter
-        Mat::Light(v(1.0, 0.72, 0.25) * 22.0),                         // 11 amber orbiter
-        Mat::Diffuse(v(0.05, 0.05, 0.06)),                             // 12 back wall
+        Mat::Coat { alb: v(0.045, 0.045, 0.055), a: 0.07 },
+        Mat::Metal { f0: v(1.0, 0.74, 0.32), a: 0.16 },
+        Mat::Metal { f0: v(0.95, 0.55, 0.42), a: 0.32 },
+        Mat::Glass { ior: 1.52, disp: 0.045 },
+        Mat::Glass { ior: 2.0, disp: 0.05 },
+        Mat::Light(v(1.0, 0.92, 0.82) * 5.0),
+        Mat::Light(v(1.0, 0.33, 0.20) * 9.0),
+        Mat::Light(v(0.25, 0.80, 1.0) * 8.0),
+        Mat::Light(v(1.0, 0.90, 0.75) * 9.0),
+        Mat::Light(v(1.0, 0.36, 0.20) * 22.0),
+        Mat::Light(v(0.30, 0.85, 1.0) * 20.0),
+        Mat::Light(v(1.0, 0.72, 0.25) * 22.0),
+        Mat::Diffuse(v(0.05, 0.05, 0.06)),
     ];
     let mut p = Vec::new();
     quad(&mut p, v(0.0, 0.0, 0.0), v(0.0, 0.0, 30.0), v(30.0, 0.0, 0.0), 0);
     quad(&mut p, v(0.0, 4.0, -6.0), v(30.0, 0.0, 0.0), v(0.0, 4.0, 0.0), 12);
     quad(&mut p, v(-0.6, 4.2, 1.6), v(1.3, 0.0, 0.0), v(0.0, 0.0, 0.7), 5);
-    // Neon bars behind the set, facing the camera.
     for (k, x) in [-3.2f32, -1.9, -0.6, 0.7, 2.0, 3.3].iter().enumerate() {
         let m = [6u16, 8, 7, 6, 8, 7][k];
         let hgt = [1.3f32, 1.6, 1.1, 1.5, 1.2, 1.4][k];
@@ -762,7 +729,6 @@ fn shot(ts: f32, dur: f32, aspect: f32) -> (Vec<Prim>, Vec<Mat>, Cam) {
     prism(&mut p, PRISM_C, 0.62, 1.2, 0.4 + ts * 0.32, 3);
     gem(&mut p, GEM_C, 0.36, ts * 0.45, 4);
 
-    // Three emissive moons on tilted orbits; each moves during the shutter (motion blur).
     let orb = |ph: f32, tilt: f32, spd: f32, rad: f32, t: f32| {
         let a = ph + spd * t;
         GOLD_C + rot_z(rot_x(v(a.cos() * rad, 0.0, a.sin() * rad), tilt), tilt * 0.6)
@@ -774,7 +740,6 @@ fn shot(ts: f32, dur: f32, aspect: f32) -> (Vec<Prim>, Vec<Mat>, Cam) {
         sphere(&mut p, c, (c2 - c) / 0.01, r, *m);
     }
 
-    // Camera: slow arc from left to right with a focus pull from the prism to the gold sphere.
     let k = ease_io(ts / dur);
     let o = lerp(v(-1.9, 1.2, 4.9), v(1.6, 0.95, 4.7), k);
     let at = lerp(v(-0.45, 0.6, 0.3), v(0.3, 0.6, 0.0), k);
@@ -788,9 +753,6 @@ fn shot(ts: f32, dur: f32, aspect: f32) -> (Vec<Prim>, Vec<Mat>, Cam) {
     (p, mats, cam)
 }
 
-// ---------- denoise and output ----------
-
-// Edge-avoiding a-trous wavelet filter guided by normals, albedo and per-pixel variance (SVGF style).
 fn denoise(col: &mut Vec<V>, var: &mut Vec<f32>, alb: &[V], nrm: &[V], w: usize, h: usize, threads: usize) {
     let kern = [1.0f32 / 16.0, 1.0 / 4.0, 3.0 / 8.0, 1.0 / 4.0, 1.0 / 16.0];
     let mut vb = vec![0f32; w * h];
@@ -859,7 +821,6 @@ fn denoise(col: &mut Vec<V>, var: &mut Vec<f32>, alb: &[V], nrm: &[V], w: usize,
     }
 }
 
-// Separable Gaussian blur on a small buffer, used for bloom.
 fn blur(img: &[V], w: usize, h: usize, sigma: f32) -> Vec<V> {
     let r = (sigma * 3.0) as i32;
     let k: Vec<f32> = (-r..=r).map(|i| (-(i * i) as f32 / (2.0 * sigma * sigma)).exp()).collect();
@@ -892,7 +853,6 @@ fn blur(img: &[V], w: usize, h: usize, sigma: f32) -> Vec<V> {
 fn aces(x: f32) -> f32 { ((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14)).clamp(0.0, 1.0) }
 fn srgb(x: f32) -> f32 { if x <= 0.0031308 { 12.92 * x } else { 1.055 * x.powf(1.0 / 2.4) - 0.055 } }
 
-// Bloom, filmic tone map, sRGB and dither, then write a binary PPM.
 fn write_frame(path: &str, col: &[V], w: usize, h: usize, seed: u64) {
     let (bw, bh) = (w / 4, h / 4);
     let mut small = vec![V0; bw * bh];

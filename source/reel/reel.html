@@ -19,7 +19,6 @@ const W = 1920, H = 1080, FPS = 60;
 const cv = document.getElementById('c');
 const gl = cv.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false, premultipliedAlpha: false });
 
-// ---------- math + easing ----------
 const clamp01 = x => Math.min(1, Math.max(0, x));
 const lerp = (a, b, t) => a + (b - a) * t;
 const seg = (t, a, b) => clamp01((t - a) / (b - a));
@@ -47,7 +46,6 @@ function mul4(a, b) {
   return o;
 }
 
-// ---------- GL helpers ----------
 function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) + '\n' + src.split('\n').map((l, i) => (i + 1) + ': ' + l).join('\n')); return s; }
 function prog(vs, fs) {
   const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
@@ -93,7 +91,6 @@ function upload(tex, src) {
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
 }
 
-// ---------- shared GLSL ----------
 const GLSL_COMMON = `
 const float PI=3.14159265;
 float hash11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
@@ -103,7 +100,6 @@ float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   return mix(mix(hash21(i),hash21(i+vec2(1,0)),f.x),mix(hash21(i+vec2(0,1)),hash21(i+vec2(1,1)),f.x),f.y);}
 `;
 
-// Blit a texture into the current target, with zoom and saturation controls.
 const blitP = prog(FSQ_VS, `#version 300 es
 precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uTex; uniform float uZoom,uSat;
 void main(){vec2 uv=(vUv-.5)/uZoom+.5; vec3 c=texture(uTex,uv).rgb; float l=dot(c,vec3(.299,.587,.114)); o=vec4(mix(vec3(l),c,uSat),1);}`);
@@ -112,21 +108,16 @@ function blit(tex, zoom = 1, sat = 1) {
   gl.uniform1i(blitP.u.uTex, 0); gl.uniform1f(blitP.u.uZoom, zoom); gl.uniform1f(blitP.u.uSat, sat); fsq();
 }
 
-// ---------- 2D canvases ----------
 const s2d = document.createElement('canvas'); s2d.width = W; s2d.height = H; const ctx = s2d.getContext('2d');
 const ov = document.createElement('canvas'); ov.width = W; ov.height = H; const octx = ov.getContext('2d');
 const s2dTex = makeTex(), ovTex = makeTex(), imgTex = makeTex();
 const C = { bg: '#0b0b10', cream: '#f4efe6', coral: '#ff5a36', amber: '#ffb020', cyan: '#2bc4e6', violet: '#7a5cff', navy: '#1d1b3a', paper: '#efe8dc' };
 const F_DISPLAY = 'Bahnschrift', F_MONO = '"Cascadia Mono", Consolas, monospace', F_UI = '"Segoe UI", sans-serif';
 
-// ======================================================================
-// SCENE 1: kinetic typography intro (Canvas 2D)
-// ======================================================================
 function drawIntro(t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
   ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
   const cx = W / 2, cy = H / 2;
-  // Dot grid with a ripple that leaves the dot when it lands
   for (let gx = 0; gx <= 48; gx++) for (let gy = 0; gy <= 27; gy++) {
     const x = gx * 40, y = gy * 40, d = Math.hypot(x - cx, y - cy);
     const wave = Math.exp(-Math.pow((d - (t - 0.35) * 1400) / 90, 2));
@@ -136,7 +127,6 @@ function drawIntro(t) {
     ctx.fillStyle = `rgba(244,239,230,${a})`; ctx.beginPath(); ctx.arc(x, y, 1.6 + wave * 2.5, 0, 7); ctx.fill();
   }
   const exit = eInOutExpo(seg(t, 4.9, 5.55));
-  // Dot -> squash -> line -> split into two lines that frame the title
   const pop = eOutBack(seg(t, 0.15, 0.6));
   const stretch = eInOutExpo(seg(t, 0.75, 1.35));
   const open = eOutExpo(seg(t, 1.3, 2.0));
@@ -148,7 +138,6 @@ function drawIntro(t) {
   const rr = (x, y, w, h) => { ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, Math.min(w, h) / 2); ctx.fill(); };
   if (t < 5.75) { rr(cx, cy - gap, lw * Math.max(pop, 0.001), lh); if (open > 0) rr(cx, cy + gap, lw, lh); }
 
-  // Title letters rise through a mask between the two lines
   const words = [['MOTION', C.cream], [' ', C.cream], ['REEL', C.coral]];
   const track = lerp(0, 18, eOutCubic(seg(t, 1.6, 5.0)));
   ctx.font = `700 220px ${F_DISPLAY}`; ctx.textBaseline = 'alphabetic';
@@ -163,7 +152,6 @@ function drawIntro(t) {
     ctx.fillStyle = L.col; ctx.fillText(L.ch, x0 + L.x, cy + 78 + dy);
   });
   ctx.restore();
-  // Label above and typewriter subtitle below
   const la = eOutCubic(seg(t, 2.2, 2.8)) * (1 - exit);
   ctx.font = `600 22px ${F_MONO}`; ctx.letterSpacing = '6px'; ctx.textAlign = 'center';
   ctx.fillStyle = `rgba(244,239,230,${0.75 * la})`; ctx.fillText('CLAUDE  /  OPUS 5.5  /  CODE-ONLY MOTION DESIGN', cx, cy - gap - 34 - (1 - la) * 20);
@@ -179,9 +167,6 @@ function drawIntro(t) {
   ctx.textAlign = 'left'; ctx.letterSpacing = '0px';
 }
 
-// ======================================================================
-// SCENE 2: GPU particles (WebGL2, 400k points, stateless vertex shader)
-// ======================================================================
 const NP = 400000;
 const partP = prog(`#version 300 es
 precision highp float;
@@ -235,7 +220,6 @@ precision highp float; in vec3 vCol; in float vA; out vec4 o;
 void main(){vec2 q=gl_PointCoord-.5; float a=smoothstep(.5,.1,length(q))*vA; o=vec4(vCol*a,1.);}`);
 let partVao;
 function initParticles() {
-  // Sample target points from the word rendered into a 2D canvas
   const tc = document.createElement('canvas'); tc.width = 1700; tc.height = 420; const t2 = tc.getContext('2d');
   t2.fillStyle = '#fff'; t2.font = `700 330px ${F_DISPLAY}`; t2.textAlign = 'center'; t2.textBaseline = 'middle'; t2.fillText('CLAUDE', 850, 220);
   const px = t2.getImageData(0, 0, 1700, 420).data; const filled = [];
@@ -272,9 +256,6 @@ function drawParticles(t) {
   gl.bindVertexArray(partVao); gl.drawArrays(gl.POINTS, 0, NP); gl.disable(gl.BLEND);
 }
 
-// ======================================================================
-// SCENE 3: ray-marched signed distance fields (fragment shader only)
-// ======================================================================
 const sdfP = prog(FSQ_VS, `#version 300 es
 precision highp float; in vec2 vUv; out vec4 o; uniform float uT;
 ${GLSL_COMMON}
@@ -333,9 +314,6 @@ void main(){
 }`);
 function drawSDF(t) { gl.useProgram(sdfP.p); gl.uniform1f(sdfP.u.uT, t); fsq(); }
 
-// ======================================================================
-// SCENE 4: Blender rigid-body render (image sequence from Blender 5.2)
-// ======================================================================
 const imgCache = new Map();
 function loadImg(url) {
   if (imgCache.has(url)) return imgCache.get(url);
@@ -349,9 +327,6 @@ async function drawBlender(t) {
   upload(imgTex, im); blit(imgTex, 1 + 0.035 * t / 8, 1.25);
 }
 
-// ======================================================================
-// SCENE 5: shape-layer choreography (Canvas 2D vectors)
-// ======================================================================
 function drawShapes(t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
   ctx.fillStyle = C.paper; ctx.fillRect(0, 0, W, H);
@@ -377,7 +352,6 @@ function drawShapes(t) {
     ctx.fillStyle = cols[(i + j * 2) % cols.length];
     const kind = (i * 7 + j * 3) % 4;
     if (kind === 3 && rk < 0.5) {
-      // Ring outline with an animated trim
       ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 12; ctx.lineCap = 'round';
       const tr = seg(t, 0.4 + d * 0.06, 1.2 + d * 0.06);
       ctx.beginPath(); ctx.arc(0, 0, Math.max(0, size / 2 - 6), -Math.PI / 2 + t * 2, -Math.PI / 2 + t * 2 + tr * Math.PI * 1.999); ctx.stroke();
@@ -387,7 +361,6 @@ function drawShapes(t) {
     }
     ctx.restore();
   }
-  // Sunburst rays drawn on with trim paths
   const RN = 48;
   for (let k = 0; k < RN; k++) {
     const a = k / RN * Math.PI * 2 + t * 0.15;
@@ -397,7 +370,6 @@ function drawShapes(t) {
     ctx.strokeStyle = k % 2 ? C.navy : C.coral; ctx.lineWidth = 6; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(Math.cos(a) * (r0 + len * s1), Math.sin(a) * (r0 + len * s1)); ctx.lineTo(Math.cos(a) * (r0 + len * s0), Math.sin(a) * (r0 + len * s0)); ctx.stroke();
   }
-  // Bouncing ball with squash and stretch, inside the ring
   const bin = eOutBack(seg(t, 4.5, 4.9)), bout = 1 - seg(t, 6.6, 6.9);
   if (bin > 0 && bout > 0) {
     const floorY = 150, R = 52;
@@ -415,9 +387,6 @@ function drawShapes(t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
 
-// ======================================================================
-// SCENE 6: instanced geometry (one draw call, 14,400 cubes)
-// ======================================================================
 const GN = 120;
 const cubeP = prog(`#version 300 es
 precision highp float;
@@ -484,9 +453,6 @@ function drawCubes(t) {
   gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
 }
 
-// ======================================================================
-// SCENE 7: domain-warped fractal noise (procedural shader)
-// ======================================================================
 const noiseP = prog(FSQ_VS, `#version 300 es
 precision highp float; in vec2 vUv; out vec4 o; uniform float uT;
 ${GLSL_COMMON}
@@ -510,9 +476,6 @@ void main(){
 }`);
 function drawNoise(t) { gl.useProgram(noiseP.p); gl.uniform1f(noiseP.u.uT, t); fsq(); }
 
-// ======================================================================
-// SCENE 8: end card "how this was made" (Canvas 2D)
-// ======================================================================
 const HOW = [
   ['01', 'Everything is code', 'No stock footage, no templates, no AI video model. Each frame is computed.'],
   ['02', 'Custom WebGL2 renderer', 'GLSL shaders, rendered frame by frame in headless Chrome on the GPU (Radeon RX 9070 XT).'],
@@ -525,7 +488,6 @@ function drawEnd(t) {
   ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
   const fin = eInOutExpo(seg(t, 5.3, 6.0));
   ctx.globalAlpha = 1 - fin;
-  // Title
   const title = 'HOW THIS WAS MADE';
   ctx.font = `700 92px ${F_DISPLAY}`; ctx.letterSpacing = '4px';
   let x = 140;
@@ -538,7 +500,6 @@ function drawEnd(t) {
   ctx.restore(); ctx.letterSpacing = '0px';
   const ul = eInOutExpo(seg(t, 0.5, 1.3));
   ctx.fillStyle = C.coral; ctx.fillRect(140, 240, 900 * ul, 4);
-  // Rows
   HOW.forEach(([n, h, d], i) => {
     const k = eOutExpo(seg(t, 0.9 + i * 0.22, 1.7 + i * 0.22));
     const y = 330 + i * 128;
@@ -549,7 +510,6 @@ function drawEnd(t) {
     ctx.font = `400 22px ${F_UI}`; ctx.fillStyle = 'rgba(244,239,230,0.62)'; ctx.fillText(d, 210 + (1 - k) * 120, y + 44);
   });
   ctx.globalAlpha = 1 - fin;
-  // Pipeline diagram on the right, drawn on with connectors
   const boxes = [
     ['GLSL + Canvas 2D', 1440, 330, C.amber], ['Blender 5.2 script', 1745, 330, C.cyan],
     ['Headless Chrome (GPU)', 1440, 500, C.amber], ['Eevee frames', 1745, 500, C.cyan],
@@ -574,7 +534,6 @@ function drawEnd(t) {
     ctx.font = `600 21px ${F_UI}`; ctx.fillStyle = C.cream; ctx.textAlign = 'center'; ctx.fillText(label, 8, 8); ctx.textAlign = 'left';
     ctx.restore();
   });
-  // Sign-off
   ctx.globalAlpha = 1;
   const so = eOutExpo(seg(t, 6.05, 6.8)) * (1 - seg(t, 7.3, 7.9));
   if (so > 0) {
@@ -588,9 +547,6 @@ function drawEnd(t) {
   }
 }
 
-// ======================================================================
-// Timeline, captions, HUD
-// ======================================================================
 const SCENES = [
   { s: 0, e: 6, kind: '2d', draw: drawIntro, bloom: 0.8 },
   { s: 6, e: 14, kind: 'gl', draw: drawParticles, bloom: 1.3, cap: ['02', 'GPU PARTICLES', 'WebGL2  ·  GLSL vertex shader', '400,000 particles with no stored state: each position is a pure function of time.  Flow field  →  text  →  sphere  →  torus knot.'] },
@@ -621,7 +577,6 @@ function drawCaption(t, sc) {
   octx.font = `600 17px ${F_MONO}`; const chipW = octx.measureText('MADE WITH: ' + c[2]).width + 26;
   const dw = Math.max(descW + 110, 92 + titleW + 20 + chipW + 34);
   const pw = (dw) * ka * (1 - kz);
-  // panel
   octx.fillStyle = 'rgba(8,8,14,0.62)'; octx.beginPath(); octx.roundRect(x, y, pw, 132, 10); octx.fill();
   octx.fillStyle = C.coral; octx.fillRect(x, y, 5, 132 * ka * (1 - kz));
   octx.beginPath(); octx.rect(x, y, pw, 132); octx.clip();
@@ -631,7 +586,6 @@ function drawCaption(t, sc) {
   octx.font = `700 34px ${F_DISPLAY}`; octx.letterSpacing = '3px'; octx.fillStyle = C.cream;
   octx.fillText(c[1], x + 72 - (1 - ta) * 30, y + 48);
   const tw = octx.measureText(c[1]).width; octx.letterSpacing = '0px';
-  // "made with" chip
   const ca = eOutBack(seg(lt, inStart + 0.35, inStart + 0.8)) * (1 - kz);
   octx.font = `600 17px ${F_MONO}`; const chip = 'MADE WITH: ' + c[2]; const cw = octx.measureText(chip).width + 26;
   octx.globalAlpha = clamp01(ca);
@@ -657,7 +611,6 @@ function drawHUD(t, si) {
   octx.globalAlpha = a; octx.fillStyle = 'rgba(244,239,230,0.12)'; octx.fillRect(0, H - 4, W, 4);
   octx.fillStyle = C.coral; octx.fillRect(0, H - 4, W * t / 60, 4); octx.globalAlpha = 1;
 }
-// Noise scene: words slam in on the beat
 function drawSlam(t) {
   const lt = t - 46; if (lt < 0 || lt > 6) return;
   const words = [['ANYTHING', 0.5], ['THAT', 1.0], ['MOVES.', 1.5]];
@@ -675,7 +628,6 @@ function drawSlam(t) {
   octx.restore();
 }
 
-// ---------- compositor ----------
 const compP = prog(FSQ_VS, `#version 300 es
 precision highp float; in vec2 vUv; out vec4 o;
 uniform sampler2D uA,uB,uOv; uniform float uP,uFrame,uGlitch,uCA,uFade,uBloomA,uBloomB; uniform int uType,uHasB;
@@ -735,13 +687,11 @@ async function renderFrame(f) {
   else A = SCENES[si];
   await renderScene(A, t, tA);
   if (B) await renderScene(B, t, tB);
-  // overlay
   octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.globalAlpha = 1;
   drawHUD(t, si);
   drawSlam(t);
   for (const sc of SCENES) if (t >= sc.s - 0.5 && t < sc.e + 0.5) drawCaption(t, sc);
   upload(ovTex, ov);
-  // glitch drivers: hard cuts and the word slams
   let glitch = 0;
   for (const x of TRANS) if (x.type === 3) glitch = Math.max(glitch, Math.exp(-Math.abs(t - x.at) * 9));
   for (const at of [46.5, 47.0, 47.5]) if (t >= at) glitch = Math.max(glitch, 0.7 * Math.exp(-(t - at) * 14));

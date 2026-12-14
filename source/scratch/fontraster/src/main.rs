@@ -27,8 +27,6 @@ const CORAL: Rgb = [1.0, 0.353, 0.212];
 const CYAN: Rgb = [0.2, 0.75, 1.0];
 const AMBER: Rgb = [1.0, 0.72, 0.25];
 
-// ---------- TrueType parsing ----------
-
 struct Font {
     d: Vec<u8>,
     glyf: usize,
@@ -78,7 +76,6 @@ impl Font {
     }
     fn u16(&self, o: usize) -> usize { u16::from_be_bytes([self.d[o], self.d[o + 1]]) as usize }
     fn i16(&self, o: usize) -> i32 { i16::from_be_bytes([self.d[o], self.d[o + 1]]) as i32 }
-    // Glyph index of a character (cmap format 4).
     fn index(&self, ch: char) -> usize {
         let c = ch as usize;
         let s = self.cmap;
@@ -100,7 +97,6 @@ impl Font {
         0
     }
     fn advance(&self, g: usize) -> f32 { self.u16(self.hmtx + 4 * g.min(self.n_hmetrics - 1)) as f32 }
-    // Contours of a glyph in font units (y up); composite glyphs are flattened with their offsets.
     fn contours(&self, g: usize, dx: f32, dy: f32, out: &mut Vec<Vec<Pt>>) {
         let (a, b) = if self.long_loca {
             let o = self.loca + 4 * g;
@@ -172,7 +168,6 @@ impl Font {
     }
 }
 
-// Quadratic pieces (start, control, end) of a contour; consecutive off-curve points imply an on-curve midpoint.
 fn quads(c: &[Pt]) -> Vec<[(f32, f32); 3]> {
     let n = c.len();
     let mid = |a: Pt, b: Pt| Pt { x: 0.5 * (a.x + b.x), y: 0.5 * (a.y + b.y), on: true };
@@ -200,7 +195,6 @@ fn quads(c: &[Pt]) -> Vec<[(f32, f32); 3]> {
     out
 }
 
-// Flattens the pieces into a polyline (pixel space) with cumulative lengths.
 fn flatten(q: &[[(f32, f32); 3]], tf: &dyn Fn(f32, f32) -> (f32, f32)) -> Vec<(f32, f32)> {
     let mut pts = Vec::new();
     for s in q {
@@ -217,9 +211,6 @@ fn flatten(q: &[[(f32, f32); 3]], tf: &dyn Fn(f32, f32) -> (f32, f32)) -> Vec<(f
     pts
 }
 
-// ---------- signed-area coverage rasterizer ----------
-
-// Adds one edge to the accumulation buffer (width w + 2): each pixel gets the signed area the edge sweeps.
 fn acc_line(acc: &mut [f32], w: usize, h: usize, p0: (f32, f32), p1: (f32, f32)) {
     if p0.1 == p1.1 { return; }
     let (dir, p0, p1) = if p0.1 < p1.1 { (1.0, p0, p1) } else { (-1.0, p1, p0) };
@@ -264,7 +255,6 @@ fn acc_line(acc: &mut [f32], w: usize, h: usize, p0: (f32, f32), p1: (f32, f32))
         x = xn;
     }
 }
-// Fills closed polylines into a coverage buffer (w x h) with the nonzero rule.
 fn fill(polys: &[Vec<(f32, f32)>], w: usize, h: usize) -> Vec<f32> {
     let stride = w + 2;
     let mut acc = vec![0f32; stride * h];
@@ -282,15 +272,12 @@ fn fill(polys: &[Vec<(f32, f32)>], w: usize, h: usize) -> Vec<f32> {
     out
 }
 
-// ---------- drawing helpers ----------
-
 fn smooth(a: f32, b: f32, x: f32) -> f32 { let t = ((x - a) / (b - a)).clamp(0.0, 1.0); t * t * (3.0 - 2.0 * t) }
 fn back_out(t: f32) -> f32 { let t = t.clamp(0.0, 1.0) - 1.0; 1.0 + t * t * (2.7 * t + 1.7) }
 fn blend(img: &mut [Rgb], i: usize, c: Rgb, a: f32) {
     let p = &mut img[i];
     for k in 0..3 { p[k] += (c[k] - p[k]) * a.clamp(0.0, 1.0); }
 }
-// Anti-aliased thick segment.
 fn seg(img: &mut [Rgb], a: (f32, f32), b: (f32, f32), r: f32, c: Rgb, alpha: f32) {
     let (x0, x1) = ((a.0.min(b.0) - r - 1.0).max(0.0) as usize, ((a.0.max(b.0) + r + 1.0) as usize).min(W - 1));
     let (y0, y1) = ((a.1.min(b.1) - r - 1.0).max(0.0) as usize, ((a.1.max(b.1) + r + 1.0) as usize).min(H - 1));
@@ -306,7 +293,6 @@ fn seg(img: &mut [Rgb], a: (f32, f32), b: (f32, f32), r: f32, c: Rgb, alpha: f32
         }
     }
 }
-// Filled disc (square = false) or hollow square marker.
 fn marker(img: &mut [Rgb], cx: f32, cy: f32, r: f32, square: bool, c: Rgb, alpha: f32) {
     if r <= 0.05 { return; }
     for y in ((cy - r - 2.0).max(0.0) as usize)..=((cy + r + 2.0) as usize).min(H - 1) {
@@ -323,7 +309,6 @@ fn marker(img: &mut [Rgb], cx: f32, cy: f32, r: f32, square: bool, c: Rgb, alpha
     }
 }
 
-// A line of text rasterized with the same coverage fill, returned as polylines in pixel space.
 fn text(f: &Font, s: &str, x: f32, base: f32, size: f32) -> Vec<Vec<(f32, f32)>> {
     let k = size / f.upem;
     let mut pen = x;
@@ -347,7 +332,6 @@ fn render(t: f32, glyph: &[Vec<Pt>], gfont: &Font, labels: &[Vec<f32>; 5], path:
         let v = 1.0 + 0.35 * (1.0 - (x * x + y * y) * 3.0).max(0.0);
         *p = [BG[0] * v, BG[1] * v, BG[2] * v];
     }
-    // Big glyph transform: font units to pixels, centered on the left.
     let k = 560.0 / gfont.upem;
     let (gx, gy) = (480.0f32, 600.0f32);
     let tf = |u: f32, v: f32| (gx - 0.36 * gfont.upem * k + u * k, gy - v * k);
@@ -357,7 +341,6 @@ fn render(t: f32, glyph: &[Vec<Pt>], gfont: &Font, labels: &[Vec<f32>; 5], path:
     let total: usize = glyph.iter().map(|c| c.len()).sum();
     let fade_struct = 1.0 - 0.85 * smooth(5.6, 6.3, t);
 
-    // Stage 3 and 4: the fill, revealed by the scanline.
     let sweep = ymin - 4.0 + (ymax - ymin + 8.0) * smooth(3.4, 5.4, t);
     if t > 3.4 {
         let cov = fill(&polys, W, H);
@@ -369,7 +352,6 @@ fn render(t: f32, glyph: &[Vec<Pt>], gfont: &Font, labels: &[Vec<f32>; 5], path:
             }
         }
     }
-    // Stage 1: control polygon, then the points.
     let mut idx = 0;
     for c in glyph {
         let n = c.len();
@@ -382,7 +364,6 @@ fn render(t: f32, glyph: &[Vec<Pt>], gfont: &Font, labels: &[Vec<f32>; 5], path:
             idx += 1;
         }
     }
-    // Stage 2: the curves draw on along each contour.
     let draw = smooth(1.7, 3.4, t);
     if draw > 0.0 {
         for p in &polys {
@@ -409,7 +390,6 @@ fn render(t: f32, glyph: &[Vec<Pt>], gfont: &Font, labels: &[Vec<f32>; 5], path:
             idx += 1;
         }
     }
-    // Scanline with its crossings and the inside spans (nonzero winding).
     let sa = smooth(3.3, 3.5, t) * (1.0 - smooth(5.35, 5.6, t));
     if sa > 0.0 {
         let mut xs: Vec<(f32, i32)> = Vec::new();
@@ -433,7 +413,6 @@ fn render(t: f32, glyph: &[Vec<Pt>], gfont: &Font, labels: &[Vec<f32>; 5], path:
         }
         for &(x, _) in &xs { marker(&mut img, x, sweep, 4.5, false, CORAL, sa); }
     }
-    // Stage 4: the same glyph at text size, magnified pixel by pixel.
     let pa = smooth(5.5, 6.2, t);
     if pa > 0.0 {
         let (cw, ch) = (34usize, 34usize);
@@ -454,7 +433,6 @@ fn render(t: f32, glyph: &[Vec<Pt>], gfont: &Font, labels: &[Vec<f32>; 5], path:
                 }
             }
         }
-        // Actual size, next to the magnified grid.
         for y in 0..ch {
             for x in 0..cw {
                 let c = cov[y * cw + x];
@@ -462,7 +440,6 @@ fn render(t: f32, glyph: &[Vec<Pt>], gfont: &Font, labels: &[Vec<f32>; 5], path:
             }
         }
     }
-    // Stage labels on the right; the active one is coral.
     let stage = if t < 1.7 { 0 } else if t < 3.4 { 1 } else if t < 5.5 { 2 } else { 3 };
     for (k, lab) in labels.iter().enumerate() {
         let (col, a) = if k == 4 { (CREAM, 0.55) } else if k == stage { (CORAL, 1.0) } else { (CREAM, 0.38) };

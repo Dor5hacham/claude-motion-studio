@@ -29,7 +29,7 @@
 // window.renderFrame(f) advances the simulation to frame f (call frames in order).
 const N = 1_000_000, W = 1280, H = 720, SS = 2, FPS = 30, SUBSTEPS = 2;
 
-const COMMON = /* wgsl */`
+const COMMON = `
 struct Particle { pos: vec4f, vel: vec4f };  // pos.w = seed, vel.w = dye 0..1
 struct Sim { t: f32, dt: f32, morph: f32, burst: f32 };
 
@@ -41,7 +41,7 @@ fn pcg(v: u32) -> u32 {
 fn rnd(i: u32, k: u32) -> f32 { return f32(pcg(i * 4u + k * 1013904223u)) / 4294967295.0; }
 `;
 
-const NOISE = /* wgsl */`
+const NOISE = `
 fn mod289_3(x: vec3f) -> vec3f { return x - floor(x * (1.0 / 289.0)) * 289.0; }
 fn mod289_4(x: vec4f) -> vec4f { return x - floor(x * (1.0 / 289.0)) * 289.0; }
 fn permute(x: vec4f) -> vec4f { return mod289_4(((x * 34.0) + 10.0) * x); }
@@ -102,7 +102,7 @@ fn curl(p: vec3f) -> vec3f {
 }
 `;
 
-const INIT = COMMON + /* wgsl */`
+const INIT = COMMON + `
 @group(0) @binding(0) var<storage, read_write> P: array<Particle>;
 @compute @workgroup_size(256)
 fn main(@builtin(global_invocation_id) id: vec3u) {
@@ -119,7 +119,7 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
 }
 `;
 
-const STEP = COMMON + NOISE + /* wgsl */`
+const STEP = COMMON + NOISE + `
 @group(0) @binding(0) var<storage, read_write> P: array<Particle>;
 @group(0) @binding(1) var<uniform> S: Sim;
 @compute @workgroup_size(256)
@@ -152,7 +152,7 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
 }
 `;
 
-const DRAW = COMMON + /* wgsl */`
+const DRAW = COMMON + `
 @group(0) @binding(0) var<storage, read> P: array<Particle>;
 struct Draw { vp: mat4x4f, params: vec4f };
 @group(0) @binding(1) var<uniform> U: Draw;
@@ -179,7 +179,7 @@ fn vs(@builtin(vertex_index) vi: u32) -> VOut {
 fn fs(i: VOut) -> @location(0) vec4f { return vec4f(i.col, 1.0); }
 `;
 
-const FULL = /* wgsl */`
+const FULL = `
 struct VO { @builtin(position) pos: vec4f, @location(0) uv: vec2f };
 @vertex
 fn vs(@builtin(vertex_index) i: u32) -> VO {
@@ -218,7 +218,6 @@ fn composite(i: VO) -> @location(0) vec4f {
 }
 `;
 
-// Minimal column-major matrix helpers (WebGPU clip z in [0, 1]).
 function perspective(fovy, aspect, near, far) {
   const f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far);
   return [f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, far * nf, -1, 0, 0, far * near * nf, 0];
@@ -301,12 +300,10 @@ async function init() {
   const dt = 1 / (FPS * SUBSTEPS);
 
   function encodeFrame(f, enc) {
-    // Simulate up to the end of frame f.
     while (simStep < (f + 1) * SUBSTEPS) {
       const t = simStep * dt;
       device.queue.writeBuffer(simU, 0, new Float32Array([t, dt, smooth(1.3, 3.6, t), 0]));
       const cp = enc.beginComputePass(); cp.setPipeline(stepPipe); cp.setBindGroup(0, stepBG); cp.dispatchWorkgroups(groups); cp.end();
-      // writeBuffer is ordered against submits, not passes, so submit each step on its own.
       device.queue.submit([enc.finish()]);
       enc = device.createCommandEncoder();
       simStep++;
@@ -330,7 +327,6 @@ async function init() {
 
   window.renderFrame = async (f) => {
     if (f <= frameDone) throw new Error(`frames must be rendered in order (asked ${f} after ${frameDone})`);
-    // Frames skipped by the caller still update the trail buffer, so output does not depend on sampling.
     for (let g = frameDone + 1; g <= f; g++) {
       const enc = encodeFrame(g, device.createCommandEncoder());
       device.queue.submit([enc.finish()]);

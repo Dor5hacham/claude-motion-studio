@@ -28,7 +28,6 @@ struct C {
     im: f32,
 }
 
-// In-place radix-2 FFT of one line of length N.
 fn fft(a: &mut [C], tw: &[C]) {
     let n = a.len();
     let mut j = 0;
@@ -57,7 +56,6 @@ fn fft(a: &mut [C], tw: &[C]) {
     }
 }
 
-// 2D FFT: rows, then columns, each pass split across threads.
 fn fft2(a: &mut [C], tw: &[C], threads: usize) {
     let rows = N.div_ceil(threads) * N;
     std::thread::scope(|s| {
@@ -81,7 +79,6 @@ fn fft2(a: &mut [C], tw: &[C], threads: usize) {
 
 fn smoother(t: f32) -> f32 { let t = t.clamp(0.0, 1.0); t * t * t * (t * (t * 6.0 - 15.0) + 10.0) }
 
-// Signed distances (aperture pixels, negative inside) of the five apertures.
 fn sd_poly(x: f32, y: f32, k: usize, r: f32, rot: f32) -> f32 {
     let a = r * (PI / k as f32).cos();
     (0..k).map(|i| {
@@ -102,7 +99,6 @@ fn sd_shape(i: usize, x: f32, y: f32, rot: f32) -> f32 {
         }
     }
 }
-// Aperture at time t: shape index and blend, with a slow turn.
 fn aperture(t: f32) -> Vec<C> {
     let keys = [0.0f32, 1.6, 3.2, 4.8, 6.4];
     let mut i = 0;
@@ -140,7 +136,6 @@ fn render(t: f32, tw: &[C], spec: &[(f32, [f32; 3]); NL], threads: usize, path: 
     let area: f32 = a.iter().map(|c| c.re).sum();
     let mask: Vec<f32> = a.iter().map(|c| c.re).collect();
     fft2(&mut a, tw, threads);
-    // Intensity, shifted so zero frequency sits in the middle and normalized to a peak of 1.
     let mut it = vec![0f32; N * N];
     for y in 0..N {
         for x in 0..N {
@@ -182,7 +177,6 @@ fn render(t: f32, tw: &[C], spec: &[(f32, [f32; 3]); NL], threads: usize, path: 
             });
         }
     });
-    // Inset: the aperture itself, lower left.
     let (ix0, iy0, isz) = (40usize, H - 40 - 150, 150usize);
     for y in 0..isz {
         for x in 0..isz {

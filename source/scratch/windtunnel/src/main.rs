@@ -41,10 +41,8 @@ fn feq(rho: f32, ux: f32, uy: f32) -> [f32; 9] {
 }
 fn smoother(t: f32) -> f32 { let t = t.clamp(0.0, 1.0); t * t * t * (t * (t * 6.0 - 15.0) + 10.0) }
 
-// Angle of attack in degrees at clip time t in seconds (negative during the warm-up).
 fn aoa(t: f32) -> f32 { 4.0 + 20.0 * smoother((t - 1.0) / 3.5) }
 
-// NACA 2412 outline as a closed polygon in cell units (y up), pitched nose up by `deg` about the quarter chord.
 fn airfoil(deg: f32) -> Vec<(f32, f32)> {
     let (m, p, t) = (0.02f32, 0.4f32, 0.12f32);
     let n = 120;
@@ -85,7 +83,6 @@ fn seg_dist(px: f32, py: f32, a: (f32, f32), b: (f32, f32)) -> f32 {
     ((px - a.0 - t * dx).powi(2) + (py - a.1 - t * dy).powi(2)).sqrt()
 }
 
-// D2Q9 lattice with BGK collisions, a Smagorinsky eddy viscosity and a sponge before the outlet.
 struct Lbm {
     f: Vec<f32>,
     g: Vec<f32>,
@@ -101,7 +98,6 @@ impl Lbm {
         for c in 0..NX * NY { f[c * 9..c * 9 + 9].copy_from_slice(&e); }
         Lbm { g: f.clone(), f, solid: vec![0; NX * NY], ux: vec![U0; NX * NY], uy: vec![0.0; NX * NY] }
     }
-    // Scanline-fills the airfoil into the solid mask; cells that open up start at rest.
     fn set_airfoil(&mut self, poly: &[(f32, f32)]) {
         let old = self.solid.clone();
         self.solid.fill(0);
@@ -128,7 +124,6 @@ impl Lbm {
             if old[c] == 1 && self.solid[c] == 0 { self.f[c * 9..c * 9 + 9].copy_from_slice(&rest); }
         }
     }
-    // One fused stream (pull) and collide step over all rows, split across threads.
     fn step(&mut self, threads: usize) {
         let rows = NY.div_ceil(threads);
         let (f, solid) = (&self.f, &self.solid);
@@ -206,7 +201,6 @@ fn bilerp(a: &[f32], x: f32, y: f32) -> f32 {
     (a[i] * (1.0 - fx) + a[i + 1] * fx) * (1.0 - fy) + (a[i + NX] * (1.0 - fx) + a[i + NX + 1] * fx) * fy
 }
 
-// Smoke particles released at the inlet in evenly spaced lines (streaklines).
 struct Smoke {
     x: Vec<f32>,
     y: Vec<f32>,
@@ -218,7 +212,6 @@ impl Smoke {
             self.y.push(42.0 + k as f32 * 14.0);
         }
     }
-    // Midpoint (RK2) advection by dt steps; particles that leave or hit the wing are removed.
     fn advect(&mut self, lbm: &Lbm, dt: f32, threads: usize) {
         let n = self.x.len();
         let chunk = n.div_ceil(threads).max(1);
@@ -258,7 +251,6 @@ const CYAN: Rgb = [0.2, 0.75, 1.0];
 
 fn to_px(x: f32, y: f32) -> (f32, f32) { ((x + 0.5) * SCALE, (NY as f32 - 0.5 - y) * SCALE) }
 
-// Draws vorticity, smoke, the wing and the angle gauge, then writes a binary PPM.
 fn render(lbm: &Lbm, smoke: &Smoke, deg: f32, path: &str) {
     let mut vort = vec![0f32; NX * NY];
     for y in 1..NY - 1 {
@@ -295,7 +287,6 @@ fn render(lbm: &Lbm, smoke: &Smoke, deg: f32, path: &str) {
             img[py * W + px] = c;
         }
     }
-    // Wing: anti-aliased fill from the signed distance to its outline.
     let poly: Vec<(f32, f32)> = airfoil(deg).iter().map(|&(x, y)| to_px(x, y)).collect();
     let (x0, x1) = (poly.iter().map(|p| p.0).fold(f32::MAX, f32::min) - 2.0, poly.iter().map(|p| p.0).fold(f32::MIN, f32::max) + 2.0);
     let (y0, y1) = (poly.iter().map(|p| p.1).fold(f32::MAX, f32::min) - 2.0, poly.iter().map(|p| p.1).fold(f32::MIN, f32::max) + 2.0);
@@ -313,7 +304,6 @@ fn render(lbm: &Lbm, smoke: &Smoke, deg: f32, path: &str) {
             img[py * W + px] = mixc(img[py * W + px], c, cov);
         }
     }
-    // Angle-of-attack gauge in the lower left: reference line, chord line and the filled wedge between.
     let (gx, gy, gr) = (112.0f32, 628.0f32, 54.0f32);
     let a = deg.to_radians();
     for py in (gy - gr - 3.0) as usize..=(gy + 6.0) as usize {

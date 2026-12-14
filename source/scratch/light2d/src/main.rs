@@ -66,8 +66,6 @@ impl Rng {
     fn f(&mut self) -> f32 { (self.next() >> 8) as f32 * (1.0 / 16777216.0) }
 }
 
-// Convex glass body: an intersection of half-planes (prism) or of disks (lens).
-// Its index is n(lambda) = ior + disp * (1 / lambda^2 - 1 / 0.55^2) with lambda in micrometers.
 enum Shape {
     Poly(Vec<(P, P)>),
     Disks(Vec<(P, f32)>),
@@ -78,7 +76,6 @@ struct Body {
     disp: f32,
 }
 
-// Entry and exit distances of a ray through a convex body, with the outward normals there.
 fn interval(b: &Body, o: P, d: P) -> Option<(f32, P, f32, P)> {
     let (mut tin, mut tout) = (-1e30f32, 1e30f32);
     let (mut nin, mut nout) = (p(0.0, 0.0), p(0.0, 0.0));
@@ -117,7 +114,6 @@ fn interval(b: &Body, o: P, d: P) -> Option<(f32, P, f32, P)> {
 }
 
 fn inside(b: &Body, q: P) -> f32 {
-    // Signed distance (negative inside), exact enough for drawing the outlines.
     match &b.shape {
         Shape::Poly(edges) => edges.iter().map(|&(a, n)| dot(n, q - a)).fold(f32::MIN, f32::max),
         Shape::Disks(ds) => ds.iter().map(|&(c, r)| dot(q - c, q - c).sqrt() - r).fold(f32::MIN, f32::max),
@@ -132,7 +128,6 @@ struct Scene {
 
 fn smoother(t: f32) -> f32 { let t = t.clamp(0.0, 1.0); t * t * t * (t * (t * 6.0 - 15.0) + 10.0) }
 
-// The set at time t: the prism turns back and forth; the lens rises into the fan between 2.6 and 4.4 s.
 fn scene(t: f32) -> Scene {
     let phi = 0.13 * (2.0 * PI * (t - 1.0) / 7.0).sin();
     let c = p(500.0, 362.0);
@@ -151,7 +146,6 @@ fn scene(t: f32) -> Scene {
     Scene { bodies: vec![prism, lens], beam_o: p(-6.0, 537.0), beam_d: dir(a) }
 }
 
-// RGB weight of one wavelength (nm), scaled so the average over 400..700 nm is white.
 fn spec_rgb(l: f32) -> [f32; 3] {
     fn g(x: f32, m: f32, s: f32) -> f32 { (-0.5 * ((x - m) / s).powi(2)).exp() }
     fn raw(l: f32) -> [f32; 3] { [g(l, 610.0, 34.0) + 0.3 * g(l, 415.0, 18.0), g(l, 540.0, 34.0), g(l, 455.0, 24.0)] }
@@ -168,7 +162,6 @@ fn spec_rgb(l: f32) -> [f32; 3] {
     [r[0] / s[0], r[1] / s[1], r[2] / s[2]]
 }
 
-// Adds an anti-aliased line with constant brightness per unit length.
 fn line(buf: &mut [f32], a: P, b: P, c: [f32; 3]) {
     let (dx, dy) = (b.x - a.x, b.y - a.y);
     if dx.abs() >= dy.abs() {
@@ -215,9 +208,6 @@ fn fresnel(ci: f32, ct: f32, eta: f32) -> f32 {
     0.5 * (rs * rs + rp * rp)
 }
 
-// Follows one ray of wavelength lam through the glass, drawing every segment; light that lands
-// on the screen is also added to its strip.
-// `budget` is how far the light has traveled since it was switched on.
 fn trace(sc: &Scene, mut o: P, mut d: P, lam: f32, mut budget: f32, rng: &mut Rng, buf: &mut [f32], strip: &mut [f32]) {
     let col = spec_rgb(lam);
     let um = lam * 1e-3;
@@ -280,7 +270,6 @@ fn trace(sc: &Scene, mut o: P, mut d: P, lam: f32, mut budget: f32, rng: &mut Rn
     }
 }
 
-// Separable Gaussian blur, used for the glow.
 fn blur(img: &[f32], w: usize, h: usize, sigma: f32) -> Vec<f32> {
     let r = (sigma * 3.0) as i32;
     let k: Vec<f32> = (-r..=r).map(|i| (-(i * i) as f32 / (2.0 * sigma * sigma)).exp()).collect();
@@ -349,7 +338,6 @@ fn render(t: f32, rays: usize, threads: usize, path: &str) {
     }
     let k = 1.1 * BEAM_W / rays as f32;
     for v in acc.iter_mut() { *v *= k; }
-    // Quarter-resolution glow.
     let (qw, qh) = (W / 4, H / 4);
     let mut small = vec![0f32; qw * qh * 3];
     for y in 0..qh {
@@ -365,7 +353,6 @@ fn render(t: f32, rays: usize, threads: usize, path: &str) {
     }
     let glow = blur(&small, qw, qh, 3.0);
     let glow2 = blur(&small, qw, qh, 10.0);
-    // Screen strip: light per pixel row, softened a little.
     let mut sstrip = vec![0f32; H * 3];
     for y in 0..H {
         for c in 0..3 {
@@ -394,14 +381,12 @@ fn render(t: f32, rays: usize, threads: usize, path: &str) {
                 let l = acc[(y * W + x) * 3 + ch] + 0.35 * glow[gi + ch] + 0.25 * glow2[gi + ch];
                 c[ch] = bg[ch] * vig + (1.0 - (-l * 1.6).exp());
             }
-            // Glass: faint body and a thin cream outline.
             for b in &sc.bodies {
                 let sd = inside(b, q);
                 if sd < 0.0 { for ch in 0..3 { c[ch] += 0.022 * cream[ch]; } }
                 let edge = (1.2 - sd.abs()).clamp(0.0, 1.0) * 0.38;
                 for ch in 0..3 { c[ch] = c[ch] * (1.0 - edge) + cream[ch] * edge; }
             }
-            // Screen: a thin bar that glows with the light it catches.
             if q.x > SX && q.x < SX + 7.0 && q.y > SY0 && q.y < SY1 {
                 for ch in 0..3 { c[ch] = 0.10 * cream[ch] + (1.0 - (-sstrip[y * 3 + ch] * 1.5).exp()); }
             }

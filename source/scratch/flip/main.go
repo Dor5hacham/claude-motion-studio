@@ -22,11 +22,10 @@ import (
 )
 
 const (
-	fluidCell = 0
-	airCell   = 1
-	solidCell = 2
-	gravity   = 9.81
-	// Hourglass in meters (glass frame, origin at the center): half width, half height, neck, flare length.
+	fluidCell             = 0
+	airCell               = 1
+	solidCell             = 2
+	gravity               = 9.81
 	hgA, hgB, hgNeck, hgC = 0.46, 0.80, 0.05, 0.46
 	wallT                 = 0.014
 	buoy                  = 0.30
@@ -37,7 +36,6 @@ func clampi(x, a, b int) int         { return max(a, min(b, x)) }
 func smooth(t float64) float64       { t = clampf(t, 0, 1); return t * t * (3 - 2*t) }
 func smoother(t float64) float64     { t = clampf(t, 0, 1); return t * t * t * (t*(t*6-15) + 10) }
 
-// hgWidth is the inner half width of the hourglass at height y, and its slope.
 func hgWidth(y float64) (float64, float64) {
 	ay := math.Abs(y)
 	t := clampf(ay/hgC, 0, 1)
@@ -49,7 +47,6 @@ func hgWidth(y float64) (float64, float64) {
 	return w, slope
 }
 
-// hgSDF is the approximate signed distance to the inner glass surface (negative inside).
 func hgSDF(x, y float64) float64 {
 	w, sl := hgWidth(y)
 	side := (math.Abs(x) - w) / math.Sqrt(1+sl*sl)
@@ -58,12 +55,10 @@ func hgSDF(x, y float64) float64 {
 	return 0.5 * (side + end + math.Sqrt((side-end)*(side-end)+k*k))
 }
 
-// angle is the hourglass rotation at time t: two eased half turns.
 func angle(t float64) float64 {
 	return math.Pi*smoother((t-0.7)/1.8) + math.Pi*smoother((t-4.4)/1.8)
 }
 
-// Sim is a 2D FLIP fluid on a MAC grid (index i*ny+j, y up) in the frame of the turning hourglass.
 type Sim struct {
 	nx, ny               int
 	h, invH, wd, hd      float64
@@ -77,7 +72,6 @@ type Sim struct {
 	cnt, first, ids      []int32
 }
 
-// newSim fills the lower bulb with hex-packed particles: cyan below, coral above.
 func newSim(h float64) *Sim {
 	s := &Sim{h: h, invH: 1 / h}
 	s.nx = int(math.Ceil((2*hgA+8*h)/h)) + 1
@@ -136,9 +130,6 @@ func newSim(h float64) *Sim {
 	return s
 }
 
-// step advances by dt at time t. Gravity turns with the glass; Coriolis, centrifugal and
-// Euler forces account for the rotating frame. The coral liquid is lighter than the cyan one
-// (Boussinesq buoyancy), so after each turn it rises back through the cyan in plumes.
 func (s *Sim) step(t, dt float64) {
 	th := angle(t)
 	e := 1e-3
@@ -164,7 +155,6 @@ func (s *Sim) step(t, dt float64) {
 	s.transfer(false, 0.88)
 }
 
-// pushApart separates overlapping particles using a spatial hash.
 func (s *Sim) pushApart(iters int) {
 	clear(s.cnt)
 	np := len(s.px)
@@ -221,7 +211,6 @@ func (s *Sim) pushApart(iters int) {
 	}
 }
 
-// collide pushes particles back inside the glass along the distance gradient and removes outward velocity.
 func (s *Sim) collide() {
 	r := s.r
 	const e = 1e-3
@@ -245,7 +234,6 @@ func (s *Sim) collide() {
 	}
 }
 
-// transfer moves velocities particles to grid (toGrid) or grid to particles with a PIC/FLIP blend.
 func (s *Sim) transfer(toGrid bool, flip float64) {
 	n, h, h1, h2 := s.ny, s.h, s.invH, 0.5*s.h
 	np := len(s.px)
@@ -332,8 +320,6 @@ func (s *Sim) transfer(toGrid bool, flip float64) {
 	}
 }
 
-// density counts particles per cell; the first call stores the rest density (interior cells only)
-// used for drift correction.
 func (s *Sim) density() {
 	n, h, h1, h2 := s.ny, s.h, s.invH, 0.5*s.h
 	clear(s.pd)
@@ -369,8 +355,6 @@ func (s *Sim) density() {
 	}
 }
 
-// solve makes the grid velocity divergence free with over-relaxed Gauss-Seidel,
-// pushing apart cells that hold more particles than at rest.
 func (s *Sim) solve(iters int, omega float64) {
 	n := s.ny
 	copy(s.pu, s.u)
@@ -403,8 +387,6 @@ func (s *Sim) solve(iters int, omega float64) {
 	}
 }
 
-// ---------- rendering ----------
-
 const (
 	W, H = 1280, 720
 	PXM  = 368.0
@@ -427,7 +409,6 @@ var (
 	cNavy  = rgb{0.03, 0.06, 0.20}
 )
 
-// Ren draws the liquid as a smoothed particle field (metaballs) in the glass frame, then turns it onto the screen.
 type Ren struct {
 	cw, ch, hw, hh  int
 	dens, dye, dist []float64
@@ -455,7 +436,6 @@ func newRen(s *Sim) *Ren {
 	return r
 }
 
-// field samples a half-resolution canvas field (bilinear) at canvas pixel (x, y); zero outside.
 func (r *Ren) field(a []float64, x, y float64) float64 {
 	hx, hy := x/2-0.5, y/2-0.5
 	if hx < 0 || hy < 0 || hx >= float64(r.hw-1) || hy >= float64(r.hh-1) {
@@ -467,7 +447,6 @@ func (r *Ren) field(a []float64, x, y float64) float64 {
 	return (a[i]*(1-fx)+a[i+1]*fx)*(1-fy) + (a[i+r.hw]*(1-fx)+a[i+r.hw+1]*fx)*fy
 }
 
-// toScreen maps a canvas pixel (glass frame, y down) to the screen; toCanvas is its inverse.
 func (r *Ren) toScreen(x, y float64) (float64, float64) {
 	ax, ay := x-float64(r.cw)/2, y-float64(r.ch)/2
 	return W/2 + r.cosT*ax + r.sinT*ay, H/2 - r.sinT*ax + r.cosT*ay
@@ -477,7 +456,6 @@ func (r *Ren) toCanvas(x, y float64) (float64, float64) {
 	return float64(r.cw)/2 + r.cosT*dx - r.sinT*dy, float64(r.ch)/2 + r.sinT*dx + r.cosT*dy
 }
 
-// vecToScreen turns a canvas direction into a screen direction.
 func (r *Ren) vecToScreen(x, y float64) (float64, float64) {
 	return r.cosT*x + r.sinT*y, -r.sinT*x + r.cosT*y
 }
@@ -520,7 +498,6 @@ func (r *Ren) draw(s *Sim, t float64, workers int) {
 			r.gy[i] = 0.5 * (r.dens[i+r.hw] - r.dens[i-r.hw])
 		}
 	}
-	// Dye ratio blurred over a few cells, so mixing reads as marbled bands rather than particle grain.
 	for i := range r.mixq {
 		if r.dens[i] > 1e-3 {
 			r.mixq[i] = r.dye[i] / r.dens[i]
@@ -530,12 +507,9 @@ func (r *Ren) draw(s *Sim, t float64, workers int) {
 	}
 	blurBox(r.mixq, r.tmp, r.hw, r.hh, 3)
 	blurBox(r.mixq, r.tmp, r.hw, r.hh, 3)
-	// Wide density: above a flat surface it stays under half the rest density, inside an air
-	// pocket enclosed by liquid it goes over, so only enclosed pockets get the frothy fill.
 	copy(r.aer, r.dens)
 	blurBox(r.aer, r.tmp, r.hw, r.hh, 8)
 	blurBox(r.aer, r.tmp, r.hw, r.hh, 8)
-	// Distance to the free surface (chamfer transform); glass counts as liquid so only air makes it shallow.
 	for y := 0; y < r.hh; y++ {
 		for x := 0; x < r.hw; x++ {
 			xt, yt := (float64(x)*2+1)/PXM-s.wd/2, s.hd/2-(float64(y)*2+1)/PXM
@@ -567,7 +541,6 @@ func (r *Ren) draw(s *Sim, t float64, workers int) {
 		}()
 	}
 	wg.Wait()
-	// Spray: particles outside the liquid surface become droplets.
 	for i := range s.px {
 		cx, cy := s.px[i]*PXM, (s.hd-s.py[i])*PXM
 		if r.field(r.dens, cx, cy) > r.T*0.85 {
@@ -579,14 +552,12 @@ func (r *Ren) draw(s *Sim, t float64, workers int) {
 	}
 }
 
-// shade colors one screen pixel: backdrop, end caps and pillars, liquid, then the glass.
 func (r *Ren) shade(s *Sim, fx, fy float64, L, Hh [3]float64) rgb {
 	col := r.bg(fx, fy)
 	cx, cy := r.toCanvas(fx, fy)
 	xt, yt := cx/PXM-s.wd/2, s.hd/2-cy/PXM
 	ax, ay := math.Abs(xt), math.Abs(yt)
 	px := 1 / PXM
-	// End caps: lit as rounded slabs.
 	if ay > hgB+wallT*0.5 && ay < hgB+0.085 && ax < hgA+0.11 {
 		e := math.Min(math.Min(ay-(hgB+wallT*0.5), hgB+0.085-ay), hgA+0.11-ax)
 		cov := clampf(e/px+0.5, 0, 1)
@@ -598,7 +569,6 @@ func (r *Ren) shade(s *Sim, fx, fy float64, L, Hh [3]float64) rgb {
 		sp := math.Pow(math.Max(nx*Hh[0]+ny*Hh[1]+nz*Hh[2], 0), 40) * 0.6
 		return mix(col, c.add(rgb{sp, sp, sp}), cov)
 	}
-	// Pillars: thin cream rods.
 	if ax > hgA+0.05 && ax < hgA+0.08 && ay <= hgB+0.06 {
 		e := math.Min(ax-(hgA+0.05), hgA+0.08-ax)
 		u := clampf((ax-(hgA+0.065))/0.015, -1, 1)
@@ -639,7 +609,6 @@ func (r *Ren) shade(s *Sim, fx, fy float64, L, Hh [3]float64) rgb {
 			}
 		}
 	}
-	// Glass: faint body, a curved highlight that follows the light as the glass turns, and the wall.
 	w, _ := hgWidth(yt)
 	u := clampf(xt/w, -1, 1)
 	gnx, gny := r.vecToScreen(u, 0)
@@ -655,7 +624,6 @@ func (r *Ren) shade(s *Sim, fx, fy float64, L, Hh [3]float64) rgb {
 	return col
 }
 
-// blurBox runs a separable box blur of radius k in place (tmp is scratch space of the same size).
 func blurBox(a, tmp []float64, w, h, k int) {
 	inv := 1 / float64(2*k+1)
 	for y := 0; y < h; y++ {
@@ -678,7 +646,6 @@ func blurBox(a, tmp []float64, w, h, k int) {
 	}
 }
 
-// chamfer turns a 0 / 1e9 mask into the distance (in cells) to the nearest zero, in two passes.
 func chamfer(d []float64, w, h int) {
 	const dg = math.Sqrt2
 	for y := 0; y < h; y++ {
@@ -741,7 +708,6 @@ func norm3(x, y, z float64) [3]float64 {
 	return [3]float64{x / l, y / l, z / l}
 }
 
-// write stores the frame as binary PPM with light dithering.
 func (r *Ren) write(path string, seed uint32) error {
 	f, err := os.Create(path)
 	if err != nil {
