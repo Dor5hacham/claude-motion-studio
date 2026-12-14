@@ -135,8 +135,8 @@ def section_page(cat, name, blurb, rows) -> str:
         "[All sections](../CATALOG.md) / [README](../../README.md)",
         "",
     ]
-    if (ROOT / f"readme/assets/poster-{cat}.jpg").is_file():
-        out.append(f'<p><img src="../assets/poster-{cat}.jpg" width="100%" alt="{name}: a contact sheet of the section cards"></p>\n')
+    if (ROOT / f"readme/assets/poster-{cat}.webp").is_file():
+        out.append(f'<p><img src="../assets/poster-{cat}.webp" width="100%" alt="{name}: a contact sheet of the section cards"></p>\n')
     out.extend(preview_table(rows))
     out.append("\n[All sections](../CATALOG.md) / [README](../../README.md)")
     return "\n".join(out) + "\n"

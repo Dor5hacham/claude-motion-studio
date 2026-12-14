@@ -5,7 +5,7 @@ Remotion, HyperFrames, Motion Canvas, Manim, Taichi and other code-to-video tool
 
 [All sections](../CATALOG.md) / [README](../../README.md)
 
-<p><img src="../assets/poster-tools.jpg" width="100%" alt="Code-to-video tools: a contact sheet of the section cards"></p>
+<p><img src="../assets/poster-tools.webp" width="100%" alt="Code-to-video tools: a contact sheet of the section cards"></p>
 
 | Preview | Technique | Prompt to copy |
 |---|---|---|

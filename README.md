@@ -232,7 +232,7 @@ Art history as motion design. Agents researched art styles from all of history o
 - **Trending on X**: six cards in the styles people like on X now, found by web research in December 2026 (trend reports, design press and public coverage of the most-liked posts): a robot creature that takes itself apart, ink-wash toon 3D, a beat-locked VJ loop, a cinematic fly-through in sea fog, 2D characters in a 3D toon world, and a press-and-hold hidden reveal. The trends, their evidence and sources are in [source/styles](source/styles/README.md#trending-on-x).
 - **Page styles**: the style picker in the sidebar re-skins the whole page. It has the new house style of this project, seven historical themes and the classic look. Add `?style=<id>` to the address to link to one.
 
-<p align="center"><img src="readme/assets/poster-style.jpg" width="100%" alt="A contact sheet of the art style cards"></p>
+<p align="center"><img src="readme/assets/poster-style.webp" width="100%" alt="A contact sheet of the art style cards"></p>
 
 The research, its sources and the rules of every style are in [source/styles](source/styles/README.md).
 

@@ -5,7 +5,7 @@ Scenes and transitions of the first reel. Click a preview to see it move, or a n
 
 [All sections](../CATALOG.md) / [README](../../README.md)
 
-<p><img src="../assets/poster-reel.jpg" width="100%" alt="The reel, scene by scene: a contact sheet of the section cards"></p>
+<p><img src="../assets/poster-reel.webp" width="100%" alt="The reel, scene by scene: a contact sheet of the section cards"></p>
 
 | Preview | Technique | Prompt to copy |
 |---|---|---|

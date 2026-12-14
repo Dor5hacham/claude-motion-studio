@@ -5,7 +5,7 @@ Buttons, loaders, toggles, cards and transitions for apps and sites. Click a pre
 
 [All sections](../CATALOG.md) / [README](../../README.md)
 
-<p><img src="../assets/poster-ui.jpg" width="100%" alt="App and web UI motion: a contact sheet of the section cards"></p>
+<p><img src="../assets/poster-ui.webp" width="100%" alt="App and web UI motion: a contact sheet of the section cards"></p>
 
 | Preview | Technique | Prompt to copy |
 |---|---|---|

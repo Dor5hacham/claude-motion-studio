@@ -5,7 +5,7 @@ Two or three techniques in one shot, each card linked to the cards it is built f
 
 [All sections](../CATALOG.md) / [README](../../README.md)
 
-<p><img src="../assets/poster-combo.jpg" width="100%" alt="Combos: a contact sheet of the section cards"></p>
+<p><img src="../assets/poster-combo.webp" width="100%" alt="Combos: a contact sheet of the section cards"></p>
 
 | Preview | Technique | Prompt to copy |
 |---|---|---|

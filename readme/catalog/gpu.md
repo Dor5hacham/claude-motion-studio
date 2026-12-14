@@ -5,7 +5,7 @@ Fragment shaders: fluids, fractals, ray marching, noise and post effects. Click 
 
 [All sections](../CATALOG.md) / [README](../../README.md)
 
-<p><img src="../assets/poster-gpu.jpg" width="100%" alt="GPU shaders: a contact sheet of the section cards"></p>
+<p><img src="../assets/poster-gpu.webp" width="100%" alt="GPU shaders: a contact sheet of the section cards"></p>
 
 | Preview | Technique | Prompt to copy |
 |---|---|---|

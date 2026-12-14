@@ -5,7 +5,7 @@ Motion that makes or follows sound: synths, visualizers, beat sync. Click a prev
 
 [All sections](../CATALOG.md) / [README](../../README.md)
 
-<p><img src="../assets/poster-audio.jpg" width="100%" alt="Sound and motion: a contact sheet of the section cards"></p>
+<p><img src="../assets/poster-audio.webp" width="100%" alt="Sound and motion: a contact sheet of the section cards"></p>
 
 | Preview | Technique | Prompt to copy |
 |---|---|---|

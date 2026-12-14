@@ -5,7 +5,7 @@ Toys to poke, drag, pluck and break, each with sliders to tinker with. Click a p
 
 [All sections](../CATALOG.md) / [README](../../README.md)
 
-<p><img src="../assets/poster-play.jpg" width="100%" alt="Playground: a contact sheet of the section cards"></p>
+<p><img src="../assets/poster-play.webp" width="100%" alt="Playground: a contact sheet of the section cards"></p>
 
 | Preview | Technique | Prompt to copy |
 |---|---|---|

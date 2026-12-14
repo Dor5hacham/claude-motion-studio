@@ -5,7 +5,7 @@ Shape layers, paths, morphs, parallax and other 2D animation. Click a preview to
 
 [All sections](../CATALOG.md) / [README](../../README.md)
 
-<p><img src="../assets/poster-mg.jpg" width="100%" alt="2D motion graphics: a contact sheet of the section cards"></p>
+<p><img src="../assets/poster-mg.webp" width="100%" alt="2D motion graphics: a contact sheet of the section cards"></p>
 
 | Preview | Technique | Prompt to copy |
 |---|---|---|

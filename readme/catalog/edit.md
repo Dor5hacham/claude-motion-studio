@@ -5,7 +5,7 @@ Work on footage: speed ramps, grades, datamosh, tracking, stabilization. Click a
 
 [All sections](../CATALOG.md) / [README](../../README.md)
 
-<p><img src="../assets/poster-edit.jpg" width="100%" alt="Editing and post-production: a contact sheet of the section cards"></p>
+<p><img src="../assets/poster-edit.webp" width="100%" alt="Editing and post-production: a contact sheet of the section cards"></p>
 
 | Preview | Technique | Prompt to copy |
 |---|---|---|

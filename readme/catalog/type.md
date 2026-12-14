@@ -5,7 +5,7 @@ Kinetic type, reveals, scrambles and letters that melt, fill or fly. Click a pre
 
 [All sections](../CATALOG.md) / [README](../../README.md)
 
-<p><img src="../assets/poster-type.jpg" width="100%" alt="Text in motion: a contact sheet of the section cards"></p>
+<p><img src="../assets/poster-type.webp" width="100%" alt="Text in motion: a contact sheet of the section cards"></p>
 
 | Preview | Technique | Prompt to copy |
 |---|---|---|

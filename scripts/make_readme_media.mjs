@@ -262,7 +262,7 @@ for (const cat of POSTERS) {
     await ff('-i', frame, '-vf', `scale=400:225,drawbox=y=ih-30:w=iw:h=30:color=black@0.65:t=fill,drawtext=text='${title}':fontcolor=white:fontsize=17:x=10:y=h-23:${FONT}`, '-frames:v', '1', path.join(dir, `t_${String(i).padStart(4, '0')}.png`));
   });
   const rows = Math.ceil(list.length / cols);
-  await ff('-framerate', '1', '-i', path.join(dir, 't_%04d.png'), '-vf', `tile=${cols}x${rows}:color=black`, '-frames:v', '1', '-q:v', '4', path.join(OUT, `poster-${cat}.jpg`));
+  await ff('-framerate', '1', '-i', path.join(dir, 't_%04d.png'), '-vf', `tile=${cols}x${rows}:color=black,scale=1600:-2:flags=lanczos`, '-frames:v', '1', '-c:v', 'libwebp', '-quality', '82', '-compression_level', '6', path.join(OUT, `poster-${cat}.webp`));
   console.log('poster', cat, list.length, 'cards');
 }
 if (decoder) await decoder.close();

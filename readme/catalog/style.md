@@ -5,7 +5,7 @@ Art history as motion: one card per style, from cave walls to vaporwave, plus st
 
 [All sections](../CATALOG.md) / [README](../../README.md)
 
-<p><img src="../assets/poster-style.jpg" width="100%" alt="Art styles in motion: a contact sheet of the section cards"></p>
+<p><img src="../assets/poster-style.webp" width="100%" alt="Art styles in motion: a contact sheet of the section cards"></p>
 
 | Preview | Technique | Prompt to copy |
 |---|---|---|

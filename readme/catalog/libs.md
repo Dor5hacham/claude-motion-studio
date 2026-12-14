@@ -5,7 +5,7 @@ The same ideas with Three.js, GSAP, PixiJS, p5.js, D3, Matter.js and more. Click
 
 [All sections](../CATALOG.md) / [README](../../README.md)
 
-<p><img src="../assets/poster-libs.jpg" width="100%" alt="Animation libraries: a contact sheet of the section cards"></p>
+<p><img src="../assets/poster-libs.webp" width="100%" alt="Animation libraries: a contact sheet of the section cards"></p>
 
 | Preview | Technique | Prompt to copy |
 |---|---|---|

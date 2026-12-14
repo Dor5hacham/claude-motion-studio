@@ -5,7 +5,7 @@ Flow fields, flocks, cloth, sand, slime mold and generative art. Click a preview
 
 [All sections](../CATALOG.md) / [README](../../README.md)
 
-<p><img src="../assets/poster-sim.jpg" width="100%" alt="Simulation and generative art: a contact sheet of the section cards"></p>
+<p><img src="../assets/poster-sim.webp" width="100%" alt="Simulation and generative art: a contact sheet of the section cards"></p>
 
 | Preview | Technique | Prompt to copy |
 |---|---|---|

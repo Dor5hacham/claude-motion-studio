@@ -5,7 +5,7 @@ Renderers, solvers and synths written with no engine or library. Click a preview
 
 [All sections](../CATALOG.md) / [README](../../README.md)
 
-<p><img src="../assets/poster-scratch.jpg" width="100%" alt="Built from scratch: a contact sheet of the section cards"></p>
+<p><img src="../assets/poster-scratch.webp" width="100%" alt="Built from scratch: a contact sheet of the section cards"></p>
 
 | Preview | Technique | Prompt to copy |
 |---|---|---|

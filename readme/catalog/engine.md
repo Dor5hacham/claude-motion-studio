@@ -5,7 +5,7 @@ Blender and Unreal shots: physics, cloth, liquid, fire, Lumen, Niagara. Click a 
 
 [All sections](../CATALOG.md) / [README](../../README.md)
 
-<p><img src="../assets/poster-engine.jpg" width="100%" alt="3D engines (Blender, Unreal): a contact sheet of the section cards"></p>
+<p><img src="../assets/poster-engine.webp" width="100%" alt="3D engines (Blender, Unreal): a contact sheet of the section cards"></p>
 
 | Preview | Technique | Prompt to copy |
 |---|---|---|
