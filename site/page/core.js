@@ -20,11 +20,18 @@
   S.head = /** @type {HTMLElement} */ (document.querySelector('header.top'));
   S.frow = document.getElementById('filters');
   S.padTop = 0;
-  S.pad = () => {
-    const r = document.documentElement.style, d = S.frow.style.display, h = S.head.offsetHeight; r.setProperty('--hdr', (S.frow.offsetHeight ? h + S.frow.offsetHeight : h) + 'px');
-    S.frow.style.display = 'flex'; const pad0 = h + 14; S.padTop = h + S.frow.offsetHeight + 14; S.frow.style.display = d;
-    r.setProperty('--pad0', pad0 + 'px'); r.setProperty('--pad', S.padTop + 'px');
+  let rowH = 0, rowOld = true, vars = '';
+  const setPad = () => {
+    const h = S.head.offsetHeight, shown = S.frow.offsetHeight;
+    if (shown) { rowH = shown; rowOld = false; }
+    S.padTop = h + rowH + 14;
+    const next = [h + shown, h + 14, S.padTop].join(); if (next === vars) return; vars = next;
+    const r = document.documentElement.style; r.setProperty('--hdr', h + shown + 'px'); r.setProperty('--pad0', h + 14 + 'px'); r.setProperty('--pad', S.padTop + 'px');
   };
-  const ro = new ResizeObserver(S.pad); ro.observe(S.head); ro.observe(S.frow);
+  S.pad = () => {
+    if (rowOld && !S.frow.offsetHeight) { const d = S.frow.style.display; S.frow.style.display = 'flex'; rowH = S.frow.offsetHeight; S.frow.style.display = d; rowOld = false; }
+    setPad();
+  };
+  const ro = new ResizeObserver(() => { if (!S.frow.offsetHeight) rowOld = true; setPad(); }); ro.observe(S.head); ro.observe(S.frow);
   S.below = () => (S.frow.offsetHeight ? S.frow : S.head).getBoundingClientRect().bottom;
 })();

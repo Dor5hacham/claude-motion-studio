@@ -9,6 +9,9 @@ article.ex{background:var(--panel);border:1px solid var(--line);border-radius:16
 article.ex.hide{display:none}
 article.ex:target{outline:3px solid var(--amber);outline-offset:3px}
 .stagewrap{background:var(--well2);position:relative;overflow:hidden;aspect-ratio:16/9}
+.ex-ph{flex:none;height:208px}
+.ex-ph.has-ctl{height:246px}
+@media (max-width:400px){.ex-ph{height:240px}.ex-ph.has-ctl{height:278px}}
 .stagewrap>canvas,.stagewrap>video{display:block;width:100%;height:auto;aspect-ratio:16/9}
 .domstage{width:640px;height:360px;position:relative;overflow:hidden;background:var(--stage)}
 .stagewrap>.domstage{transform:scale(var(--k,1));transform-origin:0 0}
