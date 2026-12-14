@@ -17,7 +17,7 @@
     notice: 'Drops of wet paint land on cream paper, spread, and swirl into each other. Each cell stores how much red, green and blue light the pigment absorbs, so two paints multiply like real pigments: cyan and amber make green, and everything together makes mud. Tap to drop the next color and drag to stir the paint.',
     use: 'color theory explainers, art app onboarding, playful hero sections',
     params: [
-      { key: 'size', label: 'Drop size', min: 10, max: 60, step: 1, value: 30, unit: 'px' },
+      { key: 'size', label: 'Drop size', min: 10, max: 60, step: 1, value: 30, unit: ' px' },
       { key: 'stir', label: 'Stir strength', min: 0.2, max: 2, step: 0.1, value: 1 },
       { key: 'thick', label: 'Paint thickness', min: 0, max: 4, step: 0.1, value: 0.8 },
     ],
@@ -127,7 +127,7 @@
     notice: 'Three colored lamps drift over a dark wall and the wall gets brighter where they overlap, until all three together make white. Light adds, so this is the opposite of paint: more colors give a lighter result. Drag a lamp to move it, and watch the dots change color as the lamps pass over them.',
     use: 'color theory explainers, stage lighting mockups, glowing hero backgrounds',
     params: [
-      { key: 'size', label: 'Lamp size', min: 50, max: 150, step: 1, value: 105, unit: 'px' },
+      { key: 'size', label: 'Lamp size', min: 50, max: 150, step: 1, value: 105, unit: ' px' },
       { key: 'soft', label: 'Soft edge', min: 0, max: 1, step: 0.05, value: 0.25 },
       { key: 'drift', label: 'Drift speed', min: 0, max: 2, step: 0.05, value: 0.7 },
     ],

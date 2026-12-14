@@ -232,7 +232,7 @@
       { key: 'width', label: 'Cloud width', min: 80, max: 320, step: 5, value: 170 },
       { key: 'sun', label: 'Sun height', min: 0, max: 1, step: 0.02, value: 0.3 },
     ],
-    prompt: 'A flat vector sun shower: one grey rain cloud {width} px wide drops {rain} slanted cyan rain streaks, and a bright rainbow arc in coral, amber, green, cyan and violet is visible only inside the rain column, the sun at height {sun} on the left, the bow sinking as the sun climbs, deep navy evening sky over dark hills.',
+    prompt: 'A flat vector sun shower: one gray rain cloud {width} px wide drops {rain} slanted cyan rain streaks, and a bright rainbow arc in coral, amber, green, cyan and violet is visible only inside the rain column, the sun at height {sun} on the left, the bow sinking as the sun climbs, deep navy evening sky over dark hills.',
     controls: [{ label: 'Downpour', fn: L => { if (L.pour) L.pour(); } }],
     setup(stage, L) {
       const g = stage.getContext('2d');

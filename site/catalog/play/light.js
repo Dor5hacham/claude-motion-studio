@@ -2,7 +2,6 @@
  * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
  * SPDX-License-Identifier: MIT
  */
-
 // Light toys for the Playground: a laser that bounces off mirrors, a flashlight in a dark forest and a candle seen through a lens (Canvas 2D, CPU).
 (function () {
   const { C } = EX;

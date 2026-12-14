@@ -17,7 +17,7 @@
     params: [
       { key: 'bees', label: 'Bees', min: 3, max: 40, step: 1, value: 14 },
       { key: 'wobble', label: 'Path wobble', min: 0, max: 1.5, step: 0.05, value: 0.7 },
-      { key: 'speed', label: 'Flight speed', min: 40, max: 240, step: 5, value: 120, unit: 'px/s' },
+      { key: 'speed', label: 'Flight speed', min: 40, max: 240, step: 5, value: 120, unit: ' px/s' },
     ],
     prompt: 'A night garden toy with {bees} small amber bees that fly wobbly paths (wobble {wobble}) at {speed} from a hanging hive to hand planted flowers and back with nectar, dotted flight trails, a honey counter, flat vector style in amber, coral, violet and cream on a near-black background.',
     controls: [{ label: 'Mow the garden', fn: L => { if (L.mow) L.mow(); } }],
@@ -149,9 +149,9 @@
     use: 'calm landing pages, cursor rewards, patience and focus interactions',
     params: [
       { key: 'count', label: 'Butterflies', min: 3, max: 40, step: 1, value: 16 },
-      { key: 'flap', label: 'Flap rate', min: 1, max: 12, step: 0.5, value: 5, unit: 'Hz' },
-      { key: 'lag', label: 'Hind wing lag', min: 0, max: 1.5, step: 0.05, value: 0.7, unit: 'rad' },
-      { key: 'patience', label: 'Still time to land', min: 0.2, max: 3, step: 0.1, value: 0.8, unit: 's' },
+      { key: 'flap', label: 'Flap rate', min: 1, max: 12, step: 0.5, value: 5, unit: ' Hz' },
+      { key: 'lag', label: 'Hind wing lag', min: 0, max: 1.5, step: 0.05, value: 0.7, unit: ' rad' },
+      { key: 'patience', label: 'Still time to land', min: 0.2, max: 3, step: 0.1, value: 0.8, unit: ' s' },
     ],
     prompt: 'Top view of {count} flat vector butterflies that drift over a near-black background, wings flapping at {flap} with the hind wings lagging the fore wings by {lag}, and after the cursor holds still for {patience} they land one by one in a ring around it, then scatter when it moves, in coral, amber, cyan, violet and green with cream bodies.',
     controls: [{ label: 'Startle them', fn: L => { if (L.startle) L.startle(); } }],
@@ -248,13 +248,13 @@
   });
 
   EX.add({
-    cat: 'play', id: 'w4bee-dragonfly-hunt', title: 'Dragonfly that darts and hovers', aka: 'dart and hover flight, gnat hunter, stop and go motion, ease out dash, trailing tail follow through', tool: 'Canvas 2D + ease out dash + follow chain', runs: 'CPU',
+    cat: 'play', id: 'w4bee-dragonfly-hunt', title: 'Dragonfly that darts and hovers', aka: 'dart and hover flight, gnat hunter, stop and go motion, ease out dash, trailing tail follow through', tool: 'Canvas 2D + ease-out dash + follow chain', runs: 'CPU',
     notice: 'A dragonfly hangs in the air on blurred wings, then dashes in a straight line to the nearest gnat and stops dead to eat it. Each dash is one ease out move between two points, and the tail is a chain of points that follow the head, so it whips round after every turn. Tap anywhere to release a puff of gnats and watch it clear them.',
     use: 'stop and go timing studies, cursor companions, game enemy movement',
     params: [
       { key: 'gnats', label: 'Gnats in the air', min: 0, max: 40, step: 1, value: 12 },
-      { key: 'speed', label: 'Dash speed', min: 150, max: 1400, step: 10, value: 620, unit: 'px/s' },
-      { key: 'hover', label: 'Hover time', min: 0.05, max: 2, step: 0.05, value: 0.55, unit: 's' },
+      { key: 'speed', label: 'Dash speed', min: 150, max: 1400, step: 10, value: 620, unit: ' px/s' },
+      { key: 'hover', label: 'Hover time', min: 0.05, max: 2, step: 0.05, value: 0.55, unit: ' s' },
     ],
     prompt: 'A flat vector dragonfly with a cyan segmented tail and four translucent cream wings that hovers for {hover}, then dashes at {speed} with an ease out stop to catch one of {gnats} drifting gnats, its tail whipping round behind it, on a near-black background with navy lily pads.',
     controls: [{ label: 'Release a swarm', fn: L => { if (L.swarm) L.swarm(); } }],

@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
  * SPDX-License-Identifier: MIT
  */
-// Playground bead toys: a bead curtain of Verlet strands you push through, with beads that part, swing and clack (Canvas 2D, CPU).
+// Playground bead toys: a bead curtain of Verlet strands you push through, with beads that part, swing and clack, and a springy abacus whose beads you flick along their wires (Canvas 2D, CPU).
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
@@ -17,7 +17,7 @@
     params: [
       { key: 'strands', label: 'Strands', min: 8, max: 40, step: 1, value: 26 },
       { key: 'weight', label: 'Bead weight', min: 0.3, max: 3, step: 0.1, value: 1 },
-      { key: 'reach', label: 'Hand size', min: 20, max: 90, step: 1, value: 44, unit: 'px' },
+      { key: 'reach', label: 'Hand size', min: 20, max: 90, step: 1, value: 44, unit: ' px' },
     ],
     prompt: 'A doorway bead curtain with {strands} strands of glossy beads hanging from a rod, bead weight {weight}, a round hand {reach} wide pushing through so the strands part, swing and clack together, Verlet chain physics, sunset color bands in amber, coral, violet and cyan on a near-black background.',
     controls: [{ label: 'Gust', fn: L => { if (L.gust) L.gust(); } }],

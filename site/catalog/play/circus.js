@@ -180,7 +180,7 @@
     notice: 'A flyer hangs from a trapeze that swings as a real pendulum, with legs that trail behind the motion. A push only adds energy when it is in step with the swing, so a tap in the green zone at the bottom makes the arc grow and a tap near the top of the arc does almost nothing. Tap as the flyer passes the bottom to pump the swing over the top, or drag the flyer and let go.',
     use: 'resonance explainers, timing mini games, playful hero sections',
     params: [
-      { key: 'length', label: 'Rope length', min: 90, max: 210, step: 5, value: 160, unit: 'px' },
+      { key: 'length', label: 'Rope length', min: 90, max: 210, step: 5, value: 160, unit: ' px' },
       { key: 'push', label: 'Push strength', min: 0.2, max: 1.5, step: 0.05, value: 0.6 },
       { key: 'drag', label: 'Air drag', min: 0, max: 0.6, step: 0.02, value: 0.12 },
     ],

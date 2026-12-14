@@ -2,7 +2,6 @@
  * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
  * SPDX-License-Identifier: MIT
  */
-
 // Bubble and foam toys for the Playground: blown soap bubbles, a pokeable foam, a fizzy glass and endless bubble wrap (Canvas 2D, CPU).
 (function () {
   const { C } = EX;
@@ -172,14 +171,14 @@
   EX.add({
     cat: 'play', id: 'bubble-foam', title: 'Poke the foam', aka: 'soap froth, Plateau borders, power diagram, Lloyd relaxation, foam coarsening, cell packing',
     tool: 'Canvas 2D + weighted Voronoi relaxation', runs: 'CPU',
-    notice: 'A wet foam of soap cells that keeps shuffling: each cell is a weighted Voronoi region that slides toward its own centre and grows or shrinks toward its target area. Cells pop now and then and their neighbours swell to fill the hole, just as real froth coarsens. Tap a cell to pop it, or drag through the foam to smear it and watch it relax back.',
+    notice: 'A wet foam of soap cells that keeps shuffling: each cell is a weighted Voronoi region that slides toward its own center and grows or shrinks toward its target area. Cells pop now and then and their neighbors swell to fill the hole, just as real froth coarsens. Tap a cell to pop it, or drag through the foam to smear it and watch it relax back.',
     use: 'organic backgrounds, cell and tissue visuals, soap and beer foam motion, relaxing ambient loops',
     params: [
       { key: 'cells', label: 'Cells', min: 20, max: 110, step: 1, value: 60 },
       { key: 'relax', label: 'Relax speed', min: 0.2, max: 4, step: 0.1, value: 1.5 },
       { key: 'wet', label: 'Wall thickness', min: 1, max: 9, step: 0.5, value: 3.5, unit: ' px' },
     ],
-    prompt: 'A wet soap foam of {cells} cells as a weighted Voronoi diagram, each cell relaxing toward its centroid at speed {relax} and toward a target area, cream Plateau-border walls {wet} thick, faint thin-film tints inside the cells, cells popping now and then so neighbours swell into the gap, on a near-black background.',
+    prompt: 'A wet soap foam of {cells} cells as a weighted Voronoi diagram, each cell relaxing toward its centroid at speed {relax} and toward a target area, cream Plateau-border walls {wet} thick, faint thin-film tints inside the cells, cells popping now and then so neighbors swell into the gap, on a near-black background.',
     controls: [{ label: 'Pop ten', fn: L => L.popMany && L.popMany() }],
     setup(stage, L) {
       const g = stage.getContext('2d');

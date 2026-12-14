@@ -17,8 +17,8 @@
     use: 'drink and food brand moments, loading and progress metaphors, playful physics toys',
     params: [
       { key: 'flow', label: 'Flow', min: 0.3, max: 2, step: 0.05, value: 1 },
-      { key: 'thick', label: 'Stream thickness', min: 2, max: 7, step: 0.5, value: 4, unit: 'px' },
-      { key: 'glass', label: 'Glass width', min: 70, max: 220, step: 5, value: 130, unit: 'px' },
+      { key: 'thick', label: 'Stream thickness', min: 2, max: 7, step: 0.5, value: 4, unit: ' px' },
+      { key: 'glass', label: 'Glass width', min: 70, max: 220, step: 5, value: 130, unit: ' px' },
       { key: 'slosh', label: 'Slosh', min: 0, max: 1, step: 0.05, value: 0.6 },
     ],
     prompt: 'A cream outlined jug tilts and pours a cyan stream of water, flow {flow} and stream thickness {thick}, into a glass {glass} wide whose surface ripples with slosh {slosh}; the glass fills, spills over the rim and empties, flat vector style in cyan and cream on a near-black background.',
@@ -136,7 +136,7 @@
     params: [
       { key: 'visc', label: 'Thickness of the honey', min: 0.5, max: 3, step: 0.1, value: 1.2 },
       { key: 'flow', label: 'Flow', min: 0.3, max: 2, step: 0.05, value: 1 },
-      { key: 'coil', label: 'Coil size', min: 3, max: 24, step: 1, value: 11, unit: 'px' },
+      { key: 'coil', label: 'Coil size', min: 3, max: 24, step: 1, value: 11, unit: ' px' },
     ],
     prompt: 'A wooden honey dipper trails one long amber strand of honey with thickness {visc} and flow {flow}; the strand bends and stretches as the dipper moves and winds into coils {coil} wide where it lands, then sinks into a slowly spreading pool, flat vector style in amber and cream on a near-black background.',
     controls: [{ label: 'Wipe the plate', fn: L => { if (L.wipe) L.wipe(); } }],

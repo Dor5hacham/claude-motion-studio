@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
  * SPDX-License-Identifier: MIT
  */
-// Playground fur toys: a fluffy creature covered in a few thousand short strands that you comb with the pointer (Canvas 2D, CPU).
+// Playground fur toys: a fluffy creature covered in a few thousand short strands that you comb with the pointer, and a head of long hair that you swing (Canvas 2D, CPU).
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
@@ -15,7 +15,7 @@
     notice: 'A round fluffy critter breathes and bobs while a soft breeze ruffles its fur, and its eyes follow your pointer. Each of the few thousand strands is a tiny spring whose tip is pushed by the comb and then slowly pulled back to rest. Drag across the fur to comb it into swirls, hold still to part it, and tap the critter to make it shiver.',
     use: 'character toys, mascot hero sections, tactile loading screens',
     params: [
-      { key: 'len', label: 'Fur length', min: 6, max: 34, step: 1, value: 18, unit: 'px' },
+      { key: 'len', label: 'Fur length', min: 6, max: 34, step: 1, value: 18, unit: ' px' },
       { key: 'stiff', label: 'Stiffness', min: 0.4, max: 6, step: 0.1, value: 1.1 },
       { key: 'count', label: 'Strands', min: 600, max: 3000, step: 100, value: 2200 },
     ],
@@ -147,7 +147,7 @@
     notice: 'A cartoon head bobs to a slow beat while a mop of long hair swings and settles around it. Each lock is a Verlet chain of points held by distance constraints, a bend rule that keeps it springy, and a collision with the skull so the hair drapes over it. Grab the head and shake it, fling it and let go: it springs home and the hair whips around.',
     use: 'character rigs, music visualizers, playful avatars',
     params: [
-      { key: 'len', label: 'Hair length', min: 50, max: 230, step: 5, value: 150, unit: 'px' },
+      { key: 'len', label: 'Hair length', min: 50, max: 230, step: 5, value: 150, unit: ' px' },
       { key: 'bend', label: 'Springiness', min: 0, max: 0.3, step: 0.01, value: 0.06 },
       { key: 'grav', label: 'Gravity', min: 100, max: 1600, step: 50, value: 700 },
       { key: 'locks', label: 'Locks', min: 20, max: 90, step: 1, value: 64 },

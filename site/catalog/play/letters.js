@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
  * SPDX-License-Identifier: MIT
  */
-// Kinetic typography toys: letters with physics and behaviour that react to the pointer (Canvas 2D, CPU).
+// Kinetic typography toys: letters with physics and behavior that react to the pointer (Canvas 2D, CPU).
 (function () {
   const { C } = EX;
   const W = 640, H = 360;
@@ -15,7 +15,7 @@
 
   // 1. Laundry letters on a sagging clothesline.
   EX.add({
-    cat: 'play', id: 'letters-clothesline', title: 'Word on a clothesline', aka: 'hanging letters, laundry type, pendulum letters, wind-blown word, verlet line', tool: 'Canvas 2D + verlet rope + driven pendulums', runs: 'CPU',
+    cat: 'play', id: 'letters-clothesline', title: 'Word on a clothesline', aka: 'hanging letters, laundry type, pendulum letters, wind-blown word, verlet line', tool: 'Canvas 2D + Verlet rope + driven pendulums', runs: 'CPU',
     notice: 'Each letter is a sheet of laundry pegged to a sagging line, and the wind makes the word sway. The line is a verlet rope and every sheet is a pendulum driven by how its peg accelerates, so a tug on the line ripples through the whole word. Drag the line or a letter and let go to see it swing.',
     use: 'playful headlines, kids and summer brands, loading screens, title cards',
     params: [{ key: 'wind', label: 'Wind', min: 0, max: 3, step: 0.1, value: 1 }, { key: 'sag', label: 'Line slack', min: 1, max: 1.2, step: 0.01, value: 1.08 }, { key: 'drag', label: 'Air damping', min: 0.2, max: 3, step: 0.1, value: 0.8 }],

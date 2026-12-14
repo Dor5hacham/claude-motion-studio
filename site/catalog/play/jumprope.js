@@ -13,8 +13,8 @@
     use: 'rhythm game prototypes, timing explainers, playful loading screens',
     params: [
       { key: 'speed', label: 'Turns per second', min: 0.5, max: 1.6, step: 0.05, value: 1 },
-      { key: 'jump', label: 'Jump height', min: 26, max: 70, step: 1, value: 46, unit: 'px' },
-      { key: 'sag', label: 'Rope sag', min: 0, max: 30, step: 1, value: 12, unit: 'px' },
+      { key: 'jump', label: 'Jump height', min: 26, max: 70, step: 1, value: 46, unit: ' px' },
+      { key: 'sag', label: 'Rope sag', min: 0, max: 30, step: 1, value: 12, unit: ' px' },
     ],
     prompt: 'Three simple round figures play jump rope on a near-black background: two turn a bead rope at {speed} turns per second, the rope sags {sag} in the middle and lags behind the hands, the third figure jumps {jump} high over it in time with squash and stretch, then mistimes one jump, the rope catches the feet and all three stumble with little stars, flat vector style in cream, coral, cyan and amber.',
     controls: [{ label: 'Trip them', fn: L => { if (L.trip) L.trip(); } }],

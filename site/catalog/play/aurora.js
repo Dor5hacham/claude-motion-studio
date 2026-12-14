@@ -36,7 +36,7 @@
     use: 'night scene backgrounds, calm loading screens, winter campaign heroes',
     params: [
       { key: 'ripple', label: 'Ripple speed', min: 0, max: 3, step: 0.05, value: 1 },
-      { key: 'tall', label: 'Curtain height', min: 40, max: 220, step: 1, value: 140, unit: 'px' },
+      { key: 'tall', label: 'Curtain height', min: 40, max: 220, step: 1, value: 140, unit: ' px' },
       { key: 'glow', label: 'Brightness', min: 0.2, max: 1.5, step: 0.05, value: 0.9 },
       { key: 'violet', label: 'Violet fringe', min: 0, max: 1, step: 0.05, value: 0.5 },
     ],
@@ -120,7 +120,7 @@
     params: [
       { key: 'rate', label: 'Meteors per second', min: 1, max: 40, step: 1, value: 8 },
       { key: 'speed', label: 'Speed', min: 0.3, max: 2.5, step: 0.05, value: 1 },
-      { key: 'trail', label: 'Trail length', min: 10, max: 160, step: 1, value: 70, unit: 'px' },
+      { key: 'trail', label: 'Trail length', min: 10, max: 160, step: 1, value: 70, unit: ' px' },
     ],
     prompt: 'A meteor shower at night with {rate} meteors per second at speed {speed}, all streaking out from one draggable radiant point, trails {trail} long fading behind each head, occasional bright fireballs bursting into sparks, starfield over a dark tree line, cream, amber and cyan on near-black navy.',
     controls: [{ label: 'Fireball', fn: L => { if (L.fire) L.fire(); } }],
@@ -202,7 +202,7 @@
     notice: 'Stars wheel around the celestial pole above a mountain and leave arcs, like a camera shutter left open for hours. Each star keeps a fixed distance from the pole, and its trail is simply an arc whose length is the exposure angle, so no frames are stored. Drag the sky to move the pole and watch every trail swing around the new center.',
     use: 'night photography explainers, calm hero backgrounds, astronomy lessons',
     params: [
-      { key: 'expo', label: 'Exposure', min: 0, max: 300, step: 1, value: 90, unit: 'deg' },
+      { key: 'expo', label: 'Exposure', min: 0, max: 300, step: 1, value: 90, unit: ' deg' },
       { key: 'spin', label: 'Sky spin', min: 0, max: 1, step: 0.01, value: 0.15 },
       { key: 'count', label: 'Stars', min: 50, max: 900, step: 10, value: 400 },
     ],

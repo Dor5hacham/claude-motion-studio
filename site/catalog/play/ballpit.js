@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
  * SPDX-License-Identifier: MIT
  */
-// Playground ball pit: a few hundred plastic balls with circle physics on a spatial grid, a diver you drag through them and splashes on tap (Canvas 2D, CPU).
+// Playground ball toys: a pit of a few hundred plastic balls with circle physics on a spatial grid, a diver you drag through them and splashes on tap, and a lottery drum you spin (Canvas 2D, CPU).
 (function () {
   const { C } = EX;
   const W = 640, H = 360;

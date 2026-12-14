@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
  * SPDX-License-Identifier: MIT
  */
-// Playground flip-disc wall: a magnetic brush flips two-colored discs as you sweep it, over a live clock and a scrolling message (Canvas 2D, CPU).
+// Playground flip-disc walls: a magnetic brush flips two-colored discs as you sweep it, over a live clock and a scrolling message, and a wall of freely spinning discs you brush like sequins (Canvas 2D, CPU).
 (function () {
   const { C } = EX;
   const W = 640, H = 360, GH = 318, TAU = Math.PI * 2;
