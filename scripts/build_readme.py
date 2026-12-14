@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 
 # Writes the generated parts of the docs from scripts/catalog.json (made by export_catalog.mjs):
-#  - readme/catalog/<section>.md: every technique of a section with its preview GIF and prompt
+#  - readme/catalog/<section>.md: every technique of a section with its animated WebP preview and prompt
 #  - readme/CATALOG.md: the list of those pages
 #  - README.md: the catalog as folded text tables (CATALOG markers), and a copy of
 #    readme/tutorial.md and readme/cheat-sheet.md (TUTORIAL and CHEATSHEET markers)
@@ -47,15 +47,15 @@ def cell(text: str) -> str:
 
 
 def preview_table(rows) -> list[str]:
-    """A section page in readme/catalog/: preview GIF, name, tool and prompt for every card."""
+    """A section page in readme/catalog/: animated WebP preview, name, tool and prompt for every card."""
     out = ["| Preview | Technique | Prompt to copy |", "|---|---|---|"]
     for c in rows:
-        gif = f"readme/assets/cards/{c['id'].removeprefix('ex-')}.gif"
-        if not (ROOT / gif).is_file():
-            raise SystemExit(f"missing preview {gif}: run node scripts/make_readme_media.mjs")
+        webp = f"readme/assets/cards/{c['id'].removeprefix('ex-')}.webp"
+        if not (ROOT / webp).is_file():
+            raise SystemExit(f"missing preview {webp}: run node scripts/make_readme_media.mjs")
         link = f"../../index.html#{c['id']}"
         kind = " (clip)" if c["kind"] == "clip" else ""
-        preview = f'<a href="{link}"><img src="../../{gif}" width="240" alt="{html.escape(c["title"])}"></a>'
+        preview = f'<a href="{link}"><img src="../../{webp}" width="240" alt="{html.escape(c["title"])}"></a>'
         name = f"**[{cell(c['title'])}]({link})**{kind}<br><sub>{cell(c['tool'])} / {c['runs']}</sub>"
         out.append(f"| {preview} | {name} | {cell(c['prompt'])} |")
     return out
