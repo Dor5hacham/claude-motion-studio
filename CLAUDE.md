@@ -8,11 +8,11 @@ A motion-design showcase and tutorial: a code-made reel, one offline page (`inde
 - `media/`: clips (`clips/`, `engine/`, `tools/`, `edit/`), the page's highlight previews (`highlights/`), the four reels (`reel/`; the masters in `reel/master/` are git-ignored and published as release assets).
 - `readme/`: everything only `README.md` needs, apart from the page's files: art, animated WebP previews and posters (`assets/`), the catalog pages, and the tutorial and cheat sheet sources. `index.html` loads nothing from it.
 - `source/`: how every clip was made (`reel/`, `reel2/`, `reel3/`, `reel4/`, `blender/`, `unreal/`, `tools/`, `edit/`, `scratch/`, `libs/`, `styles/` with the art style research and rules, and `common/` with the shared font finder and Cycles GPU picker). Each folder has a README.
-- `scripts/`: catalog build, site check, storage budgets (`check_sizes.mjs`), the page benchmark with its budgets (`bench.mjs`, `bench-budget.json`), the VMAF-checked video encoder (`encode_media.mjs`), README generation, and `chrome.mjs`, which every script uses to start Chrome with a seeded temporary profile.
+- `scripts/`: catalog build, card index build (`build_cards_index.mjs`), site check, storage budgets (`check_sizes.mjs`), the page benchmark with its budgets (`bench.mjs`, `bench-budget.json`), the VMAF-checked video encoder (`encode_media.mjs`), README generation, and `chrome.mjs`, which every script uses to start Chrome with a seeded temporary profile.
 - `LICENSE`, `THIRD_PARTY_NOTICES.md`: the MIT license, and the licenses of the bundled third-party files.
 
 ## Rules
-- Everything created must appear on the page with its prompt. New live demo: `EX.add` in a file in `site/catalog/techniques/`, `play/`, `combo/` or `styles/`. New clip: file in `media/<dir>/` plus an entry in `site/catalog/clips-meta.json`.
+- Everything created must appear on the page with its prompt. New live demo: `EX.add` in a file in `site/catalog/techniques/`, `play/`, `combo/` or `styles/`; a new card file also goes in `FILES` in `scripts/build_cards_index.mjs`. New clip: file in `media/<dir>/` plus an entry in `site/catalog/clips-meta.json`.
 - The page must keep working from `file://`: classic `<script>` tags only, no ES modules, no `fetch` of local files, no local images in WebGL.
 - Every catalog card should be unique; check `README.md`'s generated tables before adding a near-duplicate.
 - Keep prose plain: sentence-case headings, no em dashes, no emojis in files.
@@ -29,9 +29,12 @@ The steps, one by one:
 ```
 python scripts/build_catalog.py                 # fails if a clip is not on the page
 git diff --exit-code -- site/catalog/clips.js   # fails if the build changed clips.js: commit it
+node scripts/build_cards_index.mjs              # card metadata for the page
+git diff --exit-code -- site/catalog/cards-index.js   # fails if the build changed cards-index.js: commit it
 uvx ruff check --select F,E9 --ignore F403,F405 source scripts
 npx -y -p typescript@7 tsc -p site              # settings in site/tsconfig.json
 python scripts/check_links.py                   # every relative link and image in the Markdown files and index.html
+node scripts/check_sizes.mjs                    # storage budgets
 npm i --prefix scripts
 node scripts/check_site.mjs                     # coverage, vendor files, videos, console errors, every card renders
 ```
