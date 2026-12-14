@@ -51,13 +51,14 @@ for (const dir of ['site/catalog', 'site/catalog/techniques', 'site/catalog/play
     if (!html.includes(`${dir}/${f}`)) problems.push(`script not loaded by index.html: ${dir}/${f}`);
   }
 }
-// vendor scripts: loaded by the page, or loaded on demand by name from libs.js (e.g. Tone.js on first Play)
-const libsSrc = fs.readFileSync(path.join(ROOT, 'site/catalog/techniques/libs.js'), 'utf8');
+// vendor scripts: loaded by the page, or loaded on demand by name with EX.lib([...]) or EX.need([...]) (site/catalog/vendor.js) in a page script
+const pageSrc = [...html.matchAll(/src="(site\/[^"]+\.js)"/g)].filter(m => fs.existsSync(path.join(ROOT, m[1]))).map(m => fs.readFileSync(path.join(ROOT, m[1]), 'utf8')).join('\n');
+const onDemand = new Set([...pageSrc.matchAll(/EX\.(?:lib|need)\(\[([^\]]*)\]/g)].flatMap(m => [...m[1].matchAll(/'([^']+)'/g)].map(q => q[1])));
 for (const f of fs.readdirSync(path.join(ROOT, 'site/vendor')).filter(f => f.endsWith('.js'))) {
-  if (!html.includes(`site/vendor/${f}`) && !libsSrc.includes(`'${f}'`)) problems.push(`vendor script never used: site/vendor/${f}`);
+  if (!html.includes(`site/vendor/${f}`) && !onDemand.has(f)) problems.push(`vendor script never used: site/vendor/${f}`);
 }
+for (const f of onDemand) if (!fs.existsSync(path.join(ROOT, 'site/vendor', f))) problems.push('a page script loads a missing vendor file: ' + f);
 for (const m of html.matchAll(/src="([^"]+)"/g)) if (!m[1].startsWith('http') && !fs.existsSync(path.join(ROOT, decodeURIComponent(m[1])))) problems.push('missing file referenced by index.html: ' + m[1]);
-for (const m of libsSrc.matchAll(/VENDOR \+ '([^']+)'/g)) if (!fs.existsSync(path.join(ROOT, 'site/vendor', m[1]))) problems.push('libs.js loads a missing vendor file: ' + m[1]);
 
 const browser = await launchChrome(chromium, ['--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required']);
 // Opens index.html in a new page of the given width. Console and page errors become problems, tagged with the label.
