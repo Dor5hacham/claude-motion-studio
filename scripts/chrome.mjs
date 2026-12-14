@@ -51,7 +51,8 @@ export function removeProfile(dir) {
 export async function launchChrome(chromium, args, contextOptions = {}) {
   if (!CHROME) throw new Error(NO_CHROME);
   const dir = seededProfile();
-  const context = await chromium.launchPersistentContext(dir, { executablePath: CHROME, args: [...ANGLE, ...args], viewport: { width: 1280, height: 720 }, ...contextOptions });
+  const context = await chromium.launchPersistentContext(dir, { executablePath: CHROME, args: [...ANGLE, ...args], viewport: { width: 1280, height: 720 }, ...contextOptions })
+    .catch(e => { removeProfile(dir); throw e; });
   return {
     context,
     async newPage(options = {}) {

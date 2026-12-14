@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-// Writes the README art into readme/assets/art/ as animated SVG in the house style of source/styles/styles.json, one dark and one light file per piece, checks every file and deletes the art files it no longer writes.
+// Writes the README art into readme/assets/art/ as animated SVG in the house style of source/styles/styles.json, one dark and one light file per piece, checks every file and deletes the art files it no longer writes. Usage: node scripts/make_readme_art.mjs (after node scripts/export_catalog.mjs)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

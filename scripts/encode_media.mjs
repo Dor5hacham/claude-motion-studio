@@ -158,12 +158,14 @@ async function main() {
   let next = 0;
   const worker = async () => {
     for (let i = next++; i < files.length; i = next++) {
-      rows[i] = await encodeFile(files[i], opt, threads).catch(e => ({ file: files[i], oldSize: 0, best: null, action: `error: ${e.message.split('\n')[0]}` }));
+      rows[i] = await encodeFile(files[i], opt, threads).catch(e => ({ file: path.relative(ROOT, files[i]).replaceAll('\\', '/'), oldSize: 0, best: null, action: `error: ${e.message.split('\n')[0]}` }));
       process.stderr.write(`${rows[i].file}: ${rows[i].action}\n`);
     }
   };
   await Promise.all(Array.from({ length: Math.min(opt.jobs, files.length) }, worker));
   console.log(table(rows));
+  const failed = rows.filter(r => r.action.startsWith('error')).length;
+  if (failed) { console.error(`${failed} of ${rows.length} files failed`); process.exitCode = 1; }
 }
 
 main().catch(e => { console.error(e.message); process.exit(1); });

@@ -20,7 +20,7 @@ SCHEME = re.compile(r"^[a-z][a-z0-9+.-]*:", re.I)
 
 
 def tracked_files():
-    out = subprocess.run(["git", "ls-files", "-z", "*.md", "index.html"], cwd=ROOT, capture_output=True, text=True)
+    out = subprocess.run(["git", "ls-files", "-z", "*.md", "index.html"], check=False, cwd=ROOT, capture_output=True, text=True)
     if out.returncode != 0:
         sys.exit("git ls-files failed: " + out.stderr.strip())
     return [p for p in out.stdout.split("\0") if p][:MAX_FILES]

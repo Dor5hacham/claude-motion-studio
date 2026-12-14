@@ -161,7 +161,14 @@ def fill(text: str, marker: str, block: str) -> str:
 
 
 def main() -> int:
+    if not CATALOG.is_file():
+        print("scripts/catalog.json is missing. Run node scripts/export_catalog.mjs first.")
+        return 1
     cards = json.loads(CATALOG.read_text(encoding="utf-8"))
+    unknown = sorted({c["cat"] for c in cards} - {cat for cat, _, _ in SECTIONS})
+    if unknown:
+        print(f"cards in sections that SECTIONS in scripts/build_readme.py does not list: {', '.join(unknown)}")
+        return 1
     text = README.read_text(encoding="utf-8")
     text = fill(text, "TUTORIAL", doc_section("tutorial"))
     text = fill(text, "CHEATSHEET", doc_section("cheat-sheet"))
