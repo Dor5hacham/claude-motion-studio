@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-// Makes the images the README and CATALOG.md use, all into readme/assets/, and copies the page's highlight previews into media/highlights/:
+// Makes the images the README and CATALOG.md use, all into readme/assets/, and the page's highlight videos and posters into media/highlights/:
 //  - cards/<card id>.webp: one animated WebP for every catalog card
 //      Playground toys come from the frame-exact captures of source/reel3 (with the scripted cursor),
 //      rendered clips are cut with FFmpeg, and the other live demos are recorded from index.html
@@ -43,8 +43,16 @@ const CARD_VF = webpVf(360);
 const LEARN_VF = webpVf(400);
 const HERO_VF = webpVf(560);
 const WEBP = ['-c:v', 'libwebp_anim', '-lossless', '0', '-q:v', '75', '-compression_level', '6', '-loop', '0'];
+const H264 = ['-an', '-c:v', 'libx264', '-preset', 'veryslow', '-tune', 'animation', '-crf', '20', '-profile:v', 'high', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart'];
+const TO_BT709 = 'scale=out_color_matrix=bt709:out_range=tv:flags=bicubic+accurate_rnd+full_chroma_int,format=yuv420p';
+const POSTER = ['-frames:v', '1', '-c:v', 'libwebp', '-quality', '80', '-compression_level', '6'];
+const HIGHLIGHTS = path.join(ROOT, 'media', 'highlights');
+const HIGHLIGHT_IDS = new Set([...fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAll(/src="media\/highlights\/([\w-]+)\.mp4"/g)].map(m => m[1]));
 async function preview(name, input, vf, out) {
   await ff(...input, '-vf', vf, ...WEBP, out);
+  if (!HIGHLIGHT_IDS.has(name)) return;
+  await ff(...input, '-vf', `${vf},${TO_BT709}`, ...H264, path.join(HIGHLIGHTS, name + '.mp4'));
+  await ff(...input, '-vf', vf, ...POSTER, path.join(HIGHLIGHTS, name + '.webp'));
 }
 
 // Learning demos: canvas id -> output name.
@@ -268,9 +276,5 @@ async function heroLoop(file, parts, name) {
 await heroLoop('claude-motion-reel.mp4', [8, 16, 24.5, 33, 41, 48.5].map(s => [s, 1.4]), 'hero-reel');
 await heroLoop('claude-motion-reel-2.mp4', [[5.4, 1.2], [9.4, 1.2], [13.4, 1.2], [15.4, 1.2], [19, 2], [23, 2], [29.4, 1.2], [31.4, 1.2], [35.6, 1.4]], 'hero-reel-2');
 await heroLoop('claude-motion-reel-3.mp4', [[1.8, 1.4], [4.2, 1.2], [10.2, 1.2], [20.2, 1.6], [30.3, 1.2], [38.4, 1.2], [54.4, 1.2], [60.4, 1.2], [82, 2]], 'hero-reel-3');
-const HIGHLIGHTS = path.join(ROOT, 'media', 'highlights');
-for (const m of fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAll(/src="media\/highlights\/([\w-]+)\.gif"/g)) {
-  if (fs.existsSync(path.join(CARDS, m[1] + '.gif'))) fs.copyFileSync(path.join(CARDS, m[1] + '.gif'), path.join(HIGHLIGHTS, m[1] + '.gif'));
-}
 fs.rmSync(TMP, { recursive: true, force: true });
 console.log('done', cards.length, 'cards');
