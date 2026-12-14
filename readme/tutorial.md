@@ -33,7 +33,7 @@ These are the words motion designers use. In `index.html` each one runs live, an
 
 **Easing** is how speed changes during a move. All nine easings below start and end together:
 
-![Easing race](assets/learn-easing-race.gif)
+![Easing race](assets/learn-easing-race.webp)
 
 | Curve | Word | What it does | Say in a prompt |
 |---|---|---|---|
@@ -68,7 +68,7 @@ These are the words motion designers use. In `index.html` each one runs live, an
 
 | Follow-through | Secondary motion | Arcs |
 |---|---|---|
-| ![Follow-through](assets/learn-follow-through.gif) | ![Secondary motion](assets/learn-secondary-motion.gif) | ![Arcs](assets/learn-arcs.gif) |
+| ![Follow-through](assets/learn-follow-through.webp) | ![Secondary motion](assets/learn-secondary-motion.webp) | ![Arcs](assets/learn-arcs.webp) |
 
 **Camera moves** (all 11 run in the page on the same scene):<br>
 <kbd>static</kbd> <kbd>push-in</kbd> <kbd>pull-out</kbd> <kbd>orbit</kbd> <kbd>pan</kbd> <kbd>tilt</kbd> <kbd>crane</kbd> <kbd>whip pan</kbd> <kbd>rack focus</kbd> <kbd>camera shake</kbd> <kbd>dolly zoom</kbd>
@@ -81,7 +81,7 @@ These are the words motion designers use. In `index.html` each one runs live, an
 
 | Camera orbit | Iris transition |
 |---|---|
-| ![Camera](assets/learn-camera-orbit.gif) | ![Transition](assets/learn-transition-iris.gif) |
+| ![Camera](assets/learn-camera-orbit.webp) | ![Transition](assets/learn-transition-iris.webp) |
 
 ## 3. How to prompt for motion
 
@@ -102,7 +102,7 @@ A good motion prompt reads like a director's brief. These ten parts cover almost
 
 The "Your words, live" part of `index.html` lets you click prompt words and see the same title change:
 
-![Your words, live](assets/learn-your-words.gif)
+![Your words, live](assets/learn-your-words.webp)
 
 **Mood to motion:**
 
@@ -117,7 +117,7 @@ The "Your words, live" part of `index.html` lets you click prompt words and see 
 
 **A full example**, played live in the page (the page version leaves out the grain and the vignette):
 
-![Logo reveal](assets/learn-logo-reveal.gif)
+![Logo reveal](assets/learn-logo-reveal.webp)
 
 ```
 Make an 8-second 1080p60 logo reveal and save it to my desktop.
