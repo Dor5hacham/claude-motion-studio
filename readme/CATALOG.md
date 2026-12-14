@@ -18,5 +18,5 @@
 | **[Animation libraries](catalog/libs.md)** | 25 | The same ideas with Three.js, GSAP, PixiJS, p5.js, D3, Matter.js and more. |
 | **[3D engines (Blender, Unreal)](catalog/engine.md)** | 33 | Blender and Unreal shots: physics, cloth, liquid, fire, Lumen, Niagara. |
 | **[Code-to-video tools](catalog/tools.md)** | 10 | Remotion, HyperFrames, Motion Canvas, Manim, Taichi and other code-to-video tools. |
-| **[Editing and post-production](catalog/edit.md)** | 17 | Work on footage: speed ramps, grades, datamosh, tracking, stabilization. |
+| **[Editing and post-production tricks](catalog/edit.md)** | 17 | Work on footage: speed ramps, grades, datamosh, tracking, stabilization. |
 | **[Built from scratch](catalog/scratch.md)** | 25 | Renderers, solvers and synths written with no engine or library. |
