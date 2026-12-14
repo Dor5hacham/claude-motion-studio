@@ -55,6 +55,15 @@ function guideRefresh(e) {
   requestAnimationFrame(() => { guideRefreshQueued = false; for (const L of loops) if (L.vis && !L.play && !L.still) L.fn(L.t); });
 }
 ['click', 'input', 'change', 'keydown', 'pointermove', 'pointerup', 'wheel'].forEach(t => document.addEventListener(t, guideRefresh, { capture: true, passive: true }));
+// whenShown(el, fn) runs fn once, the first time el is about to show: buildShown(root) runs every waiting fn whose el is inside root (page/views.js calls it for the section it shows), and an observer runs it when el comes within one screen of the viewport (?view=all).
+const shownWait = [];
+function runShown(pick) {
+  const due = shownWait.filter(pick);
+  for (const x of due) { shownWait.splice(shownWait.indexOf(x), 1); shownIO.unobserve(x.el); x.fn(); }
+}
+const shownIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) runShown(x => x.el === e.target); }), { rootMargin: '100% 0px' });
+function whenShown(el, fn) { if (!el) return; shownWait.push({ el, fn }); shownIO.observe(el); }
+function buildShown(root) { if (root) runShown(x => root.contains(x.el)); }
 // Reads the layout, not L.vis: a resize can move a canvas into view before the IntersectionObserver reports it.
 function redraw(L) { const b = L.el.getBoundingClientRect(); if (b.width && b.bottom > 0 && b.top < innerHeight) L.fn(L.t); }
 

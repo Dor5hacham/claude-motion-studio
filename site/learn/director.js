@@ -719,5 +719,5 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden && S.mode === 'play') stop(); });
     requestAnimationFrame(tick);
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  whenShown(document.getElementById('director-root'), init);
 })();

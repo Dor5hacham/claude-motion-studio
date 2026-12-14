@@ -4,7 +4,7 @@
  */
 
 /* Motion workbench: stagger choreographer. Previews a 14 x 8 grid stagger and writes it as GSAP, CSS, WAAPI and a prompt. */
-(() => {
+whenShown(document.getElementById('wb-stagger'), () => {
   const COLS = 14, ROWS = 8, N = COLS * ROWS, HOLD = 600, OUT = 300, REST = 300, GOLD = 0.618034;
   const PERSP = 400, RISE = 24, TILE_PX = 48, GAP_PX = 8, PING = 380, EXIT_CSS = 'cubic-bezier(0.3333, 0, 0.6667, 0)';
   const PAL = [[255, 90, 54], [255, 176, 32], [43, 196, 230], [122, 92, 255]];
@@ -431,4 +431,4 @@
   refresh(true);
   pointer(cv);
   addDemo(cv, narrow => narrow ? [LAY.narrow.W, LAY.narrow.H] : [LAY.wide.W, LAY.wide.H], draw);
-})();
+});

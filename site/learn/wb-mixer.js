@@ -4,7 +4,7 @@
  */
 
 /* Motion workbench: recipe mixer that combines a form, a motion, a surface and a timing into one live particle shot, and writes the prompt, the card of each part and a share string. */
-(() => {
+whenShown(document.getElementById('wb-mixer'), () => {
   const root = /** @type {HTMLElement} */ (document.getElementById('wb-mixer')); if (!root) return;
   const N = 1500, TAU = Math.PI * 2, MAX_TEXT = 10, STEP = 0.04, BEAT = 0.5, LOOP = 4, SLOW = 0.2, PIECES = 36, CELL = 6, MAX_NB = 16, MAX_EL = 32, SAMPLES = 160, HT = 4, PUSH_R = 28;
   const KS = 180, CS = 13, GRAV = 520, BOUNCE = 0.42, BY_X = 17;
@@ -562,4 +562,4 @@
 
   write(); bind();
   addDemo(cv, (narrow, cw) => { const W = narrow ? 480 : 960; S.K = Math.min(1.6, Math.max(1, W / cw)); return narrow ? [480, 600] : [960, 540]; }, draw);
-})();
+});

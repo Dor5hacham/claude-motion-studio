@@ -4,7 +4,7 @@
  */
 
 /* Motion workbench: shutter and motion blur lab. Averages sub-frames over the open shutter at a chosen frame rate and writes Blender, After Effects, Canvas and prompt settings. */
-(() => {
+whenShown(document.getElementById('wb-shutter'), () => {
   const FPS_LIST = [12, 24, 25, 30, 48, 60], MAX_N = 32, PX_PER_SAMPLE = 2, SPOKES = 8, WR = 80, BALL_R = 26, GAP = 48, PICKET = 18;
   const SW = 640, SH = 300, AW = 384, AH = 180, STRIP = 6, SLOW = 0.25, MAX_SPEED = 4000, EPS = 1e-9, TAU = Math.PI * 2;
   /** @type {[string, string, number, number, number][]} */
@@ -403,4 +403,4 @@
   addDemo(view, narrow => narrow ? [LAYOUT.phone.W, LAYOUT.phone.H] : [LAYOUT.wide.W, LAYOUT.wide.H], drawView);
   addDemo(disc, () => [180, 180], drawDisc);
   bindDisc(disc);
-})();
+});

@@ -4,7 +4,7 @@
  */
 
 // Motion workbench: easing curve editor that writes CSS, Web Animations API, prompt and After Effects easing values.
-(() => {
+whenShown(document.getElementById('wb-curve'), () => {
   const root = /** @type {HTMLElement} */ (document.getElementById('wb-curve')); if (!root) return;
   const PAL = { coral: '#ff5a36', amber: '#ffb020', cyan: '#2bc4e6', violet: '#a993ff', green: '#5fd38d', cream: '#ece7de', dim: '#6d6a76', line: '#2a2a38', bg: '#08080c' };
   /** @type {[string, string, number[]][]} */
@@ -341,4 +341,4 @@
   const end = () => { S.drag = -1; cvG.style.cursor = 'default'; };
   cvG.addEventListener('pointerup', end); cvG.addEventListener('pointercancel', end); cvG.addEventListener('pointerleave', () => { if (S.drag < 0) S.hover = -1; });
   setCurve(S.to, false);
-})();
+});

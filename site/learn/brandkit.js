@@ -4,7 +4,7 @@
  */
 
 // Brand motion kit: one set of motion rules turns a name, three colors, a mood and a font into four live assets, design tokens, a Remotion prompt and WebM recordings.
-(() => {
+whenShown(document.getElementById('brandkit-root'), () => {
   const root = /** @type {HTMLElement} */ (document.getElementById('brandkit-root')); if (!root) return;
   const W = 960, H = 540, TAU = Math.PI * 2, LUT = 256, MAXN = 40, MAXT = 60, FPS = 60, BITRATE = 8000000;
   const STING = 3, STING_FIT = 2.85, STING_REST = 0.9, FADE = 0.35, LOOP = 4, GAP_IN = 0.3, GAP_OUT = 0.5, OUT_K = 0.8, TRAVEL_K = 1.25;
@@ -685,4 +685,4 @@
     const cv = /** @type {HTMLCanvasElement} */ (document.getElementById('brandkit-' + a.id));
     a.L = addDemo(cv, () => [W, H], (g, t) => { if (a.id === 'sting') stingPreview(g, t); else a.draw(g, t % a.dur()); });
   });
-})();
+});

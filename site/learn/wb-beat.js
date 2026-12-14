@@ -4,7 +4,7 @@
  */
 
 /* Motion workbench: beat and cut planner. Lays a shot list on a bar and beat grid, plays it with a click track, and writes the cut list, an FFmpeg command and a prompt. */
-(() => {
+whenShown(document.getElementById('wb-beat'), () => {
   const MB = 1000, MIN_MB = 250, MAX_MB = 64000, MAX_SHOTS = 24, MAX_BARS = 32, MIN_BPM = 60, MAX_BPM = 180, FPS = [24, 30, 60];
   const LOOK = 0.15, TICK = 25, LEAD = 0.1, FLASH = 0.18, MAX_LOOP = 4096;
   const SIG = { '4/4': { n: 4, acc: [0] }, '3/4': { n: 3, acc: [0] }, '6/8': { n: 6, acc: [0, 3] } };
@@ -410,4 +410,4 @@
   reset(); bindControls(); bindPointer();
   addDemo(cvM, (n, cw) => { const W = stacked() ? 440 : 360; MON.K = Math.min(1.6, Math.max(1, W / cw)); return [W, monGeo(W, MON.K).H]; }, drawMonitor);
   addDemo(cvT, () => stacked() ? [440, 380] : [700, 300], drawTimeline);
-})();
+});

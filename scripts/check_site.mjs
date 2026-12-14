@@ -64,7 +64,8 @@ for (const f of onDemand) if (!fs.existsSync(path.join(ROOT, 'site/vendor', f)))
 for (const m of html.matchAll(/src="([^"]+)"/g)) if (!m[1].startsWith('http') && !fs.existsSync(path.join(ROOT, decodeURIComponent(m[1])))) problems.push('missing file referenced by index.html: ' + m[1]);
 
 const browser = await launchChrome(chromium, ['--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required']);
-// Opens index.html in a new page of the given width. Console and page errors become problems, tagged with the label.
+// Opens index.html in a new page of the given width. Console and page errors become problems, tagged with the label. With ?view=all it builds every deferred section (whenShown) at once, unless lazy is set.
+let lazy = false;
 async function open(width, label, init, hash = '', views = false) {
   const page = await browser.newPage({ viewport: { width, height: 1000 } });
   page.on('console', m => { if (m.type() === 'error') problems.push(`console (${label}): ` + m.text().slice(0, 300)); });
@@ -72,6 +73,7 @@ async function open(width, label, init, hash = '', views = false) {
   if (init) await page.addInitScript(init);
   await page.goto(URL + (views ? hash : hash.startsWith('?') ? hash + '&view=all' : '?view=all' + hash));
   await page.waitForTimeout(800);
+  if (!views && !lazy) await page.evaluate(() => buildShown(document.body));
   return page;
 }
 const shot = async (el, name) => { if (shots) await el.screenshot({ path: path.join(shots, name + '.png') }); };
@@ -401,9 +403,17 @@ for (const W of [820, 390]) {
   const w = await open(1700, 'views tabs', null, '#wb-spring', true); await w.waitForTimeout(800);
   const tabs = await w.evaluate(() => ({ on: [...document.querySelectorAll('#workbench > .demo')].filter(x => x.getClientRects().length).map(x => x.id), pressed: (document.querySelector('#workbench .tabbar button.on') || { textContent: '' }).textContent }));
   if (tabs.on.join() !== 'wb-spring') vw(`#wb-spring shows the workbench tools ${tabs.on.join(', ')} (tab ${tabs.pressed}), expected only the spring designer`);
+  if (!tabs.pressed || tabs.pressed === 'wb-spring') vw(`the spring designer tab is named "${tabs.pressed}", expected the title of the instrument`);
+  if (await w.evaluate(() => document.getElementById('brandkit-root').children.length + document.querySelectorAll('#tech-index tbody').length)) vw('the brand motion kit or the technique index was built before its section was shown');
   await w.click('#workbench .tabbar button:first-child'); await w.waitForTimeout(300);
   if ((await w.evaluate(() => [...document.querySelectorAll('#workbench > .demo')].filter(x => x.getClientRects().length).map(x => x.id).join())) !== 'wb-curve') vw('the first workbench tab does not show the easing curve editor');
   await w.close();
+  lazy = true; const z = await open(1700, 'all lazy'); lazy = false;
+  const built = () => z.evaluate(() => [document.getElementById('wb-spring').children.length > 0, document.querySelectorAll('#tech-index tbody tr:not(.grp)').length > 0]);
+  if ((await built()).some(Boolean)) vw('?view=all built the workbench or the technique index before it came near the viewport');
+  for (const id of ['#workbench', '#index']) { await z.evaluate(sel => document.querySelector(sel).scrollIntoView({ behavior: 'instant' }), id); await z.waitForTimeout(300); }
+  if (!(await built()).every(Boolean)) vw('?view=all did not build the workbench and the technique index when they scrolled into view');
+  await z.close();
   const h = await open(1700, 'views hash', null, '#ex-l2-d3-globe', true); await h.waitForTimeout(1200);
   const land = await h.evaluate(() => { const a = document.getElementById('ex-l2-d3-globe'), r = a.getBoundingClientRect(); return { vis: a.getClientRects().length > 0, sec: a.closest('section.sec').classList.contains('on'), top: Math.round(r.top), n: [...document.querySelectorAll('main > section.sec')].filter(x => x.getClientRects().length).length }; });
   if (!land.vis || !land.sec || land.n !== 1 || land.top < 0 || land.top > 400) vw(`opening #ex-l2-d3-globe: ${JSON.stringify(land)}`);

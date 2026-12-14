@@ -4,7 +4,7 @@
  */
 
 /* Motion workbench: spring designer that turns stiffness, damping and mass, or duration and bounce, into a CSS linear() easing, a Motion config and a prompt. */
-(() => {
+whenShown(document.getElementById('wb-spring'), () => {
   const TOL = 0.001, FIT_TOL = 0.0018, CAP = 10, MAXN = 6000, HOLD = 1.6, FADE = 0.25, GAP = 0.3, PEAK_MIN = 0.005, CRIT_U = 9.2335;
   const TAU = Math.PI * 2;
   const P = new Float64Array(MAXN + 1);
@@ -407,4 +407,4 @@
   function replay() { LG.t0 = LP.t0 = performance.now(); }
   q('.wb-spring-replay').onclick = replay;
   bindDrag(); update();
-})();
+});

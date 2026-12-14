@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-// The technique index: one table group per part of the page, learning demos first, then every catalog card.
+// The technique index: one table group per part of the page, learning demos first, then every catalog card. Built the first time the index is about to show.
 (function () {
   const S = /** @type {any} */ (window).Site;
   const LEARN = [['Easing', 'easing', 'Canvas 2D', 'CPU'], ['Easing race', 'easing', 'Canvas 2D', 'CPU'], ['Stagger', 'stagger', 'Canvas 2D', 'CPU'], ['Squash and stretch', 'vocabulary', 'Canvas 2D', 'CPU'], ['Anticipation and overshoot', 'vocabulary', 'Canvas 2D', 'CPU'],
@@ -25,16 +25,21 @@
     body.appendChild(tr); return tr;
   };
   const learnRow = (body, r) => { const tr = row(body, r); tr.dataset.sec = r.sec; tr.dataset.search = (r.name + ' ' + r.words + ' ' + r.tool).toLowerCase(); return tr; };
-  const gLearn = group('Learn'), gBench = group('Motion workbench'), gMake = group('Make');
-  S.learnRows = LEARN.map(([name, href, tool, runs]) => learnRow(gLearn, { sec: 'Learn', name, href, tool, runs, type: 'live lesson', words: 'learn' }))
-    .concat(WORKBENCH.map(([name, href]) => learnRow(gBench, { sec: 'Motion workbench', name, href, tool: 'Canvas 2D + JS', runs: 'CPU', type: 'live instrument, writes code', words: 'workbench code ' + href })))
-    .concat(MAKE.map(([name, href, tool, type]) => learnRow(gMake, { sec: 'Make', name, href, tool, runs: 'CPU', type, words: 'make' })));
-  S.cardRows = [];
-  document.querySelectorAll('section.cat').forEach(sec => {
-    const arts = /** @type {HTMLElement[]} */ ([...sec.querySelectorAll('article.ex')]); if (!arts.length) return;
-    const cat = sec.querySelector('.gal').id.slice(4), body = group(S.SECTION[cat] || cat);
-    arts.forEach(a => { const c = EX.cards.find(x => 'ex-' + x.id === a.id); if (c) S.cardRows.push([row(body, { name: c.title, href: a.id, tool: c.tool, runs: c.runs, type: c.kind === 'video' ? 'rendered clip' : (c.params ? 'live, with sliders' : 'live'), proof: true }), a]); });
-  });
-  S.indexGroups = /** @type {HTMLTableSectionElement[]} */ ([...table.tBodies]);
-  const ih = document.querySelector('#index h2'); if (ih) { const s = document.createElement('span'); s.className = 'count'; s.textContent = (S.learnRows.length + S.cardRows.length) + ' entries'; ih.appendChild(s); }
+  S.learnRows = []; S.cardRows = []; S.indexGroups = [];
+  function build() {
+    const gLearn = group('Learn'), gBench = group('Motion workbench'), gMake = group('Make');
+    S.learnRows = LEARN.map(([name, href, tool, runs]) => learnRow(gLearn, { sec: 'Learn', name, href, tool, runs, type: 'live lesson', words: 'learn' }))
+      .concat(WORKBENCH.map(([name, href]) => learnRow(gBench, { sec: 'Motion workbench', name, href, tool: 'Canvas 2D + JS', runs: 'CPU', type: 'live instrument, writes code', words: 'workbench code ' + href })))
+      .concat(MAKE.map(([name, href, tool, type]) => learnRow(gMake, { sec: 'Make', name, href, tool, runs: 'CPU', type, words: 'make' })));
+    const byId = new Map(EX.cards.map(c => ['ex-' + c.id, c]));
+    document.querySelectorAll('section.cat').forEach(sec => {
+      const arts = /** @type {HTMLElement[]} */ ([...sec.querySelectorAll('article.ex')]); if (!arts.length) return;
+      const cat = sec.querySelector('.gal').id.slice(4), body = group(S.SECTION[cat] || cat);
+      arts.forEach(a => { const c = byId.get(a.id); if (c) S.cardRows.push([row(body, { name: c.title, href: a.id, tool: c.tool, runs: c.runs, type: c.kind === 'video' ? 'rendered clip' : (c.params ? 'live, with sliders' : 'live'), proof: true }), a]); });
+    });
+    S.indexGroups = /** @type {HTMLTableSectionElement[]} */ ([...table.tBodies]);
+    const ih = document.querySelector('#index h2'); if (ih) { const s = document.createElement('span'); s.className = 'count'; s.textContent = (S.learnRows.length + S.cardRows.length) + ' entries'; ih.appendChild(s); }
+    if (S.view) S.view();
+  }
+  whenShown(table, build);
 })();

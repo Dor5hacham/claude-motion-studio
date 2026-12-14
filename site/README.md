@@ -10,7 +10,7 @@
 | `globals.d.ts` | Global declarations for the optional TypeScript check; not loaded by the page |
 | `galley.js` | The galley proof sheet: a card's notes, its full prompt with every number marked, live controls for its tweak values, Copy the proof, Copy link, Prev and Next, and `?proof=<id>` links that open it |
 | `page/*.js` | The page wiring, one file per feature, loaded in this order and sharing `window.Site`: `core` (builds the cards, sidebar counts, header metrics), `chapters` (header tabs, current section, mobile menu, back to top), `index-table` (technique index), `front` (highlight cards, Motion switch, prompt anatomy), `search` (search, filters, folding, search state in the address), `views` (one section at a time, Previous and Next, `?view=all`), `history` (links to cards, Back, Forward, reload) |
-| `learn/guide-core.js` | Shared helpers (`addLoop`, `addDemo`, `redraw`, `EASES`), easing/stagger/squash/anticipation demos, prompt builder |
+| `learn/guide-core.js` | Shared helpers (`addLoop`, `addDemo`, `redraw`, `whenShown`, `EASES`), easing/stagger/squash/anticipation demos, prompt builder |
 | `learn/live-compare.js` | The with-vs-without comparisons, easing race, frames and fps |
 | `learn/live-scenes.js` | Camera rig, transition player, post-effects stack, moods, "your words, live", logo reveal |
 | `learn/director.js` | The Director: cuts a reel from live cards on a beat grid, with transitions, a synthesized beat and recording to WebM |
@@ -31,7 +31,9 @@
 
 ## One section at a time
 
-The page shows one section at a time (`page/views.js`): each sidebar link is a view with Previous and Next links at its end, a link to any element inside a section (for example `#ex-<id>` or `#easing`) opens that section, and a search shows its matches across all catalog sections (on the Technique index view it filters the index instead). A new section needs its own sidebar link to be reachable. `index.html?view=all`, or the Show all on one page button in the sidebar, shows the whole page as one scroll; `scripts/check_site.mjs` and `scripts/make_readme_media.mjs` use it where they scroll through every card. Secondary parts of a section sit in `<details class="more">` and stay closed until the reader opens them; do not put learning demo canvases inside them, because the site check renders every canvas.
+The page shows one section at a time (`page/views.js`): each sidebar link is a view with Previous and Next links at its end, a link to any element inside a section (for example `#ex-<id>` or `#easing`) opens that section, and a search shows its matches across all catalog sections (on the Technique index view it filters the index instead). A new section needs its own sidebar link to be reachable. `index.html?view=all`, or the Show all on one page button in the sidebar, shows the whole page as one scroll; `scripts/check_site.mjs` and `scripts/make_readme_media.mjs` use it where they scroll through every card.
+
+The Make tools (workbench instruments, Director, brand motion kit) and the technique index build their DOM the first time their section shows: `whenShown(el, fn)` in `learn/guide-core.js` runs `fn` once, when `page/views.js` shows the section that holds `el` (it calls `buildShown(section)` before the section appears) or, with `?view=all`, when `el` comes within one screen of the viewport. Until then `S.learnRows`, `S.cardRows` and `S.indexGroups` are empty, and the index applies the current search when it is built. `check_site.mjs` calls `buildShown(document.body)` on its `?view=all` pages, so every learning canvas is there to render. Secondary parts of a section sit in `<details class="more">` and stay closed until the reader opens them; do not put learning demo canvases inside them, because the site check renders every canvas.
 
 ## Add a live demo
 
@@ -100,7 +102,7 @@ An art style card (`cat: 'style'`, in `catalog/styles/`) shows one art style as 
 
 ## Add a workbench instrument
 
-The Motion workbench (section `#workbench`) has one file per instrument, `learn/wb-<name>.js`, that fills an empty `<div class="demo" id="wb-<name>">` in `index.html`. Each instrument builds its DOM from JS, starts with an `h3` title, draws its canvases with `addDemo`, writes its CSS under the `.wb-<name>` prefix in `css/make.css`, and gives every output a Copy button. Add its row to `WORKBENCH` in `page/index-table.js` (technique index) and its canvases to `LEARN` in `scripts/check_site.mjs`. The section has `data-tabs`, so it shows one instrument at a time: `page/views.js` puts a tab bar above the instruments and names each tab after the instrument's `h3`.
+The Motion workbench (section `#workbench`) has one file per instrument, `learn/wb-<name>.js`, that fills an empty `<div class="demo" id="wb-<name>">` in `index.html`. Each instrument wraps its code in `whenShown(document.getElementById('wb-<name>'), () => { ... })`, builds its DOM from JS, starts with an `h3` title, draws its canvases with `addDemo`, writes its CSS under the `.wb-<name>` prefix in `css/make.css`, and gives every output a Copy button. Add its row to `WORKBENCH` in `page/index-table.js` (technique index) and its canvases to `LEARN` in `scripts/check_site.mjs`. The section has `data-tabs`, so it shows one instrument at a time: `page/views.js` puts a tab bar above the instruments and names each tab after the instrument's `h3`.
 
 ## Add a learning demo
 
