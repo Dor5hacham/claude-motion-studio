@@ -397,7 +397,7 @@ for (const W of [820, 390]) {
   const a0 = await program(); await still.waitForTimeout(800); const a1 = await program();
   await still.click('.director-play'); await still.waitForTimeout(400); const b0 = await program(); await still.waitForTimeout(400); const b1 = await program(); await still.click('.director-play');
   if (a0 !== a1 || b0 === b1) vw(`with Motion off the Director preview ${a0 !== a1 ? 'keeps moving' : 'stays still'}${b0 === b1 ? ' and Play does not start it' : ''}`);
-  await still.close();
+  await still.evaluate(() => localStorage.removeItem('motion-studio-motion')); await still.close();
   lazy = true; const z = await open(1700, 'all lazy'); lazy = false;
   const built = () => z.evaluate(() => [document.getElementById('wb-spring').children.length > 0, document.querySelectorAll('#tech-index tbody tr:not(.grp)').length > 0]);
   if ((await built()).some(Boolean)) vw('?view=all built the workbench or the technique index before it came near the viewport');
