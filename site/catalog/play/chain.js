@@ -2,7 +2,6 @@
  * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
  * SPDX-License-Identifier: MIT
  */
-
 // Chain reactions you trigger: blasts that catch dots, a branching domino run, a tiny Rube Goldberg machine and a mousetrap floor (Canvas 2D, CPU).
 (function () {
   const { C } = EX;
@@ -127,7 +126,7 @@
     use: 'cause and effect explainers, spreading processes, network and contagion visuals, ambient loops',
     params: [
       { key: 'speed', label: 'Topple speed', min: 0.3, max: 3, step: 0.05, value: 1.2 },
-      { key: 'branch', label: 'Branching', min: 0, max: 10, step: 0.5, value: 5, unit: ' %' },
+      { key: 'branch', label: 'Branching', min: 0, max: 10, step: 0.5, value: 5, unit: '%' },
       { key: 'gap', label: 'Domino gap', min: 7, max: 14, step: 0.5, value: 9, unit: ' px' },
     ],
     prompt: 'A top-down view of a branching domino run on a dark background: a winding line of thin dominoes {gap} apart that forks with a {branch} chance per domino, colored in bands of coral, amber, cyan, violet and green. A tipped domino grows longer as it falls toward the next and pushes it, so the toppling wave runs at speed {speed} and splits at every fork. Click a domino to send waves both ways, swipe to knock dominoes over, and the run stands itself back up in a ripple.',
@@ -182,7 +181,7 @@
       stage.style.touchAction = 'none';
       stage.addEventListener('pointerdown', e => {
         const [X, Y] = toStage(stage, e); down = true; lx = X; ly = Y; idle = 0;
-        try { stage.setPointerCapture(e.pointerId); } catch { /* capture is optional */ }
+        stage.setPointerCapture(e.pointerId);
         const i = nearest(X, Y, 26);
         if (i >= 0) { tip(i, 1); if (par[i] >= 0) tip(par[i], -1); }
       });
@@ -256,7 +255,7 @@
     use: 'cause and effect explainers, onboarding sequences, playful process diagrams, chain of events storytelling',
     params: [
       { key: 'grav', label: 'Gravity', min: 0.4, max: 2, step: 0.05, value: 1, unit: ' g' },
-      { key: 'power', label: 'Lever power', min: 60, max: 140, step: 1, value: 100, unit: ' %' },
+      { key: 'power', label: 'Lever power', min: 60, max: 140, step: 1, value: 100, unit: '%' },
       { key: 'bounce', label: 'Bounce', min: 0, max: 0.85, step: 0.05, value: 0.35 },
     ],
     prompt: 'A tiny Rube Goldberg machine drawn as clean line art on a dark background: a coral ball rolls down a ramp, drops onto a seesaw lever, and the lever flicks a cyan ball out of its cup into a swinging brass bell that rings with expanding arcs, then everything resets and runs again. Simple 2D ball physics against line segments with gravity {grav}, lever power {power} and bounce {bounce}; the viewer can drag and throw any ball or drop new ones.',
@@ -300,7 +299,7 @@
       stage.style.touchAction = 'none';
       stage.addEventListener('pointerdown', e => {
         const [X, Y] = toStage(stage, e);
-        try { stage.setPointerCapture(e.pointerId); } catch { /* capture is optional */ }
+        stage.setPointerCapture(e.pointerId);
         let best = null, bd = 28 * 28;
         for (const b of balls) { const dd = (b.x - X) ** 2 + (b.y - Y) ** 2; if (dd < bd) { bd = dd; best = b; } }
         if (best) { grab = best; if (best === B) loaded = false; gx = X; gy = Y; gvx = 0; gvy = 0; return; }

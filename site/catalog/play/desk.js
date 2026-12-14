@@ -19,7 +19,7 @@
     params: [
       { key: 'spin', label: 'Launch spin', min: 30, max: 120, step: 1, value: 70 },
       { key: 'fric', label: 'Spin friction', min: 0.5, max: 8, step: 0.1, value: 3 },
-      { key: 'height', label: 'Body height', min: 40, max: 100, step: 1, value: 72, unit: 'px' },
+      { key: 'height', label: 'Body height', min: 40, max: 100, step: 1, value: 72, unit: ' px' },
     ],
     prompt: 'A striped spinning top on a dark table, launch spin {spin}, spin friction {fric}, body height {height}, the axis precesses in widening circles and wobbles before it topples, side view with an elliptical table, flat vector style in amber, cyan and coral on a near-black background.',
     controls: [{ label: 'Spin again', fn: L => { if (L.launch) L.launch(320, 0); } }],

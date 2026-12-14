@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
  * SPDX-License-Identifier: MIT
  */
-// Playground galaxy toy: a spiral galaxy built from thousands of stars on tilted elliptical orbits that you spin and tilt (Canvas 2D, CPU).
+// Playground galaxy toys: a spiral galaxy built from thousands of stars on tilted elliptical orbits that you spin and tilt, and a star disk with a rotation curve chart that shows the dark matter halo (Canvas 2D, CPU).
 (function () {
   const { C } = EX;
   const W = 640, H = 360;

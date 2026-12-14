@@ -2,7 +2,6 @@
  * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
  * SPDX-License-Identifier: MIT
  */
-
 // Playground procedural creatures that follow the pointer: a stepping gecko, a hungry centipede and a pulsing jellyfish (Canvas 2D, CPU).
 (function () {
   const { C } = EX;
@@ -16,7 +15,7 @@
     const p = { x: W / 2, y: H / 2, down: false, act: -1e9 };
     const at = e => { const r = stage.getBoundingClientRect(); p.x = (e.clientX - r.left) * W / r.width; p.y = (e.clientY - r.top) * H / r.height; p.act = performance.now(); };
     stage.style.touchAction = 'none';
-    stage.addEventListener('pointerdown', e => { at(e); p.down = true; try { stage.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } if (onDown) onDown(p); });
+    stage.addEventListener('pointerdown', e => { at(e); p.down = true; stage.setPointerCapture(e.pointerId); if (onDown) onDown(p); });
     stage.addEventListener('pointermove', at);
     const up = () => { p.down = false; };
     stage.addEventListener('pointerup', up);

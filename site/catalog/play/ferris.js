@@ -20,7 +20,7 @@
       { key: 'damping', label: 'Swing damping', min: 0.1, max: 4, step: 0.1, value: 0.9 },
       { key: 'chase', label: 'Light chase speed', min: 0, max: 4, step: 0.1, value: 1.2 },
     ],
-    prompt: 'A ferris wheel at dusk with {gondolas} gondolas turning at {speed} rpm, each gondola a pendulum that swings when the wheel speeds up or brakes (swing damping {damping}), coloured lights chasing around the rim and along the spokes at speed {chase}, stars above a dark fairground, flat vector style in cream, amber, coral and cyan on a near-black background.',
+    prompt: 'A ferris wheel at dusk with {gondolas} gondolas turning at {speed} rpm, each gondola a pendulum that swings when the wheel speeds up or brakes (swing damping {damping}), colored lights chasing around the rim and along the spokes at speed {chase}, stars above a dark fairground, flat vector style in cream, amber, coral and cyan on a near-black background.',
     controls: [
       { label: 'Give it a shove', fn: L => { if (L.shove) L.shove(); } },
       { label: 'Emergency brake', fn: L => { if (L.brake) L.brake(); } },

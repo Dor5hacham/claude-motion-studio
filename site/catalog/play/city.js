@@ -159,7 +159,7 @@
 
   EX.add({
     cat: 'play', id: 'w4city-night-block', title: 'Apartment block, day to night', aka: 'windows light up at dusk, people in lit windows, day and night clock scrub, building at night, city evening', tool: 'Canvas 2D + per-window schedules', runs: 'CPU',
-    notice: 'A small apartment block lives through a full day: the sun crosses the sky, windows light up at dusk, neighbours pace or watch television, and the lights go out one by one. Every window has its own evening and morning schedule, and the sky colours come from the height of the sun. Drag sideways to turn the clock by hand, or tap a window to flip its light.',
+    notice: 'A small apartment block lives through a full day: the sun crosses the sky, windows light up at dusk, neighbors pace or watch television, and the lights go out one by one. Every window has its own evening and morning schedule, and the sky colors come from the height of the sun. Drag sideways to turn the clock by hand, or tap a window to flip its light.',
     use: 'ambient hero scenes, loading screens, day and night explainers',
     params: [
       { key: 'daylen', label: 'Seconds per day', min: 6, max: 60, step: 1, value: 24 },

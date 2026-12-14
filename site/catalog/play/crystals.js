@@ -17,7 +17,7 @@
     params: [
       { key: 'speed', label: 'Growth speed', min: 10, max: 160, step: 5, value: 55 },
       { key: 'branches', label: 'Side branches', min: 0, max: 10, step: 1, value: 6 },
-      { key: 'angle', label: 'Branch angle', min: 20, max: 90, step: 1, value: 60, unit: 'deg' },
+      { key: 'angle', label: 'Branch angle', min: 20, max: 90, step: 1, value: 60, unit: ' deg' },
       { key: 'size', label: 'Flake size', min: 30, max: 120, step: 2, value: 78 },
     ],
     prompt: 'Snowflakes growing from seeds on a near-black night sky, each with six mirrored arms about {size} pixels long and {branches} side branches at {angle} from the arm, arms growing at {speed} pixels per second, cream lines with a soft cyan glow, a few small flakes drifting down, flat vector style.',
@@ -125,7 +125,7 @@
       { key: 'reach', label: 'Reach inward', min: 0.3, max: 1, step: 0.05, value: 0.75 },
       { key: 'width', label: 'Crystal width', min: 0.4, max: 2, step: 0.1, value: 1 },
     ],
-    prompt: 'A geode cut in half on a near-black background, {count} pointed crystals in violet, cyan and cream growing from the rock wall toward the hollow centre at {speed} pixels per second, reach {reach} of the way in, crystal width {width}, an amber and coral agate rim, a glint running around the ring, some crystals shattering into sparks and growing back, flat vector style.',
+    prompt: 'A geode cut in half on a near-black background, {count} pointed crystals in violet, cyan and cream growing from the rock wall toward the hollow center at {speed} pixels per second, reach {reach} of the way in, crystal width {width}, an amber and coral agate rim, a glint running around the ring, some crystals shattering into sparks and growing back, flat vector style.',
     controls: [{ label: 'Shatter all', fn: L => { if (L.smash) L.smash(); } }],
     setup(stage, L) {
       const g = stage.getContext('2d');

@@ -100,11 +100,11 @@
     use: 'audience reactions, onboarding mascots, stagger timing demos, team pages',
     params: [
       { key: 'cols', label: 'Blobs per row', min: 5, max: 14, step: 1, value: 9 },
-      { key: 'wave', label: 'Wave speed', min: 100, max: 900, step: 10, value: 380, unit: 'px/s' },
+      { key: 'wave', label: 'Wave speed', min: 100, max: 900, step: 10, value: 380, unit: ' px/s' },
       { key: 'jump', label: 'Jump height', min: 0, max: 40, step: 1, value: 18 },
       { key: 'lag', label: 'Look delay', min: 0, max: 1, step: 0.05, value: 0.4 },
     ],
-    prompt: 'A crowd of squishy blob faces in rows, {cols} per row, all turning their eyes toward a tap with look delay {lag}; each tap sends a ring outward at {wave} px/s so the blobs jump up to {jump} px and blink in a wave, flat vector style in coral, amber, cyan and violet on a near-black background.',
+    prompt: 'A crowd of squishy blob faces in rows, {cols} per row, all turning their eyes toward a tap with look delay {lag}; each tap sends a ring outward at {wave} so the blobs jump up to {jump} px and blink in a wave, flat vector style in coral, amber, cyan and violet on a near-black background.',
     setup(stage, L) {
       const g = stage.getContext('2d');
       stage.style.touchAction = 'none';

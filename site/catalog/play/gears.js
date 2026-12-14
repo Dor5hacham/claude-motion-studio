@@ -2,7 +2,6 @@
  * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
  * SPDX-License-Identifier: MIT
  */
-
 // Mechanisms you play with: gear trains, an escapement, a Geneva drive with a cam, and a piston engine (Canvas 2D, CPU).
 (function () {
   const { C } = EX;
@@ -349,7 +348,7 @@
     notice: 'A four-stroke cylinder turns a flywheel through a connecting rod, and the piston height is solved exactly from the crank angle and rod length. The plot compares the true piston path with a pure sine, so a short rod shows the lopsided motion. Grab the flywheel and flick it, or set the throttle and watch it speed up.',
     use: 'engineering explainers, automotive visuals, physics of rotating machines',
     params: [{ key: 'thr', label: 'Throttle', min: 0, max: 1, step: 0.01, value: 0.45 }, { key: 'ratio', label: 'Rod to crank ratio', min: 1.6, max: 4.2, step: 0.05, value: 2.6 }],
-    prompt: 'A single-cylinder four-stroke engine in clean line art: crank-slider kinematics with rod to crank ratio {ratio}, the cylinder glowing coral on the power stroke, cyan intake and grey exhaust puffs, a flywheel the user can grab and flick, throttle {thr} driving the speed, a side plot of piston height against a pure sine, dark background.',
+    prompt: 'A single-cylinder four-stroke engine in clean line art: crank-slider kinematics with rod to crank ratio {ratio}, the cylinder glowing coral on the power stroke, cyan intake and gray exhaust puffs, a flywheel the user can grab and flick, throttle {thr} driving the speed, a side plot of piston height against a pure sine, dark background.',
     setup(stage, L) {
       const g = stage.getContext('2d');
       const CC = [240, 272], r = 40, FR = 62, BORE = 70;

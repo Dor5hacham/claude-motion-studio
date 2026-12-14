@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
  * SPDX-License-Identifier: MIT
  */
-// Playground tilt toys: a marble labyrinth you tilt with the pointer and a room you spin so everything falls to the new floor (Canvas 2D, CPU).
+// Playground tilt toys: a marble labyrinth you tilt with the pointer, a room you spin so everything falls to the new floor, and an arcade coin pusher shelf (Canvas 2D, CPU).
 (function () {
   const { C } = EX;
   const W = 640, H = 360;

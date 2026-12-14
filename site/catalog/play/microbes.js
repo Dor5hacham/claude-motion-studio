@@ -20,11 +20,11 @@
   EX.add({
     cat: 'play', id: 'w4microbe-mitosis', title: 'Tap a cell to divide it', aka: 'Mitosis toy, cell division, dividing cells, chromosomes split, petri dish cells',
     tool: 'Canvas 2D', runs: 'CPU',
-    notice: 'Round cells drift in a petri dish and now and then one divides: its chromosomes line up across the middle, pull apart to the poles and the cell pinches into two daughters. Each cell is a soft circle that pushes its neighbours away, and a division is a timed animation that ends by swapping one cell for two smaller ones that then grow. Tap a cell to make it divide, or drag through the dish to stir the cells.',
+    notice: 'Round cells drift in a petri dish and now and then one divides: its chromosomes line up across the middle, pull apart to the poles and the cell pinches into two daughters. Each cell is a soft circle that pushes its neighbors away, and a division is a timed animation that ends by swapping one cell for two smaller ones that then grow. Tap a cell to make it divide, or drag through the dish to stir the cells.',
     use: 'science explainers, biology lessons, playful loading screens',
     params: [
       { key: 'speed', label: 'Division speed', min: 0.2, max: 2, step: 0.05, value: 1.2 },
-      { key: 'size', label: 'Adult cell size', unit: 'px', min: 20, max: 50, step: 1, value: 34 },
+      { key: 'size', label: 'Adult cell size', unit: ' px', min: 20, max: 50, step: 1, value: 34 },
       { key: 'cap', label: 'Max cells', min: 6, max: 60, step: 1, value: 30 },
       { key: 'auto', label: 'Divisions per minute', min: 0, max: 60, step: 1, value: 24 },
     ],
@@ -128,10 +128,10 @@
     cat: 'play', id: 'w4microbe-run-tumble', title: 'Bacteria that run and tumble to food', aka: 'Run and tumble, bacterial chemotaxis, E. coli swimming, flagella, biased random walk',
     tool: 'Canvas 2D', runs: 'CPU',
     notice: 'Rod shaped bacteria swim on wiggling tails and slowly crowd around drops of sugar, even though none of them can see where the sugar is. Each one only remembers whether the taste got stronger in the last moment: if it did, it keeps running straight, and if not, it tumbles to a random new heading. Click or drag to drop sugar and watch the swarm find it and eat it up.',
-    use: 'science explainers, emergent behaviour demos, playful backgrounds',
+    use: 'science explainers, emergent behavior demos, playful backgrounds',
     params: [
       { key: 'count', label: 'Bacteria', min: 10, max: 200, step: 1, value: 90 },
-      { key: 'speed', label: 'Swim speed', unit: 'px/s', min: 20, max: 140, step: 1, value: 70 },
+      { key: 'speed', label: 'Swim speed', unit: ' px/s', min: 20, max: 140, step: 1, value: 70 },
       { key: 'sense', label: 'Smell memory', min: 0, max: 1, step: 0.05, value: 0.8 },
       { key: 'tumble', label: 'Tumbles per second', min: 0.2, max: 4, step: 0.1, value: 1.2 },
     ],

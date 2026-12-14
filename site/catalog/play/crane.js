@@ -17,9 +17,9 @@
     notice: 'A square sheet folds itself into a paper crane in five steps, then the crane flaps its wings. Each flap turns about its fold line: the distance of each corner from the line is scaled by the cosine of the fold angle, and the shade follows the same angle. Drag the slider to move through the folds in both directions, tap the paper for the next fold, and tap the finished crane to make it flap.',
     use: 'step by step explainers, onboarding sequences, loading scenes, logo reveals',
     params: [
-      { key: 'size', label: 'Paper size', min: 70, max: 120, step: 1, value: 100, unit: 'px' },
-      { key: 'speed', label: 'Time per fold', min: 0.4, max: 3, step: 0.1, value: 1.2, unit: 's' },
-      { key: 'flap', label: 'Wing swing', min: 30, max: 150, step: 5, value: 100, unit: 'deg' },
+      { key: 'size', label: 'Paper size', min: 70, max: 120, step: 1, value: 100, unit: ' px' },
+      { key: 'speed', label: 'Time per fold', min: 0.4, max: 3, step: 0.1, value: 1.2, unit: ' s' },
+      { key: 'flap', label: 'Wing swing', min: 30, max: 150, step: 5, value: 100, unit: ' deg' },
       { key: 'paper', label: 'Paper color', min: 0, max: 4, step: 1, value: 0 },
     ],
     prompt: 'A square origami sheet with a {size} half diagonal folds itself into a paper crane in five clear steps, {speed} per fold: fold in half, fold both corners down, fold the edges to the middle, pull out the neck and tail, bend the beak and open the wings. Each flap rotates about its fold line with shading that follows the fold angle. At the end the crane flaps its wings through {flap}. Flat vector style, coral paper with a cream back on a near-black background.',

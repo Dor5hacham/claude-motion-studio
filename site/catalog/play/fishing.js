@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Dor5hacham d5shacham@gmail.com
  * SPDX-License-Identifier: MIT
  */
-// Playground fishing toy: flick to cast a Verlet line, watch the bobber for nibbles and tap on the bite to reel a fish in (Canvas 2D, CPU).
+// Playground fishing toys: flick to cast a Verlet line, watch the bobber for nibbles and tap on the bite to reel a fish in, and a lure you jig under the ice for curious fish (Canvas 2D, CPU).
 (function () {
   const { C } = EX;
   const W = 640, H = 360;

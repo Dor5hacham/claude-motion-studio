@@ -235,7 +235,7 @@
       { key: 'blur', label: 'Dot softness', min: 0, max: 1, step: 0.05, value: 0.7 },
       { key: 'count', label: 'Dots', min: 6, max: 16, step: 1, value: 12 },
     ],
-    prompt: 'The lilac chaser illusion: {count} soft lilac dots with softness {blur} in a ring on a light grey field around a black fixation cross, one dot vanishing in turn at {rate} steps per second, so a green afterimage dot seems to chase around the ring, clean and minimal.',
+    prompt: 'The lilac chaser illusion: {count} soft lilac dots with softness {blur} in a ring on a light gray field around a black fixation cross, one dot vanishing in turn at {rate} steps per second, so a green afterimage dot seems to chase around the ring, clean and minimal.',
     setup(stage, L) {
       const g = stage.getContext('2d');
       const st = { ghost: isOn(stage, 'Show the ghost'), dir: isOn(stage, 'Reverse') ? -1 : 1 };
