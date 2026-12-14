@@ -5,7 +5,6 @@
 
 | Section | Techniques | What is in it |
 |---|---|---|
-| **[The reel, scene by scene](catalog/reel.md)** | 9 | Scenes and transitions of the first reel. |
 | **[Playground](catalog/play.md)** | 230 | Toys to poke, drag, pluck and break, each with sliders to tinker with. |
 | **[Combos](catalog/combo.md)** | 36 | Two or three techniques in one shot, each card linked to the cards it is built from. |
 | **[Art styles in motion](catalog/style.md)** | 36 | Art history as motion: one card per style, from cave walls to vaporwave, plus styles invented here. |
@@ -20,3 +19,4 @@
 | **[Code-to-video tools](catalog/tools.md)** | 10 | Remotion, HyperFrames, Motion Canvas, Manim, Taichi and other code-to-video tools. |
 | **[Editing and post-production tricks](catalog/edit.md)** | 17 | Work on footage: speed ramps, grades, datamosh, tracking, stabilization. |
 | **[Built from scratch](catalog/scratch.md)** | 25 | Renderers, solvers and synths written with no engine or library. |
+| **[The reel, scene by scene](catalog/reel.md)** | 9 | Scenes and transitions of the first reel. |
