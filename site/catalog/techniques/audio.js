@@ -7,7 +7,6 @@
 (function () {
   const { C, PAL, lerp } = EX;
 
-  // Builds a small 120 BPM synth loop and returns { ctx, analyser, stop }.
   function startBeat() {
     const ctx = new AudioContext(); const master = ctx.createGain(); master.gain.value = 0.55;
     const an = ctx.createAnalyser(); an.fftSize = 512; an.smoothingTimeConstant = 0.75; master.connect(an); an.connect(ctx.destination);

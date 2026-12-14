@@ -7,7 +7,6 @@
 (function () {
   const { C } = EX;
   const W = 640, H = 360, SR = 48000, FREQ = 82.41, LOOP = 12;
-  // Cube edges as one closed path (some edges are traced twice so the beam never jumps).
   const CUBE = [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]];
   const CPATH = [0, 1, 2, 3, 0, 4, 5, 1, 5, 6, 2, 6, 7, 3, 7, 4, 0];
   function shape(i, u, T) {
@@ -18,7 +17,6 @@
     if (i === 3) { const s = u * (CPATH.length - 1), e = Math.floor(s), f = s - e; const A = CUBE[CPATH[e]], B = CUBE[CPATH[e + 1]]; let x = A[0] + (B[0] - A[0]) * f, y = A[1] + (B[1] - A[1]) * f, z = A[2] + (B[2] - A[2]) * f; const r1 = T * 0.9, r2 = T * 0.6; [x, z] = [x * Math.cos(r1) - z * Math.sin(r1), x * Math.sin(r1) + z * Math.cos(r1)]; [y, z] = [y * Math.cos(r2) - z * Math.sin(r2), y * Math.sin(r2) + z * Math.cos(r2)]; const p = 3 / (z + 4.2); return [x * p * 0.75, y * p * 0.75]; }
     return [Math.sin(3 * a + T), Math.sin(2 * a)];
   }
-  // Position of the beam at time T (seconds): shape changes every 2.4 s with a short morph.
   function beam(T) {
     const seg = T % LOOP / 2.4, i = Math.floor(seg) % 5, j = (i + 1) % 5, m = Math.max(0, (seg - Math.floor(seg) - 0.75) / 0.25);
     const u = (T * FREQ) % 1; const A = shape(i, u, T), B = shape(j, u, T); const k = m * m * (3 - 2 * m);
