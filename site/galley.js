@@ -47,7 +47,7 @@
   }
 
   function sliderRow(q, i, L) {
-    const li = document.createElement('li'); li.className = 'tunable';
+    const li = document.createElement('li');
     li.innerHTML = `<b>${i}</b> <span class="gm-label"></span> <span class="gm-val"></span><input type="range" min="${q.min}" max="${q.max}" step="${q.step}"><i>tunable</i>`;
     /** @type {HTMLElement} */ (li.querySelector('.gm-label')).textContent = q.label;
     const inp = /** @type {HTMLInputElement} */ (li.querySelector('input'));
@@ -59,7 +59,7 @@
 
   function fixedRows(fixed) {
     fixed.forEach((v, i) => {
-      const li = document.createElement('li'); li.className = 'fixed';
+      const li = document.createElement('li');
       li.innerHTML = `<b>f${i + 1}</b> <span class="gm-val"></span><i>${kindOf(v)}</i>`;
       /** @type {HTMLElement} */ (li.querySelector('.gm-val')).textContent = v;
       listEl.append(li);

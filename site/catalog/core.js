@@ -3,11 +3,13 @@
  * SPDX-License-Identifier: MIT
  */
 
-// Shared runtime for Motion Examples.html.
-// EX.add({...}) registers a demo card. Each demo's setup(stage) returns frame(t, dt),
-// which the loop calls only while the card is on screen and its shader programs are
-// linked. GPU demos share one WebGL2 context through EX.G and copy their result into
-// their own 2D canvas.
+// The card runtime of index.html. EX.index registers every card from the card index and
+// loads a card file when one of its cards is first built; EX.add registers a card or gives
+// an indexed card its real setup. EX.build makes the light card shells, and EX.ensure builds
+// a card's body when it comes near the viewport. Each card's setup(stage, L) returns
+// frame(t, dt), which the loop calls only while the card is on screen and its shader
+// programs are linked. GPU cards share one WebGL2 context through EX.G and copy their
+// result into their own 2D canvas.
 (function () {
   const EX = (window.EX = /** @type {any} */ ({ cards: [] }));
   EX.C = { bg: '#0b0b10', cream: '#f4efe6', coral: '#ff5a36', amber: '#ffb020', cyan: '#2bc4e6', violet: '#7a5cff', navy: '#1d1b3a', paper: '#efe8dc', green: '#5fd38d' };
@@ -111,7 +113,7 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
         if (L) L.state = st;
         // Tweak values become uniforms: L.p.size is sent as uSize.
         const asUniforms = () => { const u = {}; if (L) for (const k in L.p) u['u' + k[0].toUpperCase() + k.slice(1)] = L.p[k]; return u; };
-        return t => { G.draw(prog, null, Object.assign({ uT: t, uMode: st.mode }, st.uniforms || {}, asUniforms()), stage.width, stage.height); G.copy(ctx, stage.width, stage.height); };
+        return t => { G.draw(prog, null, Object.assign({ uT: t, uMode: st.mode }, asUniforms()), stage.width, stage.height); G.copy(ctx, stage.width, stage.height); };
       };
     };
   }
@@ -284,7 +286,7 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
         <div class="foot"><button type="button" class="proofopen" aria-haspopup="dialog">Pull a galley proof</button><button type="button" class="copy">Copy prompt</button></div>
         <div class="say" hidden><span></span></div>`;
     const say = info.querySelector('.say span'); say.textContent = fill(d.prompt, d, L.p);
-    /** @type {HTMLButtonElement} */ (info.querySelector('.copy')).onclick = e => { navigator.clipboard.writeText(say.textContent); /** @type {HTMLElement} */ (e.target).textContent = 'Copied'; setTimeout(() => /** @type {HTMLElement} */ (e.target).textContent = 'Copy prompt', 1200); };
+    /** @type {HTMLButtonElement} */ (info.querySelector('.copy')).onclick = e => { navigator.clipboard.writeText(say.textContent).then(() => { /** @type {HTMLElement} */ (e.target).textContent = 'Copied'; setTimeout(() => /** @type {HTMLElement} */ (e.target).textContent = 'Copy prompt', 1200); }, err => console.warn('copy failed', err)); };
     return info;
   }
   function watchHot(L) {
