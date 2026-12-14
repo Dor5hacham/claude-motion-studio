@@ -170,65 +170,92 @@ vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
   EX.fill = fill;
   // DOM stages are laid out at 640 x 360; --k scales one to its card width (site/css/cards.css).
   const fitDom = new ResizeObserver(es => es.forEach(e => /** @type {HTMLElement} */ (e.target.firstElementChild).style.setProperty('--k', String(e.contentRect.width / 640))));
+  const shells = new Map(), built = new Map();
+  function makeShell(d, host, byId) {
+    const card = document.createElement('article'); card.className = 'ex'; card.id = 'ex-' + d.id;
+    card.dataset.search = (d.title + ' ' + d.aka + ' ' + d.tool + ' ' + d.cat + ' ' + (d.mix || []).map(id => (byId.get(id) || { title: '' }).title).join(' ')).toLowerCase();
+    card.dataset.kind = d.kind === 'video' ? 'clip' : 'live'; card.dataset.sliders = d.params ? '1' : ''; card.dataset.runs = d.runs;
+    const sw = document.createElement('div'); sw.className = 'stagewrap';
+    const ph = document.createElement('div'); ph.className = d.controls ? 'ex-ph has-ctl' : 'ex-ph';
+    card.append(sw, ph); host.appendChild(card);
+    shells.set(card, d); near.observe(card);
+  }
   EX.build = function () {
-    for (const d of EX.cards) {
-      const host = document.getElementById('cat-' + d.cat); if (!host) continue;
-      const card = document.createElement('article'); card.className = 'ex'; card.id = 'ex-' + d.id; card.dataset.search = (d.title + ' ' + d.aka + ' ' + d.tool + ' ' + d.cat + ' ' + (d.mix || []).map(id => (EX.cards.find(x => x.id === id) || { title: '' }).title).join(' ')).toLowerCase();
-      const w = d.w || 640, h = d.h || 360;
-      let stage;
-      if (d.kind === 'dom') { stage = document.createElement('div'); stage.className = 'domstage'; }
-      else if (d.kind === 'video') { stage = document.createElement('video'); stage.muted = true; stage.loop = true; stage.playsInline = true; stage.dataset.src = d.src; }
-      else { stage = document.createElement('canvas'); stage.width = w; stage.height = h; }
-      const sw = document.createElement('div'); sw.className = 'stagewrap'; sw.appendChild(stage); card.appendChild(sw); if (d.kind === 'dom') fitDom.observe(sw);
-      const L = { el: stage, card, pauseB: null, vis: false, t: 0, started: false, d, frame: null, speed: 1, paused: EX.reducedMotion, held: EX.reducedMotion, still: false, acc: 0, p: {}, wait: [] };
-      (d.params || []).forEach(q => { L.p[q.key] = q.value; });
-      // Playback bar: pause, replay, speed; plus a Tweak toggle when the demo has its own parameters.
-      const bar = document.createElement('div'); bar.className = 'tweakbar';
-      bar.innerHTML = `<button class="tb-pause">Pause</button><button class="tb-replay">Replay</button><label class="tb-speed">Speed <input type="range" min="0.25" max="3" step="0.25" value="1"><b>1x</b></label>${d.params ? '<button class="tb-tweak">Tweak</button>' : ''}${d.kind === 'video' && d.audio ? '<button class="tb-sound">Sound</button>' : ''}`;
-      card.appendChild(bar);
-      const pauseB = L.pauseB = /** @type {HTMLButtonElement} */ (bar.querySelector('.tb-pause'));
-      pauseB.onclick = () => { L.paused = !L.paused; L.held = false; showPaused(L); };
-      showPaused(L);
-      /** @type {HTMLButtonElement} */ (bar.querySelector('.tb-replay')).onclick = () => { L.t = 0; L.acc = 0; if (d.kind === 'video') { stage.currentTime = 0; return; } if (!L.started) return; if (d.kind === 'dom') stage.innerHTML = ''; runSetup(L); };
-      const sp = /** @type {HTMLInputElement} */ (bar.querySelector('.tb-speed input')), spL = bar.querySelector('.tb-speed b');
-      // Clips with a soundtrack start muted; the Sound button unmutes this one video.
-      const soundB = /** @type {HTMLButtonElement} */ (bar.querySelector('.tb-sound'));
-      if (soundB) soundB.onclick = () => { const v = /** @type {HTMLVideoElement} */ (stage); v.muted = !v.muted; soundB.classList.toggle('on', !v.muted); soundB.textContent = v.muted ? 'Sound' : 'Sound on'; };
-      sp.oninput = () => { L.speed = +sp.value; spL.textContent = L.speed + 'x'; if (d.kind === 'video') stage.playbackRate = L.speed; };
-      let panel = null;
-      if (d.params) {
-        panel = document.createElement('div'); panel.className = 'tweakpanel'; panel.hidden = true;
-        d.params.forEach(q => {
-          const row = document.createElement('label'); row.innerHTML = `<span>${q.label}</span><input type="range" min="${q.min}" max="${q.max}" step="${q.step}" value="${q.value}"><b></b>`;
-          const inp = row.querySelector('input'), out = row.querySelector('b');
-          const show = () => { out.textContent = fill('{' + q.key + '}', d, L.p); };
-          inp.oninput = () => { L.p[q.key] = +inp.value; show(); promptSpan.textContent = fill(d.prompt, d, L.p); card.dispatchEvent(new Event('tweak')); if (q.restart && L.started) /** @type {HTMLButtonElement} */ (bar.querySelector('.tb-replay')).click(); };
-          show(); panel.appendChild(row);
-        });
-        const reset = document.createElement('button'); reset.textContent = 'Reset values'; reset.onclick = () => { panel.querySelectorAll('input').forEach((inp, i) => { inp.value = d.params[i].value; inp.dispatchEvent(new Event('input', { bubbles: true })); }); }; panel.appendChild(reset);
-        card.appendChild(panel);
-        /** @type {HTMLButtonElement} */ (bar.querySelector('.tb-tweak')).onclick = e => { panel.hidden = !panel.hidden; /** @type {HTMLElement} */ (e.target).classList.toggle('on', !panel.hidden); };
-      }
-      if (d.controls) {
-        const row = document.createElement('div'); row.className = 'ctl';
-        d.controls.forEach(c => { const b = document.createElement('button'); b.textContent = c.label; if (c.on) b.classList.add('on'); b.onclick = () => { if (c.group !== false) row.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); c.fn(L); }; row.appendChild(b); });
-        card.appendChild(row);
-      }
-      const info = document.createElement('div'); info.className = 'info';
-      info.innerHTML = `<h3>${d.title}</h3><p class="lede">${d.notice}</p>
-        <div class="tags"><span class="tag ${TAG[d.runs] || 'cpu'}">${d.runs}</span><span class="tool">${d.tool}</span><span class="no"></span></div>
-        <div class="foot"><button type="button" class="proofopen" aria-haspopup="dialog">Pull a galley proof</button><button type="button" class="copy">Copy prompt</button></div>
-        <div class="say" hidden><span></span></div>`;
-      const promptSpan = info.querySelector('.say span'); promptSpan.textContent = fill(d.prompt, d, L.p);
-      /** @type {HTMLButtonElement} */ (info.querySelector('.copy')).onclick = e => { navigator.clipboard.writeText(promptSpan.textContent); /** @type {HTMLElement} */ (e.target).textContent = 'Copied'; setTimeout(() => /** @type {HTMLElement} */ (e.target).textContent = 'Copy prompt', 1200); };
-      card.appendChild(info); host.appendChild(card);
-      EX.loops.push(L);
-      io.observe(stage);
-    }
-    document.querySelectorAll('article.ex').forEach((a, i) => { /** @type {HTMLElement} */ (a).dataset.no = String(i + 1).padStart(3, '0'); a.querySelector('.info .no').textContent = 'No. ' + /** @type {HTMLElement} */ (a).dataset.no; });
+    const byId = new Map(EX.cards.map(d => [d.id, d]));
+    for (const d of EX.cards) { const host = document.getElementById('cat-' + d.cat); if (host) makeShell(d, host, byId); }
+    document.querySelectorAll('article.ex').forEach((a, i) => { /** @type {HTMLElement} */ (a).dataset.no = String(i + 1).padStart(3, '0'); });
     document.querySelectorAll('section.cat').forEach(sec => { const n = sec.querySelectorAll('article.ex').length; const h = sec.querySelector('h2'); if (h && n) { const c = document.createElement('span'); c.className = 'count'; c.textContent = n + (n === 1 ? ' example' : ' examples'); h.appendChild(c); } });
   };
+  function makeStage(d) {
+    let stage;
+    if (d.kind === 'dom') { stage = document.createElement('div'); stage.className = 'domstage'; }
+    else if (d.kind === 'video') { stage = document.createElement('video'); stage.muted = true; stage.loop = true; stage.playsInline = true; stage.dataset.src = d.src; }
+    else { stage = document.createElement('canvas'); stage.width = d.w || 640; stage.height = d.h || 360; }
+    return stage;
+  }
+  // Playback bar: pause, replay, speed; plus a Tweak toggle when the demo has its own parameters.
+  function makeBar(L) {
+    const d = L.d, stage = L.el, bar = document.createElement('div'); bar.className = 'tweakbar';
+    bar.innerHTML = `<button class="tb-pause">Pause</button><button class="tb-replay">Replay</button><label class="tb-speed">Speed <input type="range" min="0.25" max="3" step="0.25" value="1"><b>1x</b></label>${d.params ? '<button class="tb-tweak">Tweak</button>' : ''}${d.kind === 'video' && d.audio ? '<button class="tb-sound">Sound</button>' : ''}`;
+    const pauseB = L.pauseB = /** @type {HTMLButtonElement} */ (bar.querySelector('.tb-pause'));
+    pauseB.onclick = () => { L.paused = !L.paused; L.held = false; showPaused(L); };
+    showPaused(L);
+    /** @type {HTMLButtonElement} */ (bar.querySelector('.tb-replay')).onclick = () => { L.t = 0; L.acc = 0; if (d.kind === 'video') { stage.currentTime = 0; return; } if (!L.started) return; if (d.kind === 'dom') stage.innerHTML = ''; runSetup(L); };
+    const sp = /** @type {HTMLInputElement} */ (bar.querySelector('.tb-speed input')), spL = bar.querySelector('.tb-speed b');
+    // Clips with a soundtrack start muted; the Sound button unmutes this one video.
+    const soundB = /** @type {HTMLButtonElement} */ (bar.querySelector('.tb-sound'));
+    if (soundB) soundB.onclick = () => { const v = /** @type {HTMLVideoElement} */ (stage); v.muted = !v.muted; soundB.classList.toggle('on', !v.muted); soundB.textContent = v.muted ? 'Sound' : 'Sound on'; };
+    sp.oninput = () => { L.speed = +sp.value; spL.textContent = L.speed + 'x'; if (d.kind === 'video') stage.playbackRate = L.speed; };
+    return bar;
+  }
+  function makePanel(L, bar, say) {
+    const d = L.d, card = L.card, panel = document.createElement('div'); panel.className = 'tweakpanel'; panel.hidden = true;
+    d.params.forEach(q => {
+      const row = document.createElement('label'); row.innerHTML = `<span>${q.label}</span><input type="range" min="${q.min}" max="${q.max}" step="${q.step}" value="${q.value}"><b></b>`;
+      const inp = row.querySelector('input'), out = row.querySelector('b');
+      const show = () => { out.textContent = fill('{' + q.key + '}', d, L.p); };
+      inp.oninput = () => { L.p[q.key] = +inp.value; show(); say.textContent = fill(d.prompt, d, L.p); card.dispatchEvent(new Event('tweak')); if (q.restart && L.started) /** @type {HTMLButtonElement} */ (bar.querySelector('.tb-replay')).click(); };
+      show(); panel.appendChild(row);
+    });
+    const reset = document.createElement('button'); reset.textContent = 'Reset values'; reset.onclick = () => { panel.querySelectorAll('input').forEach((inp, i) => { inp.value = d.params[i].value; inp.dispatchEvent(new Event('input', { bubbles: true })); }); }; panel.appendChild(reset);
+    /** @type {HTMLButtonElement} */ (bar.querySelector('.tb-tweak')).onclick = e => { panel.hidden = !panel.hidden; /** @type {HTMLElement} */ (e.target).classList.toggle('on', !panel.hidden); };
+    return panel;
+  }
+  function makeControls(L) {
+    const row = document.createElement('div'); row.className = 'ctl';
+    L.d.controls.forEach(c => { const b = document.createElement('button'); b.textContent = c.label; if (c.on) b.classList.add('on'); b.onclick = () => { if (c.group !== false) row.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); c.fn(L); }; row.appendChild(b); });
+    return row;
+  }
+  function makeInfo(L) {
+    const d = L.d, info = document.createElement('div'); info.className = 'info';
+    info.innerHTML = `<h3>${d.title}</h3><p class="lede">${d.notice}</p>
+        <div class="tags"><span class="tag ${TAG[d.runs] || 'cpu'}">${d.runs}</span><span class="tool">${d.tool}</span><span class="no">No. ${L.card.dataset.no}</span></div>
+        <div class="foot"><button type="button" class="proofopen" aria-haspopup="dialog">Pull a galley proof</button><button type="button" class="copy">Copy prompt</button></div>
+        <div class="say" hidden><span></span></div>`;
+    const say = info.querySelector('.say span'); say.textContent = fill(d.prompt, d, L.p);
+    /** @type {HTMLButtonElement} */ (info.querySelector('.copy')).onclick = e => { navigator.clipboard.writeText(say.textContent); /** @type {HTMLElement} */ (e.target).textContent = 'Copied'; setTimeout(() => /** @type {HTMLElement} */ (e.target).textContent = 'Copy prompt', 1200); };
+    return info;
+  }
+  EX.ensure = function (card) {
+    if (!card) return null;
+    const had = built.get(card); if (had) return had;
+    const d = shells.get(card); if (!d) return null;
+    shells.delete(card); near.unobserve(card);
+    const stage = makeStage(d), sw = card.querySelector('.stagewrap');
+    const L = { el: stage, card, pauseB: null, vis: false, t: 0, started: false, d, frame: null, speed: 1, paused: EX.reducedMotion, held: EX.reducedMotion, still: false, acc: 0, p: {}, wait: [] };
+    (d.params || []).forEach(q => { L.p[q.key] = q.value; });
+    const info = makeInfo(L), bar = makeBar(L);
+    sw.appendChild(stage); if (d.kind === 'dom') fitDom.observe(sw);
+    card.querySelector('.ex-ph').replaceWith(bar);
+    if (d.params) card.appendChild(makePanel(L, bar, info.querySelector('.say span')));
+    if (d.controls) card.appendChild(makeControls(L));
+    card.appendChild(info);
+    built.set(card, L); EX.loops.push(L);
+    io.observe(stage);
+    return L;
+  };
   EX.loops = [];
+  const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) EX.ensure(e.target); }), { rootMargin: '100% 0px' });
   const io = new IntersectionObserver(es => es.forEach(e => {
     const L = EX.loops.find(l => l.el === e.target); if (!L) return; L.vis = e.isIntersecting;
     if (L.vis && !L.started) {

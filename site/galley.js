@@ -106,8 +106,9 @@
   }
 
   function show(card, scroll = true) {
-    const d = EX.cards.find(c => 'ex-' + c.id === card.id), L = EX.loops.find(l => l.card === card);
-    if (!d || !L) return;
+    const L = EX.ensure(card);
+    if (!L) return;
+    const d = L.d;
     const had = sheet.contains(document.activeElement);
     if (cur) { cur.card.removeEventListener('tweak', refresh); cur.card.classList.remove('proofing'); }
     $('.galley-no').innerHTML = '<span class="galley-pre">Galley proof · </span>No. ' + card.dataset.no;

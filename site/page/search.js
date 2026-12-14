@@ -13,7 +13,6 @@
   noRes.innerHTML = '<p></p><button type="button"></button>';
   document.getElementById('part-catalog').after(noRes);
   const announce = document.getElementById('announce'); let sayT = 0;
-  EX.cards.forEach(c => { const a = document.getElementById('ex-' + c.id); if (!a) return; a.dataset.kind = c.kind === 'video' ? 'clip' : 'live'; a.dataset.sliders = c.params ? '1' : ''; a.dataset.runs = c.runs; });
   const cats = /** @type {HTMLElement[]} */ ([...document.querySelectorAll('section.cat')]);
   const heads = /** @type {[HTMLElement, HTMLElement[]][]} */ ([...document.querySelectorAll('.group-head')].map(h => {
     const s = []; for (let e = h.nextElementSibling; e && e.matches('section.cat'); e = e.nextElementSibling) s.push(e); return [h, s];
@@ -79,7 +78,7 @@
   cats.forEach(sec => {
     const gal = sec.querySelector('.gal'); if (gal.querySelectorAll('article.ex').length <= FOLD) return;
     const b = document.createElement('button'); b.className = 'more'; gal.after(b);
-    b.onclick = () => { const open = sec.classList.toggle('open'); view(); if (!open) sec.scrollIntoView({ block: 'start', behavior: 'instant' }); };
+    b.onclick = () => { const open = sec.classList.toggle('open'); view(); if (!open) { sec.scrollIntoView({ block: 'start', behavior: 'instant' }); requestAnimationFrame(() => sec.scrollIntoView({ block: 'start', behavior: 'instant' })); } };
   });
 
   let urlT = 0, urlAt = 0;

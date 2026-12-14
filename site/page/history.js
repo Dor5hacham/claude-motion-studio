@@ -7,14 +7,20 @@
 (function () {
   const S = /** @type {any} */ (window).Site;
   const RESTORE_MS = 300, MARK_MS = 150;
+  const settle = el => {
+    for (const a of document.querySelectorAll('article.ex')) { if (a === el) break; if (a.getClientRects().length) EX.ensure(a); }
+    EX.ensure(el);
+  };
   S.reveal = hash => {
     const el = hash.length > 1 ? document.getElementById(hash.slice(1)) : null;
     if (S.views) S.views.showFor(el);
+    if (el) S.pad();
     const on = document.querySelector('main > section.sec.on');
     if (el && el.closest('main') && on && !on.matches('.cat, #index') && S.views && S.views.isViews() && document.body.classList.contains('narrowed')) S.clearSearch();
     const sec = /** @type {HTMLElement} */ (el && el.closest('section.cat')); if (!sec) return;
     if (el.classList.contains('hide') || sec.style.display === 'none') S.clearSearch();
     if (el.classList.contains('fold')) { sec.classList.add('open'); S.view(); }
+    if (el.matches('article.ex')) settle(el);
   };
   function mark() {
     const y = S.below(); let m = null, top = 0;
