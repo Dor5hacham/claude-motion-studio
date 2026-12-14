@@ -20,7 +20,7 @@
 .stylepick-sw{display:flex}
 .stylepick-sw i{width:12px;height:12px;border:1px solid var(--line2);margin-left:-1px}
 .stylepick-opt:hover,.stylepick-opt:focus{background:var(--panel2);outline:none}
-.stylepick-opt:focus-visible{outline:2px solid var(--focus,var(--cyan));outline-offset:-2px}
+.stylepick-opt:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .stylepick-opt[aria-selected=true]{border-left-color:var(--accent)}
 
 html[data-style]:not([data-style="classic"]){
@@ -35,7 +35,7 @@ html[data-style]:not([data-style="classic"]){
     --line:#2a2a38; --line2:#4a4a5e;
     --text:#ece7de; --text2:#d8d2c8; --text3:#cfc8bd; --dim:#a39e96; --dim2:#8a8794; --dim3:#6d6a76; --hi:#fff;
     --coral:#ff5a36; --amber:#ffb020; --cyan:#2bc4e6; --violet:#7a5cff; --green:#5fd38d; --coral2:#ff8a70; --violet2:#a993ff;
-    --accent:#ff5a36; --on-accent:#140806;
+    --accent:var(--coral); --on-accent:#140806;
     --mono:"Cascadia Mono",Consolas,monospace; --ui:"Segoe UI",system-ui,sans-serif; --display:Bahnschrift,"Segoe UI",sans-serif;
     color:var(--text); color-scheme:dark;
   }
@@ -52,8 +52,8 @@ html[data-style="proof-reel"]{
   --banner-a:#fbf8f0; --banner-b:#efe8d8; --shadow-color:#1b1a19;
   --mono:"Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", Menlo, "DejaVu Sans Mono", "Liberation Mono", monospace; --ui:"Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif; --display:"Sitka Display", "Sitka Heading", "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "P052", "URW Palladio L", "Noto Serif", "DejaVu Serif", Georgia, serif;
   --r-lg:3px; --r-md:2px; --r-sm:2px; --r-pill:2px;
-  --ease-out:cubic-bezier(0.2, 0.9, 0.25, 1); --ease-in-out:cubic-bezier(0.6, 0, 0.2, 1); --ease-spring:cubic-bezier(0.3, 1.35, 0.5, 1); --dur-fast:120ms; --dur:240ms; --dur-slow:480ms;
-  --shadow:4px 4px 0 0 rgba(27,26,25,.14); --ring:0 0 0 2px var(--bg),0 0 0 4px var(--accent);
+  --ease-out:cubic-bezier(0.2, 0.9, 0.25, 1); --ease-spring:cubic-bezier(0.3, 1.35, 0.5, 1); --dur-fast:120ms;
+  --shadow:4px 4px 0 0 rgba(27,26,25,.14);
   color-scheme:light; scrollbar-color:var(--line2) var(--bg2);
   --focus:#b83218; --key:linear-gradient(var(--text),var(--text)); --spot:color-mix(in srgb,var(--accent) 35%,transparent);
   --ruler:repeating-linear-gradient(90deg,var(--line2) 0 1px,transparent 1px 48px) left bottom/100% 8px no-repeat,repeating-linear-gradient(90deg,var(--line2) 0 1px,transparent 1px 8px) left bottom/100% 4px no-repeat;
@@ -138,7 +138,7 @@ html[data-style="attic-vase"]{
   --banner-a:#1f1814; --banner-b:#2a201a; --shadow-color:#000;
   --mono:"Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", Menlo, "DejaVu Sans Mono", "Liberation Mono", monospace; --ui:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif; --display:"Gill Sans", "Gill Sans MT", "Trebuchet MS", "Lucida Grande", "Lucida Sans Unicode", "Noto Sans", "DejaVu Sans", sans-serif;
   --r-lg:2px; --r-md:2px; --r-sm:1px; --r-pill:1px;
-  --shadow:0 10px 24px -14px #000; --ring:0 0 0 2px var(--bg),0 0 0 4px var(--amber);
+  --shadow:0 10px 24px -14px var(--shadow-color);
   color-scheme:dark; scrollbar-color:var(--line2) var(--bg2);
   --focus:#dba85c; --clay:linear-gradient(var(--accent),var(--accent));
   --keyband:repeating-linear-gradient(90deg,var(--accent) 0 2px,transparent 2px 12px),repeating-linear-gradient(90deg,var(--accent) 0 8px,transparent 8px 12px),linear-gradient(var(--accent),var(--accent));
@@ -181,7 +181,7 @@ html[data-style="ink-wash"]{
   --banner-a:#efe7d3; --banner-b:#e2d8bf; --shadow-color:#1a1917;
   --mono:"Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", Menlo, "DejaVu Sans Mono", "Liberation Mono", monospace; --ui:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif; --display:Constantia, "Hoefler Text", Baskerville, "Baskerville Old Face", "Noto Serif", "DejaVu Serif", Georgia, serif;
   --r-lg:4px; --r-md:3px; --r-sm:2px; --r-pill:999px;
-  --shadow:0 10px 26px -18px rgba(26,25,23,.55); --ring:0 0 0 2px var(--bg),0 0 0 4px var(--accent);
+  --shadow:0 10px 26px -18px rgba(26,25,23,.55);
   color-scheme:light; scrollbar-color:var(--line2) var(--bg2);
   --focus:#2f5f8f;
   nav.side{border-right-color:transparent;box-shadow:inset -18px 0 22px -18px var(--line)}
@@ -221,7 +221,7 @@ html[data-style="ukiyo-e"]{
   --banner-a:#f4ebd6; --banner-b:#e8dbbe; --shadow-color:#1b1a19;
   --mono:"Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", Menlo, "DejaVu Sans Mono", "Liberation Mono", monospace; --ui:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif; --display:Rockwell, "Rockwell Nova", "American Typewriter", "Bookman Old Style", "URW Bookman", "DejaVu Serif", Georgia, serif;
   --r-lg:0px; --r-md:0px; --r-sm:0px; --r-pill:0px;
-  --shadow:0 0 0 0 transparent; --ring:0 0 0 2px var(--bg),0 0 0 4px var(--accent);
+  --shadow:0 0 0 0 transparent;
   color-scheme:light; scrollbar-color:var(--line2) var(--bg2);
   --focus:#a33a12; --sumi:linear-gradient(var(--text),var(--text));
   nav.side{border-right:1px solid var(--text);box-shadow:1px 0 0 var(--text)}
@@ -270,9 +270,9 @@ html[data-style="art-deco"]{
   --banner-a:#15151a; --banner-b:#1e1d22; --shadow-color:#000;
   --mono:"Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", Menlo, "DejaVu Sans Mono", "Liberation Mono", monospace; --ui:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif; --display:Optima, Candara, "Century Gothic", "URW Gothic", "Avenir Next", "Trebuchet MS", "Noto Sans", sans-serif;
   --r-lg:0px; --r-md:0px; --r-sm:0px; --r-pill:0px;
-  --shadow:0 14px 30px -16px #000; --ring:0 0 0 2px var(--bg),0 0 0 4px var(--accent);
+  --shadow:0 14px 30px -16px var(--shadow-color);
   color-scheme:dark; scrollbar-color:var(--line2) var(--bg2);
-  --focus:#d9b548; --gold:linear-gradient(var(--accent),var(--accent));
+  --focus:#d9b548;
   --chevron:linear-gradient(135deg,transparent 42%,var(--line2) 42% 58%,transparent 58%),linear-gradient(45deg,transparent 42%,var(--line2) 42% 58%,transparent 58%);
   nav.side{border-right-color:var(--line2)}
   nav.side .brand{letter-spacing:3px;font-weight:400;color:var(--accent);text-align:center;padding-bottom:10px;background:var(--chevron);background-size:12px 6px;background-position:center bottom;background-repeat:repeat-x}
@@ -321,7 +321,7 @@ html[data-style="swiss-grid"]{
   --banner-a:#ffffff; --banner-b:#f0f0f0; --shadow-color:#111111;
   --mono:"Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", Menlo, "DejaVu Sans Mono", "Liberation Mono", monospace; --ui:"Helvetica Neue", Helvetica, "Arial Nova", Arial, "Nimbus Sans", "Liberation Sans", "Noto Sans", sans-serif; --display:"Helvetica Neue", Helvetica, "Arial Nova", Arial, "Nimbus Sans", "Liberation Sans", "Noto Sans", sans-serif;
   --r-lg:0px; --r-md:0px; --r-sm:0px; --r-pill:0px;
-  --shadow:0 0 0 0 transparent; --ring:0 0 0 2px var(--bg),0 0 0 4px var(--accent);
+  --shadow:0 0 0 0 transparent;
   color-scheme:light; scrollbar-color:var(--line2) var(--bg2);
   --focus:#e2231a;
   main{counter-reset:part 1}
@@ -375,7 +375,7 @@ html[data-style="ansi-terminal"]{
   --banner-a:#0a0a0a; --banner-b:#151515; --shadow-color:#000;
   --mono:"Cascadia Mono", Consolas, "Lucida Console", "SF Mono", Menlo, Monaco, "DejaVu Sans Mono", "Liberation Mono", "Courier New", monospace; --ui:"Cascadia Mono", Consolas, "Lucida Console", "SF Mono", Menlo, Monaco, "DejaVu Sans Mono", "Liberation Mono", "Courier New", monospace; --display:"Cascadia Mono", Consolas, "Lucida Console", "SF Mono", Menlo, Monaco, "DejaVu Sans Mono", "Liberation Mono", "Courier New", monospace;
   --r-lg:0px; --r-md:0px; --r-sm:0px; --r-pill:0px;
-  --shadow:8px 8px 0 0 #222; --ring:0 0 0 2px var(--bg),0 0 0 4px var(--amber);
+  --shadow:8px 8px 0 0 var(--panel3);
   color-scheme:dark; scrollbar-color:var(--line2) var(--bg2);
   --focus:#ffff55; --shade:repeating-conic-gradient(var(--line) 0 25%,transparent 0 50%);
   nav.side{border-right:3px double var(--line2)}
@@ -425,7 +425,7 @@ html[data-style="riso-print"]{
   --banner-a:#fffdf6; --banner-b:#f0ebdd; --shadow-color:#000000;
   --mono:Consolas, "Courier New", Menlo, "DejaVu Sans Mono", "Liberation Mono", monospace; --ui:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif; --display:"Arial Black", "Segoe UI Black", "Helvetica Neue", "Nimbus Sans", "Liberation Sans", "DejaVu Sans", Arial, sans-serif;
   --r-lg:4px; --r-md:3px; --r-sm:2px; --r-pill:999px;
-  --shadow:4px 3px 0 0 var(--accent); --ring:0 0 0 2px var(--bg),0 0 0 4px var(--line2);
+  --shadow:4px 3px 0 0 var(--accent);
   color-scheme:light; scrollbar-color:var(--line2) var(--bg2);
   --focus:#0075bf; --tone:radial-gradient(circle,color-mix(in srgb,var(--line2) 38%,transparent) 0 1px,transparent 1.3px);
   nav.side{border-right:2px solid var(--line2)}
@@ -466,4 +466,4 @@ html[data-style="riso-print"]{
 
 html[data-style] .prompt{background:var(--say-bg);color:var(--say-ink);border-color:var(--say-line)}
 html[data-style] :is(.prompt .copy,#b-copy){background:var(--say-btn-bg);color:var(--say-ink);border-color:var(--say-btn-line)}
-html[data-style="proof-reel"] .prompt{background:var(--say-bg);box-shadow:inset 3px 0 0 var(--accent)}
+html[data-style="proof-reel"] .prompt{box-shadow:inset 3px 0 0 var(--accent)}

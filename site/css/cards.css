@@ -43,7 +43,6 @@ article.ex:target{outline:3px solid var(--amber);outline-offset:3px}
 .tweakpanel b{font:600 12px var(--mono);color:var(--amber);text-align:right;grid-row:1;grid-column:2}
 .tweakpanel button{justify-self:start;margin-top:4px}
 
-/* ---- UI demo internals (loaders, menu, skeleton) ---- */
 .ld-grid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;height:100%;padding:20px}
 .ld-grid>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
 .ld-grid span{font:12px var(--mono);color:var(--dim2)}
@@ -61,7 +60,6 @@ article.ex:target{outline:3px solid var(--amber);outline-offset:3px}
 .ld-orbit i:nth-child(2){top:auto;bottom:0;background:var(--cyan)}
 .ld-line{width:140px;height:6px;background:var(--line);border-radius:3px;overflow:hidden;position:relative}.ld-line i{position:absolute;height:100%;width:40%;background:var(--amber);border-radius:3px;animation:ldline 1.3s cubic-bezier(.65,0,.35,1) infinite}
 @keyframes ldline{0%{left:-40%}100%{left:100%}}
-@media (prefers-reduced-motion: reduce){.ld-grid *{animation-duration:4s!important}}
 .mm-phone{position:absolute;left:50%;top:14px;width:220px;height:332px;margin-left:-110px;border-radius:22px;background:var(--panel2);border:2px solid color-mix(in srgb,var(--line2) 14%,var(--line));overflow:hidden}
 .mm-bar{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--line);position:relative;z-index:3;background:var(--panel2)}
 .mm-bar b{font:700 16px var(--display);letter-spacing:1px}
