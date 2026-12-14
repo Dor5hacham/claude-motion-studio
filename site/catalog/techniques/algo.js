@@ -408,6 +408,7 @@
     use: 'optimization and logistics stories, "chaos to order" transitions, data-art loops',
     params: [{ key: 'n', label: 'Cities', min: 40, max: 600, step: 10, value: 300, restart: true }, { key: 'cool', label: 'Cooling time', min: 2, max: 14, step: 0.5, value: 7, unit: ' s', restart: true }],
     prompt: 'Traveling salesman solved live by simulated annealing with 2-opt moves: {n} evenly spaced cities in an elliptical ring pop in with overshoot, a random tour draws on as a tangled star, then the temperature cools exponentially over {cool} while thousands of moves per frame untangle it into one clean loop. The tour line has a soft glow and a coral, amber, cyan, violet gradient along its order, so it looks chaotic while tangled and smooth when solved. HUD with temperature, tour length and acceptance rate, a log-scale sparkline of the length, then a bright comet runs around the final loop before the next set of cities.',
+    stepped: true,
     setup(cv, L) {
       const g = cv.getContext('2d'); const N = L.p.n, COOL = L.p.cool, TA = 1.6, TB = TA + COOL, T = TB + 4.4, NB = 16;
       const X = new Float32Array(N), Y = new Float32Array(N), dm = new Float32Array(N * N), tour = new Int32Array(N), spark = new Float32Array(200);
@@ -1107,6 +1108,7 @@
     use: 'tech and electronics backgrounds, data-flow metaphors, "signal" and connectivity intros',
     params: [{ key: 'gens', label: 'Generations per frame', min: 1, max: 4, step: 1, value: 2 }],
     prompt: 'Wireworld cellular automaton as an animated circuit board, 160 x 90 cells at 4 px: five clock loops of different lengths on the left each hold one circulating electron and emit a pulse per lap into procedurally routed PCB traces (straight runs with 45-degree bends, branches, round pads drawn at the ends, traces never touch so no feedback loops form). Wire cells dim violet, electron heads white, tails amber, a blurred additive glow under the electrons, {gens} generations per frame. Mono HUD with the generation count and live electrons.',
+    stepped: true,
     setup(cv, L) {
       const g = cv.getContext('2d'); const GW = 160, GH = 90, r = rng(2024);
       let A = new Uint8Array(GW * GH), B = new Uint8Array(GW * GH); const own = new Int16Array(GW * GH).fill(-1);

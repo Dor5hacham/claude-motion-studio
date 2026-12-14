@@ -191,7 +191,7 @@ void main(){vec2 p=(vUv*uRes-uRes*.5)/130.;float aa=1./130.,r=length(p);vec3 P=v
   EX.add({
     cat: 'gpu', id: 'gpu4-dial', title: 'Sunburst watch dial', aka: 'anisotropic specular, brushed metal, GGX anisotropic BRDF, sunburst dial, watch product shot', tool: 'GLSL fragment shader (anisotropic GGX on a tangent field, analytic bevels, hand parallax and soft shadows) + canvas-drawn print layer', runs: 'GPU',
     notice: 'Every pixel of the dial is a tiny brushed groove. Anisotropic GGX gives the highlight a direction: the dial only shines where the half vector between lamp and eye is at right angles to the grooves, so radial (sunburst) brushing paints a bowtie of light through the center that turns with the lamp. Switch to concentric or linear brushing and the same lamp draws a different shape. The faceted hands flip from bright to dark across their ridge, cast soft shadows and shift with parallax; the seconds hand ticks with a spring recoil. Move the pointer to move the lamp.',
-    use: 'watch and jewelry spots, brushed aluminium devices, cookware, metallic logos, product hero shots',
+    use: 'watch and jewelry spots, brushed aluminum devices, cookware, metallic logos, product hero shots',
     params: [
       { key: 'hue', label: 'Dial hue', min: 0, max: 360, step: 1, value: 222, unit: '°' },
       { key: 'anis', label: 'Anisotropy', min: 0, max: 1, step: 0.05, value: 0.9 },

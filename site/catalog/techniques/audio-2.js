@@ -142,13 +142,13 @@
   const arpNote = (bar, st) => { const c = CH2[bar], k = ARP2[st % 8]; return c[k % 3] + 12 * (1 + Math.floor(k / 3)); };
   EX.add({
     cat: 'audio', id: 'au2-waterfall', title: 'Spectrum terrain', aka: 'spectrum waterfall, 3D spectrogram, Unknown Pleasures lines, FFT landscape', tool: 'Web Audio API (AnalyserNode FFT) + Canvas 2D perspective', runs: 'CPU',
-    notice: 'A four-bar synth loop is analysed every frame, and each spectrum becomes a ridge that slides back toward the horizon. Bass sits on the left, the hats hiss on the right, the arpeggio draws a peak that hops across, and nearer ridges hide the ones behind, like the Unknown Pleasures cover. Without sound, the same score draws a stand-in spectrum.',
+    notice: 'A four-bar synth loop is analyzed every frame, and each spectrum becomes a ridge that slides back toward the horizon. Bass sits on the left, the hats hiss on the right, the arpeggio draws a peak that hops across, and nearer ridges hide the ones behind, like the Unknown Pleasures cover. Without sound, the same score draws a stand-in spectrum.',
     use: 'music videos, album art loops, live visuals, explaining what a spectrum is',
     params: [
       { key: 'depth', label: 'Perspective', min: 0.4, max: 4, step: 0.1, value: 1.8 },
       { key: 'hist', label: 'History (s)', min: 1, max: 6, step: 0.5, value: 3, unit: ' s' },
     ],
-    prompt: 'Spectrum terrain for a synth loop: analyse the audio with a Web Audio AnalyserNode (FFT 2048) every frame, map 40 Hz to 12 kHz on a log axis, and draw each spectrum as a ridge line. Ridges slide back toward a horizon over {hist} with perspective strength {depth}; draw back to front and fill under each ridge with the background so near ridges hide far ones (Unknown Pleasures style). Lines colored coral at the bass to cyan at the highs, fading with distance, vanishing point swaying slowly. The loop: 100 BPM, Am F C G, kick, clap, hats, saw bass, pad and a sixteenth-note arpeggio.',
+    prompt: 'Spectrum terrain for a synth loop: analyze the audio with a Web Audio AnalyserNode (FFT 2048) every frame, map 40 Hz to 12 kHz on a log axis, and draw each spectrum as a ridge line. Ridges slide back toward a horizon over {hist} with perspective strength {depth}; draw back to front and fill under each ridge with the background so near ridges hide far ones (Unknown Pleasures style). Lines colored coral at the bass to cyan at the highs, fading with distance, vanishing point swaying slowly. The loop: 100 BPM, Am F C G, kick, clap, hats, saw bass, pad and a sixteenth-note arpeggio.',
     controls: soundControls(),
     setup(cv, L) {
       const g = cv.getContext('2d'), NX = 128, ROWS = 64, F0 = 40, F1 = 12000, LF = Math.log(F1 / F0), HZ = 70, FRONT = 318;

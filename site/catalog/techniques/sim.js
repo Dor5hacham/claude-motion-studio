@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-// Simulation and generative-art demos for Motion Examples.html (Canvas 2D, CPU).
+// Simulation and generative-art demos (Canvas 2D, CPU): flow field, flocking, cloth, spring chain, growth, packing and more.
 (function () {
   const { C, PAL, seg, lerp, ease, noise, rng } = EX;
   const W = 640, H = 360;
@@ -140,6 +140,7 @@
     notice: 'New circles appear in free space and grow until they touch a neighbor or the edge. The screen fills with tightly packed shapes, smallest last.',
     use: 'generative backgrounds, logo fills, poster art',
     prompt: 'Circle packing animation that fills the word "GROW": circles spawn inside the letters and grow until they touch, palette coral/amber/cyan, 6 s, then dissolve.',
+    stepped: true,
     setup(cv) {
       const g = cv.getContext('2d'); let cs = [], r = rng(1), cyc = -1;
       return (t) => {

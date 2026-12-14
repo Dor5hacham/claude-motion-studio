@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-// Live WebGPU compute demos. Each card owns a 'webgpu' canvas context (separate from the shared WebGL2 EX.G),
+// Live WebGPU compute demo, flow silk. The card owns a 'webgpu' canvas context (separate from the shared WebGL2 EX.G),
 // moves its particles with WGSL compute shaders and draws them with a compute rasterizer (atomic adds into a pixel buffer).
 (function () {
   const SW = 640, SH = 360;

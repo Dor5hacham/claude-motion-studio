@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-// Audio-reactive demo for Motion Examples.html: a Web Audio synth beat drives the visuals.
+// Audio-reactive visuals card: a Web Audio synth beat drives the visuals (Canvas 2D).
 (function () {
   const { C, PAL, lerp } = EX;
 
@@ -35,12 +35,13 @@
   }
 
   EX.add({
-    cat: 'audio', id: 'reactive', title: 'Audio-reactive visuals', aka: 'music visualizer, beat-reactive motion, sound-driven animation', tool: 'Web Audio API (analyser) + Canvas 2D', runs: 'CPU',
-    notice: 'Press "Play sound": a 120 BPM beat is synthesized live, and an analyser splits it into frequency bands every frame. Bass drives the pulse and the particle bursts, highs drive the outer bars. Without sound it runs on a stand-in signal.',
+    cat: 'audio', id: 'reactive', title: 'Audio-reactive visuals', aka: 'music visualizer, beat-reactive motion, sound-driven animation', tool: 'Web Audio API (AnalyserNode) + Canvas 2D', runs: 'CPU',
+    notice: 'Press "Play sound": a 120 BPM beat is synthesized live, and an analyzer splits it into frequency bands every frame. Bass drives the pulse and the particle bursts, highs drive the outer bars. Without sound it runs on a stand-in signal.',
     use: 'music videos, live visuals, podcasts, beat-synced social clips',
     prompt: 'Audio-reactive visual for my track (path): circular spectrum bars, the center pulses on the kick, particle bursts on every snare, colors shift each bar. Render 1080p60 synced to the audio.',
     controls: [{ label: 'Play sound', group: false, fn: L => L.state.play() }, { label: 'Stop', group: false, fn: L => L.state.stop() }],
     setup(cv, L) {
+      if (L.state) L.state.stop();
       const g = cv.getContext('2d'); let audio = null; const bins = new Uint8Array(256); const parts = []; let lastBass = 0;
       L.state = { play() { if (!audio) audio = startBeat(); }, stop() { if (audio) { audio.stop(); audio = null; } } };
       return (t, dt) => {

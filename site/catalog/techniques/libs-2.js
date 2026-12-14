@@ -4,7 +4,7 @@
  */
 
 // Library demos, second set (ids l2-*): each card shows a different strength of one vendored library:
-// D3, Matter.js, anime.js, Rough.js, p5.js, Motion, Lottie, GSAP, PixiJS and Three.js.
+// D3, Matter.js, anime.js, Rough.js, Motion, Lottie, GSAP, PixiJS and Three.js.
 // Each card loads its library from vendor/ on demand with EX.lib (site/catalog/vendor.js) and reads the library global inside setup(), and every card is driven by the shared frame(t, dt) loop.
 // PixiJS and Three.js render into the shared EX.G context (960 x 540) and restoreGL() puts its state back afterwards.
 (function () {

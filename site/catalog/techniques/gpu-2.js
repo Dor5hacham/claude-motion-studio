@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-// Ray-marched 3D worlds for Motion Examples.html (shared WebGL2 context EX.G).
+// Ray-marched and ray-traced 3D worlds: Mandelbulb, planet, clouds, diamond, city and more (shared WebGL2 context EX.G).
 (function () {
   const G = EX.G; if (!G.gl) return; const gl = G.gl;
   const ASPECT = 'vec2(uRes.x/uRes.y,1.)';
@@ -565,7 +565,7 @@
   // ---------------- Snow globe ----------------
   card({
     id: 'g2-snowglobe', title: 'Snow globe, shaken', aka: 'refraction through a sphere, scene inside glass, particle settle, holiday', tool: 'GLSL fragment shader (ray-sphere refraction + ray marching inside + analytic snowflakes)',
-    notice: 'The glass is an exact ray-sphere hit: part of the light reflects (Fresnel), the rest bends into the water and is ray marched through a tiny village of cones and boxes. Rays that miss the village bend again on the way out, so the room behind appears upside down and squeezed. Every few seconds the globe gets a quick shake (a jolt that dies away) and the flakes burst upward, swirl and settle back with a long ease-out.',
+    notice: 'The glass is an exact ray-sphere hit: part of the light reflects (Fresnel), the rest bends into the water and is ray-marched through a tiny village of cones and boxes. Rays that miss the village bend again on the way out, so the room behind appears upside down and squeezed. Every few seconds the globe gets a quick shake (a jolt that dies away) and the flakes burst upward, swirl and settle back with a long ease-out.',
     use: 'holiday campaigns, greeting cards, cozy brand moments, "shake things up" metaphors',
     prompt: 'A snow globe on a dark wooden base in a cozy room, 16 s: glass sphere with Fresnel reflections and real refraction (the warm bokeh room behind appears upside down), inside a small snowy village with pine trees and a cottage with a glowing window, every {every} the globe jolts and {flakes} snowflakes burst up, swirl and slowly settle with a long ease-out, camera slowly drifts.',
     params: [{ key: 'flakes', label: 'Snowflakes', min: 10, max: 90, step: 1, value: 60 }, { key: 'every', label: 'Shake every', min: 4, max: 14, step: 0.5, value: 8, unit: ' s' }, SCALE],

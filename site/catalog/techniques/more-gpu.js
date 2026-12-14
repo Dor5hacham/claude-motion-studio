@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-// More GPU shader demos for Motion Examples.html (shared WebGL2 context).
+// More GPU shader demos: ocean, black hole, aurora, fire, liquid chrome, LED board and hologram (shared WebGL2 context EX.G).
 (function () {
   const G = EX.G; if (!G.gl) return; const gl = G.gl;
   const ASPECT = 'vec2(uRes.x/uRes.y,1.)';
